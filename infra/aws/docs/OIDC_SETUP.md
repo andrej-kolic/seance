@@ -94,6 +94,8 @@ The OIDC setup uses configuration from `deploy-config.json`:
 }
 ```
 
+If your repo's GitHub sign-in uses ID numbers, also set `github_org_id` and `github_repo_id` under `oidc`; how to tell and where to find them: [infra/aws/README.md](../README.md#method-1-github-actions-with-oidc-recommended).
+
 ## Deployment Workflows
 
 After OIDC setup, deploy with these workflows:
@@ -128,6 +130,7 @@ Ensure the IAM role has the necessary permissions for:
 Check that:
 
 - The repository name matches exactly in the configuration
+- `github_org_id` and `github_repo_id` are set when the repo's sign-in uses ID numbers (`gh api repos/<org>/<repo>/actions/oidc/customization/sub` shows `"use_immutable_subject":true`)
 - The GitHub organization/username is correct
 - The workflow has the correct permissions set
 

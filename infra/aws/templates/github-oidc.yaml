@@ -12,6 +12,14 @@ Parameters:
   GitHubRepo:
     Type: String
     Description: 'GitHub repository name'
+  GitHubOrgId:
+    Type: String
+    Description: 'Numeric ID of the GitHub org or user, for repos whose OIDC subject has IDs'
+    Default: ''
+  GitHubRepoId:
+    Type: String
+    Description: 'Numeric ID of the GitHub repository, for repos whose OIDC subject has IDs'
+    Default: ''
   OIDCProviderArn:
     Type: String
     Description: 'ARN of the GitHub OIDC Provider (if it already exists)'
@@ -22,6 +30,11 @@ Parameters:
 
 Conditions:
   CreateOIDCProvider: !Equals [!Ref OIDCProviderArn, '']
+  # Why: docs/template/decisions/0028-oidc-role-trusts-subject-with-ids.md
+  UseImmutableSubject: !Not
+    - !Or
+      - !Equals [!Ref GitHubOrgId, '']
+      - !Equals [!Ref GitHubRepoId, '']
 
 Resources:
   GitHubOIDCProvider:
@@ -52,7 +65,10 @@ Resources:
               StringEquals:
                 'token.actions.githubusercontent.com:aud': sts.amazonaws.com
               StringLike:
-                'token.actions.githubusercontent.com:sub': !Sub 'repo:${GitHubOrg}/${GitHubRepo}:*'
+                'token.actions.githubusercontent.com:sub': !If
+                  - UseImmutableSubject
+                  - !Sub 'repo:${GitHubOrg}@${GitHubOrgId}/${GitHubRepo}@${GitHubRepoId}:*'
+                  - !Sub 'repo:${GitHubOrg}/${GitHubRepo}:*'
       ManagedPolicyArns:
         - !Ref GitHubActionsPolicy
       Tags:
