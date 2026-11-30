@@ -334,7 +334,7 @@ To change the Response Header Policy of the site:
 
 ## Resource names
 
-- **Stack:** `{ProjectName}-{Environment}` (e.g. `trs-development`)
+- **Stack:** `{ProjectName}-{Environment}` (e.g. `seance-development`)
 - **S3 buckets:** `{ProjectName}-{Environment}-root-{AccountId}-{Region}` for the site, `...-logs-...` for access logs
 
 ## Troubleshooting
