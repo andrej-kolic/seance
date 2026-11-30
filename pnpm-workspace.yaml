@@ -8,14 +8,14 @@ catalog:
   # React ecosystem
   react: 19.3.1
   react-dom: 19.3.1
-  '@types/react': 19.3.0
+  '@types/react': 19.3.3
   '@types/react-dom': 19.3.0
 
   # Node
-  '@types/node': '26.6.6'
+  '@types/node': '26.6.11'
 
   # Build tools
-  vite: 8.3.8
+  vite: 8.4.0
   browserslist-to-esbuild: 2.1.1
   tsx: '4.23.15'
   serve: 14.2.8
@@ -25,7 +25,7 @@ catalog:
   turbo: 2.11.13
 
   # Lint
-  oxlint: 1.94.0
+  oxlint: 1.95.0
 
   # Bundle size
   size-limit: 14.3.0
@@ -36,7 +36,7 @@ catalog:
 
   # State and API mocking (@repo/core, @repo/web)
   zustand: 5.1.0
-  msw: 3.0.7
+  msw: 3.0.8
 
   # Browser capture
   playwright-core: 1.65.1
@@ -45,7 +45,7 @@ catalog:
   # @playwright/test: only e2e uses it, but it must match playwright-core, and CI reads the
   # Playwright container version from here (verify-build.yml, verify-dev.yml).
   '@playwright/test': 1.65.1
-  vitest: 5.1.1
+  vitest: 5.1.2
   jsdom: 31.0.1
   '@testing-library/dom': '10.4.2'
   '@testing-library/jest-dom': '8.0.0'
