@@ -4,7 +4,7 @@ Canonical instructions for AI agents working in this repository.
 
 ## Product overview
 
-Frontend-only **pnpm + Turborepo** monorepo (`turborepo-react-starter`). The main product is `@repo/web` served by one of three bundler apps (`web-vite`, `web-rspack`, `web-esbuild`). There is no backend, database, or Docker Compose stack for local dev.
+Frontend-only **pnpm + Turborepo** monorepo (`seance`). The main product is `@repo/web` served by one of three bundler apps (`web-vite`, `web-rspack`, `web-esbuild`). There is no backend, database, or Docker Compose stack for local dev.
 
 ## Monorepo conventions
 
