@@ -1,7 +1,7 @@
 {
 	"folders": [
 		{
-			"name": "✨ turborepo-react-starter",
+			"name": "✨ seance",
 			"path": "."
 		},
 		{
@@ -74,6 +74,6 @@
 		}
 	],
 	"settings": {
-		"js/ts.tsdk.path": "✨ turborepo-react-starter/node_modules/typescript/lib"
+		"js/ts.tsdk.path": "✨ seance/node_modules/typescript/lib"
 	}
 }
