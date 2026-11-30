@@ -1,5 +1,6 @@
 // Sentry's release name format, package@version+build: https://docs.sentry.io/product/releases/naming-releases/
-const RELEASE_PACKAGE = 'turborepo-react-starter';
+// Why seance: docs/template/decisions/0027-sentry-release-named-seance.md
+const RELEASE_PACKAGE = 'seance';
 
 /**
  * The Sentry release name `Sentry.init` sends with each error. Source maps
@@ -9,8 +10,8 @@ const RELEASE_PACKAGE = 'turborepo-react-starter';
  * @param commit `GIT_COMMIT`, the full commit hash; its first 7 characters go
  *   in the name
  *
- * @returns e.g. `turborepo-react-starter@0.1.6+abc1234`, or
- *   `turborepo-react-starter@0.1.6` without a commit
+ * @returns e.g. `seance@0.1.6+abc1234`, or
+ *   `seance@0.1.6` without a commit
  */
 export function sentryRelease(version: string, commit?: string): string {
   const release = `${RELEASE_PACKAGE}@${version}`;

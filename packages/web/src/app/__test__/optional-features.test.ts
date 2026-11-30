@@ -66,7 +66,7 @@ describe('rootOptions', () => {
     expect(Sentry.init).toHaveBeenCalledWith({
       dsn: DSN,
       environment: 'staging',
-      release: 'turborepo-react-starter@1.2.3+abc1234',
+      release: 'seance@1.2.3+abc1234',
       integrations: [{ name: 'BrowserTracing' }],
       tracesSampleRate: '0.25',
       dataCollection: { userInfo: false },
