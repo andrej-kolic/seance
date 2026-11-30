@@ -2,7 +2,7 @@
 
 ## Report a vulnerability
 
-Report it privately through [GitHub's private reporting form](https://github.com/andrej-kolic/turborepo-react-starter/security/advisories/new), not in a public issue. Include what is affected, how to reproduce it, and its impact.
+Report it privately through [GitHub's private reporting form](https://github.com/andrej-kolic/seance/security/advisories/new), not in a public issue. Include what is affected, how to reproduce it, and its impact.
 
 ## Supported versions
 
