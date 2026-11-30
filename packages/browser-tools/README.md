@@ -2,7 +2,7 @@
 
 Chrome lifecycle + UI verification CLI.
 
-> **In turborepo-react-starter** the binaries are aliased in the root `package.json`:
+> **In seance** the binaries are aliased in the root `package.json`:
 > `browser-tools` → `pnpm browser`, `browser-tools-chrome` → `pnpm chrome:debug`,
 > `browser-tools-setup` → `pnpm browser:setup`. Those wrappers also load `.env` and inject
 > `TARGET_URL` automatically. For the agent workflow see [`AGENTS.md`](../../AGENTS.md).
