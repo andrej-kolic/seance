@@ -1,4 +1,4 @@
-# Turborepo React starter
+# Seance
 
 A monorepo starter for a React app with multi-bundler support, agent tooling, ready-made stack, integrated toolchain and deployment setup.
 

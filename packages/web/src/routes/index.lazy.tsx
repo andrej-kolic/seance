@@ -11,7 +11,7 @@ function HomePage(): React.JSX.Element {
   return (
     <section aria-label="Home" data-testid="home-page">
       <h1>Home</h1>
-      <p>A React starter built with three bundlers.</p>
+      <p>Seance: a React app built with three bundlers.</p>
       {/* demo: the todos feature */}
       <p>
         Try the <Link to="/todos">todo demo</Link>.
