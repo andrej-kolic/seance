@@ -1,0 +1,30 @@
+{
+  "name": "@repo/browser-tools",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./cdp": "./src/cdp/index.js",
+    "./cli/args": "./src/cli/args.js"
+  },
+  "bin": {
+    "browser-tools": "./bin/browser.js",
+    "browser-tools-chrome": "./bin/chrome.js",
+    "browser-tools-setup": "./bin/setup.js"
+  },
+  "scripts": {
+    "lint": "oxlint --type-aware",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:type": "tsc --noEmit"
+  },
+  "dependencies": {
+    "playwright-core": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

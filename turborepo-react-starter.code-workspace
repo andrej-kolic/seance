@@ -1,0 +1,79 @@
+{
+	"folders": [
+		{
+			"name": "✨ turborepo-react-starter",
+			"path": "."
+		},
+		{
+			"name": "🚀 ui-storybook",
+			"path": "apps/ui-storybook"
+		},
+		{
+			"name": "🚀 web-esbuild",
+			"path": "apps/web-esbuild"
+		},
+		{
+			"name": "🚀 web-rspack",
+			"path": "apps/web-rspack"
+		},
+		{
+			"name": "🚀 web-vite",
+			"path": "apps/web-vite"
+		},
+		{
+			"name": "🛠️ @repo/infra-aws",
+			"path": "infra/aws"
+		},
+		{
+			"name": "🛠️ @repo/infra-netlify",
+			"path": "infra/netlify"
+		},
+		{
+			"name": "📦 @repo/browser-capture",
+			"path": "packages/browser-capture"
+		},
+		{
+			"name": "📦 @repo/browser-tools",
+			"path": "packages/browser-tools"
+		},
+		{
+			"name": "📦 @repo/client-types",
+			"path": "packages/client-types"
+		},
+		{
+			"name": "📦 @repo/commons",
+			"path": "packages/commons"
+		},
+		{
+			"name": "📦 @repo/core",
+			"path": "packages/core"
+		},
+		{
+			"name": "📦 @repo/dev-tools",
+			"path": "packages/dev-tools"
+		},
+		{
+			"name": "📦 @repo/e2e",
+			"path": "packages/e2e"
+		},
+		{
+			"name": "📦 @repo/oxlint-config",
+			"path": "packages/oxlint-config"
+		},
+		{
+			"name": "📦 @repo/typescript-config",
+			"path": "packages/typescript-config"
+		},
+		{
+			"name": "📦 @repo/ui",
+			"path": "packages/ui"
+		},
+		{
+			"name": "📦 @repo/web",
+			"path": "packages/web"
+		}
+	],
+	"settings": {
+		"js/ts.tsdk.path": "✨ turborepo-react-starter/node_modules/typescript/lib"
+	}
+}

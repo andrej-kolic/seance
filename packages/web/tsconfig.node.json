@@ -1,0 +1,17 @@
+{
+  // Everything that runs in Node, not the browser: the config files at the
+  // package root and every test (jsdom only adds browser globals to Node). The
+  // tests import the source, so it is checked here too.
+  "extends": "@repo/typescript-config/react-jit.json",
+  "compilerOptions": {
+    "composite": true,
+    "incremental": true,
+    "emitDeclarationOnly": true,
+    // oxlint-config imports its files with their .ts extension, which needs emit off or declarations only.
+    "allowImportingTsExtensions": true,
+    "types": ["node", "vitest/globals"],
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo"
+  },
+  "include": ["oxlint.config.ts", "vitest.config.ts", "src/**/*", "test/**/*"],
+  "exclude": ["node_modules", "src/**/*/assets"]
+}

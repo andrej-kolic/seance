@@ -1,0 +1,28 @@
+{
+  "name": "@repo/browser-capture",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "bin": {
+    "browser-capture": "./bin/browser-capture.js"
+  },
+  "scripts": {
+    "lint": "oxlint --type-aware",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:type": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@jridgewell/trace-mapping": "0.3.31",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@repo/browser-tools": "workspace:*",
+    "playwright-core": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

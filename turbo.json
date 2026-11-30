@@ -1,0 +1,65 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["**/.env.*local", ".oxfmtrc.jsonc"],
+  "globalEnv": [
+    "TARGET_URL",
+    "BUNDLER",
+    "BUILD_ENVIRONMENT",
+    "BUILD_PROFILE",
+    "CI",
+    "NODE_ENV",
+    "NODE_DEBUG",
+    "APP_REACT_ENV_FILE",
+    "APP_REACT_TITLE",
+    "APP_REACT_VERSION",
+    "APP_REACT_GUARD_ON",
+    "APP_REACT_GUARD_OFF",
+    "APP_REACT_API_URL",
+    "APP_REACT_SENTRY_DSN",
+    "APP_REACT_SENTRY_TRACES_SAMPLE_RATE"
+  ],
+  "globalPassThroughEnv": ["GITHUB_TOKEN"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "preview": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "test": {
+      "dependsOn": ["^build"]
+    },
+    "check:type": {
+      "dependsOn": ["^build", "^check:type"]
+    },
+    "check:size": {
+      "dependsOn": ["build"]
+    },
+    "check:env-guards": {
+      "dependsOn": ["build"]
+    },
+    "check:page-split": {
+      "dependsOn": ["build"]
+    },
+    "test:watch": {
+      "cache": false
+    },
+    "clear:output": {
+      "cache": false,
+      "dependsOn": ["clear:dist"]
+    },
+    "clear:dist": {
+      "cache": false
+    }
+  }
+}

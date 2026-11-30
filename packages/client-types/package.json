@@ -1,0 +1,27 @@
+{
+  "name": "@repo/client-types",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "exports": {
+    "./env": {
+      "types": "./env.d.ts"
+    },
+    "./env-schema": "./env-schema.ts",
+    "./assets": {
+      "types": "./assets.d.ts"
+    }
+  },
+  "scripts": {
+    "lint": "oxlint --type-aware",
+    "check:type": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*"
+  }
+}

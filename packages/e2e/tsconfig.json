@@ -1,0 +1,13 @@
+{
+  "extends": "@repo/typescript-config/node.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "fixtures/**/*.ts",
+    "lib/**/*.ts",
+    "pages/**/*.ts",
+    "playwright.config.ts",
+    "tests/**/*.ts"
+  ]
+}

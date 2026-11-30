@@ -1,0 +1,57 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules/
+.pnpm-store/
+.pnp
+.pnp.js
+
+# testing
+coverage
+
+# next.js
+.next/
+out/
+build/
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env
+.env.local
+.env.*.local
+
+# sentry-cli login without --global writes its token here
+.sentryclirc
+
+# turbo
+.turbo/
+
+# vercel
+.vercel/
+
+*storybook.log
+
+.netlify/
+
+# output
+dist/
+
+# Antigravity CLI (local project link / config)
+.antigravitycli/
+
+# other
+_local/
+
+# rulesync's fetched copy of the playbook rules; the generated ones are committed
+.rulesync/rules/.curated/
+
+# TanStack router generator scratch files (tmpDir default .tanstack/tmp)
+.tanstack/

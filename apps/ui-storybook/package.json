@@ -1,0 +1,41 @@
+{
+  "name": "ui-storybook",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "devPort": 6006,
+  "previewPort": 6007,
+  "scripts": {
+    "lint": "oxlint --type-aware",
+    "check:type": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "dev": "tsx ./scripts/dev.ts",
+    "build": "storybook build ${STORYBOOK_OPTIONS}",
+    "preview": "tsx ./scripts/preview.ts",
+    "clear:output": "rm -rf ./storybook-static"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@repo/ui": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@chromatic-com/storybook": "5.6.0",
+    "@repo/client-types": "workspace:*",
+    "@repo/dev-tools": "workspace:*",
+    "@repo/oxlint-config": "workspace:*",
+    "@storybook/addon-docs": "10.6.8",
+    "@storybook/addon-links": "10.6.8",
+    "@storybook/react-vite": "10.6.8",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "browserslist-to-esbuild": "catalog:",
+    "serve": "catalog:",
+    "storybook": "10.6.8",
+    "tsx": "catalog:",
+    "vite": "catalog:"
+  }
+}

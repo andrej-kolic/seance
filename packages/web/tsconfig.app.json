@@ -1,0 +1,14 @@
+{
+  // web's source runs in the browser, so it gets no Node types: an import of
+  // node:path fails here. Tests are in tsconfig.node.json.
+  "extends": "@repo/typescript-config/react-jit.json",
+  "compilerOptions": {
+    "composite": true,
+    "incremental": true,
+    "emitDeclarationOnly": true,
+    "types": [],
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo"
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "src/**/*/assets", "src/**/__test__/**"]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "web-rspack",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "devPort": 8080,
+  "previewPort": 8081,
+  "scripts": {
+    "_bundle_dev": "tsx node_modules/@rspack/cli/bin/rspack.js serve --mode development --config config/rspack.config.ts",
+    "_bundle_build": "tsx node_modules/@rspack/cli/bin/rspack.js build --mode production --config config/rspack.config.ts",
+    "dev": "NODE_ENV=development pnpm _bundle_dev",
+    "build": "NODE_ENV=production pnpm _bundle_build",
+    "preview": "tsx ./scripts/preview.ts",
+    "lint": "oxlint --type-aware",
+    "check:type": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "check:size": "size-limit",
+    "check:env-guards": "dev-tools-check-env-guards dist @repo/web/tooling",
+    "check:page-split": "dev-tools-check-page-split dist @repo/web/tooling",
+    "clear:dist": "rm -rf ./dist"
+  },
+  "dependencies": {
+    "@repo/web": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/client-types": "workspace:*",
+    "@repo/dev-tools": "workspace:*",
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@rspack/cli": "2.3.3",
+    "@rspack/core": "2.3.3",
+    "@rspack/dev-server": "2.2.2",
+    "@size-limit/file": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "serve": "catalog:",
+    "size-limit": "catalog:",
+    "tsx": "catalog:"
+  }
+}

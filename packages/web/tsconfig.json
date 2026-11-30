@@ -1,0 +1,10 @@
+{
+  // No files of its own. The editor checks each file with the first config
+  // below that includes it; `pnpm check:type` runs both, so src/ is checked
+  // twice: with no Node types, and again as the tests see it.
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}

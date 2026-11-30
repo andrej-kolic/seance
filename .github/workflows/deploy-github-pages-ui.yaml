@@ -1,0 +1,63 @@
+name: 'Deploy: GitHub Pages: UI'
+
+on:
+  workflow_dispatch:
+    inputs:
+      documentation:
+        type: boolean
+        description: Documentation only
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: 0
+  STORYBOOK_OPTIONS: ${{ inputs.documentation && '--docs' || '' }}
+
+jobs:
+  publish:
+    # name: Build and Publish Storybook
+
+    environment:
+      name: github-pages
+      url: ${{ steps.publish-storybook.outputs.page_url }}
+
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    # To use Remote Caching, uncomment the next lines and follow the steps below.
+    # env:
+    #  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+    #  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Check dependencies
+        run: pnpm check:dependencies
+
+      - name: Build Storybook
+        run: pnpm build:ui
+
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload Storybook
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: apps/ui-storybook/storybook-static
+
+      - id: publish-storybook
+        name: Publish Storybook
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

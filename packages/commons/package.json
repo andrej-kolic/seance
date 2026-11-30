@@ -1,0 +1,30 @@
+{
+  "name": "@repo/commons",
+  "version": "0.0.0",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "files": [
+    "dist"
+  ],
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "clear:output": "rm -rf dist tsconfig.tsbuildinfo",
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "lint": "oxlint --type-aware",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:type": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.test.json",
+    "publint": "pnpm dlx publint"
+  },
+  "devDependencies": {
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "tsdown": "0.23.7",
+    "vitest": "catalog:"
+  }
+}

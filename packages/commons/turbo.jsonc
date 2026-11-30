@@ -1,0 +1,9 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "dev": {
+      // Watch must not start until build finishes: both write dist/.
+      "dependsOn": ["$TURBO_EXTENDS$", "build"]
+    }
+  }
+}

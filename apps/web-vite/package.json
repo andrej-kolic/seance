@@ -1,0 +1,37 @@
+{
+  "name": "web-vite",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "devPort": 5173,
+  "previewPort": 4173,
+  "scripts": {
+    "dev": "vite --configLoader runner --mode ${BUILD_ENVIRONMENT}",
+    "build": "tsc && vite build --configLoader runner --mode ${BUILD_ENVIRONMENT}",
+    "lint": "oxlint --type-aware",
+    "preview": "vite preview --configLoader runner",
+    "check:type": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json && tsc -p tsconfig.check.json",
+    "check:size": "size-limit",
+    "check:env-guards": "dev-tools-check-env-guards dist @repo/web/tooling",
+    "check:page-split": "dev-tools-check-page-split dist @repo/web/tooling",
+    "clear:dist": "rm -rf ./dist"
+  },
+  "dependencies": {
+    "@repo/web": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/client-types": "workspace:*",
+    "@repo/dev-tools": "workspace:*",
+    "@repo/oxlint-config": "workspace:*",
+    "@size-limit/file": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "6.3.0",
+    "browserslist-to-esbuild": "catalog:",
+    "size-limit": "catalog:",
+    "vite": "catalog:"
+  }
+}

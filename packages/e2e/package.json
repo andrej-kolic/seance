@@ -1,0 +1,23 @@
+{
+  "name": "@repo/e2e",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "install:browsers": "playwright install chromium --with-deps",
+    "e2e": "playwright test",
+    "lint": "oxlint --type-aware",
+    "check:type": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@msw/playwright": "0.7.0",
+    "@playwright/test": "catalog:",
+    "@repo/client-types": "workspace:*",
+    "@repo/core": "workspace:*",
+    "@repo/dev-tools": "workspace:*",
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "msw": "catalog:"
+  }
+}

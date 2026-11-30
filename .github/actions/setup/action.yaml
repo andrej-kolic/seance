@@ -1,0 +1,25 @@
+name: 'Setup'
+description: 'Install pnpm (version from packageManager), Node.js (version from .nvmrc) and the locked dependencies'
+
+inputs:
+  cache:
+    description: "Restore and save the pnpm store cache; 'false' for runs of untrusted code, which could save a tampered store for other runs"
+    required: false
+    default: 'true'
+
+runs:
+  using: 'composite'
+
+  steps:
+    - name: Setup pnpm
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+    - name: Setup Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: '.nvmrc'
+        cache: ${{ inputs.cache == 'true' && 'pnpm' || '' }}
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile

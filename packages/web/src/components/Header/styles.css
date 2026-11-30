@@ -1,0 +1,26 @@
+.Header {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.Header__logo {
+  width: 100px;
+  position: relative;
+  top: 5px;
+  left: -5px;
+}
+
+.Header__title {
+  font-size: 48px;
+  color: var(--color-text-primary);
+  text-shadow:
+    0 0 6px rgba(255, 255, 255, 0.95),
+    0 0 42px rgba(255, 255, 255, 0.6);
+}
+
+.Header__version {
+  font-size: 24px;
+  opacity: 0.5;
+  padding-left: 1em;
+}

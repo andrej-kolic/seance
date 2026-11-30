@@ -1,0 +1,21 @@
+{
+  "name": "@repo/oxlint-config",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./base": "./base.ts",
+    "./cli": "./cli.ts",
+    "./react": "./react.ts"
+  },
+  "scripts": {
+    "check:type": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@stylistic/eslint-plugin": "6.0.1",
+    "@types/node": "catalog:",
+    "eslint-plugin-turbo": "2.11.13",
+    "oxlint": "catalog:"
+  }
+}

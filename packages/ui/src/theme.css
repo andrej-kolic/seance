@@ -1,0 +1,23 @@
+/* The app's global styles: load this file once at the app root. It brings the design tokens,
+   which @repo/ui components' styles also use. */
+@import './tokens.css';
+
+body {
+  font-family: var(--font-family-body);
+}
+
+/* shared button look, matches Card */
+.Button {
+  font: inherit;
+  font-weight: bold;
+  color: var(--color-accent);
+  background-color: rgba(255, 255, 255, 0.5);
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 6px 14px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.8);
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "web-esbuild",
+  "version": "0.0.0",
+  "description": "",
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "license": "MIT",
+  "devPort": 8000,
+  "previewPort": 8001,
+  "scripts": {
+    "_bundle_build": "tsx ./config/build.config.ts",
+    "_bundle_dev": "tsx ./config/dev.config.ts",
+    "build": "pnpm _bundle_build",
+    "dev": "pnpm _bundle_dev",
+    "lint": "oxlint --type-aware",
+    "preview": "tsx ./scripts/preview.ts",
+    "check:type": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "check:size": "size-limit",
+    "check:env-guards": "dev-tools-check-env-guards dist @repo/web/tooling",
+    "check:page-split": "dev-tools-check-page-split dist @repo/web/tooling",
+    "clear:output": "rm -rf ./dev",
+    "clear:dist": "rm -rf ./dist"
+  },
+  "dependencies": {
+    "@repo/web": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@craftamap/esbuild-plugin-html": "0.9.0",
+    "@repo/client-types": "workspace:*",
+    "@repo/dev-tools": "workspace:*",
+    "@repo/oxlint-config": "workspace:*",
+    "@size-limit/file": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "browserslist-to-esbuild": "catalog:",
+    "esbuild": "0.28.2",
+    "esbuild-plugin-copy": "2.1.1",
+    "serve": "catalog:",
+    "size-limit": "catalog:",
+    "tsx": "catalog:"
+  }
+}

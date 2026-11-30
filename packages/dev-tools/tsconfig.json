@@ -1,0 +1,19 @@
+{
+  "extends": "@repo/typescript-config/node.json",
+  "compilerOptions": {
+    "outDir": "build",
+    "noEmit": true,
+
+    "skipLibCheck": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+
+    "strictNullChecks": true,
+
+    "allowJs": true,
+    "checkJs": true
+  },
+
+  "include": ["config/**/*.ts", "bin/**/*.ts", "bin/**/*.js"],
+  "exclude": ["build", "node_modules"]
+}

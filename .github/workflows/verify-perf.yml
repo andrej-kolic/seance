@@ -1,0 +1,141 @@
+# Production-preview perf check, weekly and on demand, not on PRs.
+# Builds each bundler's bare app, serves its preview, records Web Vitals once, and fails when LCP exceeds budget.
+#
+# Matrix: all bundler apps. Preview URL/port via dev-tools-app-target → app-port.ts.
+
+name: 'Verify: Perf'
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  HUSKY: 0
+  BUILD_ENVIRONMENT: development
+  CHROME_HEADLESS: 'true'
+  CHROME_DEBUG_PORT: 9222
+  PERF_LCP_BUDGET_MS: 2500
+
+jobs:
+  perf:
+    name: Perf (${{ matrix.bundler }})
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        bundler: [web-vite, web-rspack, web-esbuild]
+
+    env:
+      BUNDLER: ${{ matrix.bundler }}
+      # Perf measures what a fork ships: no optional features (docs/template/build-profiles.md).
+      BUILD_PROFILE: bare
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Resolve preview URL
+        id: preview
+        run: |
+          IFS=$'\t' read -r PREVIEW_URL PREVIEW_PORT <<< "$(pnpm exec dev-tools-app-target resolve --preview)"
+          echo "port=${PREVIEW_PORT}" >> "$GITHUB_OUTPUT"
+          echo "url=${PREVIEW_URL}" >> "$GITHUB_OUTPUT"
+          echo "Preview target: ${PREVIEW_URL}"
+
+      - name: Build app
+        run: pnpm build:app
+
+      - name: Start preview server
+        run: |
+          pnpm preview:app &
+          for _ in $(seq 1 60); do
+            curl -sf "${{ steps.preview.outputs.url }}" && exit 0
+            sleep 1
+          done
+          echo "Preview did not respond at ${{ steps.preview.outputs.url }}"
+          exit 1
+
+      - name: Setup Chrome (headless)
+        run: pnpm browser:setup -- --url "${{ steps.preview.outputs.url }}"
+
+      - name: Record performance
+        run: |
+          pnpm capture record-performance "${{ steps.preview.outputs.url }}"
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+
+      - name: Assert LCP budget
+        run: |
+          PERF_DIR=$(find packages/browser-capture/artifacts -maxdepth 1 -type d -name 'performance-*' 2>/dev/null | sort | tail -1)
+          if [ -z "$PERF_DIR" ]; then
+            echo "No performance artifacts found"
+            exit 1
+          fi
+          PERF_FILE="${PERF_DIR%/}/performance.json"
+          LCP=$(node -e "const p=JSON.parse(require('node:fs').readFileSync(process.argv[1],'utf8')); console.log(p.webVitals.lcp ?? 99999)" "$PERF_FILE")
+          echo "LCP=${LCP}ms (budget: ${PERF_LCP_BUDGET_MS}ms)"
+          if [ "$(echo "$LCP <= $PERF_LCP_BUDGET_MS" | bc)" -ne 1 ]; then
+            echo "LCP exceeded budget"
+            exit 1
+          fi
+
+      - name: Sanitize artifacts
+        if: always()
+        run: |
+          for dir in packages/browser-capture/artifacts/*/; do
+            [ -d "$dir" ] && pnpm capture sanitize-artifacts "$dir"
+          done
+
+      - name: Upload performance artifacts
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-perf-${{ matrix.bundler }}-${{ github.run_attempt }}
+          path: packages/browser-capture/artifacts/**
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Write job summary
+        if: always()
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: |
+          {
+            echo "## Browser perf — ${{ matrix.bundler }}"
+            echo ""
+            echo "| Metric | Value | Budget |"
+            echo "|--------|-------|--------|"
+            echo "| Preview URL | ${PREVIEW_URL:-n/a} | — |"
+
+            PERF_DIR=$(find packages/browser-capture/artifacts -maxdepth 1 -type d -name 'performance-*' 2>/dev/null | sort | tail -1)
+            if [ -n "$PERF_DIR" ] && [ -f "$PERF_DIR/performance.json" ]; then
+              PERF_FILE="${PERF_DIR%/}/performance.json"
+              node -e "
+                const p = JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8'));
+                const v = p.webVitals;
+                console.log('| LCP | ' + (v.lcp ?? 'n/a') + ' ms | ${PERF_LCP_BUDGET_MS} ms |');
+                console.log('| CLS | ' + (v.cls ?? 'n/a') + ' | — |');
+                console.log('| INP | ' + (v.inp ?? 'n/a') + ' ms | — |');
+              " "$PERF_FILE"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Cleanup
+        if: always()
+        run: |
+          pnpm chrome:debug --stop || true
+          lsof -ti:"${{ steps.preview.outputs.port }}" | xargs -r kill 2>/dev/null || true

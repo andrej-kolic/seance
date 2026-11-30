@@ -1,0 +1,206 @@
+import path from 'node:path';
+import { createRequire } from 'module';
+import util from 'util';
+import { rspack, type Configuration } from '@rspack/core';
+import {
+  defineEnvironmentVariables,
+  loadEnvironmentVariables,
+} from '@repo/dev-tools/config/environment';
+import { packageDir } from '@repo/dev-tools/config/package-dir';
+import * as webTooling from '@repo/web/tooling';
+
+const _require = createRequire(import.meta.url);
+const pkg = _require('../package.json') as {
+  devPort: number;
+};
+
+// web lists its folders relative to its own package folder.
+const webDir = packageDir('@repo/web/tooling', import.meta.url);
+const webEnvDir = path.join(webDir, webTooling.envDir);
+const webPublic = path.join(webDir, webTooling.publicDir);
+
+const distPath = path.resolve('dist');
+// The mocked API's module, which @repo/web imports when APP_REACT_API_URL is
+// "mock".
+const MSW_ENTRY = /[\\/]core[\\/]src[\\/]mocks[\\/]msw-browser\.ts$/;
+
+const debuglog = util.debuglog('web-rspack');
+
+type RspackConfigOptions = {
+  mode: 'development' | 'production';
+  config: string;
+  env: Record<string, string | boolean>;
+};
+
+const rspackConfig = (
+  env: Record<string, string | boolean>,
+  options: RspackConfigOptions,
+): Configuration => {
+  debuglog('RspackConfigOptions:', options);
+
+  if (!process.env.BUILD_ENVIRONMENT) {
+    const errorMsg =
+      'BUILD_ENVIRONMENT environment variable is not set. ' +
+      'If you are running locally, edit .env file and run task from project root. ' +
+      'IF on CI/CD, set the variable in your pipeline.';
+    throw new Error(errorMsg);
+  }
+
+  const environmentVariables = loadEnvironmentVariables({
+    envDir: webEnvDir,
+    buildEnvironment: process.env.BUILD_ENVIRONMENT,
+    // The Rspack CLI sets RSPACK_SERVE only for `rspack serve`; --mode can be
+    // development in a build too.
+    devServer: env.RSPACK_SERVE === true,
+    customEnvVars: {
+      BUNDLER: 'web-rspack',
+      // The build environment, as in Vite (--mode); options.mode is only
+      // Rspack's own build mode.
+      MODE: process.env.BUILD_ENVIRONMENT,
+      PROD: options.mode === 'production',
+    },
+  });
+
+  debuglog('Runtime environment Variables:', environmentVariables);
+
+  // Hashes only in production: in dev they slow rebuilds and nothing caches the
+  // files.
+  const hash = options.mode === 'production' ? '-[contenthash:8]' : '';
+
+  return {
+    entry: './src/index.tsx',
+
+    // Reads the root package.json browserslist; swc-loader and the CSS minifier
+    // inherit it.
+    target: 'browserslist',
+
+    // Content-hashed names under assets/ let hosts cache them for a year (see
+    // infra deploy).
+    output: {
+      path: distPath,
+      // Absolute asset URLs, so a deep link like /about/x still loads
+      // /assets/...; the app must be served from the domain root.
+      publicPath: '/',
+      filename: `assets/[name]${hash}.js`,
+      chunkFilename: `assets/[name]${hash}.js`,
+      cssFilename: `assets/[name]${hash}.css`,
+      cssChunkFilename: `assets/[name]${hash}.css`,
+      assetModuleFilename: `assets/[name]${hash}[ext]`,
+      clean: true,
+    },
+
+    // Production: .map files without a sourceMappingURL comment; the deploy
+    // uploads them to Sentry and deletes them.
+    // Development keeps Rspack's default.
+    ...(options.mode === 'production' && { devtool: 'hidden-source-map' }),
+
+    resolve: {
+      extensions: ['.ts', '.tsx', '.js', '.jsx'],
+    },
+
+    // Names the lazy-loaded files of Sentry and of the mocked API (MSW)
+    // sentry-*.js and msw-browser-*.js, as Vite and esbuild do, so the size
+    // check can measure each on its own: see
+    // packages/dev-tools/config/size-limit.ts.
+    optimization: {
+      splitChunks: {
+        cacheGroups: {
+          sentry: {
+            test: /[\\/](@sentry|@sentry-internal|error-reporting[\\/]sentry)/,
+            name: 'sentry',
+            chunks: 'async',
+            enforce: true,
+          },
+          // Every module only the mocked API's file uses, so code shared with
+          // other files, such as Zod, stays out of it. Rspack drops
+          // webpackChunkName comments, so the file is found by its entry.
+          mswBrowser: {
+            test: (module, { chunkGraph }) =>
+              chunkGraph
+                .getModuleChunks(module)
+                .every((chunk) =>
+                  chunkGraph
+                    .getChunkModules(chunk)
+                    .some((m) => MSW_ENTRY.test(m.nameForCondition() ?? '')),
+                ),
+            name: 'msw-browser',
+            chunks: 'async',
+            enforce: true,
+          },
+        },
+      },
+    },
+
+    plugins: [
+      new rspack.DefinePlugin(defineEnvironmentVariables(environmentVariables)),
+
+      new rspack.HtmlRspackPlugin({
+        template: `./src/index.html`,
+        templateParameters: {
+          title: process.env.APP_REACT_TITLE ?? '',
+          mode: process.env.BUILD_ENVIRONMENT,
+        },
+      }),
+
+      new rspack.CopyRspackPlugin({
+        patterns: [
+          {
+            from: webPublic,
+            to: distPath,
+          },
+        ],
+      }),
+    ],
+
+    module: {
+      rules: [
+        {
+          test: /\.tsx?$/,
+          exclude: /node_modules\/(?!@repo)/,
+          loader: 'builtin:swc-loader',
+          options: {
+            jsc: {
+              parser: { syntax: 'typescript', tsx: true },
+              transform: {
+                react: {
+                  runtime: 'automatic',
+                  development: options.mode === 'development',
+                },
+              },
+            },
+          },
+          type: 'javascript/auto',
+        },
+        {
+          // Compiled workspace packages (@repo/commons dist/) ship modern
+          // syntax; lower it to the browserslist target. Matches by real path,
+          // so they are not under node_modules.
+          test: /\.[cm]?js$/,
+          exclude: /node_modules/,
+          loader: 'builtin:swc-loader',
+          type: 'javascript/auto',
+        },
+        {
+          test: /\.css$/i,
+          type: 'css',
+        },
+        {
+          test: /\.(?:ico|gif|png|jpg|jpeg|jp2|svg|webp)$/i,
+          type: 'asset/resource',
+        },
+      ],
+    },
+
+    devServer: {
+      port: pkg.devPort,
+      historyApiFallback: true, // proxy requests through a specified index page (enable reload without 404)
+      hot: true,
+      open: false,
+      client: {
+        overlay: false,
+      },
+    },
+  };
+};
+
+export default rspackConfig;
