@@ -7,6 +7,11 @@ updates:
       - /.github/actions/build-project
       - /.github/actions/setup
       - /infra/aws/.github/actions/deploy
+    # Fixed, so the commit-message check never depends on what Dependabot
+    # guesses from history; commitlint.config.js skips these headers.
+    commit-message:
+      prefix: chore
+      include: scope
     schedule:
       interval: weekly
     groups:
@@ -18,6 +23,11 @@ updates:
   # pnpm-lock.yaml. Per-package entries leave the lockfile out (dependabot-core#11135).
   - package-ecosystem: npm
     directory: /
+    # Fixed, so the commit-message check never depends on what Dependabot
+    # guesses from history; commitlint.config.js skips these headers.
+    commit-message:
+      prefix: chore
+      include: scope
     schedule:
       interval: weekly
     cooldown:
