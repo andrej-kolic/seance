@@ -1,7 +1,6 @@
 import { environmentSchema } from '@repo/client-types/env-schema';
 import { expect, test } from '../fixtures/app-target';
 import { AppPage } from '../pages/app.page';
-import { ShowcasePage } from '../pages/showcase.page'; // demo: the showcase feature
 
 test.describe('app smoke', () => {
   // @smoke: CI runs only this test on the dev servers.
@@ -20,14 +19,6 @@ test.describe('app smoke', () => {
       await appPage.openAboutByLink();
       await expect(appPage.aboutPage).toBeVisible();
       expect(new URL(page.url()).pathname).toBe('/about');
-
-      // demo: the showcase feature
-      {
-        const showcase = new ShowcasePage(page);
-        const deepLink = await showcase.gotoAssetImports();
-        expect(deepLink?.status()).toBeLessThan(500);
-        await showcase.expectAssetsLoaded();
-      }
 
       expect(consoleErrors).toEqual([]);
     },

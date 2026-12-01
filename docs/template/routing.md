@@ -44,7 +44,7 @@ Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`
 
    Commit `routeTree.gen.ts` with the route. `Verify: Code` fails when the committed file differs from a fresh one.
 
-3. Link to it with `<Link to="/contact">`; the menu is [`components/MainNav`](../../packages/web/src/components/MainNav/index.tsx). A demo page under `showcase/` goes in the showcase list instead, [`features/showcase/ShowcasePage.tsx`](../../packages/web/src/features/showcase/ShowcasePage.tsx). A link to a path that doesn't exist fails `pnpm check:type`.
+3. Link to it with `<Link to="/contact">`; the menu is [`components/MainNav`](../../packages/web/src/components/MainNav/index.tsx). A link to a path that doesn't exist fails `pnpm check:type`.
 
 4. Add the page's `data-testid` to `pages` in [`packages/web/src/tooling.ts`](../../packages/web/src/tooling.ts) and to the [test ID registry](component-validation-contract.md#registry). `pnpm check:page-split` then fails if the page's component ever lands in the main bundle.
 

@@ -16,11 +16,6 @@ function HomePage(): React.JSX.Element {
       <p>
         Try the <Link to="/todos">todo demo</Link>.
       </p>
-      {/* demo: the showcase feature */}
-      <p>
-        Open each demo component on its own page in the{' '}
-        <Link to="/showcase">showcase</Link>.
-      </p>
     </section>
   );
 }
