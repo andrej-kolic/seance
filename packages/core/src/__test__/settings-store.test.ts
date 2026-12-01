@@ -20,7 +20,6 @@ describe('createSettingsStore', () => {
 
     expect(createSettingsStore(storage).getState()).toMatchObject({
       username: '',
-      hideCompleted: false, // demo: the todos feature
     });
   });
 
@@ -29,12 +28,10 @@ describe('createSettingsStore', () => {
     const store = createSettingsStore(storage);
 
     store.getState().setUsername('Ana');
-    store.getState().setHideCompleted(true); // demo: the todos feature
 
     expect(JSON.parse(items.get('settings') ?? '{}')).toEqual({
       state: {
         username: 'Ana',
-        hideCompleted: true, // demo: the todos feature
       },
       version: 0,
     });
@@ -57,7 +54,6 @@ describe('createSettingsStore', () => {
 
     expect(createSettingsStore(storage).getState()).toMatchObject({
       username: '',
-      hideCompleted: false, // demo: the todos feature
     });
   });
 

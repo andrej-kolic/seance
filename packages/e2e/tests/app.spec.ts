@@ -20,6 +20,13 @@ test.describe('app smoke', () => {
       await expect(appPage.aboutPage).toBeVisible();
       expect(new URL(page.url()).pathname).toBe('/about');
 
+      // Opened directly two levels deep, as a deep link or reload would: a
+      // relative asset path would break here.
+      const deepLink = await page.goto('/no/such-page');
+      expect(deepLink?.status()).toBeLessThan(500);
+      await expect(appPage.notFound).toBeVisible();
+      await appPage.expectAssetsLoaded();
+
       expect(consoleErrors).toEqual([]);
     },
   );

@@ -27,7 +27,7 @@ Demo code (showcase pages, error demos, the todo example) was spread across `pac
 
 ## Consequences
 
-- Removing a feature means deleting its folder and its route files, then deleting its `demo:` lines and running the checks until they pass: [remove-demos.md](../remove-demos.md).
+- Removing a feature means deleting its folder and its route files, then deleting its `demo:` lines and running the checks until they pass.
 - The lint rule matches import text, not the file an import resolves to. A feature folder name that also appears in another import path, such as a package named `todos`, is reported too.
 - A page used by more than one feature has no obvious home yet; it goes in `routes/`.
 - Routes stay in `src/routes/`, the route generator's default, not in `app/routes/` as in bulletproof-react.

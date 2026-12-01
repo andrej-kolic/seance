@@ -5,16 +5,14 @@
  * `../<feature>/mocks.ts`.
  */
 
-import { todoHandlers } from '../todos/mocks'; // demo: the todos feature
+import { walletHandlers } from '../wallet/mocks';
 
-export { resetTodos } from '../todos/mocks'; // demo: the todos feature
+export { resetBalances, RPC_METHODS } from '../wallet/mocks';
 
 /**
  * Creates every fake API at `baseUrl`. Use the same `baseUrl` as the API
  * functions.
  */
 export function createHandlers(baseUrl: string) {
-  return [
-    ...todoHandlers(baseUrl), // demo: the todos feature
-  ];
+  return [...walletHandlers(baseUrl)];
 }

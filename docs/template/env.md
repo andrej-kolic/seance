@@ -77,7 +77,7 @@ To ship code only in builds that set a value, the way error reporting needs `APP
 
 ## The mocked API
 
-`APP_REACT_API_URL` is the API's URL, or `"mock"`, which starts the mocked API (MSW) in the browser before the app renders: in the dev server and in every build, deploys included. [`packages/web/.env`](../../packages/web/.env) sets it to `"mock"`. A missing or empty value fails the build. Its `if` in [`optional-features.ts`](../../packages/web/src/app/optional-features.ts) follows the rules above:
+`APP_REACT_API_URL` is the URL of a Solana devnet RPC, such as `https://api.devnet.solana.com`, or `"mock"`, which starts the mocked API (MSW) in the browser before the app renders: in the dev server and in every build, deploys included. [`packages/web/.env`](../../packages/web/.env) sets it to `"mock"`. A missing or empty value fails the build. Its `if` in [`optional-features.ts`](../../packages/web/src/app/optional-features.ts) follows the rules above:
 
 ```ts
 if (import.meta.env.APP_REACT_API_URL === 'mock') {
