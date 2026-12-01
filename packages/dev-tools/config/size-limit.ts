@@ -16,9 +16,9 @@ const sizeLimitConfig = [
   {
     name: 'JavaScript',
     path: ['dist/assets/*.js', `!${SENTRY_FILES}`, `!${MSW_CODE}`],
-    // 143 kB with the wallet page's @solana/kit and Wallet Standard code, which
-    // only /wallet loads (web-esbuild, the largest).
-    limit: '165 kB',
+    // 155 kB with the wallet page's @solana/kit and kit-plugin-wallet code,
+    // which only /wallet loads (web-esbuild, the largest).
+    limit: '178 kB',
   },
   {
     name: 'CSS',
@@ -33,7 +33,8 @@ const sizeLimitConfig = [
       `!${SENTRY_FILES}`,
       ...MSW_FILES.map((file) => `!${file}`),
     ],
-    limit: '268 kB',
+    // 268 kB on web-esbuild with the features profile, the largest.
+    limit: '308 kB',
   },
   // Only builds with APP_REACT_API_URL="mock" have the MSW file. Under another
   // name it would count in JavaScript above, and fail that check.

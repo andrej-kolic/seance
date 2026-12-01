@@ -1,6 +1,6 @@
 # Wallets connect through `@solana/kit` and Wallet Standard, not Phantom's SDK
 
-- Status: accepted
+- Status: superseded by 0030
 - Date: 2026-12-01
 
 ## Context

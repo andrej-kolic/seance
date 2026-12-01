@@ -91,7 +91,7 @@ describe('/wallet', () => {
     expect(screen.getByRole('button', { name: CONNECT })).toBeEnabled();
   });
 
-  it('showsWhyAndKeepsAccount_whenDisconnectFails', async () => {
+  it('showsWhyAndForgetsAccount_whenDisconnectFails', async () => {
     addFakeWallet({ refuseDisconnect: true });
     renderAt('/wallet');
     await connect();
@@ -101,15 +101,18 @@ describe('/wallet', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Could not disconnect: The wallet is not responding.',
     );
-    expect(screen.getByText(FAKE_ACCOUNT)).toBeInTheDocument();
+    expect(screen.queryByText(FAKE_ACCOUNT)).not.toBeInTheDocument();
   });
 
-  it('asksToInstallPhantom_whenTheOnlyWalletCannotDisconnect', async () => {
+  it('showsConnectButtonAgain_whenWalletWithoutDisconnectIsDisconnected', async () => {
     addFakeWallet({ canDisconnect: false });
     renderAt('/wallet');
+    await connect();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
 
     expect(
-      await screen.findByText(/No Solana wallet found/),
+      await screen.findByRole('button', { name: CONNECT }),
     ).toBeInTheDocument();
   });
 

@@ -1,44 +1,69 @@
 import React from 'react';
-import { useWalletSelection } from './hooks/use-wallet-selection';
+import {
+  useConnectedWallet,
+  useIsWalletReady,
+  useWallets,
+} from '@solana/kit-plugin-wallet/react';
+import { walletClient } from './client';
+import { useDisconnectWallet } from './hooks/use-disconnect-wallet';
 import { ConnectButton } from './ConnectButton';
 import { ConnectedAccount } from './ConnectedAccount';
 
-export function WalletPanel(): React.JSX.Element {
-  const { account, wallet, wallets, selectAccount } = useWalletSelection();
+export function WalletPanel(): React.JSX.Element | null {
+  const isReady = useIsWalletReady(walletClient);
+  const wallets = useWallets(walletClient);
+  const connected = useConnectedWallet(walletClient);
+  // Here, not in ConnectedAccount: a failed disconnect still forgets the
+  // account, so its message must outlive that component.
+  const { error, disconnectAction, isDisconnecting } = useDisconnectWallet();
 
-  if (account && wallet) {
+  // Before the saved wallet reconnects, showing Connect buttons would flash.
+  if (!isReady) return null;
+
+  if (connected) {
     return (
       <ConnectedAccount
-        account={account}
-        wallet={wallet}
-        onDisconnected={() => selectAccount(undefined)}
+        account={connected.account}
+        wallet={connected.wallet}
+        disconnectAction={disconnectAction}
+        isDisconnecting={isDisconnecting}
       />
     );
   }
 
+  const disconnectError = error && (
+    <p role="alert">Could not disconnect: {error}</p>
+  );
+
   if (wallets.length === 0) {
     return (
-      <p>
-        No Solana wallet found. Install{' '}
-        <a
-          href="https://phantom.com/download"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Phantom
-        </a>
-        , then reload this page.
-      </p>
+      <>
+        {disconnectError}
+        <p>
+          No Solana wallet found. Install{' '}
+          <a
+            href="https://phantom.com/download"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Phantom
+          </a>
+          , then reload this page.
+        </p>
+      </>
     );
   }
 
   return (
-    <ul className="WalletPage__wallets">
-      {wallets.map((candidate) => (
-        <li key={candidate.name}>
-          <ConnectButton wallet={candidate} onConnected={selectAccount} />
-        </li>
-      ))}
-    </ul>
+    <>
+      {disconnectError}
+      <ul className="WalletPage__wallets">
+        {wallets.map((candidate) => (
+          <li key={candidate.name}>
+            <ConnectButton wallet={candidate} />
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

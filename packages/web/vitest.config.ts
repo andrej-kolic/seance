@@ -14,8 +14,12 @@ export default defineConfig({
     projects: [
       {
         extends: true,
+        // The wallet plugin's Node build never finds wallets, as on a server;
+        // jsdom tests need its browser build.
+        resolve: { conditions: ['browser'] },
         test: {
           name: 'jsdom',
+          server: { deps: { inline: ['@solana/kit-plugin-wallet'] } },
           environment: 'jsdom',
           // absolute, because MSW's Node server only matches absolute URLs;
           // tests answer it with createServer from @repo/core/mocks/node

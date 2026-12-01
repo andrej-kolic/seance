@@ -38,7 +38,7 @@ catalog:
   zustand: 5.1.0
   msw: 3.0.8
 
-  # Solana (docs/decisions/0029-wallet-kit-and-wallet-standard.md)
+  # Solana (docs/decisions/0030-wallets-connect-through-kit-plugin-wallet.md)
   '@solana/kit': 8.6.0
   # @solana/react: only web uses it, but it releases with @solana/kit and must
   # match its version.

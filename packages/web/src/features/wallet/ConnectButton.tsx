@@ -1,20 +1,13 @@
 import React from 'react';
-import type { UiWallet, UiWalletAccount } from '@wallet-standard/react';
+import type { UiWallet } from '@wallet-standard/react';
 import { useConnectWallet } from './hooks/use-connect-wallet';
 
-type ConnectButtonProps = {
-  wallet: UiWallet;
-  onConnected: (account: UiWalletAccount) => void;
-};
+type ConnectButtonProps = { wallet: UiWallet };
 
 export function ConnectButton({
   wallet,
-  onConnected,
 }: ConnectButtonProps): React.JSX.Element {
-  const { error, connectAction, isConnecting } = useConnectWallet(
-    wallet,
-    onConnected,
-  );
+  const { error, connectAction, isConnecting } = useConnectWallet(wallet);
 
   return (
     <form action={connectAction}>
