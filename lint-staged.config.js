@@ -5,7 +5,7 @@
 
 export default {
   '*.{js,jsx,ts,tsx}': [
-    'oxlint --type-aware --fix',
+    'oxlint --type-aware --fix --no-error-on-unmatched-pattern',
     'oxfmt --no-error-on-unmatched-pattern',
   ],
   '*.{md,mdx,mjs,yml,yaml,css,json,jsonc}': [
