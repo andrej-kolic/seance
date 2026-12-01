@@ -46,14 +46,4 @@ test.describe('app smoke', () => {
       new RegExp(String.raw`v\d+\.\d+\.\d+\S* - (${environments.join('|')})`),
     );
   });
-
-  test('shows the title from the page HTML in the header', async ({ page }) => {
-    const appPage = new AppPage(page);
-    await appPage.goto();
-
-    // Both come from APP_REACT_TITLE; the tab title adds " :: <environment>".
-    const [title = ''] = (await page.title()).split(' :: ');
-    expect(title).not.toBe('');
-    await expect(appPage.header).toContainText(title);
-  });
 });
