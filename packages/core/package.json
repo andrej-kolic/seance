@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./mocks/handlers": "./src/mocks/handlers.ts",
     "./mocks/browser": "./src/mocks/msw-browser.ts",
-    "./mocks/node": "./src/mocks/msw-node.ts"
+    "./mocks/node": "./src/mocks/msw-node.ts",
+    "./mocks/fake-wallet": "./src/wallet/fake-wallet.ts"
   },
   "scripts": {
     "lint": "oxlint --type-aware",
@@ -17,7 +18,7 @@
     "check:type": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json"
   },
   "dependencies": {
-    "@msw/data": "1.1.9",
+    "@solana/kit": "catalog:",
     "msw": "catalog:",
     "zod": "catalog:",
     "zustand": "catalog:"
@@ -26,6 +27,8 @@
     "@repo/oxlint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
+    "@wallet-standard/base": "1.1.1",
+    "@wallet-standard/features": "catalog:",
     "vitest": "catalog:"
   }
 }

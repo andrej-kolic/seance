@@ -1,0 +1,134 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import {
+  FAKE_ACCOUNT,
+  FAKE_ACCOUNT_PUBLIC_KEY,
+  FAKE_WALLET_NAME,
+  installFakeWallet,
+} from '@repo/core/mocks/fake-wallet';
+import { resetBalances } from '@repo/core/mocks/handlers';
+import { createServer } from '@repo/core/mocks/node';
+import { renderAt } from '../../../app/__test__/render-at';
+import { apiBaseUrl } from '../../../config/api';
+
+const server = createServer(apiBaseUrl);
+let unregister: (() => void) | undefined;
+
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+beforeEach(() => {
+  resetBalances();
+  localStorage.clear();
+});
+afterEach(() => {
+  unregister?.();
+  unregister = undefined;
+  server.resetHandlers();
+});
+afterAll(() => server.close());
+
+const CONNECT = `Connect ${FAKE_WALLET_NAME}`;
+
+function addFakeWallet(
+  options: Partial<Parameters<typeof installFakeWallet>[0]> = {},
+) {
+  unregister = installFakeWallet({
+    address: FAKE_ACCOUNT,
+    publicKey: FAKE_ACCOUNT_PUBLIC_KEY,
+    name: FAKE_WALLET_NAME,
+    ...options,
+  });
+}
+
+async function connect() {
+  fireEvent.click(await screen.findByRole('button', { name: CONNECT }));
+}
+
+describe('/wallet', () => {
+  it('asksToInstallPhantom_whenNoWalletIsInstalled', async () => {
+    renderAt('/wallet');
+
+    expect(
+      await screen.findByText(/No Solana wallet found/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Phantom' })).toHaveAttribute(
+      'href',
+      'https://phantom.com/download',
+    );
+  });
+
+  it('showsAddressAndBalance_whenWalletConnects', async () => {
+    addFakeWallet();
+    renderAt('/wallet');
+
+    await connect();
+
+    expect(await screen.findByText(FAKE_ACCOUNT)).toBeInTheDocument();
+    expect(await screen.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
+  });
+
+  it('showsConnectButtonAgain_whenDisconnected', async () => {
+    addFakeWallet();
+    renderAt('/wallet');
+    await connect();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+
+    expect(
+      await screen.findByRole('button', { name: CONNECT }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(FAKE_ACCOUNT)).not.toBeInTheDocument();
+  });
+
+  it('showsWhyAndKeepsConnectButton_whenWalletRefuses', async () => {
+    addFakeWallet({ refuseConnect: true });
+    renderAt('/wallet');
+
+    await connect();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not connect: User rejected the request.',
+    );
+    expect(screen.getByRole('button', { name: CONNECT })).toBeEnabled();
+  });
+
+  it('showsWhyAndKeepsAccount_whenDisconnectFails', async () => {
+    addFakeWallet({ refuseDisconnect: true });
+    renderAt('/wallet');
+    await connect();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not disconnect: The wallet is not responding.',
+    );
+    expect(screen.getByText(FAKE_ACCOUNT)).toBeInTheDocument();
+  });
+
+  it('asksToInstallPhantom_whenTheOnlyWalletCannotDisconnect', async () => {
+    addFakeWallet({ canDisconnect: false });
+    renderAt('/wallet');
+
+    expect(
+      await screen.findByText(/No Solana wallet found/),
+    ).toBeInTheDocument();
+  });
+
+  it('showsBalance_whenTryAgainClickedAfterFailedLoad', async () => {
+    server.use(
+      http.post(apiBaseUrl, () => new HttpResponse(null, { status: 500 }), {
+        once: true,
+      }),
+    );
+    addFakeWallet();
+    renderAt('/wallet');
+    await connect();
+
+    const error = await screen.findByTestId('route-error');
+    // the layout around the page stays
+    expect(screen.getByTestId('app-header')).toBeInTheDocument();
+    fireEvent.click(within(error).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
+    expect(screen.queryByTestId('route-error')).not.toBeInTheDocument();
+  });
+});

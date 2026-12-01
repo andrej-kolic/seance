@@ -4,8 +4,7 @@
  * CLI or MCP server can use it.
  */
 
-export { createTodo, deleteTodo, getTodos, updateTodo } from './todos/api'; // demo: the todos feature
-export { toggleDone, type Todo } from './todos/todo'; // demo: the todos feature
+export { getBalance } from './wallet/api';
 export {
   createSettingsStore,
   type Settings,

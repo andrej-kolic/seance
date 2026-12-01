@@ -14,14 +14,12 @@ import {
 const settingsSchema = z.object({
   /** The user's name; empty when not set. */
   username: z.string(),
-  hideCompleted: z.boolean(), // demo: the todos feature
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
 
 export type SettingsState = Settings & {
   setUsername: (username: string) => void;
-  setHideCompleted: (hideCompleted: boolean) => void; // demo: the todos feature
 };
 
 /**
@@ -37,16 +35,13 @@ export function createSettingsStore(storage: StateStorage) {
     persist(
       (set) => ({
         username: '',
-        hideCompleted: false, // demo: the todos feature
         setUsername: (username) => set({ username }),
-        setHideCompleted: (hideCompleted) => set({ hideCompleted }), // demo: the todos feature
       }),
       {
         name: 'settings',
         storage: createJSONStorage(() => storage),
         partialize: (state): Settings => ({
           username: state.username,
-          hideCompleted: state.hideCompleted, // demo: the todos feature
         }),
         merge: (saved, current) => {
           const result = settingsSchema.partial().safeParse(saved);

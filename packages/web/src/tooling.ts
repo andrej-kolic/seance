@@ -26,11 +26,10 @@ export const pages = [
     source: 'src/routes/index.lazy.tsx',
     testId: 'home-page',
   },
-  // demo: the todos feature
   {
-    path: '/todos',
-    source: 'src/features/todos/TodosPage.tsx',
-    testId: 'todos-page',
+    path: '/wallet',
+    source: 'src/features/wallet/WalletPage.tsx',
+    testId: 'wallet-page',
   },
   {
     path: '/settings',

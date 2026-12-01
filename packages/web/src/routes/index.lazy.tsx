@@ -11,10 +11,9 @@ function HomePage(): React.JSX.Element {
   return (
     <section aria-label="Home" data-testid="home-page">
       <h1>Home</h1>
-      <p>Seance: a React app built with three bundlers.</p>
-      {/* demo: the todos feature */}
+      <p>Séance: a Solana devnet app that talks to the Phantom wallet.</p>
       <p>
-        Try the <Link to="/todos">todo demo</Link>.
+        <Link to="/wallet">Connect your wallet</Link> to see its balance.
       </p>
     </section>
   );

@@ -57,9 +57,7 @@ With `TARGET_URL`, E2E builds and starts nothing, and tests whatever runs there:
    );
    ```
 
-   <!-- demo: the todos feature -->
-
-   Every test starts from the 3 sample todos. `await resetTodos([])`, from `@repo/core/mocks/handlers`, starts with none, or with a list in the API's format. [`tests/todos.spec.ts`](../../packages/e2e/tests/todos.spec.ts) does both.
+   Every account starts with 1.5 SOL. `resetBalances({ [address]: lamports })`, from `@repo/core/mocks/handlers`, gives one another balance, as [`tests/wallet.spec.ts`](../../packages/e2e/tests/wallet.spec.ts) does. A test that connects a wallet adds the fake one first, with `addFakeWallet()` from [`pages/wallet.page.ts`](../../packages/e2e/pages/wallet.page.ts).
 
 ## Test on a real API
 
@@ -71,7 +69,7 @@ The template ships no such tests: it has no real API. The mock can't prove that 
 4. Create each test's data with Playwright's [`request` fixture](https://playwright.dev/docs/api-testing), and delete it afterwards, so tests can run in any order.
 5. Run them after a merge or daily, so an API outage doesn't block pull requests.
 
-The API functions in `@repo/core` check every todo they receive, so a renamed field fails these tests. A rule that differs, such as a title only the API refuses, can stay hidden. If the API has an OpenAPI spec, typing the handlers from it, as [crates.io does](https://github.com/rust-lang/crates.io/blob/d217167aff/packages/crates-io-msw/utils/openapi-http.ts), catches a mock that no longer matches.
+The API functions in `@repo/core` check every reply they receive, so a renamed field fails these tests. A rule that differs, such as an address only the API refuses, can stay hidden. If the API has an OpenAPI spec, typing the handlers from it, as [crates.io does](https://github.com/rust-lang/crates.io/blob/d217167aff/packages/crates-io-msw/utils/openapi-http.ts), catches a mock that no longer matches.
 
 ## What CI runs
 

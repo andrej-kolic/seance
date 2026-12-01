@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures/app-target';
-import { TodosPage } from '../pages/todos.page'; // demo: the todos feature
+import { WalletPage } from '../pages/wallet.page';
 
 // These tests check the fake API built into the app. They run only with
 // `APP_REACT_API_URL=mock pnpm e2e`.
@@ -20,18 +20,16 @@ test(
   },
 );
 
-// demo: the todos feature
 test(
-  'shows the 3 sample todos from the mock inside the app',
+  'shows the sample balance from the mock inside the app',
   { tag: '@in-app-mock' },
   async ({ page }) => {
-    const todos = new TodosPage(page);
-    await todos.goto();
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
 
-    await expect(todos.titles).toHaveText([
-      'Buy milk',
-      'Water the plants',
-      'Call the bank',
-    ]);
+    await wallet.connect();
+
+    await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
   },
 );

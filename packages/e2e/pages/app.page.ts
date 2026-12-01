@@ -23,6 +23,7 @@ export class AppPage {
   readonly aboutPage: Locator;
   readonly routeError: Locator;
   readonly appError: Locator;
+  readonly notFound: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -32,6 +33,7 @@ export class AppPage {
     this.aboutPage = page.getByTestId('about-page');
     this.routeError = page.getByTestId('route-error');
     this.appError = page.getByTestId('app-error');
+    this.notFound = page.getByTestId('not-found');
   }
 
   trackConsoleErrors(): string[] {
@@ -63,6 +65,32 @@ export class AppPage {
       .getByRole('navigation', { name: 'Main' })
       .getByRole('link', { name: 'About' })
       .click();
+  }
+
+  /**
+   * Checks that each way the app loads an asset worked on the current page: the
+   * header logo (imported in code) has decoded, and the page background (a CSS
+   * `url()`) and the favicon (a public file) are served as images, not as the
+   * app's index.html fallback.
+   */
+  async expectAssetsLoaded(): Promise<void> {
+    const logo = this.header.getByRole('img', { name: 'Logo' });
+    await expect
+      .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+
+    const urls = await this.page.evaluate(() => ({
+      background: /url\("?([^")]+)"?\)/.exec(
+        getComputedStyle(document.body).backgroundImage,
+      )?.[1],
+      favicon:
+        document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.href,
+    }));
+    for (const url of [urls.background, urls.favicon]) {
+      expect(url, 'asset URL').toBeTruthy();
+      const response = await this.page.request.get(url ?? '');
+      expect(response.headers()['content-type'], url).toMatch(/^image\//);
+    }
   }
 
   async tryAgain(): Promise<void> {

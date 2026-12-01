@@ -10,13 +10,32 @@
 
 import { defineNetworkFixture, type NetworkFixture } from '@msw/playwright';
 import { expect, test as base } from '@playwright/test';
-import { createHandlers } from '@repo/core/mocks/handlers';
-import { resetTodos } from '@repo/core/mocks/handlers'; // demo: the todos feature
+import {
+  createHandlers,
+  resetBalances,
+  RPC_METHODS,
+} from '@repo/core/mocks/handlers';
 import type { AppTargets } from '@repo/dev-tools/config/app-port';
 import { http, HttpResponse } from 'msw';
 import { API_URL, IN_APP_MOCK } from '../lib/api-url';
 import { resolvePreviewAppTarget } from '../lib/resolve-preview-target';
 import { SENTRY_ENVELOPE, SENTRY_REPLY } from '../lib/sentry-spans';
+
+// The JSON-RPC method a request asks for, or a note saying it has none.
+async function rpcMethod(request: Request): Promise<string> {
+  let body: unknown;
+  try {
+    body = await request.clone().json();
+  } catch {
+    return '(a body that is not JSON)';
+  }
+  return typeof body === 'object' &&
+    body !== null &&
+    'method' in body &&
+    typeof body.method === 'string'
+    ? body.method
+    : '(no method)';
+}
 
 type AppTargetFixtures = {
   /**
@@ -33,8 +52,8 @@ type AppTargetFixtures = {
    * The fake API. It is on in every test. If the app sends a request that it
    * doesn't support, the test fails.
    * To change one endpoint's reply, call `network.use(...)`.
-   * Every test starts with the 3 sample todos; demo: the todos feature
-   * to start with others, call `resetTodos(list)`. demo: the todos feature
+   * Every account starts with 1.5 SOL; to give one another balance, call
+   * `resetBalances({ [address]: lamports })`.
    */
   network: NetworkFixture;
 };
@@ -64,20 +83,27 @@ export const test = base.extend<AppTargetFixtures>({
   ],
   network: [
     async ({ context }, use) => {
-      // Tests share these todos, so reset them. // demo: the todos feature
-      // Otherwise one test's changes would show // demo: the todos feature
-      // up in the next test. // demo: the todos feature
-      await resetTodos(); // demo: the todos feature
+      // Tests share these balances, so reset them. Otherwise one test's
+      // balances would show up in the next test.
+      resetBalances();
 
       const unknownRequests: string[] = [];
       const network = defineNetworkFixture({
         context,
         // Without this, the fake API ignores addresses that look like files,
-        // such as /todos.json.
+        // such as /unknown.json.
         skipAssetRequests: false,
         handlers: IN_APP_MOCK
           ? []
           : [
+              // Every RPC method is a POST to API_URL itself, which the
+              // catch-all below misses, and the mock answers an unknown one.
+              // Returns nothing, so the mock still answers.
+              http.post(API_URL, async ({ request }) => {
+                const method = await rpcMethod(request);
+                if (!RPC_METHODS.includes(method))
+                  unknownRequests.push(`RPC ${method}`);
+              }),
               ...createHandlers(API_URL),
               // We don't use the library's `onUnhandledFrame: 'error'` because
               // it also blocks the app's own page and files.

@@ -41,16 +41,16 @@ Kebab-case, unique within a rendered page, no package prefix (`app-header`, not 
 
 ## Registry
 
-| `data-testid`   | Component                                       | File                                                     |
-| --------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| `app-header`    | `Header`                                        | `packages/web/src/components/Header/index.tsx`           |
-| `app-error`     | `AppErrorBoundary` fallback                     | `packages/web/src/components/AppErrorBoundary/index.tsx` |
-| `route-error`   | `RouteError` (router error screen)              | `packages/web/src/components/RouteError/index.tsx`       |
-| `not-found`     | `NotFound` (no route matches)                   | `packages/web/src/components/NotFound/index.tsx`         |
-| `home-page`     | `HomePage` (`/`)                                | `packages/web/src/routes/index.lazy.tsx`                 |
-| `about-page`    | `AboutPage` (`/about`)                          | `packages/web/src/routes/about.lazy.tsx`                 |
-| `todos-page`    | `TodosPage` (`/todos`), demo: the todos feature | `packages/web/src/features/todos/TodosPage.tsx`          |
-| `settings-page` | `SettingsPage` (`/settings`)                    | `packages/web/src/routes/settings.lazy.tsx`              |
+| `data-testid`   | Component                          | File                                                     |
+| --------------- | ---------------------------------- | -------------------------------------------------------- |
+| `app-header`    | `Header`                           | `packages/web/src/components/Header/index.tsx`           |
+| `app-error`     | `AppErrorBoundary` fallback        | `packages/web/src/components/AppErrorBoundary/index.tsx` |
+| `route-error`   | `RouteError` (router error screen) | `packages/web/src/components/RouteError/index.tsx`       |
+| `not-found`     | `NotFound` (no route matches)      | `packages/web/src/components/NotFound/index.tsx`         |
+| `home-page`     | `HomePage` (`/`)                   | `packages/web/src/routes/index.lazy.tsx`                 |
+| `about-page`    | `AboutPage` (`/about`)             | `packages/web/src/routes/about.lazy.tsx`                 |
+| `wallet-page`   | `WalletPage` (`/wallet`)           | `packages/web/src/features/wallet/WalletPage.tsx`        |
+| `settings-page` | `SettingsPage` (`/settings`)       | `packages/web/src/routes/settings.lazy.tsx`              |
 
 `@repo/ui` components with a `data-testid` prop:
 

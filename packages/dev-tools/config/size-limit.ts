@@ -16,7 +16,9 @@ const sizeLimitConfig = [
   {
     name: 'JavaScript',
     path: ['dist/assets/*.js', `!${SENTRY_FILES}`, `!${MSW_CODE}`],
-    limit: '135 kB',
+    // 143 kB with the wallet page's @solana/kit and Wallet Standard code, which
+    // only /wallet loads (web-esbuild, the largest).
+    limit: '165 kB',
   },
   {
     name: 'CSS',
