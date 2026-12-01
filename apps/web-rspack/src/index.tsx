@@ -10,9 +10,12 @@ if (!rootNode) {
   throw new Error('no root element');
 }
 
+// index.html carries the title, so the build's APP_REACT_TITLE reaches the app.
+const title = rootNode.dataset.title ?? '';
+
 // demo: a component export, so foo below triggers react/only-export-components
 export const Wrapper = () => (
-  <WebApp href="#" title="web-rspack">
+  <WebApp href="#" title={title}>
     Content!
   </WebApp>
 );

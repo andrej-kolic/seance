@@ -16,18 +16,21 @@ if (!import.meta.env.PROD) {
   });
 }
 
-// demo: a component export, so foo below triggers react/only-export-components
-export const Wrapper = () => (
-  <WebApp title="web-esbuild" href="#">
-    <div>trt</div>
-  </WebApp>
-);
-
 const root = document.getElementById('root');
 
 if (!root) {
   throw new Error('no root element');
 }
+
+// index.html carries the title, so the build's APP_REACT_TITLE reaches the app.
+const title = root.dataset.title ?? '';
+
+// demo: a component export, so foo below triggers react/only-export-components
+export const Wrapper = () => (
+  <WebApp title={title} href="#">
+    <div>trt</div>
+  </WebApp>
+);
 
 ReactDOM.createRoot(root, rootOptions).render(
   <React.StrictMode>
