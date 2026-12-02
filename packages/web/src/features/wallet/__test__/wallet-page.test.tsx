@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import {
   FAKE_ACCOUNT,
@@ -126,6 +126,24 @@ describe('/wallet', () => {
       'Could not disconnect: The wallet is not responding.',
     );
     expect(screen.queryByText(FAKE_ACCOUNT)).not.toBeInTheDocument();
+  });
+
+  it('showsOnlyConnectError_whenConnectFailsAfterFailedDisconnect', async () => {
+    addFakeWallet({ refuseDisconnect: true });
+    renderAt('/wallet');
+    await connect();
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+    await screen.findByRole('alert');
+    unregister?.();
+    addFakeWallet({ refuseConnect: true });
+
+    await connect();
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Could not connect: User rejected the request.',
+      ),
+    );
   });
 
   it('showsConnectButtonAgain_whenWalletWithoutDisconnectIsDisconnected', async () => {

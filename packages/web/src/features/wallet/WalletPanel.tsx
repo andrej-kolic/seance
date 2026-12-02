@@ -15,7 +15,8 @@ export function WalletPanel(): React.JSX.Element | null {
   const connected = useConnectedWallet(walletClient);
   // Here, not in ConnectedAccount: a failed disconnect still forgets the
   // account, so its message must outlive that component.
-  const { error, disconnectAction, isDisconnecting } = useDisconnectWallet();
+  const { error, disconnectAction, clearError, isDisconnecting } =
+    useDisconnectWallet();
 
   // Showing Connect buttons before the saved wallet reconnects would flash.
   // 'pending' lasts one storage read; 'reconnecting' waits up to 3 s for a
@@ -63,7 +64,7 @@ export function WalletPanel(): React.JSX.Element | null {
       <ul className="WalletPage__wallets">
         {wallets.map((candidate) => (
           <li key={candidate.name}>
-            <ConnectButton wallet={candidate} />
+            <ConnectButton wallet={candidate} onConnectStart={clearError} />
           </li>
         ))}
       </ul>
