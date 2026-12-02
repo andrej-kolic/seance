@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import type { UiWallet, UiWalletAccount } from '@wallet-standard/react';
+import type { UiWallet, UiWalletAccount } from './client';
 import { Balance } from './Balance';
 
 type ConnectedAccountProps = {

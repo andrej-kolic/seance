@@ -4,8 +4,7 @@ import {
   isSolanaError,
   SOLANA_ERROR__WALLET__NOT_CONNECTED,
 } from '@solana/kit';
-import type { UiWallet } from '@wallet-standard/react';
-import { walletClient } from '../client';
+import { walletClient, type UiWallet } from '../client';
 
 /**
  * A form action that asks `wallet` to connect. A refusal or failure becomes

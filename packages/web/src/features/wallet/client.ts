@@ -6,9 +6,15 @@
  */
 
 import { createClient } from '@solana/kit';
-import { walletWithoutSigner } from '@solana/kit-plugin-wallet';
+import {
+  walletWithoutSigner,
+  type WalletState,
+} from '@solana/kit-plugin-wallet';
 import { SOLANA_DEVNET_CHAIN } from '@solana/wallet-standard-chains';
 
 export const walletClient = createClient().use(
   walletWithoutSigner({ chain: SOLANA_DEVNET_CHAIN }),
 );
+
+export type UiWallet = WalletState['wallets'][number];
+export type UiWalletAccount = NonNullable<WalletState['connected']>['account'];
