@@ -106,6 +106,9 @@ describe('/wallet', () => {
     localStorage.setItem('kit-wallet', `${FAKE_WALLET_NAME}:${FAKE_ACCOUNT}`);
     // The wallet client reads the saved wallet once, when its module loads.
     vi.resetModules();
+    const { walletClient } = await import('../client');
+    // Otherwise it keeps waiting, and connects the next test's wallet.
+    onTestFinished(() => walletClient[Symbol.dispose]());
     const fresh = await import('../../../app/__test__/render-at');
     fresh.renderAt('/wallet');
 
