@@ -80,3 +80,28 @@ onlyBuiltDependencies:
 overrides:
   # serve 14.2.7 (latest) pins compression 1.8.1, which has a high-severity advisory
   'serve>compression': 1.8.2
+
+auditConfig:
+  # tar <8 advisories, reached only through netlify-cli (@netlify/edge-bundler,
+  # @mapbox/node-pre-gyp). Not reachable here: our deploy uploads a static
+  # folder, edge-bundler only packs (tar.create), and nft only loads
+  # node-pre-gyp's path helpers, so nothing ever unpacks an archive.
+  # Remove once a netlify-cli release ships tar 8: netlify/build#7328 or
+  # #7226, mapbox/node-pre-gyp#1030.
+  ignoreGhsas:
+    - GHSA-25mm-r35j-6hgm
+    - GHSA-3wwj-8j6r-q339
+    - GHSA-4pf9-5fpx-xmr6
+    - GHSA-6wwr-g865-f46r
+    - GHSA-72fp-85cc-g945
+    - GHSA-7c32-79xj-j3jp
+    - GHSA-98v3-7xjr-fg83
+    - GHSA-ffhw-4r4q-5cwv
+    - GHSA-gvrf-jx37-rjv5
+    - GHSA-hqgx-p3r3-2cfg
+    - GHSA-jmj2-9c5q-vw73
+    - GHSA-mhqm-9wj8-w7r4
+    - GHSA-mpg7-vg3p-wc3m
+    - GHSA-qv2w-fc3h-pm27
+    - GHSA-rgjp-p5j7-w36x
+    - GHSA-wpwg-r92p-fjjh
