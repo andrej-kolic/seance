@@ -1,8 +1,8 @@
 import React from 'react';
 import {
   useConnectedWallet,
-  useIsWalletReady,
   useWallets,
+  useWalletStatus,
 } from '@solana/kit-plugin-wallet/react';
 import { walletClient } from './client';
 import { useDisconnectWallet } from './hooks/use-disconnect-wallet';
@@ -10,15 +10,18 @@ import { ConnectButton } from './ConnectButton';
 import { ConnectedAccount } from './ConnectedAccount';
 
 export function WalletPanel(): React.JSX.Element | null {
-  const isReady = useIsWalletReady(walletClient);
+  const status = useWalletStatus(walletClient);
   const wallets = useWallets(walletClient);
   const connected = useConnectedWallet(walletClient);
   // Here, not in ConnectedAccount: a failed disconnect still forgets the
   // account, so its message must outlive that component.
   const { error, disconnectAction, isDisconnecting } = useDisconnectWallet();
 
-  // Before the saved wallet reconnects, showing Connect buttons would flash.
-  if (!isReady) return null;
+  // Showing Connect buttons before the saved wallet reconnects would flash.
+  // 'pending' lasts one storage read; 'reconnecting' waits up to 3 s for a
+  // saved wallet that is not installed.
+  if (status === 'pending') return null;
+  if (status === 'reconnecting') return <p>Loading…</p>;
 
   if (connected) {
     return (

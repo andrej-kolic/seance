@@ -91,6 +91,16 @@ describe('/wallet', () => {
     expect(screen.getByRole('button', { name: CONNECT })).toBeEnabled();
   });
 
+  it('showsLoading_whileWaitingForSavedWalletThatIsNotInstalled', async () => {
+    localStorage.setItem('kit-wallet', `${FAKE_WALLET_NAME}:${FAKE_ACCOUNT}`);
+    // The wallet client reads the saved wallet once, when its module loads.
+    vi.resetModules();
+    const fresh = await import('../../../app/__test__/render-at');
+    fresh.renderAt('/wallet');
+
+    expect(await screen.findByText('Loading…')).toBeInTheDocument();
+  });
+
   it('showsWhyAndForgetsAccount_whenDisconnectFails', async () => {
     addFakeWallet({ refuseDisconnect: true });
     renderAt('/wallet');
