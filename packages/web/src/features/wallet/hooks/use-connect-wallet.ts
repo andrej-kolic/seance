@@ -7,13 +7,12 @@ import {
 import { walletClient, type UiWallet } from '../client';
 
 /**
- * A form action that asks `wallet` to connect, calling `onStart` first. A
- * refusal or failure becomes `error`, a message to show; an aborted connect,
- * which a later one replaced, shows nothing.
+ * A form action that asks `wallet` to connect. A refusal or failure becomes
+ * `error`, a message to show; an aborted connect, which a later one replaced,
+ * shows nothing.
  */
-export function useConnectWallet(wallet: UiWallet, onStart: () => void) {
+export function useConnectWallet(wallet: UiWallet) {
   const [error, connectAction, isConnecting] = useActionState(async () => {
-    onStart();
     try {
       await walletClient.wallet.connect(wallet);
       return null;

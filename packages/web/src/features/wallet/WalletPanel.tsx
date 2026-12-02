@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   useConnectedWallet,
   useWallets,
@@ -15,8 +15,10 @@ export function WalletPanel(): React.JSX.Element | null {
   const connected = useConnectedWallet(walletClient);
   // Here, not in ConnectedAccount: a failed disconnect still forgets the
   // account, so its message must outlive that component.
-  const { error, disconnectAction, clearError, isDisconnecting } =
-    useDisconnectWallet();
+  const { error, disconnectAction, isDisconnecting } = useDisconnectWallet();
+  // A connect hides the last disconnect failure; useActionState can't reset.
+  const [dismissedError, setDismissedError] = useState<typeof error>(null);
+  const shownError = error === dismissedError ? null : error;
 
   // Showing Connect buttons before the saved wallet reconnects would flash.
   // 'pending' lasts one storage read; 'reconnecting' waits up to 3 s for a
@@ -35,8 +37,8 @@ export function WalletPanel(): React.JSX.Element | null {
     );
   }
 
-  const disconnectError = error && (
-    <p role="alert">Could not disconnect: {error}</p>
+  const disconnectError = shownError && (
+    <p role="alert">Could not disconnect: {shownError.message}</p>
   );
 
   if (wallets.length === 0) {
@@ -64,7 +66,10 @@ export function WalletPanel(): React.JSX.Element | null {
       <ul className="WalletPage__wallets">
         {wallets.map((candidate) => (
           <li key={candidate.name}>
-            <ConnectButton wallet={candidate} onConnectStart={clearError} />
+            <ConnectButton
+              wallet={candidate}
+              onConnectStart={() => setDismissedError(error)}
+            />
           </li>
         ))}
       </ul>

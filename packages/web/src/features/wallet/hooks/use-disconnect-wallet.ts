@@ -1,28 +1,24 @@
-import { startTransition, useActionState } from 'react';
+import { useActionState } from 'react';
 import { walletClient } from '../client';
 
 /**
  * A form action that disconnects the connected wallet. A failure becomes
- * `error`, a message to show until it fails again or `clearError` runs; the
- * app forgets the account either way.
+ * `error`, a new object each time, so a caller can tell one failure from the
+ * next; the app forgets the account either way.
  */
 export function useDisconnectWallet() {
-  const [error, dispatch, isDisconnecting] = useActionState(
-    async (_previous: string | null, intent: 'disconnect' | 'clear') => {
-      if (intent === 'clear') return null;
+  const [error, disconnectAction, isDisconnecting] = useActionState(
+    async (): Promise<{ message: string } | null> => {
       try {
         await walletClient.wallet.disconnect();
         return null;
       } catch (cause) {
-        return cause instanceof Error ? cause.message : String(cause);
+        return {
+          message: cause instanceof Error ? cause.message : String(cause),
+        };
       }
     },
     null,
   );
-  return {
-    error,
-    disconnectAction: () => dispatch('disconnect'),
-    clearError: () => startTransition(() => dispatch('clear')),
-    isDisconnecting,
-  };
+  return { error, disconnectAction, isDisconnecting };
 }

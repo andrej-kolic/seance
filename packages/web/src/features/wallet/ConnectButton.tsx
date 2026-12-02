@@ -8,14 +8,11 @@ export function ConnectButton({
   wallet,
   onConnectStart,
 }: ConnectButtonProps): React.JSX.Element {
-  const { error, connectAction, isConnecting } = useConnectWallet(
-    wallet,
-    onConnectStart,
-  );
+  const { error, connectAction, isConnecting } = useConnectWallet(wallet);
 
   return (
     <form action={connectAction}>
-      <button type="submit" disabled={isConnecting}>
+      <button type="submit" disabled={isConnecting} onClick={onConnectStart}>
         <img src={wallet.icon} alt="" width={20} height={20} />
         Connect {wallet.name}
       </button>
