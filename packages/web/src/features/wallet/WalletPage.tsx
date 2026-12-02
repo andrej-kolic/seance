@@ -1,9 +1,11 @@
 /**
  * Wallet page (`/wallet`): connects a Solana wallet, such as Phantom, and shows
- * its address and devnet balance.
+ * its address and its balance on the network the user picks.
  */
 
 import React from 'react';
+import { NetworkPicker } from './NetworkPicker';
+import { WalletClientProvider } from './WalletClientProvider';
 import { WalletPanel } from './WalletPanel';
 import './styles.css';
 
@@ -15,7 +17,10 @@ export function WalletPage(): React.JSX.Element {
       data-testid="wallet-page"
     >
       <h1>Phantom wallet</h1>
-      <WalletPanel />
+      <NetworkPicker />
+      <WalletClientProvider>
+        <WalletPanel />
+      </WalletClientProvider>
     </section>
   );
 }

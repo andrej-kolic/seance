@@ -4,12 +4,12 @@
  */
 
 import { setupServer } from 'msw/node';
-import { createHandlers } from './handlers';
+import { createHandlers, type MockUrls } from './handlers';
 
 /**
- * An MSW server answering the mocked API at `baseUrl`, which must be absolute;
- * call `listen()` on it.
+ * An MSW server answering the mocked API at the addresses in `urls`, which
+ * must be absolute; call `listen()` on it.
  */
-export function createServer(baseUrl: string) {
-  return setupServer(...createHandlers(baseUrl));
+export function createServer(urls: MockUrls) {
+  return setupServer(...createHandlers(urls));
 }

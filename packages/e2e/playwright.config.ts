@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 import { readBuildProfile } from '@repo/dev-tools/config/environment';
-import { API_URL, IN_APP_MOCK } from './lib/api-url';
+import { IN_APP_MOCK, RPC_URLS } from './lib/rpc-urls';
 import { resolvePreviewAppTarget } from './lib/resolve-preview-target';
 
 const target = resolvePreviewAppTarget();
@@ -53,7 +53,16 @@ export default defineConfig({
     : {
         command: 'pnpm preview:app',
         cwd: resolve(import.meta.dirname, '../..'),
-        env: { BUILD_PROFILE: profile, APP_REACT_API_URL: API_URL },
+        env: {
+          BUILD_PROFILE: profile,
+          APP_REACT_RPC_URL_DEVNET: RPC_URLS.devnet,
+          APP_REACT_RPC_URL_TESTNET: RPC_URLS.testnet,
+          // Only from the shell: otherwise the profile's env files decide
+          // whether the build lists mainnet.
+          ...(process.env.APP_REACT_RPC_URL_MAINNET && {
+            APP_REACT_RPC_URL_MAINNET: RPC_URLS.mainnet,
+          }),
+        },
         url: target.url,
         reuseExistingServer: false,
         timeout: 300_000,

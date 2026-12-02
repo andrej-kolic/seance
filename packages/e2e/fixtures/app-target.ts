@@ -5,7 +5,7 @@
  * 1. `appTarget`: the URL of the app being tested.
  * 2. `blockSentry`: it stops requests to Sentry, so tests never send anything
  *    to a real Sentry project.
- * 3. `network`: a fake API, so tests don't need a real one.
+ * 3. `network`: a fake Solana RPC per network, so tests don't need a real one.
  */
 
 import { defineNetworkFixture, type NetworkFixture } from '@msw/playwright';
@@ -17,7 +17,7 @@ import {
 } from '@repo/core/mocks/handlers';
 import type { AppTargets } from '@repo/dev-tools/config/app-port';
 import { http, HttpResponse } from 'msw';
-import { API_URL, IN_APP_MOCK } from '../lib/api-url';
+import { RPC_URLS } from '../lib/rpc-urls';
 import { resolvePreviewAppTarget } from '../lib/resolve-preview-target';
 import { SENTRY_ENVELOPE, SENTRY_REPLY } from '../lib/sentry-spans';
 
@@ -37,6 +37,12 @@ async function rpcMethod(request: Request): Promise<string> {
     : '(no method)';
 }
 
+// Every address the app calls that isn't the mock inside it: in the in-app mock
+// run, mainnet's on a features build, or a network left as a URL.
+const answeredRpcUrls = Object.fromEntries(
+  Object.entries(RPC_URLS).filter(([, rpcUrl]) => rpcUrl !== 'mock'),
+);
+
 type AppTargetFixtures = {
   /**
    * The preview under test: its URL and port, from `TARGET_URL` or the
@@ -49,11 +55,14 @@ type AppTargetFixtures = {
    */
   blockSentry: void;
   /**
-   * The fake API. It is on in every test. If the app sends a request that it
-   * doesn't support, the test fails.
-   * To change one endpoint's reply, call `network.use(...)`.
-   * Every account starts with 1.5 SOL; to give one another balance, call
-   * `resetBalances({ [address]: lamports })`.
+   * The fake RPC, at each address in `RPC_URLS` that isn't `mock`. It is on
+   * in every test. If the app sends a request that it doesn't support, the
+   * test fails.
+   * To change one reply, call `network.use(...)`.
+   * Every account starts with 1.5 SOL on every network; to give one another
+   * balance, call `resetBalances({ [address]: lamports })`, or
+   * `resetBalances({}, { testnet: { [address]: lamports } })` for one
+   * network.
    */
   network: NetworkFixture;
 };
@@ -90,28 +99,30 @@ export const test = base.extend<AppTargetFixtures>({
       const unknownRequests: string[] = [];
       const network = defineNetworkFixture({
         context,
-        // Without this, the fake API ignores addresses that look like files,
+        // Without this, the fake RPC ignores addresses that look like files,
         // such as /unknown.json.
         skipAssetRequests: false,
-        handlers: IN_APP_MOCK
-          ? []
-          : [
-              // Every RPC method is a POST to API_URL itself, which the
-              // catch-all below misses, and the mock answers an unknown one.
-              // Returns nothing, so the mock still answers.
-              http.post(API_URL, async ({ request }) => {
-                const method = await rpcMethod(request);
-                if (!RPC_METHODS.includes(method))
-                  unknownRequests.push(`RPC ${method}`);
-              }),
-              ...createHandlers(API_URL),
-              // We don't use the library's `onUnhandledFrame: 'error'` because
-              // it also blocks the app's own page and files.
-              http.all(`${API_URL}/*`, ({ request }) => {
-                unknownRequests.push(`${request.method} ${request.url}`);
-                return new HttpResponse(null, { status: 501 });
-              }),
-            ],
+        handlers: [
+          // Every RPC method is a POST to the network's address itself, which
+          // the catch-all below misses, and the mock answers an unknown one.
+          // Returns nothing, so the mock still answers.
+          ...Object.values(answeredRpcUrls).map((rpcUrl) =>
+            http.post(rpcUrl, async ({ request }) => {
+              const method = await rpcMethod(request);
+              if (!RPC_METHODS.includes(method))
+                unknownRequests.push(`RPC ${method}`);
+            }),
+          ),
+          ...createHandlers({ rpcUrls: answeredRpcUrls }),
+          // We don't use the library's `onUnhandledFrame: 'error'` because it
+          // also blocks the app's own page and files.
+          ...Object.values(answeredRpcUrls).map((rpcUrl) =>
+            http.all(`${rpcUrl}/*`, ({ request }) => {
+              unknownRequests.push(`${request.method} ${request.url}`);
+              return new HttpResponse(null, { status: 501 });
+            }),
+          ),
+        ],
       });
       await network.enable();
       await use(network);
@@ -119,7 +130,7 @@ export const test = base.extend<AppTargetFixtures>({
 
       expect(
         unknownRequests,
-        'API requests the mock has no handler for',
+        'RPC requests the mock has no handler for',
       ).toEqual([]);
     },
     { auto: true },

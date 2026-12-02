@@ -1,6 +1,7 @@
 /**
  * Shared helper for the E2E tests of the wallet page: finds its parts and does
- * what a test needs (add the fake wallet, open the page, connect, disconnect).
+ * what a test needs (add the fake wallet, open the page, connect, disconnect,
+ * pick a network).
  */
 
 import type { Locator, Page } from '@playwright/test';
@@ -16,6 +17,8 @@ export class WalletPage {
   readonly walletPage: Locator;
   readonly connectButton: Locator;
   readonly address: Locator;
+  readonly networkPicker: Locator;
+  readonly balanceError: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -24,6 +27,10 @@ export class WalletPage {
       name: `Connect ${FAKE_WALLET_NAME}`,
     });
     this.address = this.walletPage.getByText(FAKE_ACCOUNT);
+    this.networkPicker = this.walletPage.getByRole('combobox', {
+      name: 'Network',
+    });
+    this.balanceError = this.walletPage.getByRole('alert');
   }
 
   /** Adds the fake wallet to every page this test opens from now on. */
@@ -45,6 +52,11 @@ export class WalletPage {
 
   async disconnect(): Promise<void> {
     await this.walletPage.getByRole('button', { name: 'Disconnect' }).click();
+  }
+
+  /** Picks `network`, such as `testnet`, in the network dropdown. */
+  async pickNetwork(network: string): Promise<void> {
+    await this.networkPicker.selectOption(network);
   }
 
   /** The balance as the page shows it, such as `1.5 SOL (devnet)`. */

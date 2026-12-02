@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import type { UiWallet, UiWalletAccount } from './client';
 import { Balance } from './Balance';
+import { BalanceBoundary } from './BalanceBoundary';
 
 type ConnectedAccountProps = {
   account: UiWalletAccount;
@@ -24,9 +25,11 @@ export function ConnectedAccount({
         <dd className="WalletPage__address">{account.address}</dd>
         <dt>Balance</dt>
         <dd>
-          <Suspense fallback="Loading…">
-            <Balance address={account.address} />
-          </Suspense>
+          <BalanceBoundary>
+            <Suspense fallback="Loading…">
+              <Balance address={account.address} />
+            </Suspense>
+          </BalanceBoundary>
         </dd>
       </dl>
       <form action={disconnectAction}>

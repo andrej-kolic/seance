@@ -9,15 +9,18 @@ import {
 import { resetBalances } from '@repo/core/mocks/handlers';
 import { createServer } from '@repo/core/mocks/node';
 import { renderAt } from '../../../app/__test__/render-at';
-import { apiBaseUrl } from '../../../config/api';
+import { rpcUrls } from '../../../config/rpc';
+import { settingsStore } from '../../../stores/settings';
 
-const server = createServer(apiBaseUrl);
+const server = createServer({ rpcUrls });
 let unregister: (() => void) | undefined;
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 beforeEach(() => {
   resetBalances();
   localStorage.clear();
+  // The store outlives localStorage.clear(); a test's pick would stay.
+  settingsStore.getState().setNetwork('devnet');
 });
 afterEach(() => {
   unregister?.();
@@ -41,6 +44,12 @@ function addFakeWallet(
 
 async function connect() {
   fireEvent.click(await screen.findByRole('button', { name: CONNECT }));
+}
+
+async function pickNetwork(network: string) {
+  fireEvent.change(await screen.findByRole('combobox', { name: 'Network' }), {
+    target: { value: network },
+  });
 }
 
 describe('/wallet', () => {
@@ -104,13 +113,7 @@ describe('/wallet', () => {
 
   it('showsLoading_whileWaitingForSavedWalletThatIsNotInstalled', async () => {
     localStorage.setItem('kit-wallet', `${FAKE_WALLET_NAME}:${FAKE_ACCOUNT}`);
-    // The wallet client reads the saved wallet once, when its module loads.
-    vi.resetModules();
-    const { walletClient } = await import('../client');
-    // Otherwise it keeps waiting, and connects the next test's wallet.
-    onTestFinished(() => walletClient[Symbol.dispose]());
-    const fresh = await import('../../../app/__test__/render-at');
-    fresh.renderAt('/wallet');
+    renderAt('/wallet');
 
     expect(await screen.findByText('Loading…')).toBeInTheDocument();
   });
@@ -186,7 +189,7 @@ describe('/wallet', () => {
 
   it('showsBalance_whenTryAgainClickedAfterFailedLoad', async () => {
     server.use(
-      http.post(apiBaseUrl, () => new HttpResponse(null, { status: 500 }), {
+      http.post(rpcUrls.devnet, () => new HttpResponse(null, { status: 500 }), {
         once: true,
       }),
     );
@@ -194,12 +197,69 @@ describe('/wallet', () => {
     renderAt('/wallet');
     await connect();
 
-    const error = await screen.findByTestId('route-error');
-    // the layout around the page stays
-    expect(screen.getByTestId('app-header')).toBeInTheDocument();
+    const error = await screen.findByRole('alert');
+    expect(error).toHaveTextContent('Could not load the balance');
+    // the rest of the page stays
+    expect(screen.getByText(FAKE_ACCOUNT)).toBeInTheDocument();
     fireEvent.click(within(error).getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
-    expect(screen.queryByTestId('route-error')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('showsOtherNetworksBalance_whenSwitchingAwayFromFailedNetwork', async () => {
+    server.use(
+      http.post(rpcUrls.devnet, () => new HttpResponse(null, { status: 500 })),
+    );
+    addFakeWallet();
+    renderAt('/wallet');
+    await connect();
+    await screen.findByRole('alert');
+
+    await pickNetwork('testnet');
+
+    expect(await screen.findByText('1.5 SOL (testnet)')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('showsBalanceOnPickedNetwork_whenNetworkChanges', async () => {
+    resetBalances(
+      { [FAKE_ACCOUNT]: 2_250_000_000n },
+      { testnet: { [FAKE_ACCOUNT]: 750_000_000n } },
+    );
+    addFakeWallet();
+    renderAt('/wallet');
+    await connect();
+    expect(await screen.findByText('2.25 SOL (devnet)')).toBeInTheDocument();
+
+    await pickNetwork('testnet');
+
+    expect(await screen.findByText('0.75 SOL (testnet)')).toBeInTheDocument();
+    expect(screen.getByText(FAKE_ACCOUNT)).toBeInTheDocument();
+    expect(settingsStore.getState().network).toBe('testnet');
+  });
+
+  it('listsDevnetAndTestnet_whenBuildHasNoMainnetAddress', async () => {
+    renderAt('/wallet');
+
+    const picker = await screen.findByRole('combobox', { name: 'Network' });
+
+    expect(
+      within(picker)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['Devnet', 'Testnet']);
+  });
+
+  it('usesDevnet_whenSavedNetworkHasNoAddressInThisBuild', async () => {
+    settingsStore.getState().setNetwork('mainnet');
+    addFakeWallet();
+    renderAt('/wallet');
+
+    expect(
+      await screen.findByRole('combobox', { name: 'Network' }),
+    ).toHaveValue('devnet');
+    await connect();
+    expect(await screen.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
   });
 });

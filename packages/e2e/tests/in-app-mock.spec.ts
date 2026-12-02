@@ -1,8 +1,8 @@
 import { expect, test } from '../fixtures/app-target';
 import { WalletPage } from '../pages/wallet.page';
 
-// These tests check the fake API built into the app. They run only with
-// `APP_REACT_API_URL=mock pnpm e2e`.
+// These tests check the fake RPC built into the app. They run only with
+// `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm e2e`.
 test(
   'starts the service worker of the mock inside the app',
   { tag: '@in-app-mock' },
@@ -31,5 +31,7 @@ test(
     await wallet.connect();
 
     await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+    await wallet.pickNetwork('testnet');
+    await expect(wallet.balance('1.5 SOL (testnet)')).toBeVisible();
   },
 );

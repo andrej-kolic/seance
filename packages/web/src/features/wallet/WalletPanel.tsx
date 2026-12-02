@@ -4,7 +4,8 @@ import {
   useWallets,
   useWalletStatus,
 } from '@solana/kit-plugin-wallet/react';
-import { walletClient, type UiWallet } from './client';
+import type { UiWallet } from './client';
+import { useWalletClient } from './WalletClientProvider';
 import { useDisconnectWallet } from './hooks/use-disconnect-wallet';
 import { ConnectButton } from './ConnectButton';
 import { ConnectedAccount } from './ConnectedAccount';
@@ -24,6 +25,7 @@ function walletKey(wallet: UiWallet): number {
 }
 
 export function WalletPanel(): React.JSX.Element | null {
+  const walletClient = useWalletClient();
   const status = useWalletStatus(walletClient);
   const wallets = useWallets(walletClient);
   const connected = useConnectedWallet(walletClient);

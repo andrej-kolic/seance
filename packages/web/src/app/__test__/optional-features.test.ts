@@ -1,5 +1,6 @@
 import type { ErrorInfo } from 'react';
 import * as Sentry from '@sentry/react';
+import type { MockUrls } from '@repo/core/mocks/handlers';
 
 const reportError = vi.fn<(error: unknown, errorInfo: ErrorInfo) => void>();
 
@@ -139,7 +140,7 @@ describe('mocked API', () => {
   const start = vi.fn<() => Promise<undefined>>(() =>
     Promise.resolve(undefined),
   );
-  const createWorker = vi.fn<(baseUrl: string) => { start: typeof start }>(
+  const createWorker = vi.fn<(urls: MockUrls) => { start: typeof start }>(
     () => ({ start }),
   );
 
@@ -158,19 +159,22 @@ describe('mocked API', () => {
     vi.doUnmock('@repo/core/mocks/browser');
   });
 
-  it('startsTheWorkerAtTheApiPath_whenApiUrlIsMock', async () => {
-    vi.stubEnv('APP_REACT_API_URL', 'mock');
+  it('startsTheWorkerAtEachNetworksApiPath_whenBothNetworksAreMock', async () => {
+    vi.stubEnv('APP_REACT_RPC_URL_DEVNET', 'mock');
+    vi.stubEnv('APP_REACT_RPC_URL_TESTNET', 'mock');
 
     await loadOptionalFeatures();
 
-    expect(createWorker).toHaveBeenCalledExactlyOnceWith('/api');
+    expect(createWorker).toHaveBeenCalledExactlyOnceWith({
+      rpcUrls: { devnet: '/api/devnet', testnet: '/api/testnet' },
+    });
     expect(start).toHaveBeenCalledExactlyOnceWith({
       onUnhandledFrame: 'bypass',
     });
   });
 
   it('finishesLoadingAndLogsTheError_whenTheWorkerFailsToStart', async () => {
-    vi.stubEnv('APP_REACT_API_URL', 'mock');
+    vi.stubEnv('APP_REACT_RPC_URL_DEVNET', 'mock');
     const error = new Error('no service worker');
     start.mockRejectedValueOnce(error);
     const consoleError = vi
@@ -184,8 +188,8 @@ describe('mocked API', () => {
     consoleError.mockRestore();
   });
 
-  it('finishesLoadingOnlyOnceTheWorkerAnswers_whenApiUrlIsMock', async () => {
-    vi.stubEnv('APP_REACT_API_URL', 'mock');
+  it('finishesLoadingOnlyOnceTheWorkerAnswers_whenDevnetIsMock', async () => {
+    vi.stubEnv('APP_REACT_RPC_URL_DEVNET', 'mock');
     let workerStarted: () => void = () => {};
     start.mockReturnValueOnce(
       new Promise((resolve) => {
@@ -205,9 +209,18 @@ describe('mocked API', () => {
     expect(loaded).toBe(true);
   });
 
-  it('startsNoWorker_whenApiUrlIsAUrl', async () => {
-    vi.stubEnv('APP_REACT_API_URL', 'https://api.example.com');
+  it('mocksOnlyTheMockNetwork_whenTheOtherIsAUrl', async () => {
+    vi.stubEnv('APP_REACT_RPC_URL_DEVNET', 'https://rpc.example.com/devnet');
+    vi.stubEnv('APP_REACT_RPC_URL_TESTNET', 'mock');
 
+    await loadOptionalFeatures();
+
+    expect(createWorker).toHaveBeenCalledExactlyOnceWith({
+      rpcUrls: { testnet: '/api/testnet' },
+    });
+  });
+
+  it('startsNoWorker_whenNoNetworkIsMock', async () => {
     await loadOptionalFeatures();
 
     expect(createWorker).not.toHaveBeenCalled();

@@ -20,8 +20,8 @@ const webEnvDir = path.join(webDir, webTooling.envDir);
 const webPublic = path.join(webDir, webTooling.publicDir);
 
 const distPath = path.resolve('dist');
-// The mocked API's module, which @repo/web imports when APP_REACT_API_URL is
-// "mock".
+// The mocked RPC's module, which @repo/web imports when an APP_REACT_RPC_URL_*
+// is "mock".
 const MSW_ENTRY = /[\\/]core[\\/]src[\\/]mocks[\\/]msw-browser\.ts$/;
 
 const debuglog = util.debuglog('web-rspack');

@@ -1,12 +1,12 @@
 /**
  * This file tests the test setup, not a feature. It tests that:
- * 1. The E2E tests use Playwright's fake API, not the one built into the app.
- * 2. A test fails when the app sends a request that the fake API doesn't
+ * 1. The E2E tests use Playwright's fake RPC, not the one built into the app.
+ * 2. A test fails when the app sends a request that the fake RPC doesn't
  *    support.
  */
 
 import { expect, test } from '../fixtures/app-target';
-import { API_URL } from '../lib/api-url';
+import { RPC_URLS } from '../lib/rpc-urls';
 
 test('loads no mock and starts no service worker on a build without the mock', async ({
   page,
@@ -44,7 +44,7 @@ for (const path of ['/unknown', '/unknown.json']) {
             () => undefined,
             () => undefined,
           ),
-        `${API_URL}${path}`,
+        `${RPC_URLS.devnet}${path}`,
       );
     },
   );

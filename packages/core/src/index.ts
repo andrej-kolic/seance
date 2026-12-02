@@ -6,6 +6,11 @@
 
 export { getBalance } from './wallet/api';
 export {
+  SOLANA_NETWORKS,
+  type RpcUrls,
+  type SolanaNetwork,
+} from './wallet/networks';
+export {
   createSettingsStore,
   type Settings,
   type SettingsState,
