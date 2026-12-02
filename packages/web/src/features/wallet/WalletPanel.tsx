@@ -4,10 +4,24 @@ import {
   useWallets,
   useWalletStatus,
 } from '@solana/kit-plugin-wallet/react';
-import { walletClient } from './client';
+import { walletClient, type UiWallet } from './client';
 import { useDisconnectWallet } from './hooks/use-disconnect-wallet';
 import { ConnectButton } from './ConnectButton';
 import { ConnectedAccount } from './ConnectedAccount';
+
+// Two wallets may share a name, so a React key comes from the wallet's handle:
+// the plugin reuses it until the wallet's accounts, chains or features change.
+const walletKeys = new WeakMap<UiWallet, number>();
+let nextWalletKey = 0;
+
+function walletKey(wallet: UiWallet): number {
+  let key = walletKeys.get(wallet);
+  if (key === undefined) {
+    key = nextWalletKey++;
+    walletKeys.set(wallet, key);
+  }
+  return key;
+}
 
 export function WalletPanel(): React.JSX.Element | null {
   const status = useWalletStatus(walletClient);
@@ -65,7 +79,7 @@ export function WalletPanel(): React.JSX.Element | null {
       {disconnectError}
       <ul className="WalletPage__wallets">
         {wallets.map((candidate) => (
-          <li key={candidate.name}>
+          <li key={walletKey(candidate)}>
             <ConnectButton
               wallet={candidate}
               onConnectStart={() => setDismissedError(error)}

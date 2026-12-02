@@ -134,8 +134,10 @@ describe('/wallet', () => {
     await connect();
     fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
     await screen.findByRole('alert');
+    const removedWalletButton = screen.getByRole('button', { name: CONNECT });
     unregister?.();
     addFakeWallet({ refuseConnect: true });
+    await waitFor(() => expect(removedWalletButton).not.toBeInTheDocument());
 
     await connect();
 
@@ -144,6 +146,30 @@ describe('/wallet', () => {
         'Could not connect: User rejected the request.',
       ),
     );
+  });
+
+  it('dropsRefusalWithItsWallet_whenTwoWalletsShareAName', async () => {
+    addFakeWallet({ refuseConnect: true });
+    const unregisterSecond = installFakeWallet({
+      address: FAKE_ACCOUNT,
+      publicKey: FAKE_ACCOUNT_PUBLIC_KEY,
+      name: FAKE_WALLET_NAME,
+    });
+    onTestFinished(unregisterSecond);
+    renderAt('/wallet');
+    const [refusing, other] = await screen.findAllByRole('button', {
+      name: CONNECT,
+    });
+    if (!refusing || !other) throw new Error('Expected two Connect buttons');
+    fireEvent.click(refusing);
+    await screen.findByRole('alert');
+
+    unregister?.();
+
+    await waitFor(() =>
+      expect(screen.getAllByRole('button', { name: CONNECT })).toHaveLength(1),
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('showsConnectButtonAgain_whenWalletWithoutDisconnectIsDisconnected', async () => {
