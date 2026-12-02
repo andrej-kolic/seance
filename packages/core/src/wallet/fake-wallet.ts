@@ -46,6 +46,8 @@ type FakeWalletOptions = {
   name: string;
   /** Refuse every connect, as when the user clicks Cancel in Phantom. */
   refuseConnect?: boolean;
+  /** Approve every connect but share no account. */
+  shareNoAccount?: boolean;
   /** Fail every disconnect. */
   refuseDisconnect?: boolean;
   /** Leave out `standard:disconnect`, which the standard makes optional. */
@@ -65,6 +67,7 @@ export function installFakeWallet({
   publicKey,
   name,
   refuseConnect = false,
+  shareNoAccount = false,
   refuseDisconnect = false,
   canDisconnect = true,
 }: FakeWalletOptions): () => void {
@@ -88,7 +91,7 @@ export function installFakeWallet({
       version: '1.0.0',
       connect: async () => {
         if (refuseConnect) throw new Error('User rejected the request.');
-        setAccounts([account]);
+        if (!shareNoAccount) setAccounts([account]);
         return { accounts };
       },
     },

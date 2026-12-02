@@ -91,6 +91,17 @@ describe('/wallet', () => {
     expect(screen.getByRole('button', { name: CONNECT })).toBeEnabled();
   });
 
+  it('showsPlainMessage_whenWalletSharesNoAccount', async () => {
+    addFakeWallet({ shareNoAccount: true });
+    renderAt('/wallet');
+
+    await connect();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not connect: The wallet shared no account.',
+    );
+  });
+
   it('showsLoading_whileWaitingForSavedWalletThatIsNotInstalled', async () => {
     localStorage.setItem('kit-wallet', `${FAKE_WALLET_NAME}:${FAKE_ACCOUNT}`);
     // The wallet client reads the saved wallet once, when its module loads.
