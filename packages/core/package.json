@@ -28,7 +28,7 @@
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "@wallet-standard/base": "1.1.1",
-    "@wallet-standard/features": "catalog:",
+    "@wallet-standard/features": "1.1.1",
     "vitest": "catalog:"
   }
 }

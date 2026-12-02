@@ -1,24 +1,20 @@
 import React, { Suspense } from 'react';
-import type { UiWallet, UiWalletAccount } from '@wallet-standard/react';
-import { useDisconnectWallet } from './hooks/use-disconnect-wallet';
+import type { UiWallet, UiWalletAccount } from './client';
 import { Balance } from './Balance';
 
 type ConnectedAccountProps = {
   account: UiWalletAccount;
   wallet: UiWallet;
-  onDisconnected: () => void;
+  disconnectAction: () => void;
+  isDisconnecting: boolean;
 };
 
 export function ConnectedAccount({
   account,
   wallet,
-  onDisconnected,
+  disconnectAction,
+  isDisconnecting,
 }: ConnectedAccountProps): React.JSX.Element {
-  const { error, disconnectAction, isDisconnecting } = useDisconnectWallet(
-    wallet,
-    onDisconnected,
-  );
-
   return (
     <>
       <dl className="WalletPage__account">
@@ -37,7 +33,6 @@ export function ConnectedAccount({
         <button type="submit" disabled={isDisconnecting}>
           Disconnect
         </button>
-        {error && <p role="alert">Could not disconnect: {error}</p>}
       </form>
     </>
   );

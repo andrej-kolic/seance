@@ -206,9 +206,6 @@ catalogs:
     '@types/react-dom':
       specifier: 19.3.0
       version: 19.3.0
-    '@wallet-standard/features':
-      specifier: 1.1.1
-      version: 1.1.1
     browserslist-to-esbuild:
       specifier: 2.1.1
       version: 2.1.1
@@ -648,7 +645,7 @@ importers:
         specifier: 1.1.1
         version: 1.1.1
       '@wallet-standard/features':
-        specifier: 'catalog:'
+        specifier: 1.1.1
         version: 1.1.1
       vitest:
         specifier: 'catalog:'
@@ -793,6 +790,9 @@ importers:
       '@solana/kit':
         specifier: 'catalog:'
         version: 8.6.0(typescript@7.0.2)
+      '@solana/kit-plugin-wallet':
+        specifier: 0.23.0
+        version: 0.23.0(@solana/kit@8.6.0(typescript@7.0.2))(@solana/react@8.6.0(@solana/kit@8.6.0(typescript@7.0.2))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
       '@solana/react':
         specifier: 'catalog:'
         version: 8.6.0(@solana/kit@8.6.0(typescript@7.0.2))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
@@ -805,12 +805,6 @@ importers:
       '@tanstack/react-router':
         specifier: 1.170.46
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@wallet-standard/features':
-        specifier: 'catalog:'
-        version: 1.1.1
-      '@wallet-standard/react':
-        specifier: 1.0.3
-        version: 1.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -3829,6 +3823,18 @@ packages:
       typescript:
         optional: true
 
+  '@solana/kit-plugin-wallet@0.23.0':
+    resolution: {integrity: sha512-8OUc3qFv3o1p2kBXRiYI15IuKCDIpVr+Jt1PIVKrY5oGNxWnzy25tlsDrsezIw5H9Y8mnpFbric9sG2Wkwfrqw==}
+    peerDependencies:
+      '@solana/kit': ^8.6.0
+      '@solana/react': ^8.6.0
+      react: ^19.3.1
+    peerDependenciesMeta:
+      '@solana/react':
+        optional: true
+      react:
+        optional: true
+
   '@solana/kit@8.6.0':
     resolution: {integrity: sha512-UaigU+LiTzkU237FxfiJhxufvEfb1J02djJOnGpSz1GAjZtbZ8oc4EkQ1bS4sHewSRyR9RUk6yhBb5bLHG0w4w==}
     engines: {node: '>=20.18.0'}
@@ -4090,6 +4096,15 @@ packages:
 
   '@solana/transactions@8.6.0':
     resolution: {integrity: sha512-m2i0dxDtB9mGqhJd714OQpKzGFp9cQbU80kwIBFflOrHdZ2cJzZ61xjGe+vegz/WGsqPec604pUbHKXXIFkNjg==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@solana/wallet-account-signer@8.6.0':
+    resolution: {integrity: sha512-+uVukecBC2+jJuWk2I4nT7eaYSSmPRePfuL/fPa+VxqKiXww58QAvxp+qymttjr4uOHgsDr7zDwU2Lv4MqlxaA==}
     engines: {node: '>=20.18.0'}
     peerDependencies:
       typescript: '>=5.4.0'
@@ -11660,6 +11675,25 @@ snapshots:
     transitivePeerDependencies:
       - fastestsmallesttextencoderdecoder
 
+  '@solana/kit-plugin-wallet@0.23.0(@solana/kit@8.6.0(typescript@7.0.2))(@solana/react@8.6.0(@solana/kit@8.6.0(typescript@7.0.2))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)':
+    dependencies:
+      '@solana/kit': 8.6.0(typescript@7.0.2)
+      '@solana/wallet-account-signer': 8.6.0(typescript@7.0.2)
+      '@solana/wallet-standard-chains': 1.1.2
+      '@solana/wallet-standard-features': 1.5.0
+      '@wallet-standard/app': 1.1.1
+      '@wallet-standard/base': 1.1.1
+      '@wallet-standard/features': 1.1.1
+      '@wallet-standard/ui': 1.0.3
+      '@wallet-standard/ui-features': 1.0.3
+      '@wallet-standard/ui-registry': 1.1.1
+    optionalDependencies:
+      '@solana/react': 8.6.0(@solana/kit@8.6.0(typescript@7.0.2))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
+      react: 19.3.1
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+      - typescript
+
   '@solana/kit@8.6.0(typescript@7.0.2)':
     dependencies:
       '@solana/accounts': 8.6.0(typescript@7.0.2)
@@ -12042,6 +12076,27 @@ snapshots:
       '@solana/nominal-types': 8.6.0(typescript@7.0.2)
       '@solana/rpc-types': 8.6.0(typescript@7.0.2)
       '@solana/transaction-messages': 8.6.0(typescript@7.0.2)
+    optionalDependencies:
+      typescript: 7.0.2
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+
+  '@solana/wallet-account-signer@8.6.0(typescript@7.0.2)':
+    dependencies:
+      '@solana/addresses': 8.6.0(typescript@7.0.2)
+      '@solana/codecs-core': 8.6.0(typescript@7.0.2)
+      '@solana/errors': 8.6.0(typescript@7.0.2)
+      '@solana/keys': 8.6.0(typescript@7.0.2)
+      '@solana/promises': 8.6.0(typescript@7.0.2)
+      '@solana/signers': 8.6.0(typescript@7.0.2)
+      '@solana/transaction-messages': 8.6.0(typescript@7.0.2)
+      '@solana/transactions': 8.6.0(typescript@7.0.2)
+      '@solana/wallet-standard-chains': 1.1.2
+      '@solana/wallet-standard-features': 1.5.0
+      '@wallet-standard/base': 1.1.1
+      '@wallet-standard/errors': 0.1.2
+      '@wallet-standard/ui': 1.0.3
+      '@wallet-standard/ui-registry': 1.1.1
     optionalDependencies:
       typescript: 7.0.2
     transitivePeerDependencies:

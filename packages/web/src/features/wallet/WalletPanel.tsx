@@ -1,44 +1,78 @@
-import React from 'react';
-import { useWalletSelection } from './hooks/use-wallet-selection';
+import React, { useState } from 'react';
+import {
+  useConnectedWallet,
+  useWallets,
+  useWalletStatus,
+} from '@solana/kit-plugin-wallet/react';
+import { walletClient } from './client';
+import { useDisconnectWallet } from './hooks/use-disconnect-wallet';
 import { ConnectButton } from './ConnectButton';
 import { ConnectedAccount } from './ConnectedAccount';
 
-export function WalletPanel(): React.JSX.Element {
-  const { account, wallet, wallets, selectAccount } = useWalletSelection();
+export function WalletPanel(): React.JSX.Element | null {
+  const status = useWalletStatus(walletClient);
+  const wallets = useWallets(walletClient);
+  const connected = useConnectedWallet(walletClient);
+  // Here, not in ConnectedAccount: a failed disconnect still forgets the
+  // account, so its message must outlive that component.
+  const { error, disconnectAction, isDisconnecting } = useDisconnectWallet();
+  // A connect hides the last disconnect failure; useActionState can't reset.
+  const [dismissedError, setDismissedError] = useState<typeof error>(null);
+  const shownError = error === dismissedError ? null : error;
 
-  if (account && wallet) {
+  // Showing Connect buttons before the saved wallet reconnects would flash.
+  // 'pending' lasts one storage read; 'reconnecting' waits up to 3 s for a
+  // saved wallet that is not installed.
+  if (status === 'pending') return null;
+  if (status === 'reconnecting') return <p>Loading…</p>;
+
+  if (connected) {
     return (
       <ConnectedAccount
-        account={account}
-        wallet={wallet}
-        onDisconnected={() => selectAccount(undefined)}
+        account={connected.account}
+        wallet={connected.wallet}
+        disconnectAction={disconnectAction}
+        isDisconnecting={isDisconnecting}
       />
     );
   }
 
+  const disconnectError = shownError && (
+    <p role="alert">Could not disconnect: {shownError.message}</p>
+  );
+
   if (wallets.length === 0) {
     return (
-      <p>
-        No Solana wallet found. Install{' '}
-        <a
-          href="https://phantom.com/download"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Phantom
-        </a>
-        , then reload this page.
-      </p>
+      <>
+        {disconnectError}
+        <p>
+          No Solana wallet found. Install{' '}
+          <a
+            href="https://phantom.com/download"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Phantom
+          </a>
+          , then reload this page.
+        </p>
+      </>
     );
   }
 
   return (
-    <ul className="WalletPage__wallets">
-      {wallets.map((candidate) => (
-        <li key={candidate.name}>
-          <ConnectButton wallet={candidate} onConnected={selectAccount} />
-        </li>
-      ))}
-    </ul>
+    <>
+      {disconnectError}
+      <ul className="WalletPage__wallets">
+        {wallets.map((candidate) => (
+          <li key={candidate.name}>
+            <ConnectButton
+              wallet={candidate}
+              onConnectStart={() => setDismissedError(error)}
+            />
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

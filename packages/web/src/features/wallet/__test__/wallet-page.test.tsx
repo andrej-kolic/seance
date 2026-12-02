@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import {
   FAKE_ACCOUNT,
@@ -91,7 +91,31 @@ describe('/wallet', () => {
     expect(screen.getByRole('button', { name: CONNECT })).toBeEnabled();
   });
 
-  it('showsWhyAndKeepsAccount_whenDisconnectFails', async () => {
+  it('showsPlainMessage_whenWalletSharesNoAccount', async () => {
+    addFakeWallet({ shareNoAccount: true });
+    renderAt('/wallet');
+
+    await connect();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not connect: The wallet shared no account.',
+    );
+  });
+
+  it('showsLoading_whileWaitingForSavedWalletThatIsNotInstalled', async () => {
+    localStorage.setItem('kit-wallet', `${FAKE_WALLET_NAME}:${FAKE_ACCOUNT}`);
+    // The wallet client reads the saved wallet once, when its module loads.
+    vi.resetModules();
+    const { walletClient } = await import('../client');
+    // Otherwise it keeps waiting, and connects the next test's wallet.
+    onTestFinished(() => walletClient[Symbol.dispose]());
+    const fresh = await import('../../../app/__test__/render-at');
+    fresh.renderAt('/wallet');
+
+    expect(await screen.findByText('Loading…')).toBeInTheDocument();
+  });
+
+  it('showsWhyAndForgetsAccount_whenDisconnectFails', async () => {
     addFakeWallet({ refuseDisconnect: true });
     renderAt('/wallet');
     await connect();
@@ -101,15 +125,36 @@ describe('/wallet', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Could not disconnect: The wallet is not responding.',
     );
-    expect(screen.getByText(FAKE_ACCOUNT)).toBeInTheDocument();
+    expect(screen.queryByText(FAKE_ACCOUNT)).not.toBeInTheDocument();
   });
 
-  it('asksToInstallPhantom_whenTheOnlyWalletCannotDisconnect', async () => {
+  it('showsOnlyConnectError_whenConnectFailsAfterFailedDisconnect', async () => {
+    addFakeWallet({ refuseDisconnect: true });
+    renderAt('/wallet');
+    await connect();
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+    await screen.findByRole('alert');
+    unregister?.();
+    addFakeWallet({ refuseConnect: true });
+
+    await connect();
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Could not connect: User rejected the request.',
+      ),
+    );
+  });
+
+  it('showsConnectButtonAgain_whenWalletWithoutDisconnectIsDisconnected', async () => {
     addFakeWallet({ canDisconnect: false });
     renderAt('/wallet');
+    await connect();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
 
     expect(
-      await screen.findByText(/No Solana wallet found/),
+      await screen.findByRole('button', { name: CONNECT }),
     ).toBeInTheDocument();
   });
 

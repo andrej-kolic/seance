@@ -4,7 +4,6 @@
  */
 
 import React from 'react';
-import { WalletProvider } from './WalletProvider';
 import { WalletPanel } from './WalletPanel';
 import './styles.css';
 
@@ -16,9 +15,7 @@ export function WalletPage(): React.JSX.Element {
       data-testid="wallet-page"
     >
       <h1>Phantom wallet</h1>
-      <WalletProvider>
-        <WalletPanel />
-      </WalletProvider>
+      <WalletPanel />
     </section>
   );
 }

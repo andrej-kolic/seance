@@ -1,29 +1,27 @@
 import { useActionState } from 'react';
-import { isAbortError } from '@solana/kit';
 import {
-  useConnect,
-  type UiWallet,
-  type UiWalletAccount,
-} from '@wallet-standard/react';
+  isAbortError,
+  isSolanaError,
+  SOLANA_ERROR__WALLET__NOT_CONNECTED,
+} from '@solana/kit';
+import { walletClient, type UiWallet } from '../client';
 
 /**
- * A form action that asks `wallet` to connect and passes its first account to
- * `onConnected`. A refusal or failure becomes `error`, a message to show; an
- * aborted connect, which a later one replaced, shows nothing.
+ * A form action that asks `wallet` to connect. A refusal or failure becomes
+ * `error`, a message to show; an aborted connect, which a later one replaced,
+ * shows nothing.
  */
-export function useConnectWallet(
-  wallet: UiWallet,
-  onConnected: (account: UiWalletAccount) => void,
-) {
-  const [, connect] = useConnect(wallet);
+export function useConnectWallet(wallet: UiWallet) {
   const [error, connectAction, isConnecting] = useActionState(async () => {
     try {
-      const [first] = await connect();
-      if (!first) return 'The wallet shared no account.';
-      onConnected(first);
+      await walletClient.wallet.connect(wallet);
       return null;
     } catch (cause) {
       if (isAbortError(cause)) return null;
+      // Its production message is only an error code.
+      if (isSolanaError(cause, SOLANA_ERROR__WALLET__NOT_CONNECTED)) {
+        return 'The wallet shared no account.';
+      }
       return cause instanceof Error ? cause.message : String(cause);
     }
   }, null);
