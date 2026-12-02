@@ -84,7 +84,9 @@ jobs:
         with:
           build-filter: ${{ env.BUNDLER }}
           build-environment: *deploy-environment
-          api-url: ${{ vars.APP_REACT_API_URL }}
+          rpc-url-devnet: ${{ vars.APP_REACT_RPC_URL_DEVNET }}
+          rpc-url-testnet: ${{ vars.APP_REACT_RPC_URL_TESTNET }}
+          rpc-url-mainnet: ${{ vars.APP_REACT_RPC_URL_MAINNET }}
           check-dependencies: 'false'
           check-unused: 'false'
           check-format: 'false'

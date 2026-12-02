@@ -3,8 +3,15 @@ import { z } from 'zod';
 // TODO: extract into its own package (e.g. @repo/env-schema) when the React
 // Native app needs it without the web asset types.
 
-const API_URL_MESSAGE =
-  'must be "mock" or the API\'s URL: see docs/template/env.md#the-mocked-api';
+const RPC_URL_MESSAGE =
+  'must be "mock" or a Solana RPC URL: see docs/template/env.md#the-mocked-api';
+
+// A network's RPC address, or "mock" to run the mocked RPC in the browser
+// (docs/template/env.md#the-mocked-api).
+const rpcUrlSchema = z.union(
+  [z.literal('mock'), z.url(RPC_URL_MESSAGE)],
+  RPC_URL_MESSAGE,
+);
 
 /**
  * Shape of the `import.meta.env` values the bundlers inject into the app.
@@ -42,22 +49,17 @@ export const environmentSchema = z.strictObject({
   APP_REACT_GUARD_ON: z.literal('true').optional(),
   APP_REACT_GUARD_OFF: z.literal('true').optional(),
 
-  // The API's base URL, or "mock" to run the mocked API in the browser
-  // (docs/template/env.md#the-mocked-api).
-  // Trailing slashes are dropped: the API functions append paths that start
-  // with one.
-  APP_REACT_API_URL: z
-    .union(
-      [
-        z.literal('mock'),
-        z.url(API_URL_MESSAGE).refine((url) => !/[?#]/.test(url), {
-          message:
-            'must not have a query string or #: the API functions append paths to it',
-        }),
-      ],
-      API_URL_MESSAGE,
-    )
-    .transform((value) => value.replace(/\/+$/, '')),
+  // One RPC address per Solana network; the page lists only the networks that
+  // have one (docs/decisions/0031-page-picks-the-solana-network.md).
+  APP_REACT_RPC_URL_DEVNET: rpcUrlSchema,
+  APP_REACT_RPC_URL_TESTNET: rpcUrlSchema,
+  // Unset hides mainnet: Solana's public address is not for production, so it
+  // must be a proxy that holds a provider's key. Never "mock". Empty counts as
+  // unset, as for APP_REACT_SENTRY_DSN.
+  APP_REACT_RPC_URL_MAINNET: z
+    .union([z.url(), z.literal('')])
+    .transform((value) => value || undefined)
+    .optional(),
 
   // Unset turns error reporting off; see docs/template/error-reporting.md.
   // An empty value counts as unset: CI passes an empty string when the repo

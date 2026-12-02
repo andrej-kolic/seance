@@ -1,0 +1,39 @@
+/**
+ * The Solana RPC address of each network this build has one for, passed to
+ * every `@repo/core` RPC function. A network set to "mock" is answered at
+ * `/api/<network>` on the app's own address, by the mocked RPC
+ * (`app/optional-features.ts`). Why one per network:
+ * docs/decisions/0031-page-picks-the-solana-network.md
+ */
+
+import type { RpcUrls, SolanaNetwork } from '@repo/core';
+
+function rpcUrl(network: SolanaNetwork, value: string): string {
+  return value === 'mock' ? `/api/${network}` : value;
+}
+
+/** Devnet and testnet always have an address; mainnet only when it is set. */
+export const rpcUrls: Readonly<{
+  devnet: string;
+  testnet: string;
+  mainnet?: string;
+}> = {
+  devnet: rpcUrl('devnet', import.meta.env.APP_REACT_RPC_URL_DEVNET),
+  testnet: rpcUrl('testnet', import.meta.env.APP_REACT_RPC_URL_TESTNET),
+  ...(import.meta.env.APP_REACT_RPC_URL_MAINNET && {
+    mainnet: import.meta.env.APP_REACT_RPC_URL_MAINNET,
+  }),
+};
+
+// Each import.meta.env read is written out in full: the bundlers replace only
+// those, not a destructured one.
+
+/** The networks set to "mock", at the addresses the mocked RPC answers. */
+export const mockedRpcUrls: RpcUrls = {
+  ...(import.meta.env.APP_REACT_RPC_URL_DEVNET === 'mock' && {
+    devnet: rpcUrls.devnet,
+  }),
+  ...(import.meta.env.APP_REACT_RPC_URL_TESTNET === 'mock' && {
+    testnet: rpcUrls.testnet,
+  }),
+};

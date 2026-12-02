@@ -59,7 +59,7 @@ jobs:
     defaults:
       run:
         shell: bash
-    # Playwright builds the app again with this env. Only APP_REACT_API_URL is different.
+    # Playwright builds the app again with this env. Only the APP_REACT_RPC_URL_* values differ.
     env:
       BUNDLER: ${{ matrix.bundler }}
       BUILD_PROFILE: ${{ matrix.profile }}
@@ -86,7 +86,7 @@ jobs:
         run: pnpm e2e
 
       - name: Run the E2E test of the mock inside the app
-        run: APP_REACT_API_URL=mock pnpm e2e
+        run: APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm e2e
 
       # Attempt in the name: a re-run of a failed job would otherwise hit a
       # name conflict, since artifact names are unique per workflow run.

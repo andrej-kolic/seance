@@ -1,6 +1,6 @@
 # Wallets connect through `@solana/kit-plugin-wallet`, not `@solana/react`'s wallet hooks
 
-- Status: accepted, supersedes 0029
+- Status: superseded by 0031
 - Date: 2026-12-01
 
 ## Context

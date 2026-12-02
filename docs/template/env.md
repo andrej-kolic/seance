@@ -77,28 +77,33 @@ To ship code only in builds that set a value, the way error reporting needs `APP
 
 ## The mocked API
 
-`APP_REACT_API_URL` is the URL of a Solana devnet RPC, such as `https://api.devnet.solana.com`, or `"mock"`, which starts the mocked API (MSW) in the browser before the app renders: in the dev server and in every build, deploys included. [`packages/web/.env`](../../packages/web/.env) sets it to `"mock"`. A missing or empty value fails the build. Its `if` in [`optional-features.ts`](../../packages/web/src/app/optional-features.ts) follows the rules above:
+Each Solana network has its own RPC address, as the Solana Foundation's templates do: `APP_REACT_RPC_URL_DEVNET` and `APP_REACT_RPC_URL_TESTNET` are required, each a URL or `"mock"`; `APP_REACT_RPC_URL_MAINNET` is a URL or unset, and the network dropdown on `/wallet` lists mainnet only when it is set. Why: [0031](../decisions/0031-page-picks-the-solana-network.md). `"mock"` starts the mocked RPC (MSW) in the browser before the app renders, answering that network at `/api/<network>` on the app's own address: in the dev server and in every build that keeps it. [`packages/web/.env`](../../packages/web/.env) sets devnet and testnet to `"mock"`; [`.env.staging`](../../packages/web/.env.staging) and [`.env.production`](../../packages/web/.env.production) set Solana's public addresses. A missing or empty devnet or testnet value fails the build. The `if` in [`optional-features.ts`](../../packages/web/src/app/optional-features.ts) follows the rules above:
 
 ```ts
-if (import.meta.env.APP_REACT_API_URL === 'mock') {
+if (
+  import.meta.env.APP_REACT_RPC_URL_DEVNET === 'mock' ||
+  import.meta.env.APP_REACT_RPC_URL_TESTNET === 'mock'
+) {
   try {
     const { createWorker } = await import('@repo/core/mocks/browser');
-    await createWorker(apiBaseUrl).start(…);
+    await createWorker({ rpcUrls: mockedRpcUrls }).start(…);
   } catch (error) { … }
 }
 ```
 
 The apps import that file, so the `await` makes them render only once the mock answers. Every page downloads MSW before it shows. A failed start is logged and the apps render without the mock, so only its pages fail.
 
-Use a real API:
+Use a real RPC:
 
 1. The same one for every stage: replace `"mock"` in `.env` with the URL.
 2. One per stage: delete the line from `.env` and set the URL in each stage's file. A stage without one then fails its build; with `"mock"` left in `.env`, it would show fake data.
 3. On your machine: set the URL in `.env.local`, or in the stage's twin, such as `.env.staging.local`, when the stage's file sets one.
-4. For one build: `APP_REACT_API_URL=https://api.example.com pnpm build:app`.
-5. For deploys from GitHub: set the variable `APP_REACT_API_URL` (Settings > Secrets and variables > Actions > Variables). It beats the files; unset or empty, they decide. For one stage, set it on that stage's GitHub environment (Settings > Environments); that beats the repo's variable.
+4. For one build: `APP_REACT_RPC_URL_DEVNET=https://api.devnet.solana.com pnpm build:app`.
+5. For deploys from GitHub: set the variable `APP_REACT_RPC_URL_DEVNET`, `_TESTNET` or `_MAINNET` (Settings > Secrets and variables > Actions > Variables). It beats the files; unset or empty, they decide. For one stage, set it on that stage's GitHub environment (Settings > Environments); that beats the repo's variable.
 
-On AWS, the site's `Content-Security-Policy` header lets the page call only its own address and Sentry. With an API URL, add its origin to `connect-src` in [`cloudfront-site.yaml`](../../infra/aws/templates/cloudfront-site.yaml) and deploy the AWS infrastructure (`Deploy: AWS: Infrastructure`), or the browser blocks every API request.
+Mainnet's address must be a proxy that holds an RPC provider's key: Solana's public mainnet address is "not intended for production" ([Solana docs](https://solana.com/docs/references/clusters)), and a key in the page is public.
+
+On AWS, the site's `Content-Security-Policy` header lets the page call only its own address, Solana's public devnet and testnet RPCs, and Sentry. With another RPC URL, add its origin to `connect-src` in [`cloudfront-site.yaml`](../../infra/aws/templates/cloudfront-site.yaml) and deploy the AWS infrastructure (`Deploy: AWS: Infrastructure`), or the browser blocks every RPC request.
 
 ## Leave code out of the dev server
 

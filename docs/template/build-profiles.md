@@ -4,7 +4,7 @@ Build profiles exist only for checks: `pnpm e2e`, `pnpm check:size`, `pnpm check
 
 `BUILD_PROFILE` names one of two builds: `bare`, with no optional features, as a fork ships it, and `features`, with every optional feature on with fake values. Running a check on both checks every feature off and on.
 
-Both profiles ship the mocked API, `bare` included, while `packages/web/.env` has `APP_REACT_API_URL="mock"`, with MSW in its own file ([env.md](env.md#the-mocked-api)). E2E is the exception: it builds both with a placeholder API address, so without the mock, except in the `APP_REACT_API_URL=mock` run ([e2e.md](e2e.md#run-locally)).
+Both profiles ship the mocked RPC, `bare` included, while `packages/web/.env` sets `APP_REACT_RPC_URL_DEVNET` and `_TESTNET` to `"mock"` and the stage's file keeps it, with MSW in its own file. `.env.staging` and `.env.production` replace both with Solana's public addresses, so those builds ship no mock, and their size check has no MSW file to measure ([env.md](env.md#the-mocked-api)). E2E is the exception: it builds both with placeholder RPC addresses, so without the mock, except in the run that sets both to `mock` ([e2e.md](e2e.md#run-locally)). Only `features` sets `APP_REACT_RPC_URL_MAINNET`, so only its page lists mainnet.
 
 The dev server, `pnpm build:app` and deploys take no profile: they load the `.local` files and your real values, and the dev server also loads `.env.dev-server` ([env.md](env.md#which-env-files-load)). A deploy workflow checks env guards and page split on the build it ships, so there they take no profile either.
 

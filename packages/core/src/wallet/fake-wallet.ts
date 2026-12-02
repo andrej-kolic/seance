@@ -79,10 +79,11 @@ export function installFakeWallet({
     for (const listener of listeners) listener({ accounts });
   };
 
+  // Every network, so the wallet stays listed whichever one the page picks.
   const account: WalletAccount = {
     address,
     publicKey: new Uint8Array(publicKey),
-    chains: ['solana:devnet'],
+    chains: ['solana:devnet', 'solana:testnet', 'solana:mainnet'],
     features: [],
   };
 
@@ -121,7 +122,7 @@ export function installFakeWallet({
     version: '1.0.0',
     name,
     icon: 'data:image/svg+xml;base64,PHN2Zy8+',
-    chains: ['solana:devnet'],
+    chains: ['solana:devnet', 'solana:testnet', 'solana:mainnet'],
 
     get accounts() {
       return accounts;

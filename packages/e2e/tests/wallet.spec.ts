@@ -2,7 +2,7 @@ import { resetBalances } from '@repo/core/mocks/handlers';
 import { http, HttpResponse } from 'msw';
 import { expect, test } from '../fixtures/app-target';
 import { FAKE_ACCOUNT } from '@repo/core/mocks/fake-wallet';
-import { API_URL } from '../lib/api-url';
+import { RPC_URLS } from '../lib/rpc-urls';
 import { AppPage } from '../pages/app.page';
 import { WalletPage } from '../pages/wallet.page';
 
@@ -33,14 +33,18 @@ test.describe('wallet', () => {
     await expect(wallet.address).toBeHidden();
   });
 
-  test('shows the route error screen when the balance fails to load and recovers on Try again', async ({
+  test('shows the balance error in place of the balance, keeps the network dropdown, and recovers on Try again', async ({
     page,
     network,
   }) => {
     network.use(
-      http.post(API_URL, () => new HttpResponse(null, { status: 500 }), {
-        once: true,
-      }),
+      http.post(
+        RPC_URLS.devnet,
+        () => new HttpResponse(null, { status: 500 }),
+        {
+          once: true,
+        },
+      ),
     );
     const app = new AppPage(page);
     const wallet = new WalletPage(page);
@@ -48,13 +52,55 @@ test.describe('wallet', () => {
     await wallet.goto();
 
     await wallet.connect();
-    await expect(app.routeError).toContainText('Something went wrong');
-    // the layout around the page stays
-    await expect(app.header).toBeVisible();
-    await expect(app.appError).toBeHidden();
-
-    await app.tryAgain();
+    await expect(wallet.balanceError).toContainText(
+      'Could not load the balance',
+    );
+    await expect(wallet.networkPicker).toBeVisible();
     await expect(app.routeError).toBeHidden();
+
+    await wallet.balanceError
+      .getByRole('button', { name: 'Try again' })
+      .click();
+    await expect(wallet.balanceError).toBeHidden();
     await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
   });
+
+  test('shows the balance on the network the user picks, and keeps the pick after a reload', async ({
+    page,
+  }) => {
+    resetBalances(
+      { [FAKE_ACCOUNT]: 2_250_000_000n },
+      { testnet: { [FAKE_ACCOUNT]: 750_000_000n } },
+    );
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
+    await wallet.connect();
+    await expect(wallet.balance('2.25 SOL (devnet)')).toBeVisible();
+
+    await wallet.pickNetwork('testnet');
+    await expect(wallet.balance('0.75 SOL (testnet)')).toBeVisible();
+
+    await page.reload();
+    await expect(wallet.networkPicker).toHaveValue('testnet');
+    await expect(wallet.balance('0.75 SOL (testnet)')).toBeVisible();
+  });
+
+  test(
+    // @features: only the features build has a mainnet address; a unit test
+    // checks that a build without one doesn't list it.
+    'lists mainnet and shows its balance, on a build with its address',
+    { tag: '@features' },
+    async ({ page }) => {
+      resetBalances({}, { mainnet: { [FAKE_ACCOUNT]: 3_000_000_000n } });
+      const wallet = new WalletPage(page);
+      await wallet.addFakeWallet();
+      await wallet.goto();
+      await wallet.connect();
+
+      await wallet.pickNetwork('mainnet');
+
+      await expect(wallet.balance('3 SOL (mainnet)')).toBeVisible();
+    },
+  );
 });

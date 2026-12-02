@@ -17,9 +17,12 @@ import { resetBalances } from '../mocks';
 import { createServer } from '../../mocks/msw-node';
 import { getBalance } from '../api';
 
-const RPC_URL = 'http://localhost/api';
+const RPC_URL = 'http://localhost/rpc/devnet';
+const TESTNET_RPC_URL = 'http://localhost/rpc/testnet';
 const ACCOUNT = '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM';
-const server = createServer(RPC_URL);
+const server = createServer({
+  rpcUrls: { devnet: RPC_URL, testnet: TESTNET_RPC_URL },
+});
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 beforeEach(() => resetBalances());
@@ -35,6 +38,13 @@ describe('getBalance', () => {
     resetBalances({ [ACCOUNT]: 42n });
 
     expect(await getBalance(RPC_URL, ACCOUNT)).toBe(42n);
+  });
+
+  it('returns the balance the mock was given for the account on that network', async () => {
+    resetBalances({ [ACCOUNT]: 42n }, { testnet: { [ACCOUNT]: 7n } });
+
+    expect(await getBalance(RPC_URL, ACCOUNT)).toBe(42n);
+    expect(await getBalance(TESTNET_RPC_URL, ACCOUNT)).toBe(7n);
   });
 
   it('throws when the address is not a Solana address', async () => {

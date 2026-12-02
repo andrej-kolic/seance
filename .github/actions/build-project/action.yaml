@@ -55,8 +55,16 @@ inputs:
     description: 'Build environment (development, staging, production)'
     required: true
 
-  api-url:
-    description: "The API's URL, or 'mock' (docs/template/env.md); empty leaves it to the env files"
+  rpc-url-devnet:
+    description: "Devnet's Solana RPC URL, or 'mock' (docs/template/env.md); empty leaves it to the env files"
+    required: false
+
+  rpc-url-testnet:
+    description: "Testnet's Solana RPC URL, or 'mock' (docs/template/env.md); empty leaves it to the env files"
+    required: false
+
+  rpc-url-mainnet:
+    description: "Mainnet's Solana RPC URL (docs/template/env.md); empty leaves it to the env files"
     required: false
 
 runs:
@@ -110,11 +118,19 @@ runs:
     - name: Build and run quality checks
       shell: bash
       env:
-        API_URL: ${{ inputs.api-url }}
+        RPC_URL_DEVNET: ${{ inputs.rpc-url-devnet }}
+        RPC_URL_TESTNET: ${{ inputs.rpc-url-testnet }}
+        RPC_URL_MAINNET: ${{ inputs.rpc-url-mainnet }}
       run: |
         # Set only when it has a value: an empty one would beat the env files and fail the build.
-        if [ -n "$API_URL" ]; then
-          export APP_REACT_API_URL="$API_URL"
+        if [ -n "$RPC_URL_DEVNET" ]; then
+          export APP_REACT_RPC_URL_DEVNET="$RPC_URL_DEVNET"
+        fi
+        if [ -n "$RPC_URL_TESTNET" ]; then
+          export APP_REACT_RPC_URL_TESTNET="$RPC_URL_TESTNET"
+        fi
+        if [ -n "$RPC_URL_MAINNET" ]; then
+          export APP_REACT_RPC_URL_MAINNET="$RPC_URL_MAINNET"
         fi
 
         TASKS=""

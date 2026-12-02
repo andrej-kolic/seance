@@ -1,5 +1,5 @@
 import { useActionState } from 'react';
-import { walletClient } from '../client';
+import { useWalletClient } from '../WalletClientProvider';
 
 /**
  * A form action that disconnects the connected wallet. A failure becomes
@@ -7,6 +7,7 @@ import { walletClient } from '../client';
  * next; the app forgets the account either way.
  */
 export function useDisconnectWallet() {
+  const walletClient = useWalletClient();
   const [error, disconnectAction, isDisconnecting] = useActionState(
     async (): Promise<{ message: string } | null> => {
       try {

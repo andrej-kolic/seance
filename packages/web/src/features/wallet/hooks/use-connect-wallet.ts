@@ -4,7 +4,8 @@ import {
   isSolanaError,
   SOLANA_ERROR__WALLET__NOT_CONNECTED,
 } from '@solana/kit';
-import { walletClient, type UiWallet } from '../client';
+import type { UiWallet } from '../client';
+import { useWalletClient } from '../WalletClientProvider';
 
 /**
  * A form action that asks `wallet` to connect. A refusal or failure becomes
@@ -12,6 +13,7 @@ import { walletClient, type UiWallet } from '../client';
  * shows nothing.
  */
 export function useConnectWallet(wallet: UiWallet) {
+  const walletClient = useWalletClient();
   const [error, connectAction, isConnecting] = useActionState(async () => {
     try {
       await walletClient.wallet.connect(wallet);

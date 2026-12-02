@@ -20,6 +20,7 @@ describe('createSettingsStore', () => {
 
     expect(createSettingsStore(storage).getState()).toMatchObject({
       username: '',
+      network: 'devnet',
     });
   });
 
@@ -28,10 +29,12 @@ describe('createSettingsStore', () => {
     const store = createSettingsStore(storage);
 
     store.getState().setUsername('Ana');
+    store.getState().setNetwork('testnet');
 
     expect(JSON.parse(items.get('settings') ?? '{}')).toEqual({
       state: {
         username: 'Ana',
+        network: 'testnet',
       },
       version: 0,
     });
@@ -42,6 +45,21 @@ describe('createSettingsStore', () => {
     createSettingsStore(storage).getState().setUsername('Ana');
 
     expect(createSettingsStore(storage).getState().username).toBe('Ana');
+  });
+
+  it('loads the network saved by an earlier store', () => {
+    const { storage } = memoryStorage();
+    createSettingsStore(storage).getState().setNetwork('mainnet');
+
+    expect(createSettingsStore(storage).getState().network).toBe('mainnet');
+  });
+
+  it('keeps the default network when the saved one is not a Solana network', () => {
+    const { storage } = memoryStorage({
+      settings: JSON.stringify({ state: { network: 'localnet' }, version: 0 }),
+    });
+
+    expect(createSettingsStore(storage).getState().network).toBe('devnet');
   });
 
   it('keeps the defaults when the saved settings are not valid', () => {

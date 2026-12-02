@@ -4,15 +4,23 @@
  */
 
 import { queryOptions } from '@tanstack/react-query';
-import { getBalance } from '@repo/core';
-import { apiBaseUrl } from '../../config/api';
+import { getBalance, type SolanaNetwork } from '@repo/core';
 
-export function balanceQueryOptions(address: string) {
+/**
+ * The balance of `address` on `network`, read from `rpcUrl`: pass the wallet
+ * client's own `network` and `rpcUrl`, so the key and the address move
+ * together.
+ */
+export function balanceQueryOptions(
+  network: SolanaNetwork,
+  rpcUrl: string,
+  address: string,
+) {
   return queryOptions({
-    queryKey: ['balance', address],
-    queryFn: () => getBalance(apiBaseUrl, address),
-    // A failed load shows the route's error screen at once, as a loader's
-    // does: docs/template/decisions/0026-server-state-with-tanstack-query.md
+    queryKey: ['balance', network, address],
+    queryFn: () => getBalance(rpcUrl, address),
+    // A failed load shows its error at once, as a loader's does:
+    // docs/template/decisions/0026-server-state-with-tanstack-query.md
     retry: false,
   });
 }

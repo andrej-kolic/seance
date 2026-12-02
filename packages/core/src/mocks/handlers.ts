@@ -6,13 +6,17 @@
  */
 
 import { walletHandlers } from '../wallet/mocks';
+import type { RpcUrls } from '../wallet/networks';
 
 export { resetBalances, RPC_METHODS } from '../wallet/mocks';
 
-/**
- * Creates every fake API at `baseUrl`. Use the same `baseUrl` as the API
- * functions.
- */
-export function createHandlers(baseUrl: string) {
-  return [...walletHandlers(baseUrl)];
+/** Where each fake API answers: the addresses the API functions are given. */
+export type MockUrls = {
+  /** A fake Solana RPC at each network's address. */
+  rpcUrls: RpcUrls;
+};
+
+/** Creates every fake API at its address in `urls`. */
+export function createHandlers({ rpcUrls }: MockUrls) {
+  return [...walletHandlers(rpcUrls)];
 }

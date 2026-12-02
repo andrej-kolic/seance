@@ -4,11 +4,12 @@
  */
 
 import { setupWorker } from 'msw/browser';
-import { createHandlers } from './handlers';
+import { createHandlers, type MockUrls } from './handlers';
 
 /**
- * An MSW worker answering the mocked API at `baseUrl`; call `start()` on it.
+ * An MSW worker answering the mocked API at the addresses in `urls`; call
+ * `start()` on it.
  */
-export function createWorker(baseUrl: string) {
-  return setupWorker(...createHandlers(baseUrl));
+export function createWorker(urls: MockUrls) {
+  return setupWorker(...createHandlers(urls));
 }

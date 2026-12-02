@@ -12,7 +12,8 @@ const VALID_ENV_FILE = [
   'APP_REACT_TITLE="Test App"',
   'APP_REACT_ENV_FILE=".env"',
   'APP_REACT_VERSION="1.2.3"',
-  'APP_REACT_API_URL="mock"',
+  'APP_REACT_RPC_URL_DEVNET="mock"',
+  'APP_REACT_RPC_URL_TESTNET="mock"',
 ].join('\n');
 
 let envDir: string;
@@ -62,7 +63,8 @@ describe('loadEnvironmentVariables', () => {
       APP_REACT_TITLE: 'Test App',
       APP_REACT_ENV_FILE: '.env',
       APP_REACT_VERSION: '1.2.3',
-      APP_REACT_API_URL: 'mock',
+      APP_REACT_RPC_URL_DEVNET: 'mock',
+      APP_REACT_RPC_URL_TESTNET: 'mock',
       BUILD_ENVIRONMENT: 'staging',
       BUNDLER: 'web-vite',
       MODE: 'production',
@@ -96,45 +98,49 @@ describe('loadEnvironmentVariables', () => {
     expect(load().APP_REACT_SENTRY_DSN).toBeUndefined();
   });
 
-  it('throws saying what to set when APP_REACT_API_URL is missing', () => {
-    writeEnvFile(VALID_ENV_FILE.replace('APP_REACT_API_URL="mock"', ''));
+  it('throws saying what to set when APP_REACT_RPC_URL_TESTNET is missing', () => {
+    writeEnvFile(
+      VALID_ENV_FILE.replace('APP_REACT_RPC_URL_TESTNET="mock"', ''),
+    );
 
     expect(() => load()).toThrow(
-      /must be "mock" or the API's URL.*\n.*APP_REACT_API_URL/,
+      /must be "mock" or a Solana RPC URL.*\n.*APP_REACT_RPC_URL_TESTNET/,
     );
   });
 
   it.each(['', 'true', 'not-a-url'])(
-    'throws saying what to set when APP_REACT_API_URL is "%s"',
+    'throws saying what to set when APP_REACT_RPC_URL_DEVNET is "%s"',
     (value) => {
-      process.env.APP_REACT_API_URL = value;
+      process.env.APP_REACT_RPC_URL_DEVNET = value;
       writeEnvFile(VALID_ENV_FILE);
 
       expect(() => load()).toThrow(
-        /must be "mock" or the API's URL.*\n.*APP_REACT_API_URL/,
+        /must be "mock" or a Solana RPC URL.*\n.*APP_REACT_RPC_URL_DEVNET/,
       );
     },
   );
 
   it('lets a URL from the shell beat "mock" in the file', () => {
-    process.env.APP_REACT_API_URL = 'https://api.example.com';
+    process.env.APP_REACT_RPC_URL_DEVNET = 'https://api.devnet.solana.com';
     writeEnvFile(VALID_ENV_FILE);
 
-    expect(load().APP_REACT_API_URL).toBe('https://api.example.com');
+    expect(load().APP_REACT_RPC_URL_DEVNET).toBe(
+      'https://api.devnet.solana.com',
+    );
   });
 
-  it('drops trailing slashes from APP_REACT_API_URL', () => {
-    process.env.APP_REACT_API_URL = 'https://api.example.com/v1//';
+  it('treats an empty APP_REACT_RPC_URL_MAINNET as unset', () => {
+    process.env.APP_REACT_RPC_URL_MAINNET = '';
     writeEnvFile(VALID_ENV_FILE);
 
-    expect(load().APP_REACT_API_URL).toBe('https://api.example.com/v1');
+    expect(load().APP_REACT_RPC_URL_MAINNET).toBeUndefined();
   });
 
-  it('rejects an APP_REACT_API_URL with a query string', () => {
-    process.env.APP_REACT_API_URL = 'https://api.example.com/v1?key=1';
+  it('rejects "mock" for APP_REACT_RPC_URL_MAINNET', () => {
+    process.env.APP_REACT_RPC_URL_MAINNET = 'mock';
     writeEnvFile(VALID_ENV_FILE);
 
-    expect(() => load()).toThrow(/must not have a query string or #/);
+    expect(() => load()).toThrow(/APP_REACT_RPC_URL_MAINNET/);
   });
 
   it('throws when APP_REACT_SENTRY_DSN is not a URL', () => {
@@ -360,7 +366,8 @@ describe('defineEnvironmentVariables', () => {
     APP_REACT_ENV_FILE: '.env',
     APP_REACT_TITLE: 'Test "App"',
     APP_REACT_VERSION: '1.2.3',
-    APP_REACT_API_URL: 'mock',
+    APP_REACT_RPC_URL_DEVNET: 'mock',
+    APP_REACT_RPC_URL_TESTNET: 'https://api.testnet.solana.com',
     APP_REACT_GUARD_ON: 'true',
     APP_REACT_SENTRY_TRACES_SAMPLE_RATE: 0.1,
   } as const;
@@ -376,7 +383,10 @@ describe('defineEnvironmentVariables', () => {
       'import.meta.env.APP_REACT_VERSION': '"1.2.3"',
       'import.meta.env.APP_REACT_GUARD_ON': '"true"',
       'import.meta.env.APP_REACT_GUARD_OFF': 'undefined',
-      'import.meta.env.APP_REACT_API_URL': '"mock"',
+      'import.meta.env.APP_REACT_RPC_URL_DEVNET': '"mock"',
+      'import.meta.env.APP_REACT_RPC_URL_TESTNET':
+        '"https://api.testnet.solana.com"',
+      'import.meta.env.APP_REACT_RPC_URL_MAINNET': 'undefined',
       'import.meta.env.APP_REACT_SENTRY_DSN': 'undefined',
       'import.meta.env.APP_REACT_SENTRY_TRACES_SAMPLE_RATE': '0.1',
       'import.meta.env.GIT_COMMIT': 'undefined',

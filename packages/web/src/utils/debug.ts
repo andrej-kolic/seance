@@ -26,7 +26,7 @@ export function debugLog() {
   );
 
   console.log(
-    '* import.meta.env.APP_REACT_API_URL:',
-    import.meta.env.APP_REACT_API_URL,
+    '* import.meta.env.APP_REACT_RPC_URL_DEVNET:',
+    import.meta.env.APP_REACT_RPC_URL_DEVNET,
   );
 }
