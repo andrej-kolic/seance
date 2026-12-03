@@ -1,4 +1,6 @@
-# Code checks that need no build: workflow files, format, lint, types, unused code, dependencies, unit tests.
+# Code checks that need no build: workflow files, format, lint, types, unused code,
+# dependencies, unit tests, and the dependency review on PRs.
+#
 # The builds and their browser tests run in verify-build.yml.
 
 name: 'Verify: Code'
@@ -50,3 +52,22 @@ jobs:
         with:
           run-build: 'false'
           build-environment: ${{ github.ref == 'refs/heads/main' && 'staging' || 'development' }}
+
+  # Fails a PR that adds or changes a package with a high or critical advisory;
+  # advisories already on main never fail it. Free on public repositories only.
+  # Why: docs/decisions/0033-dependency-review-on-prs.md
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # No PR comment: Dependabot's PRs get a read-only token, so writing one would fail the job.
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
