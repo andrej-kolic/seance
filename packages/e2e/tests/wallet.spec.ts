@@ -4,7 +4,6 @@ import {
   resetTransactions,
 } from '@repo/core/mocks/handlers';
 import { expect, test } from '../fixtures/app-target';
-import { FAKE_ACCOUNT } from '@repo/core/mocks/fake-wallet';
 import { RPC_URLS } from '../lib/rpc-urls';
 import { AppPage } from '../pages/app.page';
 import { WalletPage } from '../pages/wallet.page';
@@ -22,9 +21,9 @@ test.describe('wallet', () => {
   test('shows the address and balance once the wallet connects, and the connect button after disconnecting', async ({
     page,
   }) => {
-    resetBalances({ [FAKE_ACCOUNT]: 2_250_000_000n });
     const wallet = new WalletPage(page);
-    await wallet.addFakeWallet();
+    const { address } = await wallet.addFakeWallet();
+    resetBalances({ [address]: 2_250_000_000n });
     await wallet.goto();
 
     await wallet.connect();
@@ -65,11 +64,11 @@ test.describe('wallet', () => {
   }) => {
     const signature =
       '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW';
-    resetTransactions({
-      [FAKE_ACCOUNT]: [{ signature, blockTime: 1_764_756_000, failed: true }],
-    });
     const wallet = new WalletPage(page);
-    await wallet.addFakeWallet();
+    const { address } = await wallet.addFakeWallet();
+    resetTransactions({
+      [address]: [{ signature, blockTime: 1_764_756_000, failed: true }],
+    });
     await wallet.goto();
 
     await wallet.connect();
@@ -88,12 +87,12 @@ test.describe('wallet', () => {
   test('shows the balance on the network the user picks, and keeps the pick after a reload', async ({
     page,
   }) => {
-    resetBalances(
-      { [FAKE_ACCOUNT]: 2_250_000_000n },
-      { testnet: { [FAKE_ACCOUNT]: 750_000_000n } },
-    );
     const wallet = new WalletPage(page);
-    await wallet.addFakeWallet();
+    const { address } = await wallet.addFakeWallet();
+    resetBalances(
+      { [address]: 2_250_000_000n },
+      { testnet: { [address]: 750_000_000n } },
+    );
     await wallet.goto();
     await wallet.connect();
     await expect(wallet.balance('2.25 SOL (devnet)')).toBeVisible();
@@ -106,15 +105,45 @@ test.describe('wallet', () => {
     await expect(wallet.balance('0.75 SOL (testnet)')).toBeVisible();
   });
 
+  test('signs a message and shows the signature as verified', async ({
+    page,
+  }) => {
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
+    await wallet.connect();
+
+    await wallet.sign();
+
+    await expect(wallet.signing).toContainText('Verified');
+  });
+
+  test("shows the wallet's message when it refuses to sign, and keeps the balance", async ({
+    page,
+  }) => {
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet({ refuseSign: true });
+    await wallet.goto();
+    await wallet.connect();
+    await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+
+    await wallet.sign();
+
+    await expect(wallet.signing.getByRole('alert')).toHaveText(
+      'Could not sign: User rejected the request.',
+    );
+    await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+  });
+
   test(
     // @features: only the features build has a mainnet address; a unit test
     // checks that a build without one doesn't list it.
     'lists mainnet and shows its balance, on a build with its address',
     { tag: '@features' },
     async ({ page }) => {
-      resetBalances({}, { mainnet: { [FAKE_ACCOUNT]: 3_000_000_000n } });
       const wallet = new WalletPage(page);
-      await wallet.addFakeWallet();
+      const { address } = await wallet.addFakeWallet();
+      resetBalances({}, { mainnet: { [address]: 3_000_000_000n } });
       await wallet.goto();
       await wallet.connect();
 

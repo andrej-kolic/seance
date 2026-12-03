@@ -26,6 +26,7 @@
   "devDependencies": {
     "@repo/oxlint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
+    "@solana/wallet-standard-features": "1.5.0",
     "@types/node": "catalog:",
     "@wallet-standard/base": "1.1.1",
     "@wallet-standard/features": "1.1.1",

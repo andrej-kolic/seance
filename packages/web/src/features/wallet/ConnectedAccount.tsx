@@ -3,6 +3,7 @@ import type { UiWallet, UiWalletAccount } from './client';
 import { Balance } from './Balance';
 import { LoadBoundary } from './LoadBoundary';
 import { RecentTransactions } from './RecentTransactions';
+import { SignMessage } from './SignMessage';
 
 type ConnectedAccountProps = {
   account: UiWalletAccount;
@@ -17,7 +18,9 @@ export function ConnectedAccount({
   disconnectAction,
   isDisconnecting,
 }: ConnectedAccountProps): React.JSX.Element {
+  const signHeading = useId();
   const transactionsHeading = useId();
+
   return (
     <>
       <dl className="WalletPage__account">
@@ -37,6 +40,13 @@ export function ConnectedAccount({
           </LoadBoundary>
         </dd>
       </dl>
+
+      <section aria-labelledby={signHeading}>
+        <h2 id={signHeading}>Sign a message</h2>
+        {/* Keyed, so another account starts without the last signature. */}
+        <SignMessage key={account.address} account={account} />
+      </section>
+
       <section aria-labelledby={transactionsHeading}>
         <h2 id={transactionsHeading}>Recent transactions</h2>
         <LoadBoundary
@@ -48,6 +58,7 @@ export function ConnectedAccount({
           </Suspense>
         </LoadBoundary>
       </section>
+
       <form action={disconnectAction}>
         <button type="submit" disabled={isDisconnecting}>
           Disconnect

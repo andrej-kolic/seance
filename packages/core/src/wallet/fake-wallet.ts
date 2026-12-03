@@ -1,27 +1,54 @@
 /**
  * A fake Wallet Standard wallet, so tests connect a wallet without the Phantom
  * extension: unit tests call `installFakeWallet`, E2E tests pass it to
- * `page.addInitScript`. Browser-only, like `../mocks/msw-browser.ts`: it uses
- * the page's events, so neither the app nor Node code may import it.
+ * `page.addInitScript`. The app may not import it. `installFakeWallet` runs
+ * only in a page, like `../mocks/msw-browser.ts`, since it uses the page's
+ * events; `createFakeWalletKey` also runs in Node, where E2E makes the key.
  * Why Wallet Standard:
  * docs/decisions/0030-wallets-connect-through-kit-plugin-wallet.md
+ * Why a new key for each test:
+ * docs/decisions/0034-test-wallet-signs-with-a-new-key-per-test.md
  */
 
-import { address as toAddress, getAddressEncoder } from '@solana/kit';
-
-/** The fake wallet's only account. */
-export const FAKE_ACCOUNT = '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM';
-
-/**
- * `FAKE_ACCOUNT`'s public key, as numbers: `page.addInitScript` can't pass a
- * `Uint8Array`.
- */
-export const FAKE_ACCOUNT_PUBLIC_KEY = [
-  ...getAddressEncoder().encode(toAddress(FAKE_ACCOUNT)),
-];
+import { getAddressDecoder } from '@solana/kit';
 
 /** The fake wallet's name, as the Connect button shows it. */
 export const FAKE_WALLET_NAME = 'Fake Phantom';
+
+/**
+ * The fake wallet's account key, as numbers: `page.addInitScript` can't pass a
+ * `Uint8Array`.
+ */
+export type FakeWalletKey = {
+  address: string;
+  /** The address's 32 bytes; wallets give both. */
+  publicKey: readonly number[];
+  /** The secret key in PKCS #8 form, which `crypto.subtle` imports. */
+  secretKey: readonly number[];
+};
+
+/**
+ * A new Ed25519 key for the fake wallet. Runs in Node and in a secure page
+ * (`localhost`, not `about:blank`): both have `crypto.subtle`.
+ */
+export async function createFakeWalletKey(): Promise<FakeWalletKey> {
+  const { publicKey, privateKey } = await crypto.subtle.generateKey(
+    'Ed25519',
+    true,
+    ['sign', 'verify'],
+  );
+  const publicBytes = new Uint8Array(
+    await crypto.subtle.exportKey('raw', publicKey),
+  );
+  const secretBytes = new Uint8Array(
+    await crypto.subtle.exportKey('pkcs8', privateKey),
+  );
+  return {
+    address: getAddressDecoder().decode(publicBytes),
+    publicKey: [...publicBytes],
+    secretKey: [...secretBytes],
+  };
+}
 
 // Type-only: the function below references none of these, so it stays
 // self-contained for `page.addInitScript`.
@@ -33,6 +60,11 @@ import type {
 } from '@wallet-standard/base';
 
 import type {
+  SolanaSignMessageFeature,
+  SolanaSignMessageInput,
+} from '@solana/wallet-standard-features';
+
+import type {
   StandardConnectFeature,
   StandardDisconnectFeature,
   StandardEventsFeature,
@@ -40,9 +72,7 @@ import type {
 } from '@wallet-standard/features';
 
 type FakeWalletOptions = {
-  address: string;
-  /** The address's 32 bytes; wallets give both, and must keep them matched. */
-  publicKey: readonly number[];
+  key: FakeWalletKey;
   name: string;
   /** Refuse every connect, as when the user clicks Cancel in Phantom. */
   refuseConnect?: boolean;
@@ -52,24 +82,30 @@ type FakeWalletOptions = {
   refuseDisconnect?: boolean;
   /** Leave out `standard:disconnect`, which the standard makes optional. */
   canDisconnect?: boolean;
+  /** Refuse every signature, as when the user clicks Cancel in Phantom. */
+  refuseSign?: boolean;
+  /** Leave out `solana:signMessage`, which a wallet may not offer. */
+  canSignMessages?: boolean;
 };
 
 /**
  * Announces the wallet to the page the way Phantom does. It starts with no
- * account, like a real wallet, and connects without asking, unless
- * `refuseConnect`. Returns a function that removes it.
+ * account, like a real wallet, and connects and signs messages with `key`
+ * without asking, unless `refuseConnect` or `refuseSign`. Returns a function
+ * that removes it.
  *
  * Uses nothing from outside its own body: `page.addInitScript` sends only the
  * function's source to the page. Defaults may not use the constants above.
  */
 export function installFakeWallet({
-  address,
-  publicKey,
+  key,
   name,
   refuseConnect = false,
   shareNoAccount = false,
   refuseDisconnect = false,
   canDisconnect = true,
+  refuseSign = false,
+  canSignMessages = true,
 }: FakeWalletOptions): () => void {
   const listeners = new Set<StandardEventsListeners['change']>();
   let accounts: readonly WalletAccount[] = [];
@@ -81,10 +117,34 @@ export function installFakeWallet({
 
   // Every network, so the wallet stays listed whichever one the page picks.
   const account: WalletAccount = {
-    address,
-    publicKey: new Uint8Array(publicKey),
+    address: key.address,
+    publicKey: new Uint8Array(key.publicKey),
     chains: ['solana:devnet', 'solana:testnet', 'solana:mainnet'],
-    features: [],
+    features: canSignMessages ? ['solana:signMessage'] : [],
+  };
+
+  // Imported on the first signature, not here: a page without
+  // `crypto.subtle`, such as `about:blank`, also runs the init script.
+  let signingKey: Promise<CryptoKey> | undefined;
+
+  const sign = async ({ account: signer, message }: SolanaSignMessageInput) => {
+    if (signer.address !== account.address) {
+      throw new Error('The wallet has no such account.');
+    }
+    signingKey ??= crypto.subtle.importKey(
+      'pkcs8',
+      new Uint8Array(key.secretKey),
+      'Ed25519',
+      false,
+      ['sign'],
+    );
+    // A copy: `crypto.subtle` refuses bytes that may sit on shared memory.
+    const signature = await crypto.subtle.sign(
+      'Ed25519',
+      await signingKey,
+      new Uint8Array(message),
+    );
+    return { signedMessage: message, signature: new Uint8Array(signature) };
   };
 
   const connectFeature = {
@@ -107,6 +167,16 @@ export function installFakeWallet({
       },
     },
   } satisfies StandardDisconnectFeature;
+
+  const signMessageFeature = {
+    'solana:signMessage': {
+      version: '1.1.0',
+      signMessage: async (...inputs) => {
+        if (refuseSign) throw new Error('User rejected the request.');
+        return Promise.all(inputs.map(sign));
+      },
+    },
+  } satisfies SolanaSignMessageFeature;
 
   const eventsFeature = {
     'standard:events': {
@@ -131,6 +201,7 @@ export function installFakeWallet({
     features: {
       ...connectFeature,
       ...eventsFeature,
+      ...(canSignMessages ? signMessageFeature : {}),
       ...(canDisconnect ? disconnectFeature : {}),
     },
   } satisfies WalletWithFeatures<
