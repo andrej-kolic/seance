@@ -10,7 +10,7 @@
 ## Decision
 
 - `quality-checks` no longer runs `check:audit`. The `check:audit` script stays, for running by hand.
-- Dependabot reports advisories: alerts, and a security update PR as soon as an advisory has a fix ([dependency-updates.md](../dependency-updates.md#turn-on-security-updates)).
+- Dependabot reports advisories: alerts, and a security update PR as soon as an advisory has a fix ([dependency-updates.md](../template/dependency-updates.md#turn-on-security-updates)).
 
 ## Rejected
 
