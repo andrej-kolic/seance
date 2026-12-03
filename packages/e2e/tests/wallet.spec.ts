@@ -1,5 +1,8 @@
-import { resetBalances } from '@repo/core/mocks/handlers';
-import { http, HttpResponse } from 'msw';
+import {
+  failRpcMethod,
+  resetBalances,
+  resetTransactions,
+} from '@repo/core/mocks/handlers';
 import { expect, test } from '../fixtures/app-target';
 import { FAKE_ACCOUNT } from '@repo/core/mocks/fake-wallet';
 import { RPC_URLS } from '../lib/rpc-urls';
@@ -37,15 +40,7 @@ test.describe('wallet', () => {
     page,
     network,
   }) => {
-    network.use(
-      http.post(
-        RPC_URLS.devnet,
-        () => new HttpResponse(null, { status: 500 }),
-        {
-          once: true,
-        },
-      ),
-    );
+    network.use(failRpcMethod(RPC_URLS.devnet, 'getBalance', { once: true }));
     const app = new AppPage(page);
     const wallet = new WalletPage(page);
     await wallet.addFakeWallet();
@@ -63,6 +58,31 @@ test.describe('wallet', () => {
       .click();
     await expect(wallet.balanceError).toBeHidden();
     await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+  });
+
+  test('lists recent transactions with explorer links, marking a failed one', async ({
+    page,
+  }) => {
+    const signature =
+      '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW';
+    resetTransactions({
+      [FAKE_ACCOUNT]: [{ signature, blockTime: 1_764_756_000, failed: true }],
+    });
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
+
+    await wallet.connect();
+
+    const rows = wallet.transactions.getByRole('listitem');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText('failed');
+    await expect(
+      rows.first().getByRole('link', { name: '5VER…kQUW' }),
+    ).toHaveAttribute(
+      'href',
+      `https://explorer.solana.com/tx/${signature}?cluster=devnet`,
+    );
   });
 
   test('shows the balance on the network the user picks, and keeps the pick after a reload', async ({
