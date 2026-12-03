@@ -33,7 +33,7 @@
     "clear:output": "turbo run clear:output",
     "format:code": "dotenv -- oxfmt",
     "format:dependencies": "dotenv -- pnpm dlx sherif@latest -f",
-    "quality-checks": "dotenv -- pnpm check:dependencies && pnpm check:audit && pnpm check:unused && pnpm check:agents && pnpm check:links && pnpm check:format && pnpm turbo check:type lint test",
+    "quality-checks": "dotenv -- pnpm check:dependencies && pnpm check:unused && pnpm check:agents && pnpm check:links && pnpm check:format && pnpm turbo check:type lint test",
     "deploy:aws": "dotenv -- sh -c 'pnpm build:app && ./infra/aws/scripts/deploy.sh content \"$BUILD_ENVIRONMENT\"'",
     "deploy:netlify": "dotenv -- sh -c 'pnpm build:app && pnpm run --filter @repo/infra-netlify deploy'",
     "prepare": "husky",

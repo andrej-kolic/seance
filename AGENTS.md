@@ -87,7 +87,7 @@ See root `README.md` and `package.json` scripts. Typical loop:
 - Page split (builds first; takes a profile and runs where env guards run): `pnpm check:page-split` fails when a page's component is in the scripts that load before the app starts
 - Format check: `pnpm check:format`
 - Unused files, dependencies and exports (knip): `pnpm check:unused`
-- Full quality gate: `pnpm quality-checks`
+- Full quality gate: `pnpm quality-checks`; it leaves out the dependency audit (`pnpm check:audit`): [`0029`](docs/template/decisions/0029-audit-outside-quality-checks.md)
 - Modern web platform guidance (run on request only, telemetry off): `pnpm modern-web-guidance legacy-scan .` · `search "<topic>"` · `retrieve <id>`
 
 ## Documentation map
