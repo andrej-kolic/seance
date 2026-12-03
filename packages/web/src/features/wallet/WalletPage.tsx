@@ -1,7 +1,7 @@
 /**
- * Wallet page (`/wallet`): connects a Solana wallet, such as Phantom, and shows
+ * Wallet page (`/wallet`): connects a Solana wallet, such as Phantom, shows
  * its address, its balance and its recent transactions on the network the user
- * picks.
+ * picks, and has it sign a message.
  */
 
 import React from 'react';

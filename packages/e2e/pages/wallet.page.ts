@@ -1,25 +1,26 @@
 /**
  * Shared helper for the E2E tests of the wallet page: finds its parts and does
  * what a test needs (add the fake wallet, open the page, connect, disconnect,
- * pick a network).
+ * pick a network, sign a message).
  */
 
 import type { Locator, Page } from '@playwright/test';
 import {
-  FAKE_ACCOUNT,
-  FAKE_ACCOUNT_PUBLIC_KEY,
+  createFakeWalletKey,
   FAKE_WALLET_NAME,
   installFakeWallet,
+  type FakeWalletKey,
 } from '@repo/core/mocks/fake-wallet';
 
 export class WalletPage {
   readonly page: Page;
   readonly walletPage: Locator;
   readonly connectButton: Locator;
-  readonly address: Locator;
   readonly networkPicker: Locator;
   readonly balanceError: Locator;
   readonly transactions: Locator;
+  readonly signing: Locator;
+  private key: FakeWalletKey | undefined;
 
   constructor(page: Page) {
     this.page = page;
@@ -27,7 +28,6 @@ export class WalletPage {
     this.connectButton = this.walletPage.getByRole('button', {
       name: `Connect ${FAKE_WALLET_NAME}`,
     });
-    this.address = this.walletPage.getByText(FAKE_ACCOUNT);
     this.networkPicker = this.walletPage.getByRole('combobox', {
       name: 'Network',
     });
@@ -37,15 +37,34 @@ export class WalletPage {
     this.transactions = this.walletPage.getByRole('region', {
       name: 'Recent transactions',
     });
+    this.signing = this.walletPage.getByRole('region', {
+      name: 'Sign a message',
+    });
   }
 
-  /** Adds the fake wallet to every page this test opens from now on. */
-  async addFakeWallet(): Promise<void> {
+  /**
+   * Adds the fake wallet, with a new key, to every page this test opens from
+   * now on, and returns the key: mock data is keyed by its address.
+   * Why a new key:
+   * docs/decisions/0034-test-wallet-signs-with-a-new-key-per-test.md
+   */
+  async addFakeWallet(
+    options: { refuseSign?: boolean } = {},
+  ): Promise<FakeWalletKey> {
+    const key = await createFakeWalletKey();
     await this.page.addInitScript(installFakeWallet, {
-      address: FAKE_ACCOUNT,
-      publicKey: FAKE_ACCOUNT_PUBLIC_KEY,
+      key,
       name: FAKE_WALLET_NAME,
+      ...options,
     });
+    this.key = key;
+    return key;
+  }
+
+  /** The fake wallet's address on the page; call `addFakeWallet` first. */
+  get address(): Locator {
+    if (!this.key) throw new Error('Call addFakeWallet first.');
+    return this.walletPage.getByText(this.key.address);
   }
 
   async goto(): Promise<void> {
@@ -63,6 +82,10 @@ export class WalletPage {
   /** Picks `network`, such as `testnet`, in the network dropdown. */
   async pickNetwork(network: string): Promise<void> {
     await this.networkPicker.selectOption(network);
+  }
+
+  async sign(): Promise<void> {
+    await this.signing.getByRole('button', { name: 'Sign' }).click();
   }
 
   /** The balance as the page shows it, such as `1.5 SOL (devnet)`. */

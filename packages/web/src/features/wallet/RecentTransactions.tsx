@@ -2,17 +2,13 @@ import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { explorerTransactionUrl } from './explorer';
 import { recentTransactionsQueryOptions } from './queries';
+import { shortenSignature } from './signature';
 import { useWalletClient } from './WalletClientProvider';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
   timeStyle: 'short',
 });
-
-// A signature is 87 or 88 characters; its ends tell rows apart.
-function shorten(signature: string): string {
-  return `${signature.slice(0, 4)}…${signature.slice(-4)}`;
-}
 
 type BlockTimeProps = { seconds: bigint };
 
@@ -47,7 +43,7 @@ export function RecentTransactions({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {shorten(signature)}
+            {shortenSignature(signature)}
           </a>
           {err !== null && <span className="WalletPage__failed">failed</span>}
           {blockTime === null ? (
