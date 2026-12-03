@@ -27,3 +27,7 @@ gh api -X PUT repos/<owner>/<repo>/vulnerability-alerts       # Dependabot alert
 gh api -X PUT repos/<owner>/<repo>/automated-security-fixes   # security update PRs
 gh api repos/<owner>/<repo>/automated-security-fixes          # prints {"enabled":true,...}
 ```
+
+## Block PRs that add a vulnerable package
+
+The **Dependency review** job in `verify-code.yml` fails a PR that adds or changes a package with a high or critical advisory. Advisories already on `main` never fail it. It runs free on public repositories; a private one needs an organization with GitHub Advanced Security, so without it delete the job. To make it block merging, add **Dependency review** to the required checks of the "Protect main" ruleset. Why: [PRs get GitHub's dependency review, failing from high severity](../decisions/0033-dependency-review-on-prs.md)
