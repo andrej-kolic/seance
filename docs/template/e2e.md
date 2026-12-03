@@ -57,7 +57,7 @@ With `TARGET_URL`, E2E builds and starts nothing, and tests whatever runs there:
    );
    ```
 
-   Every account starts with 1.5 SOL on every network. `resetBalances({ [address]: lamports })`, from `@repo/core/mocks/handlers`, gives one another balance, and `resetBalances({}, { testnet: { [address]: lamports } })` gives it one on that network only, as [`tests/wallet.spec.ts`](../../packages/e2e/tests/wallet.spec.ts) does. A test that connects a wallet adds the fake one first, with `addFakeWallet()` from [`pages/wallet.page.ts`](../../packages/e2e/pages/wallet.page.ts).
+   Every account starts with 1.5 SOL on every network. `resetBalances({ [address]: lamports })`, from `@repo/core/mocks/handlers`, gives one another balance, and `resetBalances({}, { testnet: { [address]: lamports } })` gives it one on that network only, as [`tests/wallet.spec.ts`](../../packages/e2e/tests/wallet.spec.ts) does. Every account also has three sample transactions, and `resetTransactions` gives one others the same way. `network.use(failRpcMethod(url, method))` fails one RPC method, `{ once: true }` only its first request. A test that connects a wallet adds the fake one first, with `addFakeWallet()` from [`pages/wallet.page.ts`](../../packages/e2e/pages/wallet.page.ts).
 
 ## Test on a real API
 

@@ -6,7 +6,7 @@ import { useWalletClient } from './WalletClientProvider';
 
 type BalanceProps = { address: string };
 
-// A failed load shows BalanceBoundary's message; its "Try again" loads again.
+// A failed load shows LoadBoundary's message; its "Try again" loads again.
 export function Balance({ address }: BalanceProps): React.JSX.Element {
   const { network, rpcUrl } = useWalletClient();
   const { data: lamports } = useSuspenseQuery(

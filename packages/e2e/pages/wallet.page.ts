@@ -19,6 +19,7 @@ export class WalletPage {
   readonly address: Locator;
   readonly networkPicker: Locator;
   readonly balanceError: Locator;
+  readonly transactions: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -30,7 +31,12 @@ export class WalletPage {
     this.networkPicker = this.walletPage.getByRole('combobox', {
       name: 'Network',
     });
-    this.balanceError = this.walletPage.getByRole('alert');
+    this.balanceError = this.walletPage
+      .getByRole('alert')
+      .filter({ hasText: 'Could not load the balance' });
+    this.transactions = this.walletPage.getByRole('region', {
+      name: 'Recent transactions',
+    });
   }
 
   /** Adds the fake wallet to every page this test opens from now on. */

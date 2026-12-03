@@ -1,12 +1,15 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
 import {
   FAKE_ACCOUNT,
   FAKE_ACCOUNT_PUBLIC_KEY,
   FAKE_WALLET_NAME,
   installFakeWallet,
 } from '@repo/core/mocks/fake-wallet';
-import { resetBalances } from '@repo/core/mocks/handlers';
+import {
+  failRpcMethod,
+  resetBalances,
+  resetTransactions,
+} from '@repo/core/mocks/handlers';
 import { createServer } from '@repo/core/mocks/node';
 import { renderAt } from '../../../app/__test__/render-at';
 import { rpcUrls } from '../../../config/rpc';
@@ -18,6 +21,7 @@ let unregister: (() => void) | undefined;
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 beforeEach(() => {
   resetBalances();
+  resetTransactions();
   localStorage.clear();
   // The store outlives localStorage.clear(); a test's pick would stay.
   settingsStore.getState().setNetwork('devnet');
@@ -30,6 +34,10 @@ afterEach(() => {
 afterAll(() => server.close());
 
 const CONNECT = `Connect ${FAKE_WALLET_NAME}`;
+const SIGNATURE_A =
+  '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW';
+const SIGNATURE_B =
+  '4hTrm8LwQe9xk2FpVbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW5VERv8NMvzbJMEkV8xnrLkEa';
 
 function addFakeWallet(
   options: Partial<Parameters<typeof installFakeWallet>[0]> = {},
@@ -188,17 +196,15 @@ describe('/wallet', () => {
   });
 
   it('showsBalance_whenTryAgainClickedAfterFailedLoad', async () => {
-    server.use(
-      http.post(rpcUrls.devnet, () => new HttpResponse(null, { status: 500 }), {
-        once: true,
-      }),
-    );
+    server.use(failRpcMethod(rpcUrls.devnet, 'getBalance', { once: true }));
     addFakeWallet();
     renderAt('/wallet');
     await connect();
 
     const error = await screen.findByRole('alert');
-    expect(error).toHaveTextContent('Could not load the balance');
+    expect(error).toHaveTextContent(
+      'Could not load the balance: HTTP error (500): Internal Server Error',
+    );
     // the rest of the page stays
     expect(screen.getByText(FAKE_ACCOUNT)).toBeInTheDocument();
     fireEvent.click(within(error).getByRole('button', { name: 'Try again' }));
@@ -208,9 +214,7 @@ describe('/wallet', () => {
   });
 
   it('showsOtherNetworksBalance_whenSwitchingAwayFromFailedNetwork', async () => {
-    server.use(
-      http.post(rpcUrls.devnet, () => new HttpResponse(null, { status: 500 })),
-    );
+    server.use(failRpcMethod(rpcUrls.devnet, 'getBalance'));
     addFakeWallet();
     renderAt('/wallet');
     await connect();
@@ -237,6 +241,97 @@ describe('/wallet', () => {
     expect(await screen.findByText('0.75 SOL (testnet)')).toBeInTheDocument();
     expect(screen.getByText(FAKE_ACCOUNT)).toBeInTheDocument();
     expect(settingsStore.getState().network).toBe('testnet');
+  });
+
+  it('listsRecentTransactionsWithExplorerLinks_whenWalletConnects', async () => {
+    resetTransactions({
+      [FAKE_ACCOUNT]: [
+        { signature: SIGNATURE_A, blockTime: 1_764_756_000 },
+        { signature: SIGNATURE_B, blockTime: null, failed: true },
+      ],
+    });
+    addFakeWallet();
+    renderAt('/wallet');
+
+    await connect();
+
+    const list = await screen.findByRole('region', {
+      name: 'Recent transactions',
+    });
+    const rows = await within(list).findAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    const [first, second] = rows;
+    if (!first || !second) throw new Error('Expected two rows');
+    expect(
+      within(first).getByRole('link', { name: '5VER…kQUW' }),
+    ).toHaveAttribute(
+      'href',
+      `https://explorer.solana.com/tx/${SIGNATURE_A}?cluster=devnet`,
+    );
+    expect(first.querySelector('time')).toHaveAttribute(
+      'datetime',
+      '2025-12-03T10:00:00.000Z',
+    );
+    expect(first).not.toHaveTextContent('failed');
+    expect(
+      within(second).getByRole('link', { name: '4hTr…LkEa' }),
+    ).toBeInTheDocument();
+    expect(second).toHaveTextContent('failed');
+    expect(second).toHaveTextContent('time unknown');
+  });
+
+  it('saysNoTransactionsYet_whenAccountHasNone', async () => {
+    resetTransactions({ [FAKE_ACCOUNT]: [] });
+    addFakeWallet();
+    renderAt('/wallet');
+
+    await connect();
+
+    expect(await screen.findByText('No transactions yet.')).toBeInTheDocument();
+  });
+
+  it('listsPickedNetworksTransactions_whenNetworkChanges', async () => {
+    resetTransactions(
+      { [FAKE_ACCOUNT]: [] },
+      {
+        testnet: {
+          [FAKE_ACCOUNT]: [{ signature: SIGNATURE_A, blockTime: null }],
+        },
+      },
+    );
+    addFakeWallet();
+    renderAt('/wallet');
+    await connect();
+    await screen.findByText('No transactions yet.');
+
+    await pickNetwork('testnet');
+
+    expect(
+      await screen.findByRole('link', { name: '5VER…kQUW' }),
+    ).toHaveAttribute(
+      'href',
+      `https://explorer.solana.com/tx/${SIGNATURE_A}?cluster=testnet`,
+    );
+  });
+
+  it('keepsBalanceAndShowsTransactionsAfterTryAgain_whenTransactionsFailToLoad', async () => {
+    server.use(
+      failRpcMethod(rpcUrls.devnet, 'getSignaturesForAddress', { once: true }),
+    );
+    resetTransactions({ [FAKE_ACCOUNT]: [] });
+    addFakeWallet();
+    renderAt('/wallet');
+    await connect();
+
+    const error = await screen.findByRole('alert');
+    expect(error).toHaveTextContent(
+      'Could not load the transactions: HTTP error (500): Internal Server Error',
+    );
+    expect(await screen.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
+    fireEvent.click(within(error).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('No transactions yet.')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('listsDevnetAndTestnet_whenBuildHasNoMainnetAddress', async () => {

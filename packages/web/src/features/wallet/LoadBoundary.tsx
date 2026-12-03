@@ -1,0 +1,60 @@
+import React from 'react';
+import { QueryErrorResetBoundary } from '@tanstack/react-query';
+import {
+  ErrorBoundary,
+  getErrorMessage,
+  useErrorBoundary,
+} from 'react-error-boundary';
+
+type LoadErrorProps = { message: string };
+
+// "Try again" resets the boundary, which also runs its `onReset`.
+function LoadError({ message }: LoadErrorProps): React.JSX.Element {
+  const { error, resetBoundary } = useErrorBoundary();
+  return (
+    <span role="alert">
+      {message}: {getErrorMessage(error)}{' '}
+      <button type="button" onClick={resetBoundary}>
+        Try again
+      </button>
+    </span>
+  );
+}
+
+type LoadBoundaryProps = {
+  /** What failed, such as `Could not load the balance`. */
+  message: string;
+  /** Clears the error when any of these changes, such as the address. */
+  resetKeys: readonly unknown[];
+  children: React.ReactNode;
+};
+
+/**
+ * Shows a failed load in place of its part of the page, as `message` and the
+ * error, with "Try again", so the rest of the page, the network dropdown
+ * included, stays usable: the user can switch away from a network whose RPC
+ * is down. A network switch clears the error: the new wallet client starts as
+ * 'pending', so the panel mounts afresh. An account switch in the wallet keeps
+ * the panel, so `resetKeys` clears it.
+ */
+export function LoadBoundary({
+  message,
+  resetKeys,
+  children,
+}: LoadBoundaryProps): React.JSX.Element {
+  return (
+    <QueryErrorResetBoundary>
+      {({ reset }) => (
+        // Without `reset`, the failed query throws its cached error again
+        // instead of refetching.
+        <ErrorBoundary
+          onReset={reset}
+          resetKeys={[...resetKeys]}
+          fallback={<LoadError message={message} />}
+        >
+          {children}
+        </ErrorBoundary>
+      )}
+    </QueryErrorResetBoundary>
+  );
+}

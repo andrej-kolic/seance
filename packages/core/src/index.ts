@@ -4,7 +4,7 @@
  * CLI or MCP server can use it.
  */
 
-export { getBalance } from './wallet/api';
+export { getBalance, getRecentTransactions } from './wallet/api';
 export {
   SOLANA_NETWORKS,
   type RpcUrls,
