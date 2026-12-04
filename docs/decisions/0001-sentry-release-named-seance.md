@@ -1,6 +1,6 @@
 # Sentry release names start with `seance@`
 
-- Status: accepted, supersedes 0011's release name
+- Status: accepted, supersedes [T0011-source-maps-with-sentry-cli](../template/decisions/T0011-source-maps-with-sentry-cli.md)'s release name
 - Date: 2026-11-30
 
 ## Context
@@ -10,7 +10,7 @@ Seance was made from `turborepo-react-starter`, and kept its Sentry release name
 ## Decision
 
 - `Sentry.init` sets the release `seance@<APP_REACT_VERSION>+<short commit>`, or `seance@<APP_REACT_VERSION>` outside a git checkout. The name is the `RELEASE_PACKAGE` constant in `packages/web/src/error-reporting/release.ts`.
-- The rest of 0011's release format stands: the commit, the `.` before it when the version already has a `+`, and no release on the source map upload.
+- The rest of [T0011-source-maps-with-sentry-cli](../template/decisions/T0011-source-maps-with-sentry-cli.md)'s release format stands: the commit, the `.` before it when the version already has a `+`, and no release on the source map upload.
 
 ## Rejected
 

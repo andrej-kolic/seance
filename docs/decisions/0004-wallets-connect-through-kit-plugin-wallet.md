@@ -1,6 +1,6 @@
 # Wallets connect through `@solana/kit-plugin-wallet`, not `@solana/react`'s wallet hooks
 
-- Status: superseded by 0031
+- Status: superseded by [0005-page-picks-the-solana-network](0005-page-picks-the-solana-network.md)
 - Date: 2026-12-01
 
 ## Context
@@ -9,7 +9,7 @@
 
 The difference shows when the app sends SOL, which it will. With the plugin, one `client.sendTransaction([instruction])` call fetches a recent blockhash, signs, sends and waits for confirmation. With `@solana/react`'s hooks, the app builds the transaction itself in about 15 lines and confirms it separately.
 
-0029's other choices still hold: E2E runs without a wallet extension, and chain calls that need no wallet belong in `@repo/core` ([T0019-shared-core-package](../template/decisions/T0019-shared-core-package.md)).
+[0003-wallet-kit-and-wallet-standard](0003-wallet-kit-and-wallet-standard.md)'s other choices still hold: E2E runs without a wallet extension, and chain calls that need no wallet belong in `@repo/core` ([T0019-shared-core-package](../template/decisions/T0019-shared-core-package.md)).
 
 ## Decision
 
@@ -22,7 +22,7 @@ The difference shows when the app sends SOL, which it will. With the plugin, one
 ## Rejected
 
 - Keeping `@solana/react`'s wallet hooks: the wallet page would stay about half the size, but every send would build and confirm its transaction by hand. They also lack the plugin's checks: it won't reconnect when two wallets share the saved name, drops accounts whose public key doesn't match their address, and ignores wallet icons that load from a URL.
-- Phantom's React SDK: rejected in 0029, for reasons that still hold.
+- Phantom's React SDK: rejected in [0003-wallet-kit-and-wallet-standard](0003-wallet-kit-and-wallet-standard.md), for reasons that still hold.
 
 ## Consequences
 

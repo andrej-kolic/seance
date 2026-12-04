@@ -1,6 +1,6 @@
 # Wallets connect through `@solana/kit` and Wallet Standard, not Phantom's SDK
 
-- Status: superseded by 0030
+- Status: superseded by [0004-wallets-connect-through-kit-plugin-wallet](0004-wallets-connect-through-kit-plugin-wallet.md)
 - Date: 2026-12-01
 
 ## Context
