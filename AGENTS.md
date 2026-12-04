@@ -132,7 +132,15 @@ The `concision`, `conversation-style`, `documentation`, `git`, `jsdoc`, `securit
 
 ## Starter sync
 
-Seance was made from [turborepo-react-starter](https://github.com/andrej-kolic/turborepo-react-starter) and takes some of its later changes. Last starter commit synced: `8341051` (2026-11-30T22:15:31+01:00). To sync, review the starter's commits since then and propose which to take: skip dependency bumps (seance has its own Dependabot) and changes to the demos seance deleted. If that commit is gone from the starter's history, match its commits after that time by subject. The sync PR updates the commit and time above.
+Last sync from [turborepo-react-starter](https://github.com/andrej-kolic/turborepo-react-starter): commit `8341051`, 2026-11-30T22:15:31+01:00.
+
+To sync:
+
+1. Read the starter's commits since that commit.
+2. Group them into features and mark each one: take, skip (dependency bumps, which seance's own Dependabot handles, and changes to files or features seance deleted), or already in seance.
+3. Show them in a numbered table: #, feature, commits, mark, reason.
+4. Wait for the user's choice before changing anything.
+5. After the sync, update the commit and time above.
 
 ## Gotchas
 
