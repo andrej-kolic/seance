@@ -134,7 +134,7 @@ The `concision`, `conversation-style`, `documentation`, `git`, `jsdoc`, `securit
 
 ## Starter sync
 
-Last sync from [turborepo-react-starter](https://github.com/andrej-kolic/turborepo-react-starter): commit `8341051`, 2026-11-30T22:15:31+01:00.
+Last sync from [turborepo-react-starter](https://github.com/andrej-kolic/turborepo-react-starter): commit `d719c57`, 2026-12-04T14:30:54+01:00.
 
 To sync:
 
