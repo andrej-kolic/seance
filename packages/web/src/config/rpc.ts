@@ -3,7 +3,7 @@
  * every `@repo/core` RPC function. A network set to "mock" is answered at
  * `/api/<network>` on the app's own address, by the mocked RPC
  * (`app/optional-features.ts`). Why one per network:
- * docs/decisions/0031-page-picks-the-solana-network.md
+ * docs/decisions/0005-page-picks-the-solana-network.md
  */
 
 import type { RpcUrls, SolanaNetwork } from '@repo/core';

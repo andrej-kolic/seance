@@ -58,7 +58,7 @@ Kebab-case, unique within a rendered page, no package prefix (`app-header`, not 
 | ------------- | ---------------------- | ------------------------------- |
 | `DynamicList` | `data-testid?: string` | `<div className="DynamicList">` |
 
-`data-testid` attributes stay in production builds: [decision 0005](decisions/0005-testids-in-production-builds.md).
+`data-testid` attributes stay in production builds: [T0005-testids-in-production-builds](decisions/T0005-testids-in-production-builds.md).
 
 ## Used by
 

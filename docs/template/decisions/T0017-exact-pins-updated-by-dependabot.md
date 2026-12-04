@@ -25,7 +25,7 @@ Every npm dependency is pinned to an exact version, with no `^` or `~`, in each 
 ## Consequences
 
 - An update waits for a merged PR; nothing merges by itself.
-- Dependabot's updater runs its own Node, which sets the `engines` floor ([0016](0016-node-engines-floor.md)).
+- Dependabot's updater runs its own Node, which sets the `engines` floor ([T0016-node-engines-floor](T0016-node-engines-floor.md)).
 - A security fix under 1 day old fails its PR's install, through pnpm's `minimumReleaseAge`, until the fix is a day old.
 - Security updates are a repository setting, not a file: a repository made from this template turns them on itself.
 

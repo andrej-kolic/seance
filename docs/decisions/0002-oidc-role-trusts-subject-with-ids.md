@@ -1,6 +1,6 @@
 # The AWS deploy role trusts GitHub's sign-in with ID numbers when the repo uses it
 
-- Status: accepted
+- Status: superseded by [T0029-deploy-role-trusts-sub-prefix-per-environment](../template/decisions/T0029-deploy-role-trusts-sub-prefix-per-environment.md)
 - Date: 2026-11-30
 
 ## Context

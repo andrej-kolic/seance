@@ -50,7 +50,7 @@ export const environmentSchema = z.strictObject({
   APP_REACT_GUARD_OFF: z.literal('true').optional(),
 
   // One RPC address per Solana network; the page lists only the networks that
-  // have one (docs/decisions/0031-page-picks-the-solana-network.md).
+  // have one (docs/decisions/0005-page-picks-the-solana-network.md).
   APP_REACT_RPC_URL_DEVNET: rpcUrlSchema,
   APP_REACT_RPC_URL_TESTNET: rpcUrlSchema,
   // Unset hides mainnet: Solana's public address is not for production, so it

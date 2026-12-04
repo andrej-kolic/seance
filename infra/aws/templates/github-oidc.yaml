@@ -6,20 +6,10 @@ Parameters:
     Type: String
     Description: Name of the project/application
     AllowedPattern: ^[a-z0-9\-]{3,20}$
-  GitHubOrg:
-    Type: String
-    Description: 'GitHub organization or username'
-  GitHubRepo:
-    Type: String
-    Description: 'GitHub repository name'
-  GitHubOrgId:
-    Type: String
-    Description: 'Numeric ID of the GitHub org or user, for repos whose OIDC subject has IDs'
-    Default: ''
-  GitHubRepoId:
-    Type: String
-    Description: 'Numeric ID of the GitHub repository, for repos whose OIDC subject has IDs'
-    Default: ''
+  GitHubSubjects:
+    Type: CommaDelimitedList
+    Description: 'OIDC sub claims that may assume the deploy role, one <prefix>:environment:<name> per GitHub environment'
+    AllowedPattern: ^repo:\S+:environment:\S+$
   OIDCProviderArn:
     Type: String
     Description: 'ARN of the GitHub OIDC Provider (if it already exists)'
@@ -30,11 +20,6 @@ Parameters:
 
 Conditions:
   CreateOIDCProvider: !Equals [!Ref OIDCProviderArn, '']
-  # Why: docs/template/decisions/0028-oidc-role-trusts-subject-with-ids.md
-  UseImmutableSubject: !Not
-    - !Or
-      - !Equals [!Ref GitHubOrgId, '']
-      - !Equals [!Ref GitHubRepoId, '']
 
 Resources:
   GitHubOIDCProvider:
@@ -61,14 +46,15 @@ Resources:
                 - !Ref GitHubOIDCProvider
                 - !Ref OIDCProviderArn
             Action: sts:AssumeRoleWithWebIdentity
+            # Only jobs that run in one of the listed environments, e.g.
+            # repo:<owner>/<repo>:environment:staging. Repos created after
+            # 2026-07-15 send owner and repo IDs in the prefix, so it comes
+            # from GitHub's API instead of the org and repo names.
+            # docs/template/decisions/T0029-deploy-role-trusts-sub-prefix-per-environment.md
             Condition:
               StringEquals:
                 'token.actions.githubusercontent.com:aud': sts.amazonaws.com
-              StringLike:
-                'token.actions.githubusercontent.com:sub': !If
-                  - UseImmutableSubject
-                  - !Sub 'repo:${GitHubOrg}@${GitHubOrgId}/${GitHubRepo}@${GitHubRepoId}:*'
-                  - !Sub 'repo:${GitHubOrg}/${GitHubRepo}:*'
+                'token.actions.githubusercontent.com:sub': !Ref GitHubSubjects
       ManagedPolicyArns:
         - !Ref GitHubActionsPolicy
       Tags:

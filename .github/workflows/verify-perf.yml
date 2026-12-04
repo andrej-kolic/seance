@@ -43,6 +43,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -59,22 +61,27 @@ jobs:
         run: pnpm build:app
 
       - name: Start preview server
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
         run: |
           pnpm preview:app &
           for _ in $(seq 1 60); do
-            curl -sf "${{ steps.preview.outputs.url }}" && exit 0
+            curl -sf "$PREVIEW_URL" && exit 0
             sleep 1
           done
-          echo "Preview did not respond at ${{ steps.preview.outputs.url }}"
+          echo "Preview did not respond at $PREVIEW_URL"
           exit 1
 
       - name: Setup Chrome (headless)
-        run: pnpm browser:setup -- --url "${{ steps.preview.outputs.url }}"
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: pnpm browser:setup -- --url "$PREVIEW_URL"
 
       - name: Record performance
         run: |
-          pnpm capture record-performance "${{ steps.preview.outputs.url }}"
+          pnpm capture record-performance "$PREVIEW_URL"
         env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
 
@@ -115,7 +122,7 @@ jobs:
           PREVIEW_URL: ${{ steps.preview.outputs.url }}
         run: |
           {
-            echo "## Browser perf — ${{ matrix.bundler }}"
+            echo "## Browser perf — $BUNDLER"
             echo ""
             echo "| Metric | Value | Budget |"
             echo "|--------|-------|--------|"
@@ -136,6 +143,8 @@ jobs:
 
       - name: Cleanup
         if: always()
+        env:
+          PREVIEW_PORT: ${{ steps.preview.outputs.port }}
         run: |
           pnpm chrome:debug --stop || true
-          lsof -ti:"${{ steps.preview.outputs.port }}" | xargs -r kill 2>/dev/null || true
+          lsof -ti:"$PREVIEW_PORT" | xargs -r kill 2>/dev/null || true

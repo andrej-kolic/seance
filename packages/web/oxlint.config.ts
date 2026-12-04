@@ -4,8 +4,8 @@ import type { OxlintConfig } from 'oxlint';
 import react, { reactRestrictedImportPaths } from '@repo/oxlint-config/react';
 
 // Lint fails when shared code or another feature imports a feature, so a demo's
-// folder can be deleted without breaking anything. Why:
-// docs/template/decisions/0023-feature-folders-in-web.md
+// folder can be deleted without breaking anything.
+// docs/template/decisions/T0023-feature-folders-in-web.md
 type RuleConfig = NonNullable<OxlintConfig['rules']>['no-restricted-imports'];
 
 const featuresDir = new URL('./src/features/', import.meta.url);

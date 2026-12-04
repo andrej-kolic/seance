@@ -18,7 +18,7 @@ After each change, the todo page called `router.invalidate()`, which reran every
 ## Rejected
 
 - Keeping `router.invalidate()` after each change: it reruns every loader on the page and caches nothing.
-- Query options in `@repo/core`: they are React-side code, and [0019](0019-shared-core-package.md) keeps React out of `core` until a second React client exists.
+- Query options in `@repo/core`: they are React-side code, and [T0019-shared-core-package](T0019-shared-core-package.md) keeps React out of `core` until a second React client exists.
 - `ensureQueryData` in loaders: deprecated in Query 5.108, and it fails `typescript/no-deprecated`.
 
 ## Consequences

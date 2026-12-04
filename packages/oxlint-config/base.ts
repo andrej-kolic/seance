@@ -34,7 +34,7 @@ export default defineConfig({
     'import/no-unassigned-import': 'off',
     // Comment lines wrap at 80, like code. oxlint has no line-length rule:
     // https://github.com/oxc-project/oxc/issues/479
-    // Why: docs/template/decisions/0024-comment-lines-wrap-at-80.md
+    // docs/template/decisions/T0024-comment-lines-wrap-at-80.md
     '@stylistic/max-len': [
       'error',
       {

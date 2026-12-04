@@ -13,7 +13,7 @@ No env file could give the dev server a value that builds don't get (issue #206)
 - Each file has a `.local` twin, loaded right after it, never committed; a run with `BUILD_PROFILE` set skips every twin. The loader always passes the list to dotenv-flow as `files`.
 - Without a profile, the twin is the only file that loads after `.env.dev-server`, so it is the one place to change a dev-server default on your machine. Loading every `.local` file last instead (the Next.js order) would let an override meant for the dev server reach local builds and laptop deploys, the leak [Excalidraw's `.env.production`](https://github.com/excalidraw/excalidraw/blob/master/.env.production) works around.
 - Each bundler tells the loader whether it runs the dev server: Vite from `command === 'serve' && !isPreview` (`vite preview` also runs as `serve`), Rspack from `env.RSPACK_SERVE` (its CLI sets it only for `rspack serve`), esbuild from which config file runs.
-- One switch, `BUILD_ENVIRONMENT`, still picks the stage, and `MODE` stays equal to it on all three bundlers. `PROD` already tells the dev server from a build ([0008](0008-prod-follows-node-env.md)). `--mode` doesn't change Vite's behaviour: production follows `NODE_ENV`, and `envDir: false` stops Vite loading `.env.<mode>` itself.
+- One switch, `BUILD_ENVIRONMENT`, still picks the stage, and `MODE` stays equal to it on all three bundlers. `PROD` already tells the dev server from a build ([T0008-prod-follows-node-env](T0008-prod-follows-node-env.md)). `--mode` doesn't change Vite's behaviour: production follows `NODE_ENV`, and `envDir: false` stops Vite loading `.env.<mode>` itself.
 
 ## Rejected
 

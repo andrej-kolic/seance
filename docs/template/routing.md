@@ -1,10 +1,10 @@
 # Add a route
 
-Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`packages/web/src/routes/`](../../packages/web/src/routes/). The router CLI (`tsr`) turns that folder into `packages/web/src/routeTree.gen.ts`, which is committed; the bundler apps don't know routes exist. Why this setup: [0015](decisions/0015-file-based-routing.md).
+Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`packages/web/src/routes/`](../../packages/web/src/routes/). The router CLI (`tsr`) turns that folder into `packages/web/src/routeTree.gen.ts`, which is committed; the bundler apps don't know routes exist. [T0015-file-based-routing](decisions/T0015-file-based-routing.md).
 
 ## Add a page
 
-1. Create two files in `src/routes/`, and the page component in its feature's folder, `src/features/<feature>/`. Why: [0023](decisions/0023-feature-folders-in-web.md). The route file name is the path: `contact.tsx` is `/contact`, `showcase/asset-imports.tsx` is `/showcase/asset-imports`, `index.tsx` is `/`.
+1. Create two files in `src/routes/`, and the page component in its feature's folder, `src/features/<feature>/`. [T0023-feature-folders-in-web](decisions/T0023-feature-folders-in-web.md). The route file name is the path: `contact.tsx` is `/contact`, `showcase/asset-imports.tsx` is `/showcase/asset-imports`, `index.tsx` is `/`.
 
    ```tsx
    // contact.tsx: in the main bundle; route options only, no component

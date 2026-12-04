@@ -26,5 +26,5 @@ All logic lived in the web app, so a later mobile app, CLI or MCP server could r
 
 - A React Native, CLI or MCP client imports `@repo/core` with its own base URL and storage.
 - `core` code that uses a browser or Node API fails `pnpm check:type` or `pnpm lint` in `packages/core`.
-- Web imports `@repo/core` with `import()` in a query's `queryFn`, so `core` and Zod stay out of the scripts every page loads first. Query options stay in web, not `core`: they are React-side code ([0026](0026-server-state-with-tanstack-query.md)).
+- Web imports `@repo/core` with `import()` in a query's `queryFn`, so `core` and Zod stay out of the scripts every page loads first. Query options stay in web, not `core`: they are React-side code ([T0026-server-state-with-tanstack-query](T0026-server-state-with-tanstack-query.md)).
 - How to add a feature: [core.md](../core.md).

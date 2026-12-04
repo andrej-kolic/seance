@@ -60,7 +60,7 @@ function upload(sentryCli: string, distDir: string) {
  * Without Sentry credentials (a fork) it skips the upload with a warning and
  * still deletes the maps.
  * Why `sentry-cli` and not the bundler plugins:
- * docs/template/decisions/0011-source-maps-with-sentry-cli.md
+ * docs/template/decisions/T0011-source-maps-with-sentry-cli.md
  *
  * @param distDir the build output to deploy
  *

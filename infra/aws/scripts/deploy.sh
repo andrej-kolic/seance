@@ -221,7 +221,7 @@ sync_site_content() {
 # A tab still on an older version loads code on demand (Sentry, through import()) from that
 # version's assets/ files, so they stay for OLD_ASSETS_DAYS. Every deploy re-uploads the
 # current files above, so only files no deploy has sent for that long are older.
-# Why not an S3 lifecycle rule: docs/template/decisions/0010-keep-old-assets-on-deploy.md
+# docs/template/decisions/T0010-keep-old-assets-on-deploy.md
 OLD_ASSETS_DAYS=7
 
 delete_old_assets() {

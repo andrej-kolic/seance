@@ -39,13 +39,16 @@ runs:
   steps:
     - name: Log input
       shell: bash
+      env:
+        ENVIRONMENT: ${{ inputs.environment }}
+        ACTION: ${{ inputs.action }}
       run: |
         echo "GITHUB_EVENT_NAME: $GITHUB_EVENT_NAME"
         echo "GITHUB_REF: $GITHUB_REF"
         echo "GITHUB_HEAD_REF: $GITHUB_HEAD_REF"
         echo " "
-        echo "inputs.environment: ${{ inputs.environment }}"
-        echo "inputs.action: ${{ inputs.action }}"
+        echo "inputs.environment: $ENVIRONMENT"
+        echo "inputs.action: $ACTION"
         echo " "
 
     - name: Configure AWS credentials using OIDC
@@ -57,13 +60,18 @@ runs:
 
     - name: Deploy to ${{ inputs.environment }}
       shell: bash
-      run: ./infra/aws/scripts/deploy.sh ${{ inputs.action }} ${{ inputs.environment }}
+      env:
+        ENVIRONMENT: ${{ inputs.environment }}
+        ACTION: ${{ inputs.action }}
+      run: ./infra/aws/scripts/deploy.sh "$ACTION" "$ENVIRONMENT"
 
     - name: Get deployment outputs
       id: get-outputs
       shell: bash
+      env:
+        ENVIRONMENT: ${{ inputs.environment }}
       run: |
-        output=$(./infra/aws/scripts/deploy.sh outputs ${{ inputs.environment }})
+        output=$(./infra/aws/scripts/deploy.sh outputs "$ENVIRONMENT")
         echo "Raw output: $output"
 
         # Extract website URL
@@ -83,28 +91,36 @@ runs:
     - name: Calculate variables
       id: calculate-vars
       shell: bash
+      env:
+        INPUT_COMMENT_PR: ${{ inputs.comment-pr }}
+        INPUT_CREATE_RELEASE: ${{ inputs.create-release }}
+        ENVIRONMENT: ${{ inputs.environment }}
+        ACTION: ${{ inputs.action }}
+        WEBSITE_URL: ${{ steps.get-outputs.outputs.website-url }}
       run: |
         COMMENT_PR=false
-        if [[ "${{ inputs.comment-pr }}" == "true" && "${{ steps.get-outputs.outputs.website-url }}" != "" && "${{ inputs.action }}" == "content" ]]; then
+        if [[ "$INPUT_COMMENT_PR" == "true" && "$WEBSITE_URL" != "" && "$ACTION" == "content" ]]; then
           COMMENT_PR=true
         fi
         echo "COMMENT_PR=$COMMENT_PR"
-        echo "COMMENT_PR=$COMMENT_PR" >> $GITHUB_ENV
+        echo "comment-pr=$COMMENT_PR" >> "$GITHUB_OUTPUT"
 
         CREATE_RELEASE=false
-        if [[ "${{ inputs.create-release }}" == "true" && "${{ inputs.environment }}" == "production" && "${{ inputs.action }}" == "content" ]]; then
+        if [[ "$INPUT_CREATE_RELEASE" == "true" && "$ENVIRONMENT" == "production" && "$ACTION" == "content" ]]; then
           CREATE_RELEASE=true
         fi
         echo "CREATE_RELEASE=$CREATE_RELEASE"
-        echo "CREATE_RELEASE=$CREATE_RELEASE" >> $GITHUB_ENV
+        echo "create-release=$CREATE_RELEASE" >> "$GITHUB_OUTPUT"
 
     - name: Comment PR with deployment info
-      if: env.COMMENT_PR == 'true'
+      if: steps.calculate-vars.outputs.comment-pr == 'true'
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        WEBSITE_URL: ${{ steps.get-outputs.outputs.website-url }}
       with:
         github-token: ${{ inputs.github-token }}
         script: |
-          const websiteUrl = '${{ steps.get-outputs.outputs.website-url }}';
+          const websiteUrl = process.env.WEBSITE_URL;
 
           github.rest.issues.createComment({
             issue_number: context.issue.number,
@@ -114,19 +130,26 @@ runs:
           });
 
     - name: Create GitHub release
-      if: env.CREATE_RELEASE == 'true'
-      uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
-      with:
-        tag_name: release-${{ github.run_number }}
-        name: Production Release ${{ github.run_number }}
-        body: |
-          🚀 **Production Deployment**
-
-          **Commit:** ${{ github.sha }}
-          **Deployed by:** ${{ github.actor }}
-          **Workflow:** ${{ github.workflow }}
-          **Website URL:** ${{ steps.get-outputs.outputs.website-url }}
-        draft: false
-        prerelease: false
+      if: steps.calculate-vars.outputs.create-release == 'true'
+      shell: bash
       env:
-        GITHUB_TOKEN: ${{ inputs.github-token }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        WEBSITE_URL: ${{ steps.get-outputs.outputs.website-url }}
+      run: |
+        tag="release-$GITHUB_RUN_NUMBER"
+        title="Production Release $GITHUB_RUN_NUMBER"
+        notes="$(cat <<EOF
+        🚀 **Production Deployment**
+
+        **Commit:** $GITHUB_SHA
+        **Deployed by:** $GITHUB_ACTOR
+        **Workflow:** $GITHUB_WORKFLOW
+        **Website URL:** $WEBSITE_URL
+        EOF
+        )"
+        # A re-run of the job keeps the run number, so its release already exists.
+        if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "$title" --notes "$notes"
+        else
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+        fi

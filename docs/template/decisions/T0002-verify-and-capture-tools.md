@@ -22,4 +22,4 @@ Both stay internal to the repo and are not published to npm: they wire repo-spec
 
 - Skills and docs keep the two apart: the browser-validation skill covers verify, the browser-capture skill covers capture.
 - Capture keeps a stable contract: artifacts in `packages/browser-capture/artifacts/<mode>-<timestamp>/`, sanitized before write unless `--no-sanitize`, and MCP tool names in snake_case (`capture_snapshot`, `record_trace`, …).
-- CI regression checks belong to Playwright E2E, not to either tool ([0003](0003-e2e-on-preview-build.md)).
+- CI regression checks belong to Playwright E2E, not to either tool ([T0003-e2e-on-preview-build](T0003-e2e-on-preview-build.md)).

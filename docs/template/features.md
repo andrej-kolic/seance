@@ -13,7 +13,7 @@ What the starter does for you, grouped by job. The README's [Why this starter](.
 
 ## Share code across bundlers and clients
 
-- **One app, three bundlers**: Vite, Rspack and esbuild, each with a dev and a preview server: [why](decisions/0006-bundler-independent-app.md)
+- **One app, three bundlers**: Vite, Rspack and esbuild, each with a dev and a preview server: [T0006-bundler-independent-app](decisions/T0006-bundler-independent-app.md)
 - **Shared business logic** in `@repo/core`, reusable by mobile, CLI or MCP clients: [guide](core.md)
 - **Component library** with Storybook, published to GitHub Pages
 - **Monorepo** with pnpm and Turborepo: cached tasks, most packages used straight from source
@@ -46,4 +46,6 @@ What the starter does for you, grouped by job. The README's [Why this starter](.
 - **Linting and formatting** with oxlint and oxfmt, run before each commit; commit messages checked with commitlint
 - **Unused code detection** with Knip: files, dependencies and exports
 - **Dependency updates** with Dependabot: weekly, exact versions, one version of each dependency across packages: [guide](dependency-updates.md)
+- **Vulnerable dependencies blocked** on pull requests, before they reach main: [guide](dependency-updates.md#block-prs-that-add-a-vulnerable-package)
+- **Workflow security checks** with zizmor: unsafe GitHub Actions patterns fail CI: [T0030-zizmor-checks-workflows-in-verify-code](decisions/T0030-zizmor-checks-workflows-in-verify-code.md)
 - **Documented decisions**: how-to guides and [decision records](decisions/) on why the repo works this way

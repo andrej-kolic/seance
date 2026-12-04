@@ -1,6 +1,6 @@
 # Playwright E2E
 
-How to run and extend the Playwright regression tests for `@repo/web`. Why they run on the preview build: [`decisions/0003-e2e-on-preview-build.md`](decisions/0003-e2e-on-preview-build.md).
+How to run and extend the Playwright regression tests for `@repo/web`. [T0003-e2e-on-preview-build](decisions/T0003-e2e-on-preview-build.md).
 
 ## Run locally
 
@@ -13,7 +13,7 @@ BUILD_PROFILE=features pnpm e2e             # the features profile
 
 `pnpm e2e` builds the app named by `BUNDLER` in `.env` with placeholder RPC addresses, one per network, starts its preview, runs the tests and stops the preview. `BUILD_PROFILE` sets the [build profile](build-profiles.md) for both the build and the tests; without it, the profile is `bare`. It fails if a preview of that app is already running: that one may be another profile's build. Extra flags go to Playwright.
 
-The tests answer the app's API requests themselves, with the mock from `@repo/core`: [0021](decisions/0021-e2e-mocks-the-api.md). The app's own mock, which the dev server and demo site use, has its own tests, on a build of its own:
+The tests answer the app's API requests themselves, with the mock from `@repo/core`: [T0021-e2e-mocks-the-api](decisions/T0021-e2e-mocks-the-api.md). The app's own mock, which the dev server and demo site use, has its own tests, on a build of its own:
 
 ```bash
 APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm e2e   # runs only the @in-app-mock tests
@@ -57,7 +57,7 @@ With `TARGET_URL`, E2E builds and starts nothing, and tests whatever runs there:
    );
    ```
 
-   Every account starts with 1.5 SOL on every network. `resetBalances({ [address]: lamports })`, from `@repo/core/mocks/handlers`, gives one another balance, and `resetBalances({}, { testnet: { [address]: lamports } })` gives it one on that network only, as [`tests/wallet.spec.ts`](../../packages/e2e/tests/wallet.spec.ts) does. Every account also has three sample transactions, and `resetTransactions` gives one others the same way. `network.use(failRpcMethod(url, method))` fails one RPC method, `{ once: true }` only its first request. A test that connects a wallet adds the fake one first, with `addFakeWallet()` from [`pages/wallet.page.ts`](../../packages/e2e/pages/wallet.page.ts). It signs with a new key each test and returns it: key mock data by its `address`. Why: [The test wallet signs with a new key made for each test](../decisions/0034-test-wallet-signs-with-a-new-key-per-test.md).
+   Every account starts with 1.5 SOL on every network. `resetBalances({ [address]: lamports })`, from `@repo/core/mocks/handlers`, gives one another balance, and `resetBalances({}, { testnet: { [address]: lamports } })` gives it one on that network only, as [`tests/wallet.spec.ts`](../../packages/e2e/tests/wallet.spec.ts) does. Every account also has three sample transactions, and `resetTransactions` gives one others the same way. `network.use(failRpcMethod(url, method))` fails one RPC method, `{ once: true }` only its first request. A test that connects a wallet adds the fake one first, with `addFakeWallet()` from [`pages/wallet.page.ts`](../../packages/e2e/pages/wallet.page.ts). It signs with a new key each test and returns it: key mock data by its `address`. [0006-test-wallet-signs-with-a-new-key-per-test](../decisions/0006-test-wallet-signs-with-a-new-key-per-test.md).
 
 ## Test on a real API
 

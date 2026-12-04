@@ -48,11 +48,12 @@ jobs:
 
     steps:
       - name: Log environment
-        run: echo "Environment=${{ github.event.inputs.environment }}, Bundler=${{env.BUNDLER}}, BRANCH_NAME=${{ env.BRANCH_NAME }}"
+        run: echo "Environment=$BUILD_ENVIRONMENT, Bundler=$BUNDLER, BRANCH_NAME=$BRANCH_NAME"
 
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 2
 
       # Builds and checks env guards before the deploy; the code checks already ran on the PR.
@@ -74,7 +75,7 @@ jobs:
           check-size: 'false'
 
       - name: Log Build output
-        run: ls apps/${{ env.BUNDLER }}/dist
+        run: ls "apps/$BUNDLER/dist"
 
       - name: Deploy to Netlify
         id: netlify_deploy
@@ -104,6 +105,9 @@ jobs:
           echo "NETLIFY_URL=$NETLIFY_URL" >> "$GITHUB_OUTPUT"
 
       - name: Log URLs
+        env:
+          NETLIFY_DEPLOY_URL: ${{ steps.generate_urls.outputs.NETLIFY_DEPLOY_URL }}
+          NETLIFY_URL: ${{ steps.generate_urls.outputs.NETLIFY_URL }}
         run: |
-          echo NETLIFY_DEPLOY_URL:${{ steps.generate_urls.outputs.NETLIFY_DEPLOY_URL }}
-          echo NETLIFY_URL:${{ steps.generate_urls.outputs.NETLIFY_URL }}
+          echo "NETLIFY_DEPLOY_URL:$NETLIFY_DEPLOY_URL"
+          echo "NETLIFY_URL:$NETLIFY_URL"

@@ -1,6 +1,6 @@
 # Update dependencies
 
-Dependabot opens PRs that update the npm dependencies and GitHub Actions; nothing merges until you merge it. The setup is in [`.github/dependabot.yml`](../../.github/dependabot.yml); why it works this way: [0017](decisions/0017-exact-pins-updated-by-dependabot.md).
+Dependabot opens PRs that update the npm dependencies and GitHub Actions; nothing merges until you merge it. The setup is in [`.github/dependabot.yml`](../../.github/dependabot.yml); [T0017-exact-pins-updated-by-dependabot](decisions/T0017-exact-pins-updated-by-dependabot.md).
 
 ## Review the weekly PRs
 
@@ -16,7 +16,7 @@ A release is proposed once it is 3 days old. CI runs on each PR as on any other;
 
 Dependabot runs by itself when `.github/dependabot.yml` changes on `main`. Otherwise, on GitHub open **Insights → Dependency graph → Dependabot**, click **Recent update jobs** next to `package.json`, then **Check for updates**.
 
-A failed run shows a red icon next to `package.json` there; its log is under the repository's **Actions** tab, in the **Dependabot Updates** workflow. If the log says `ERR_PNPM_UNSUPPORTED_ENGINE`, see [0016](decisions/0016-node-engines-floor.md).
+A failed run shows a red icon next to `package.json` there; its log is under the repository's **Actions** tab, in the **Dependabot Updates** workflow. If the log says `ERR_PNPM_UNSUPPORTED_ENGINE`, see [T0016-node-engines-floor](decisions/T0016-node-engines-floor.md).
 
 ## Turn on security updates
 
@@ -30,4 +30,4 @@ gh api repos/<owner>/<repo>/automated-security-fixes          # prints {"enabled
 
 ## Block PRs that add a vulnerable package
 
-The **Dependency review** job in `verify-code.yml` fails a PR that adds or changes a package with a high or critical advisory. Advisories already on `main` never fail it. It runs free on public repositories; a private one needs an organization with GitHub Advanced Security, so without it delete the job. To make it block merging, add **Dependency review** to the required checks of the "Protect main" ruleset. Why: [PRs get GitHub's dependency review, failing from high severity](../decisions/0033-dependency-review-on-prs.md)
+The **Dependency review** job in `verify-code.yml` fails a PR that adds or changes a package with a high or critical advisory. Advisories already on `main` never fail it. It runs free on public repositories; a private one needs an organization with GitHub Advanced Security, so without it delete the job. To make it block merging, add **Dependency review** to the required checks of the "Protect main" ruleset. [T0028-dependency-review-on-prs](decisions/T0028-dependency-review-on-prs.md)

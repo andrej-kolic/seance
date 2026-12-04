@@ -7,6 +7,7 @@ This guide explains how to set up OpenID Connect (OIDC) authentication for GitHu
 - AWS CLI configured with admin permissions for initial setup
 - GitHub repository with Actions enabled
 - Admin access to the AWS account
+- For the local script: GitHub CLI (`gh`), signed in with read access to the repository
 
 ## Setup Methods
 
@@ -49,7 +50,7 @@ The OIDC setup is a **one-time, account-level operation** that creates:
 2. **IAM Role for GitHub Actions**
    - Repository-specific role for secure access
    - Configured with necessary CloudFormation permissions
-   - Scoped to your specific GitHub repository
+   - Trusted only by jobs in your repository that run in one of the GitHub environments listed under `environments`; rerun the OIDC setup after adding an environment
    - Can change only `${ProjectName}-*` stacks and buckets, and the Route 53 hosted zones listed as `HostedZoneId` under `environments`; rerun the OIDC setup after adding a new zone
 
 ## Configuration
@@ -94,8 +95,6 @@ The OIDC setup uses configuration from `deploy-config.json`:
 }
 ```
 
-If your repo's GitHub sign-in uses ID numbers, also set `github_org_id` and `github_repo_id` under `oidc`; how to tell and where to find them: [infra/aws/README.md](../README.md#method-1-github-actions-with-oidc-recommended).
-
 ## Deployment Workflows
 
 After OIDC setup, deploy with these workflows:
@@ -107,7 +106,7 @@ After OIDC setup, deploy with these workflows:
 
 - **Short-lived tokens**: No long-lived AWS credentials stored in GitHub
 - **Repository-scoped**: Tokens only work for the specified repository
-- **Branch-specific**: Can be configured for specific branches/environments
+- **Environment-scoped**: Only jobs that set `environment:` to one of the environments in `deploy-config.json` can assume the role. [T0029-deploy-role-trusts-sub-prefix-per-environment](../../../docs/template/decisions/T0029-deploy-role-trusts-sub-prefix-per-environment.md)
 - **Minimal permissions**: IAM role follows principle of least privilege
 
 ## Troubleshooting
@@ -130,9 +129,9 @@ Ensure the IAM role has the necessary permissions for:
 Check that:
 
 - The repository name matches exactly in the configuration
-- `github_org_id` and `github_repo_id` are set when the repo's sign-in uses ID numbers (`gh api repos/<org>/<repo>/actions/oidc/customization/sub` shows `"use_immutable_subject":true`)
 - The GitHub organization/username is correct
 - The workflow has the correct permissions set
+- The job sets `environment:` to one of the environments in `deploy-config.json`
 
 ## Manual Cleanup
 

@@ -8,7 +8,8 @@ on:
       url:
         description: 'App URL to trace (defaults to local dev app)'
         required: false
-  issue_comment:
+  # Only the owner, members and collaborators can start a comment run (the capture job's if:).
+  issue_comment: # zizmor: ignore[dangerous-triggers]
     types: [created]
 
 permissions: {}

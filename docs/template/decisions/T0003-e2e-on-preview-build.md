@@ -1,6 +1,6 @@
 # Playwright E2E runs on the production preview build
 
-- Status: accepted; changed on 2026-11-25 (#213): CI runs the full suite on every bundler, not only on one; and (#205): the tests mock the API, [0021](0021-e2e-mocks-the-api.md)
+- Status: accepted; changed on 2026-11-25 (#213): CI runs the full suite on every bundler, not only on one; and (#205): the tests mock the API, [T0021-e2e-mocks-the-api](T0021-e2e-mocks-the-api.md)
 - Date: 2026-06-24
 
 ## Context
@@ -18,6 +18,6 @@ The repo needed a CI regression check for what users see. The agent browser tool
 
 - E2E is the CI source of truth for page regions. The agent browser tools check the same regions while coding, but are not a CI check.
 - Every new E2E test runs 6 times in CI (3 bundlers × 2 [build profiles](../build-profiles.md)), or 3 times if tagged `@features`.
-- E2E is not in the Turbo task graph. It starts its own preview since [0013](0013-build-profiles.md), which also gives the reason.
+- E2E is not in the Turbo task graph. It starts its own preview since [T0013-build-profiles](T0013-build-profiles.md), which also gives the reason.
 
 How to run it: [`docs/template/e2e.md`](../e2e.md).

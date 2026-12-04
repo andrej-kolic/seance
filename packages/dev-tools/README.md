@@ -1,6 +1,6 @@
 # @repo/dev-tools
 
-Workspace-aware development utilities for this monorepo. It names no product package: facts about the app, such as its folders or its pages, come from the bundler app that calls it, as arguments or as a module named on the command line. Why: [Packages depend on each other only through declared dependencies and exports](../../docs/template/decisions/0025-package-dependency-rules.md).
+Workspace-aware development utilities for this monorepo. It names no product package: facts about the app, such as its folders or its pages, come from the bundler app that calls it, as arguments or as a module named on the command line. [T0025-package-dependency-rules](../../docs/template/decisions/T0025-package-dependency-rules.md).
 
 ## `config/` — importable modules
 
