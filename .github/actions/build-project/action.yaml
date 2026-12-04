@@ -73,18 +73,30 @@ runs:
   steps:
     - name: Log input
       shell: bash
+      env:
+        RUN_BUILD: ${{ inputs.run-build }}
+        CHECK_DEPENDENCIES: ${{ inputs.check-dependencies }}
+        CHECK_UNUSED: ${{ inputs.check-unused }}
+        CHECK_FORMAT: ${{ inputs.check-format }}
+        CHECK_ROUTE_TREE: ${{ inputs.check-route-tree }}
+        RUN_LINT: ${{ inputs.run-lint }}
+        RUN_TESTS: ${{ inputs.run-tests }}
+        CHECK_TYPE: ${{ inputs.check-type }}
+        CHECK_SIZE: ${{ inputs.check-size }}
+        BUILD_FILTER: ${{ inputs.build-filter }}
+        BUILD_ENVIRONMENT: ${{ inputs.build-environment }}
       run: |
-        echo "Run build: ${{ inputs.run-build }}"
-        echo "Check dependencies: ${{ inputs.check-dependencies }}"
-        echo "Check unused: ${{ inputs.check-unused }}"
-        echo "Check format: ${{ inputs.check-format }}"
-        echo "Check route tree: ${{ inputs.check-route-tree }}"
-        echo "Run lint: ${{ inputs.run-lint }}"
-        echo "Run tests: ${{ inputs.run-tests }}"
-        echo "Check type: ${{ inputs.check-type }}"
-        echo "Check size: ${{ inputs.check-size }}"
-        echo "Build filter: ${{ inputs.build-filter }}"
-        echo "Build environment: ${{ inputs.build-environment }}"
+        echo "Run build: $RUN_BUILD"
+        echo "Check dependencies: $CHECK_DEPENDENCIES"
+        echo "Check unused: $CHECK_UNUSED"
+        echo "Check format: $CHECK_FORMAT"
+        echo "Check route tree: $CHECK_ROUTE_TREE"
+        echo "Run lint: $RUN_LINT"
+        echo "Run tests: $RUN_TESTS"
+        echo "Check type: $CHECK_TYPE"
+        echo "Check size: $CHECK_SIZE"
+        echo "Build filter: $BUILD_FILTER"
+        echo "Build environment: $BUILD_ENVIRONMENT"
         echo "Build profile: ${BUILD_PROFILE:-none}"
 
     - name: Setup
@@ -93,18 +105,25 @@ runs:
     - name: Check dependencies
       if: inputs.check-dependencies == 'true'
       shell: bash
-      run: BUILD_ENVIRONMENT=${{ inputs.build-environment }} pnpm check:dependencies
+      env:
+        BUILD_ENVIRONMENT: ${{ inputs.build-environment }}
+      run: pnpm check:dependencies
 
     - name: Check unused
       if: inputs.check-unused == 'true'
       shell: bash
-      # knip loads packages/e2e/playwright.config.ts, which needs BUNDLER set; any bundler works.
-      run: BUILD_ENVIRONMENT=${{ inputs.build-environment }} BUNDLER=web-vite pnpm check:unused
+      env:
+        BUILD_ENVIRONMENT: ${{ inputs.build-environment }}
+        # knip loads packages/e2e/playwright.config.ts, which needs BUNDLER set; any bundler works.
+        BUNDLER: web-vite
+      run: pnpm check:unused
 
     - name: Check format
       if: inputs.check-format == 'true'
       shell: bash
-      run: BUILD_ENVIRONMENT=${{ inputs.build-environment }} pnpm check:format
+      env:
+        BUILD_ENVIRONMENT: ${{ inputs.build-environment }}
+      run: pnpm check:format
 
     - name: Check route tree
       if: inputs.check-route-tree == 'true'
@@ -121,6 +140,13 @@ runs:
         RPC_URL_DEVNET: ${{ inputs.rpc-url-devnet }}
         RPC_URL_TESTNET: ${{ inputs.rpc-url-testnet }}
         RPC_URL_MAINNET: ${{ inputs.rpc-url-mainnet }}
+        RUN_BUILD: ${{ inputs.run-build }}
+        CHECK_SIZE: ${{ inputs.check-size }}
+        CHECK_TYPE: ${{ inputs.check-type }}
+        RUN_LINT: ${{ inputs.run-lint }}
+        RUN_TESTS: ${{ inputs.run-tests }}
+        BUILD_FILTER: ${{ inputs.build-filter }}
+        BUILD_ENVIRONMENT: ${{ inputs.build-environment }}
       run: |
         # Set only when it has a value: an empty one would beat the env files and fail the build.
         if [ -n "$RPC_URL_DEVNET" ]; then
@@ -136,22 +162,22 @@ runs:
         TASKS=""
 
         # The build and the checks that run on it: env guards and page split always, size when asked.
-        if [ "${{ inputs.run-build }}" = "true" ]; then
+        if [ "$RUN_BUILD" = "true" ]; then
           TASKS="build check:env-guards check:page-split"
-          if [ "${{ inputs.check-size }}" = "true" ]; then
+          if [ "$CHECK_SIZE" = "true" ]; then
             TASKS="$TASKS check:size"
           fi
         fi
 
-        if [ "${{ inputs.check-type }}" = "true" ]; then
+        if [ "$CHECK_TYPE" = "true" ]; then
           TASKS="$TASKS check:type"
         fi
 
-        if [ "${{ inputs.run-lint }}" = "true" ]; then
+        if [ "$RUN_LINT" = "true" ]; then
           TASKS="$TASKS lint"
         fi
 
-        if [ "${{ inputs.run-tests }}" = "true" ]; then
+        if [ "$RUN_TESTS" = "true" ]; then
           TASKS="$TASKS test"
         fi
 
@@ -163,10 +189,10 @@ runs:
         echo "Running tasks in parallel: $TASKS"
 
         FILTER=""
-        if [ -n "${{ inputs.build-filter }}" ]; then
-          FILTER="--filter ${{ inputs.build-filter }}..."
+        if [ -n "$BUILD_FILTER" ]; then
+          FILTER="--filter $BUILD_FILTER..."
         else
           echo "No build filter provided, running tasks ($TASKS) across the entire monorepo."
         fi
 
-        BUILD_ENVIRONMENT=${{ inputs.build-environment }} pnpm turbo $TASKS $FILTER
+        pnpm turbo $TASKS $FILTER

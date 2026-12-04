@@ -102,6 +102,7 @@ This method uses OpenID Connect (OIDC) for secure authentication without storing
 
 - Forked repository with GitHub Actions enabled
 - AWS CLI configured with admin permissions for initial setup
+- GitHub CLI (`gh`), signed in, to run the OIDC setup locally
 
 **Setup Steps:**
 
@@ -145,8 +146,6 @@ This method uses OpenID Connect (OIDC) for secure authentication without storing
    }
    ```
 
-   If your repo's GitHub sign-in uses ID numbers, also set `github_org_id` and `github_repo_id` under `oidc`, or AWS refuses every deploy with `Not authorized to perform sts:AssumeRoleWithWebIdentity`. To check, run `gh api repos/<org>/<repo>/actions/oidc/customization/sub`: when it shows `"use_immutable_subject":true`, its `sub_claim_prefix` (`repo:<org>@<org id>/<repo>@<repo id>`) holds both numbers. Why: [0028](../../docs/template/decisions/0028-oidc-role-trusts-subject-with-ids.md).
-
 2. **One-time OIDC Setup**:
    - Go to GitHub Actions in your repository
    - Run the "Deploy: AWS: OIDC" workflow
@@ -170,7 +169,7 @@ This method uses OpenID Connect (OIDC) for secure authentication without storing
 
    **For Content Deployment:**
    - Use the "AWS: Deploy: Content" workflow
-   - Automatically triggered on branch pushes or manual workflow_dispatch
+   - Runs on every push to `main` (deploys staging) or manually (workflow_dispatch)
    - Builds the project and deploys website content
    - Select bundler (web-vite/web-rspack/web-esbuild) and environment when running manually
 

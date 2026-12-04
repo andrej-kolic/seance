@@ -8,11 +8,6 @@ on:
   push:
     branches:
       - main
-      - develop
-  pull_request:
-    branches:
-      - main
-    types: [opened]
 
   workflow_dispatch:
     inputs:
@@ -57,27 +52,21 @@ permissions:
   contents: read
 
 jobs:
-  # Picks the environment from the event: a push to develop or a PR from develop deploys development,
-  # a push to main deploys staging, a manual run deploys the chosen one. A PR into main from any other
-  # branch deploys nothing.
+  # A push to main deploys staging; a manual run deploys the chosen environment.
   deploy:
-    name: Deploy (${{ github.event_name == 'workflow_dispatch' && inputs.environment || github.ref == 'refs/heads/main' && 'staging' || 'development' }})
+    name: Deploy (${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'staging' }})
     runs-on: ubuntu-latest
-    if: |
-      (github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')) ||
-      (github.event_name == 'pull_request' && github.head_ref == 'develop') ||
-      github.event_name == 'workflow_dispatch'
     permissions:
       # Signs in to AWS with GitHub's OIDC role.
       id-token: write
       # Creates the GitHub release on a production deploy.
       contents: write
-      # Comments the site's address on a PR from develop.
-      pull-requests: write
-    environment: &deploy-environment ${{ github.event_name == 'workflow_dispatch' && inputs.environment || github.ref == 'refs/heads/main' && 'staging' || 'development' }}
+    environment: &deploy-environment ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'staging' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build project
         uses: ./.github/actions/build-project
@@ -107,6 +96,5 @@ jobs:
           action: content
           aws-role-arn: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_DEFAULT_REGION }}
-          comment-pr: ${{ github.event_name == 'pull_request' }}
           create-release: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
