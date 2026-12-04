@@ -130,6 +130,10 @@ After changing `.rulesync/**`, run `pnpm sync:agents` and commit the generated o
 
 The `concision`, `conversation-style`, `documentation`, `git`, `jsdoc`, `security` and `testing` rules come from [`andrej-kolic/playbook`](https://github.com/andrej-kolic/playbook), set in `rulesync.jsonc` and pinned in `rulesync.lock`. `pnpm rules:outdated` checks for changes, `pnpm rules:update` takes them, and `pnpm rules:install` fetches the pinned versions. Edit them in the playbook repo, not in `.rulesync/rules/`: a file there with the same name replaces the playbook rule. After cloning, run `pnpm rules:install` once: `pnpm check:agents` needs the fetched copies in `.rulesync/rules/.curated/` and otherwise fetches them from GitHub.
 
+## Starter sync
+
+Seance was made from [turborepo-react-starter](https://github.com/andrej-kolic/turborepo-react-starter) and takes some of its later changes. Last starter commit synced: `8341051` (2026-11-30T22:15:31+01:00). To sync, review the starter's commits since then and propose which to take: skip dependency bumps (seance has its own Dependabot) and changes to the demos seance deleted. If that commit is gone from the starter's history, match its commits after that time by subject. The sync PR updates the commit and time above.
+
 ## Gotchas
 
 - **Lint** may report `no-console` warnings in web/ui; they are warnings, not errors.
