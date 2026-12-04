@@ -46,4 +46,6 @@ What the starter does for you, grouped by job. The README's [Why this starter](.
 - **Linting and formatting** with oxlint and oxfmt, run before each commit; commit messages checked with commitlint
 - **Unused code detection** with Knip: files, dependencies and exports
 - **Dependency updates** with Dependabot: weekly, exact versions, one version of each dependency across packages: [guide](dependency-updates.md)
+- **Vulnerable dependencies blocked** on pull requests, before they reach main: [guide](dependency-updates.md#block-prs-that-add-a-vulnerable-package)
+- **Workflow security checks** with zizmor: unsafe GitHub Actions patterns fail CI: [T0030-zizmor-checks-workflows-in-verify-code](decisions/T0030-zizmor-checks-workflows-in-verify-code.md)
 - **Documented decisions**: how-to guides and [decision records](decisions/) on why the repo works this way
