@@ -1,6 +1,6 @@
 # App URL
 
-Reference for how browser tools, capture and E2E find the app URL. Why it works this way: [`decisions/0001-target-url-override.md`](decisions/0001-target-url-override.md).
+Reference for how browser tools, capture and E2E find the app URL. [T0001-target-url-override](decisions/T0001-target-url-override.md).
 
 ## Ports
 

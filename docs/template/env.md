@@ -1,6 +1,6 @@
 # Add an env variable
 
-Every value ends up in the JavaScript the browser downloads, so never put a secret here. Why the build checks the values: [0007](decisions/0007-env-validated-at-build.md).
+Every value ends up in the JavaScript the browser downloads, so never put a secret here. [T0007-env-validated-at-build](decisions/T0007-env-validated-at-build.md).
 
 1. Set `APP_REACT_<NAME>` in [`packages/web/.env`](../../packages/web/.env). For one environment only, use `.env.development`, `.env.staging` or `.env.production` instead; for the dev server only, `.env.dev-server`. In CI, set it in the pipeline.
 2. Add it to [`packages/client-types/env-schema.ts`](../../packages/client-types/env-schema.ts), for example `APP_REACT_HELP_URL: z.url()`.
@@ -39,7 +39,7 @@ Put each value in one kind of file, so two never set the same key: per-stage val
 | Dev server boot check (`verify-dev.yml`, `bare`)                                                                         |                           ✓                           |       ✓        |         ✓         |                 | skipped          |
 | Unit tests                                                                                                               | no files: each test sets its values with `vi.stubEnv` |                |                   |                 |                  |
 
-Why it works this way: [0020](decisions/0020-env-file-layers.md).
+[T0020-env-file-layers](decisions/T0020-env-file-layers.md).
 
 ## Leave code out of builds without a value
 
@@ -77,7 +77,7 @@ To ship code only in builds that set a value, the way error reporting needs `APP
 
 ## The mocked API
 
-Each Solana network has its own RPC address, as the Solana Foundation's templates do: `APP_REACT_RPC_URL_DEVNET` and `APP_REACT_RPC_URL_TESTNET` are required, each a URL or `"mock"`; `APP_REACT_RPC_URL_MAINNET` is a URL or unset, and the network dropdown on `/wallet` lists mainnet only when it is set. Why: [0031](../decisions/0031-page-picks-the-solana-network.md). `"mock"` starts the mocked RPC (MSW) in the browser before the app renders, answering that network at `/api/<network>` on the app's own address: in the dev server and in every build that keeps it. [`packages/web/.env`](../../packages/web/.env) sets devnet and testnet to `"mock"`; [`.env.staging`](../../packages/web/.env.staging) and [`.env.production`](../../packages/web/.env.production) set Solana's public addresses. A missing or empty devnet or testnet value fails the build. The `if` in [`optional-features.ts`](../../packages/web/src/app/optional-features.ts) follows the rules above:
+Each Solana network has its own RPC address, as the Solana Foundation's templates do: `APP_REACT_RPC_URL_DEVNET` and `APP_REACT_RPC_URL_TESTNET` are required, each a URL or `"mock"`; `APP_REACT_RPC_URL_MAINNET` is a URL or unset, and the network dropdown on `/wallet` lists mainnet only when it is set. [0005-page-picks-the-solana-network](../decisions/0005-page-picks-the-solana-network.md). `"mock"` starts the mocked RPC (MSW) in the browser before the app renders, answering that network at `/api/<network>` on the app's own address: in the dev server and in every build that keeps it. [`packages/web/.env`](../../packages/web/.env) sets devnet and testnet to `"mock"`; [`.env.staging`](../../packages/web/.env.staging) and [`.env.production`](../../packages/web/.env.production) set Solana's public addresses. A missing or empty devnet or testnet value fails the build. The `if` in [`optional-features.ts`](../../packages/web/src/app/optional-features.ts) follows the rules above:
 
 ```ts
 if (
@@ -113,7 +113,7 @@ To run code only in a production build, add `import.meta.env.PROD` to the same `
 if (import.meta.env.PROD && import.meta.env.APP_REACT_SENTRY_DSN) { … }
 ```
 
-`PROD` is `true` in a production build and `false` in the dev server, on all three bundlers, unless the shell sets `NODE_ENV`, as with Vite's own `PROD`. Don't use `MODE` for this: it is the `BUILD_ENVIRONMENT` on all three bundlers, the same in a build and in the dev server. Why `PROD` works this way: [0008](decisions/0008-prod-follows-node-env.md).
+`PROD` is `true` in a production build and `false` in the dev server, on all three bundlers, unless the shell sets `NODE_ENV`, as with Vite's own `PROD`. Don't use `MODE` for this: it is the `BUILD_ENVIRONMENT` on all three bundlers, the same in a build and in the dev server. [T0008-prod-follows-node-env](decisions/T0008-prod-follows-node-env.md).
 
 ## What CI checks
 

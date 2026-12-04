@@ -26,7 +26,7 @@ import { settingsStore } from '../../../stores/settings';
 const server = createServer({ rpcUrls });
 let unregister: (() => void) | undefined;
 // A new key for each test:
-// docs/decisions/0034-test-wallet-signs-with-a-new-key-per-test.md
+// docs/decisions/0006-test-wallet-signs-with-a-new-key-per-test.md
 let key: FakeWalletKey;
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));

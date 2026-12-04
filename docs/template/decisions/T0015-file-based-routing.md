@@ -5,7 +5,7 @@
 
 ## Context
 
-The app needs routing, with four constraints: routes belong to `@repo/web`, so the three bundler apps stay plain wrappers ([0006](0006-bundler-independent-app.md)); Vite, Rspack and esbuild must build and split pages the same way; a link to a route that doesn't exist must fail the type check; and opening or reloading any page must work on every dev server, preview server, AWS and Netlify.
+The app needs routing, with four constraints: routes belong to `@repo/web`, so the three bundler apps stay plain wrappers ([T0006-bundler-independent-app](T0006-bundler-independent-app.md)); Vite, Rspack and esbuild must build and split pages the same way; a link to a route that doesn't exist must fail the type check; and opening or reloading any page must work on every dev server, preview server, AWS and Netlify.
 
 A spike on 2026-11-18 (`@tanstack/router-plugin` 1.169.0, `@tanstack/react-router` 1.170.46, esbuild 0.28.2) found:
 
@@ -39,5 +39,5 @@ A spike on 2026-11-18 (`@tanstack/router-plugin` 1.169.0, `@tanstack/react-route
 - The app must be served from the domain root.
 - On CloudFront, a path whose last part has a dot (`/users/jane.doe`) is treated as a file.
 - An unknown path returns 200 with the app's "Page not found" screen, not a 404: only a server that knows the routes could do better, and SSR is out of scope.
-- Sentry names page views by route through `tanstackRouterBrowserTracingIntegration`, which replaces 0012's naming by path.
+- Sentry names page views by route through `tanstackRouterBrowserTracingIntegration`, which replaces the naming by path in [T0012-web-vitals-with-browser-tracing](T0012-web-vitals-with-browser-tracing.md).
 - The router adds about 14 kB (Brotli) to the main JavaScript.

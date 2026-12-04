@@ -1,5 +1,5 @@
 // Sentry's release name format, package@version+build: https://docs.sentry.io/product/releases/naming-releases/
-// Why seance: docs/template/decisions/0027-sentry-release-named-seance.md
+// Why seance: docs/decisions/0001-sentry-release-named-seance.md
 const RELEASE_PACKAGE = 'seance';
 
 /**

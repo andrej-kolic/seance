@@ -13,7 +13,7 @@ What the starter does for you, grouped by job. The README's [Why this starter](.
 
 ## Share code across bundlers and clients
 
-- **One app, three bundlers**: Vite, Rspack and esbuild, each with a dev and a preview server: [why](decisions/0006-bundler-independent-app.md)
+- **One app, three bundlers**: Vite, Rspack and esbuild, each with a dev and a preview server: [T0006-bundler-independent-app](decisions/T0006-bundler-independent-app.md)
 - **Shared business logic** in `@repo/core`, reusable by mobile, CLI or MCP clients: [guide](core.md)
 - **Component library** with Storybook, published to GitHub Pages
 - **Monorepo** with pnpm and Turborepo: cached tasks, most packages used straight from source

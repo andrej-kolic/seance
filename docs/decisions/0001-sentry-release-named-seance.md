@@ -5,7 +5,7 @@
 
 ## Context
 
-Seance was made from `turborepo-react-starter`, and kept its Sentry release name `turborepo-react-starter@<APP_REACT_VERSION>+<short commit>` ([0011](0011-source-maps-with-sentry-cli.md)). Sentry filters errors by release, so seance's errors would be filed as the starter's. The root package is now named `seance`.
+Seance was made from `turborepo-react-starter`, and kept its Sentry release name `turborepo-react-starter@<APP_REACT_VERSION>+<short commit>` ([T0011-source-maps-with-sentry-cli](../template/decisions/T0011-source-maps-with-sentry-cli.md)). Sentry filters errors by release, so seance's errors would be filed as the starter's. The root package is now named `seance`.
 
 ## Decision
 

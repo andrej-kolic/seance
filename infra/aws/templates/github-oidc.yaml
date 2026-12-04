@@ -50,7 +50,7 @@ Resources:
             # repo:<owner>/<repo>:environment:staging. Repos created after
             # 2026-07-15 send owner and repo IDs in the prefix, so it comes
             # from GitHub's API instead of the org and repo names.
-            # Why: docs/template/decisions/0029-deploy-role-trusts-sub-prefix-per-environment.md
+            # docs/template/decisions/T0029-deploy-role-trusts-sub-prefix-per-environment.md
             Condition:
               StringEquals:
                 'token.actions.githubusercontent.com:aud': sts.amazonaws.com

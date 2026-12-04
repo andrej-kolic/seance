@@ -7,7 +7,7 @@ A monorepo starter for a React app with multi-bundler support, agent tooling, re
 Everything below works out of the box.
 
 - **Bundler-independent app**\
-  One app in `@repo/web`, wrapped by Vite, Rspack and esbuild. [Why](docs/template/decisions/0006-bundler-independent-app.md)
+  One app in `@repo/web`, wrapped by Vite, Rspack and esbuild. [T0006-bundler-independent-app](docs/template/decisions/T0006-bundler-independent-app.md)
 - **Built for coding agents**\
   Eyes on the running app in any environment: local, cloud, SSH or headless, with or without MCP; rules, skills and tools shared across agents. [Guide](.claude/skills/x-browser-validation/SKILL.md)
 - **Ready-made stack**\

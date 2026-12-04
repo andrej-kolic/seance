@@ -25,7 +25,7 @@ export function balanceQueryOptions(
     queryKey: ['balance', network, address],
     queryFn: () => getBalance(rpcUrl, address),
     // A failed load shows its error at once, as a loader's does:
-    // docs/template/decisions/0026-server-state-with-tanstack-query.md
+    // docs/template/decisions/T0026-server-state-with-tanstack-query.md
     retry: false,
   });
 }

@@ -1,6 +1,6 @@
 # Build profiles
 
-Build profiles exist only for checks: `pnpm e2e`, `pnpm check:size`, `pnpm check:env-guards` and `pnpm check:page-split`, which run on both profiles, and the `Verify: Perf` workflow, which runs on `bare` only. A profile makes a check build the app the same way on every machine and never read a developer's secrets. Before profiles, a check built whatever was in your `.env.local`: E2E sent events to your real Sentry project, and CI, which had no DSN, never tested Sentry at all. Why this design: [`decisions/0013-build-profiles.md`](decisions/0013-build-profiles.md).
+Build profiles exist only for checks: `pnpm e2e`, `pnpm check:size`, `pnpm check:env-guards` and `pnpm check:page-split`, which run on both profiles, and the `Verify: Perf` workflow, which runs on `bare` only. A profile makes a check build the app the same way on every machine and never read a developer's secrets. Before profiles, a check built whatever was in your `.env.local`: E2E sent events to your real Sentry project, and CI, which had no DSN, never tested Sentry at all. [T0013-build-profiles](decisions/T0013-build-profiles.md).
 
 `BUILD_PROFILE` names one of two builds: `bare`, with no optional features, as a fork ships it, and `features`, with every optional feature on with fake values. Running a check on both checks every feature off and on.
 
@@ -28,7 +28,7 @@ BUILD_PROFILE=features pnpm check:page-split  # the same
 BUILD_PROFILE=bare pnpm build:app             # or preview:app, to look at one build
 ```
 
-Each check builds first through Turbo, which caches each profile's build separately. Each app empties its `dist/` before its build ([0018](decisions/0018-clear-dist-before-build.md)), so a check never runs on a leftover build of the other profile. On `features`, `check:size` and `check:env-guards` fail if Sentry's code is missing from the build. How to run E2E: [e2e.md](e2e.md).
+Each check builds first through Turbo, which caches each profile's build separately. Each app empties its `dist/` before its build ([T0018-clear-dist-before-build](decisions/T0018-clear-dist-before-build.md)), so a check never runs on a leftover build of the other profile. On `features`, `check:size` and `check:env-guards` fail if Sentry's code is missing from the build. How to run E2E: [e2e.md](e2e.md).
 
 CI runs each check once per profile: `Verify: Build` has a `Build + E2E (<bundler>, <profile>)` job for every bundler and profile, which builds, checks size and env guards, and runs the full E2E suite, for which it builds again with the placeholder API address, then the `@in-app-mock` tests on a third build, with the mock inside.
 

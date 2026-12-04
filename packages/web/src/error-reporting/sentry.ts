@@ -12,7 +12,8 @@ Sentry.init({
   ),
   integrations: [
     // Names each page view after its route (`/`, `/about`), so Sentry's Web
-    // Vitals table has one row per page. Why: decision 0012.
+    // Vitals table has one row per page.
+    // docs/template/decisions/T0012-web-vitals-with-browser-tracing.md
     Sentry.tanstackRouterBrowserTracingIntegration(router),
   ],
   tracesSampleRate: import.meta.env.APP_REACT_SENTRY_TRACES_SAMPLE_RATE,

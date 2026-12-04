@@ -2,7 +2,7 @@
  * Solana RPC calls, one function each, RPC URL first. A relative URL such as
  * `/api` works only in the browser.
  * Why `@solana/kit`:
- * docs/decisions/0030-wallets-connect-through-kit-plugin-wallet.md
+ * docs/decisions/0004-wallets-connect-through-kit-plugin-wallet.md
  */
 
 import { address, createSolanaRpc, type Lamports } from '@solana/kit';

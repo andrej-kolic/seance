@@ -1,7 +1,7 @@
 # zizmor's settings for the "Audit workflow security" step in verify-code.yml.
 # Run it locally: zizmor --offline --config .github/zizmor.yml .github infra/aws/.github/actions/deploy
 rules:
-  # Dependabot's cooldown here is 3 days (docs/template/decisions/0017-exact-pins-updated-by-dependabot.md).
+  # Dependabot's cooldown here is 3 days (docs/template/decisions/T0017-exact-pins-updated-by-dependabot.md).
   dependabot-cooldown:
     config:
       days: 3

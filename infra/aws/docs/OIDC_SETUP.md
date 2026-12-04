@@ -106,7 +106,7 @@ After OIDC setup, deploy with these workflows:
 
 - **Short-lived tokens**: No long-lived AWS credentials stored in GitHub
 - **Repository-scoped**: Tokens only work for the specified repository
-- **Environment-scoped**: Only jobs that set `environment:` to one of the environments in `deploy-config.json` can assume the role. Why: [The deploy role trusts the repo's sub prefix per environment](../../../docs/template/decisions/0029-deploy-role-trusts-sub-prefix-per-environment.md)
+- **Environment-scoped**: Only jobs that set `environment:` to one of the environments in `deploy-config.json` can assume the role. [T0029-deploy-role-trusts-sub-prefix-per-environment](../../../docs/template/decisions/T0029-deploy-role-trusts-sub-prefix-per-environment.md)
 - **Minimal permissions**: IAM role follows principle of least privilege
 
 ## Troubleshooting

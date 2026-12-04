@@ -46,7 +46,7 @@ export class WalletPage {
    * Adds the fake wallet, with a new key, to every page this test opens from
    * now on, and returns the key: mock data is keyed by its address.
    * Why a new key:
-   * docs/decisions/0034-test-wallet-signs-with-a-new-key-per-test.md
+   * docs/decisions/0006-test-wallet-signs-with-a-new-key-per-test.md
    */
   async addFakeWallet(
     options: { refuseSign?: boolean } = {},

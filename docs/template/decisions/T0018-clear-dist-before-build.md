@@ -7,7 +7,7 @@
 
 A Turbo cache hit copies the cached files into `dist/` without deleting the files already there. Turborepo's team calls this expected and has no setting for it: a `clean: true` task option was proposed and not built ([#10951](https://github.com/vercel/turborepo/issues/10951)). Nx deletes each output before it restores one (`copyFilesFromCache` in `packages/nx/src/tasks-runner/cache.ts`).
 
-Build profiles ([0013](0013-build-profiles.md)) made it common: a `bare` build after a `features` build, both cache hits, left both builds' files in `apps/web-vite/dist` (2 `index-*.js`). One profile is enough to hit it: build, change the code, build, revert, and the hit puts the old files on top of the new ones. Vite and Rspack empty `dist/` themselves only when the build runs; esbuild never does.
+Build profiles ([T0013-build-profiles](T0013-build-profiles.md)) made it common: a `bare` build after a `features` build, both cache hits, left both builds' files in `apps/web-vite/dist` (2 `index-*.js`). One profile is enough to hit it: build, change the code, build, revert, and the hit puts the old files on top of the new ones. Vite and Rspack empty `dist/` themselves only when the build runs; esbuild never does.
 
 ## Decision
 

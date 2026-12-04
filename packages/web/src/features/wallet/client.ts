@@ -4,9 +4,9 @@
  * Each client is bound to one network, so switching networks builds a new one
  * (`WalletClientProvider`).
  * Why this plugin:
- * docs/decisions/0030-wallets-connect-through-kit-plugin-wallet.md
+ * docs/decisions/0004-wallets-connect-through-kit-plugin-wallet.md
  * Why the page picks the network:
- * docs/decisions/0031-page-picks-the-solana-network.md
+ * docs/decisions/0005-page-picks-the-solana-network.md
  */
 
 import { createClient, extendClient } from '@solana/kit';

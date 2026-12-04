@@ -76,7 +76,7 @@ export default defineConfig((configEnv) => {
 
     server: {
       // Every address, as rspack and esbuild do; see
-      // docs/template/decisions/0014.
+      // docs/template/decisions/T0014-one-required-check-per-workflow.md
       host: true,
       port: pkg.devPort,
       strictPort: true,

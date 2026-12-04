@@ -5,7 +5,7 @@
 
 ## Context
 
-Séance connects to the Phantom wallet on Solana devnet to show the balance and recent transactions, sign a message, send SOL and request an airdrop. The E2E tests must run without a wallet extension, on all three bundlers, within the bundle size limits. Chain calls that need no wallet belong in `@repo/core`, which allows `fetch` but not `window` or React ([0019](../template/decisions/0019-shared-core-package.md)).
+Séance connects to the Phantom wallet on Solana devnet to show the balance and recent transactions, sign a message, send SOL and request an airdrop. The E2E tests must run without a wallet extension, on all three bundlers, within the bundle size limits. Chain calls that need no wallet belong in `@repo/core`, which allows `fetch` but not `window` or React ([T0019-shared-core-package](../template/decisions/T0019-shared-core-package.md)).
 
 ## Decision
 

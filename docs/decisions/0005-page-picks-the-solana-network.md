@@ -5,7 +5,7 @@
 
 ## Context
 
-[0030](0030-wallets-connect-through-kit-plugin-wallet.md) builds one wallet client bound to `solana:devnet`, and the build sets one RPC address, `APP_REACT_API_URL`. Deploys keep the mocked RPC from `packages/web/.env`, so a connected wallet shows the mock's 1.5 SOL.
+[0004-wallets-connect-through-kit-plugin-wallet](0004-wallets-connect-through-kit-plugin-wallet.md) builds one wallet client bound to `solana:devnet`, and the build sets one RPC address, `APP_REACT_API_URL`. Deploys keep the mocked RPC from `packages/web/.env`, so a connected wallet shows the mock's 1.5 SOL.
 
 A wallet can't tell a page which network it is on: Wallet Standard's `chains` lists the networks a wallet supports, not the one it uses. Kit's [example app](https://github.com/anza-xyz/kit/tree/main/examples/react-app) and the Solana Foundation's [templates](https://github.com/solana-foundation/templates) let the page pick it.
 

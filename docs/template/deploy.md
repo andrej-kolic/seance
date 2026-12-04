@@ -45,7 +45,7 @@ The workflows read their credentials from the repo's secrets and variables; your
 
 ### Protect the deploy environments
 
-A repo made from the template doesn't copy its settings, so its `staging` and `production` environments accept a run from any branch. The AWS role trusts every job in those environments, so a workflow changed on any branch could deploy to them. Why: [The deploy role trusts the repo's sub prefix per environment](decisions/0029-deploy-role-trusts-sub-prefix-per-environment.md)
+A repo made from the template doesn't copy its settings, so its `staging` and `production` environments accept a run from any branch. The AWS role trusts every job in those environments, so a workflow changed on any branch could deploy to them. [T0029-deploy-role-trusts-sub-prefix-per-environment](decisions/T0029-deploy-role-trusts-sub-prefix-per-environment.md)
 
 A repo admin does this once:
 

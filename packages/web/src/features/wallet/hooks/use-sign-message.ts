@@ -22,7 +22,7 @@ type SignResult =
  * field as UTF-8 text, then checks the signature against `account`'s public
  * key. A refusal or failure becomes `error`, the wallet's own message.
  * `useActionState`, not `useMutation`: signing changes no server data
- * (docs/decisions/0030-wallets-connect-through-kit-plugin-wallet.md).
+ * (docs/decisions/0004-wallets-connect-through-kit-plugin-wallet.md).
  */
 export function useSignMessage(account: UiWalletAccount) {
   const walletClient = useWalletClient();

@@ -18,4 +18,4 @@ Every config fails a comment line longer than 80 characters, the same width oxfm
 
 No tool wraps comments, so wrap a long one by hand at 80 and keep its words: oxfmt and Prettier never break a comment.
 
-Why: [Comment lines wrap at 80, checked by lint and wrapped by hand](../../docs/template/decisions/0024-comment-lines-wrap-at-80.md)
+[T0024-comment-lines-wrap-at-80](../../docs/template/decisions/T0024-comment-lines-wrap-at-80.md)

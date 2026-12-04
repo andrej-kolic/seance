@@ -22,7 +22,7 @@ Checked with `pnpm install --lockfile-only` on Node 24.22.3: `>=26.0.0` fails as
 ## Rejected
 
 - Turning `engineStrict` off: installing on a Node the dependencies don't support becomes a warning, for everyone.
-- Removing the npm entry from `dependabot.yml`: dependencies would again move only when someone bumps them by hand ([0017](0017-exact-pins-updated-by-dependabot.md)).
+- Removing the npm entry from `dependabot.yml`: dependencies would again move only when someone bumps them by hand ([T0017-exact-pins-updated-by-dependabot](T0017-exact-pins-updated-by-dependabot.md)).
 
 ## Consequences
 

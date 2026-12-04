@@ -11,7 +11,7 @@ Frontend-only **pnpm + Turborepo** monorepo (`seance`). The main product is `@re
 - Scope work with `pnpm --filter <pkg> <script>`.
 - Internal packages use `@repo/` prefix and `workspace:*` in `package.json`.
 - Extend `@repo/typescript-config` and `@repo/oxlint-config`.
-- A package uses another only through its declared dependencies and `exports`, never by path; tooling never depends on product packages: [`0025`](docs/template/decisions/0025-package-dependency-rules.md).
+- A package uses another only through its declared dependencies and `exports`, never by path; tooling never depends on product packages: [T0025-package-dependency-rules](docs/template/decisions/T0025-package-dependency-rules.md).
 - An external dependency used by two or more packages gets its version in the `pnpm-workspace.yaml` catalog and `catalog:` in each `package.json`. One used by a single package is pinned in that package, unless it must match a catalog entry's version (`@playwright/test` matches `playwright-core`, `turbo` matches `@turbo/gen`).
 - Quality loop: `pnpm lint` · `pnpm test` · `pnpm check:type` · `pnpm check:unused` · `pnpm check:agents` · `pnpm quality-checks`
 - Commit messages and PR titles: Conventional Commits, subject starts lowercase, header at most 72 characters (aim for 50). Enforced by the `commit-msg` hook and the `Verify: Commits` workflow (PRs, and pushes to `main`); rules in `commitlint.config.js`.
@@ -33,7 +33,7 @@ nvm use 26
 
 Use `node -v` to confirm before debugging version-specific issues. **pnpm** is pinned via `packageManager` in root `package.json`.
 
-The `engines` floor in root `package.json` is lower than `.nvmrc` on purpose; raising it breaks Dependabot: [`0016`](docs/template/decisions/0016-node-engines-floor.md).
+The `engines` floor in root `package.json` is lower than `.nvmrc` on purpose; raising it breaks Dependabot: [T0016-node-engines-floor](docs/template/decisions/T0016-node-engines-floor.md).
 
 ### Cursor Cloud
 
@@ -72,7 +72,7 @@ Avoid root `pnpm dev` unless you need all bundlers + Storybook + commons watch a
 - Multi-bundler boot: verify-dev.yml (every bundler's dev server, `@smoke` test)
 - Debug on failure: Playwright trace (+ optional browser-capture)
 
-E2E runs against a **production preview** build; only the `@smoke` test also runs on the dev server, in verify-dev.yml. How to run it: [`docs/template/e2e.md`](docs/template/e2e.md); why: [`docs/template/decisions/0003-e2e-on-preview-build.md`](docs/template/decisions/0003-e2e-on-preview-build.md).
+E2E runs against a **production preview** build; only the `@smoke` test also runs on the dev server, in verify-dev.yml. How to run it: [`docs/template/e2e.md`](docs/template/e2e.md); [T0003-e2e-on-preview-build](docs/template/decisions/T0003-e2e-on-preview-build.md).
 
 ## Common commands
 
@@ -87,12 +87,14 @@ See root `README.md` and `package.json` scripts. Typical loop:
 - Page split (builds first; takes a profile and runs where env guards run): `pnpm check:page-split` fails when a page's component is in the scripts that load before the app starts
 - Format check: `pnpm check:format`
 - Unused files, dependencies and exports (knip): `pnpm check:unused`
-- Full quality gate: `pnpm quality-checks`; it leaves out the dependency audit (`pnpm check:audit`): [`0032`](docs/decisions/0032-audit-outside-quality-checks.md)
+- Full quality gate: `pnpm quality-checks`; it leaves out the dependency audit (`pnpm check:audit`): [T0027-audit-outside-quality-checks](docs/template/decisions/T0027-audit-outside-quality-checks.md)
 - Modern web platform guidance (run on request only, telemetry off): `pnpm modern-web-guidance legacy-scan .` · `search "<topic>"` · `retrieve <id>`
 
 ## Documentation map
 
 Docs about the starter itself live in `docs/template/`. Put docs for the project built from it in the rest of `docs/`, not in `docs/template/`.
+
+Decision records: a decision about the starter goes in `docs/template/decisions/` as the next `T` number (`T0032-<slug>.md`); a copy's own go in `docs/decisions/` from `0001`. Every citation shows number and slug (`T0025-package-dependency-rules`), never the number alone. This replaces the decisions rule's record names and link format, here and in every copy: [T0031-starter-records-carry-t-prefix](docs/template/decisions/T0031-starter-records-carry-t-prefix.md).
 
 | Doc                                                                                                | Purpose                                                                      |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
