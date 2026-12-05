@@ -22,9 +22,9 @@ pnpm dev:app
 2. Put the code in the package it belongs to: see [What's inside](README.md#whats-inside).
 3. Add a test for new or changed behavior, and update the docs that describe it.
 4. Run `pnpm quality-checks`: dependencies, security audit, unused code, agent files, links, format, types, lint and unit tests.
-5. If the change affects the running app, also run the E2E tests: [`docs/template/e2e.md`](docs/template/e2e.md).
+5. If the change affects the running app, also run the E2E tests: [`docs/template/e2e.md`](docs/template/e2e.md), with the RPC variables in [`docs/rpc.md`](docs/rpc.md#e2e-commands) in place of `APP_REACT_API_URL`.
 
-Guides for common changes: [a route](docs/template/routing.md), [a feature in `@repo/core`](docs/template/core.md), [an env variable](docs/template/env.md), [agent rules and skills](AGENTS.md#agent-config-rulesync).
+Guides for common changes: [a route](docs/template/routing.md), [a feature in `@repo/core`](docs/template/core.md) (seance's differences: [wallet.md](docs/wallet.md)), [an env variable](docs/template/env.md) (the RPC variables: [rpc.md](docs/rpc.md)), [agent rules and skills](AGENTS.md#agent-config-rulesync).
 
 ## Open a pull request
 

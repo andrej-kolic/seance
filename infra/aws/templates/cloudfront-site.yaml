@@ -187,7 +187,7 @@ Resources:
             AccessControlMaxAgeSec: 63072000
             Override: true
           ContentSecurityPolicy:
-            # connect-src: 'self' for the mocked RPC at /api (docs/template/env.md), Solana's public devnet and
+            # connect-src: 'self' for the mocked RPC at /api (docs/rpc.md), Solana's public devnet and
             # testnet RPCs (packages/web/.env.staging, .env.production) over HTTPS and, to confirm a send, over
             # WebSocket (wss), Sentry for error reporting (docs/template/error-reporting.md). Add each other
             # APP_REACT_RPC_URL_* origin a build sets, in both forms.

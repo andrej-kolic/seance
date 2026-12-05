@@ -3,11 +3,10 @@ import { z } from 'zod';
 // TODO: extract into its own package (e.g. @repo/env-schema) when the React
 // Native app needs it without the web asset types.
 
-const RPC_URL_MESSAGE =
-  'must be "mock" or a Solana RPC URL: see docs/template/env.md#the-mocked-api';
+const RPC_URL_MESSAGE = 'must be "mock" or a Solana RPC URL: see docs/rpc.md';
 
 // A network's RPC address, or "mock" to run the mocked RPC in the browser
-// (docs/template/env.md#the-mocked-api).
+// (docs/rpc.md).
 const rpcUrlSchema = z.union(
   [z.literal('mock'), z.url(RPC_URL_MESSAGE)],
   RPC_URL_MESSAGE,
