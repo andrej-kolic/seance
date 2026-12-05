@@ -6,8 +6,6 @@ targets:
 description: >-
   Always-applied principles: research-first workflow, simplicity, concise
   communication, and pre-done quality checks.
-globs:
-  - '*'
 cursor:
   alwaysApply: true
 ---

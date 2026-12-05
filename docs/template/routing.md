@@ -4,7 +4,7 @@ Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`
 
 ## Add a page
 
-1. Create two files in `src/routes/`, and the page component in its feature's folder, `src/features/<feature>/`. [T0023-feature-folders-in-web](decisions/T0023-feature-folders-in-web.md). The route file name is the path: `contact.tsx` is `/contact`, `showcase/asset-imports.tsx` is `/showcase/asset-imports`, `index.tsx` is `/`.
+1. Create two files in `src/routes/`, and the page component in its feature's `components/` folder, `src/features/<feature>/components/`. [T0023-feature-folders-in-web](decisions/T0023-feature-folders-in-web.md), [T0034-component-architecture-by-agent-rule](decisions/T0034-component-architecture-by-agent-rule.md). The route file name is the path: `contact.tsx` is `/contact`, `showcase/asset-imports.tsx` is `/showcase/asset-imports`, `index.tsx` is `/`.
 
    ```tsx
    // contact.tsx: in the main bundle; route options only, no component
@@ -16,7 +16,7 @@ Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`
    ```tsx
    // contact.lazy.tsx: loads in its own file when the page opens
    import { createLazyFileRoute } from '@tanstack/react-router';
-   import { ContactPage } from '../features/contact/ContactPage';
+   import { ContactPage } from '../features/contact/components/ContactPage';
 
    export const Route = createLazyFileRoute('/contact')({
      component: ContactPage,
@@ -24,7 +24,7 @@ Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`
    ```
 
    ```tsx
-   // features/contact/ContactPage.tsx: imported only by contact.lazy.tsx
+   // features/contact/components/ContactPage.tsx: imported only by contact.lazy.tsx
    import React from 'react';
 
    export function ContactPage(): React.JSX.Element {
