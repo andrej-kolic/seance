@@ -41,6 +41,8 @@ Kebab-case, unique within a rendered page, no package prefix (`app-header`, not 
 
 ## Registry
 
+This table lists the template repo's test IDs. A repo made from it lists its own in `docs/test-ids.md`, with the same columns, and deletes the rows of components it removed: [T0033-no-project-text-in-template-docs](decisions/T0033-no-project-text-in-template-docs.md).
+
 | `data-testid`   | Component                          | File                                                     |
 | --------------- | ---------------------------------- | -------------------------------------------------------- |
 | `app-header`    | `Header`                           | `packages/web/src/components/Header/index.tsx`           |

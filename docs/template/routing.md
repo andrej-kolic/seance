@@ -46,7 +46,7 @@ Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`
 
 3. Link to it with `<Link to="/contact">`; the menu is [`components/MainNav`](../../packages/web/src/components/MainNav/index.tsx). A link to a path that doesn't exist fails `pnpm check:type`.
 
-4. Add the page's `data-testid` to `pages` in [`packages/web/src/tooling.ts`](../../packages/web/src/tooling.ts) and to the [test ID registry](component-validation-contract.md#registry). `pnpm check:page-split` then fails if the page's component ever lands in the main bundle.
+4. Add the page's `data-testid` to `pages` in [`packages/web/src/tooling.ts`](../../packages/web/src/tooling.ts) and to the test ID registry: the [registry table](component-validation-contract.md#registry) in the template repo, `docs/test-ids.md` in a repo made from it. `pnpm check:page-split` then fails if the page's component ever lands in the main bundle.
 
 ## What goes in which file
 
