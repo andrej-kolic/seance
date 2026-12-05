@@ -1,6 +1,7 @@
 # Every production build, checked and opened in a browser: 3 bundlers × 2 build profiles, plus Storybook.
-# Each app job builds the app and checks env guards and bundle size. Then it runs the E2E tests twice:
-# all tests with Playwright's fake API, then the tests of the fake API built into the app.
+# Each app job builds the app with placeholder RPC addresses, as production ships it, without the mock
+# inside the app. It checks env guards, page split and bundle size, then runs the E2E tests on that build.
+# The mock inside the app has its own workflow, verify-mock.yml: docs/template/decisions/T0032-ci-checks-the-build-without-the-mock.md.
 # Profiles: docs/template/build-profiles.md.
 # No Sentry DSN from the repo: features has its own fake one, and an empty value would override it.
 
@@ -61,10 +62,13 @@ jobs:
     defaults:
       run:
         shell: bash
-    # Playwright builds the app again with this env. Only the APP_REACT_RPC_URL_* values differ.
+    # Playwright builds the app again with this env, so Turbo reuses the build the checks ran on.
+    # The addresses are packages/e2e/lib/rpc-urls.ts's defaults, which the tests answer.
     env:
       BUNDLER: ${{ matrix.bundler }}
       BUILD_PROFILE: ${{ matrix.profile }}
+      APP_REACT_RPC_URL_DEVNET: https://rpc.example.test/devnet
+      APP_REACT_RPC_URL_TESTNET: https://rpc.example.test/testnet
 
     steps:
       - name: Checkout
@@ -85,12 +89,9 @@ jobs:
           run-lint: 'false'
           run-tests: 'false'
 
-      # Playwright builds the app and starts it before the tests.
+      # Playwright starts the build from the step above before the tests.
       - name: Run E2E tests
         run: pnpm e2e
-
-      - name: Run the E2E test of the mock inside the app
-        run: APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm e2e
 
       # Attempt in the name: a re-run of a failed job would otherwise hit a
       # name conflict, since artifact names are unique per workflow run.

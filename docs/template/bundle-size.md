@@ -10,7 +10,7 @@ pnpm check:size --filter "$BUNDLER"       # one app
 BUILD_PROFILE=features pnpm check:size    # the features profile
 ```
 
-CI runs it on both [build profiles](build-profiles.md), `bare` and `features`. Without `BUILD_PROFILE`, `pnpm check:size` uses `bare`, so your `.env.local` never changes the result.
+CI runs it on both [build profiles](build-profiles.md), `bare` and `features`. Without `BUILD_PROFILE`, `pnpm check:size` uses `bare`, so your `.env.local` never changes the result. It builds with placeholder RPC addresses, as production ships, so the mocked RPC is never measured; with `APP_REACT_RPC_URL_DEVNET=mock` or `_TESTNET=mock` in the shell, MSW's code counts as the app's and fails the JavaScript limit. Why: [T0032-ci-checks-the-build-without-the-mock](decisions/T0032-ci-checks-the-build-without-the-mock.md).
 
 Over a limit, it fails and prints the excess:
 
@@ -33,7 +33,7 @@ A failing check blocks a merge only when a ruleset requires it. Rulesets are rep
 
 ## Limits
 
-All three apps share one set of limits, in [`packages/dev-tools/config/size-limit.ts`](../../packages/dev-tools/config/size-limit.ts): JavaScript, CSS, and everything a visitor downloads, each without the Sentry and mocked RPC files, then each of those on its own. A build without `APP_REACT_SENTRY_DSN` has no Sentry file, so it has no Sentry check; a `features` build always has one, so there a missing file fails. The mocked RPC's check covers `msw-browser-*.js` and `mockServiceWorker.js`, which a build with an `APP_REACT_RPC_URL_*` set to `"mock"` loads before the first render; a build with only URLs has no `msw-browser` file, so it has no such check. Each app's `.size-limit.ts` re-exports it. Sizes are Brotli-compressed, as served.
+All three apps share one set of limits, in [`packages/dev-tools/config/size-limit.ts`](../../packages/dev-tools/config/size-limit.ts): JavaScript, CSS, and everything a visitor downloads, each without the Sentry files, then those on their own. A build without `APP_REACT_SENTRY_DSN` has no Sentry file, so it has no Sentry check; a `features` build always has one, so there a missing file fails. Everything downloaded leaves out `mockServiceWorker.js`: every build copies it from `packages/web/public/`, but only a page with the mocked RPC downloads it. Each app's `.size-limit.ts` re-exports it. Sizes are Brotli-compressed, as served.
 
 ## Raise a limit
 

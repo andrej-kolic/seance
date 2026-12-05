@@ -121,6 +121,6 @@ Every workflow that builds through the build action, [`.github/actions/build-pro
 
 1. **The `if` itself**, with three test lines in [`packages/web/src/app/env-guards.ts`](../../packages/web/src/app/env-guards.ts): the build must keep the ones behind `PROD` and `APP_REACT_GUARD_ON`, which are set, and leave out the one behind `APP_REACT_GUARD_OFF`, which never is.
 2. **The whole module, for Sentry:** a build ships Sentry's code only with a DSN, and only in a file the app loads through `import()`. A `features` build must ship it.
-3. **The whole module, for the mocked API:** MSW's code ships only in a file the app loads through `import()`.
+3. **The whole module, for the mocked API:** MSW's code ships only in a file the app loads through `import()`. Only a build with the mock has that code, so this runs in `Verify: Mock`, in a deploy that ships the mock, and with `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm check:env-guards`. `Verify: Build` and a plain `pnpm check:env-guards` build with placeholder RPC addresses.
 
 That `PROD` is `false` in the dev server was checked by hand.

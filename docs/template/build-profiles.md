@@ -4,7 +4,7 @@ Build profiles exist only for checks: `pnpm e2e`, `pnpm check:size`, `pnpm check
 
 `BUILD_PROFILE` names one of two builds: `bare`, with no optional features, as a fork ships it, and `features`, with every optional feature on with fake values. Running a check on both checks every feature off and on.
 
-Both profiles ship the mocked RPC, `bare` included, while `packages/web/.env` sets `APP_REACT_RPC_URL_DEVNET` and `_TESTNET` to `"mock"` and the stage's file keeps it, with MSW in its own file. `.env.staging` and `.env.production` replace both with Solana's public addresses, so those builds ship no mock, and their size check has no MSW file to measure ([env.md](env.md#the-mocked-api)). E2E is the exception: it builds both with placeholder RPC addresses, so without the mock, except in the run that sets both to `mock` ([e2e.md](e2e.md#run-locally)). Only `features` sets `APP_REACT_RPC_URL_MAINNET`, so only its page lists mainnet.
+The four checks build with placeholder RPC addresses, so without the mocked RPC, as production ships, unless the shell sets `APP_REACT_RPC_URL_DEVNET` or `_TESTNET`. Setting both to `mock` puts the mock in, as in `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm e2e` ([e2e.md](e2e.md#run-locally)). Other builds on a profile, such as `BUILD_PROFILE=bare pnpm build:app`, ship the mock while `packages/web/.env` sets both to `"mock"` and the stage's file keeps it; `.env.staging` and `.env.production` replace both with Solana's public addresses ([env.md](env.md#the-mocked-api)). Only `features` sets `APP_REACT_RPC_URL_MAINNET`, so only its page lists mainnet.
 
 The dev server, `pnpm build:app` and deploys take no profile: they load the `.local` files and your real values, and the dev server also loads `.env.dev-server` ([env.md](env.md#which-env-files-load)). A deploy workflow checks env guards and page split on the build it ships, so there they take no profile either.
 
@@ -30,7 +30,7 @@ BUILD_PROFILE=bare pnpm build:app             # or preview:app, to look at one b
 
 Each check builds first through Turbo, which caches each profile's build separately. Each app empties its `dist/` before its build ([T0018-clear-dist-before-build](decisions/T0018-clear-dist-before-build.md)), so a check never runs on a leftover build of the other profile. On `features`, `check:size` and `check:env-guards` fail if Sentry's code is missing from the build. How to run E2E: [e2e.md](e2e.md).
 
-CI runs each check once per profile: `Verify: Build` has a `Build + E2E (<bundler>, <profile>)` job for every bundler and profile, which builds, checks size and env guards, and runs the full E2E suite, for which it builds again with the placeholder API address, then the `@in-app-mock` tests on a third build, with the mock inside.
+CI runs each check once per profile: `Verify: Build` has a `Build + E2E (<bundler>, <profile>)` job for every bundler and profile, which builds with the placeholder API address, checks size, env guards and page split, and runs the full E2E suite on that build. `Verify: Mock` checks the build with the mock inside ([e2e.md](e2e.md#what-ci-runs)).
 
 ## Add an optional feature
 
