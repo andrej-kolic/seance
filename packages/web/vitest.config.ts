@@ -13,15 +13,17 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        // The wallet plugin's Node build never finds wallets, as on a server;
-        // jsdom tests need its browser build.
+        // jsdom tests load @solana packages' browser builds, as the app does:
+        // the wallet plugin's Node build never finds wallets, as on a server,
+        // and Kit's passes jsdom's AbortSignal to Node's `setMaxListeners`,
+        // which throws once a send subscribes to its confirmation.
         resolve: { conditions: ['browser'] },
         test: {
           name: 'jsdom',
-          server: { deps: { inline: ['@solana/kit-plugin-wallet'] } },
+          server: { deps: { inline: [/@solana\//] } },
           environment: 'jsdom',
           // Absolute, because MSW's Node server only matches absolute URLs;
-          // tests answer them with createServer from @repo/core/mocks/node.
+          // tests answer them with the server in test/rpc-server.ts.
           // No mainnet, as in a build without its address.
           env: {
             APP_REACT_RPC_URL_DEVNET: 'http://localhost/rpc/devnet',

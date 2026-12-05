@@ -3,6 +3,7 @@ import type { UiWallet, UiWalletAccount } from './client';
 import { Balance } from './Balance';
 import { LoadBoundary } from './LoadBoundary';
 import { RecentTransactions } from './RecentTransactions';
+import { SendSol } from './SendSol';
 import { SignMessage } from './SignMessage';
 
 type ConnectedAccountProps = {
@@ -19,6 +20,7 @@ export function ConnectedAccount({
   isDisconnecting,
 }: ConnectedAccountProps): React.JSX.Element {
   const signHeading = useId();
+  const sendHeading = useId();
   const transactionsHeading = useId();
 
   return (
@@ -45,6 +47,12 @@ export function ConnectedAccount({
         <h2 id={signHeading}>Sign a message</h2>
         {/* Keyed, so another account starts without the last signature. */}
         <SignMessage key={account.address} account={account} />
+      </section>
+
+      <section aria-labelledby={sendHeading}>
+        <h2 id={sendHeading}>Send SOL</h2>
+        {/* Keyed, so another account starts without the last send. */}
+        <SendSol key={account.address} account={account} />
       </section>
 
       <section aria-labelledby={transactionsHeading}>

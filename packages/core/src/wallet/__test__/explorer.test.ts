@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { explorerTransactionUrl } from '../explorer';
 
 const SIGNATURE =

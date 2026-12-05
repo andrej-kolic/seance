@@ -62,6 +62,8 @@ import type {
 import type {
   SolanaSignMessageFeature,
   SolanaSignMessageInput,
+  SolanaSignTransactionFeature,
+  SolanaSignTransactionInput,
 } from '@solana/wallet-standard-features';
 
 import type {
@@ -82,17 +84,22 @@ type FakeWalletOptions = {
   refuseDisconnect?: boolean;
   /** Leave out `standard:disconnect`, which the standard makes optional. */
   canDisconnect?: boolean;
-  /** Refuse every signature, as when the user clicks Cancel in Phantom. */
+  /**
+   * Refuse every message and transaction signature, as when the user clicks
+   * Cancel in Phantom.
+   */
   refuseSign?: boolean;
   /** Leave out `solana:signMessage`, which a wallet may not offer. */
   canSignMessages?: boolean;
+  /** Leave out `solana:signTransaction`, as a read-only wallet does. */
+  canSignTransactions?: boolean;
 };
 
 /**
  * Announces the wallet to the page the way Phantom does. It starts with no
- * account, like a real wallet, and connects and signs messages with `key`
- * without asking, unless `refuseConnect` or `refuseSign`. Returns a function
- * that removes it.
+ * account, like a real wallet, and connects and signs messages and
+ * transactions with `key` without asking, unless `refuseConnect` or
+ * `refuseSign`. Returns a function that removes it.
  *
  * Uses nothing from outside its own body: `page.addInitScript` sends only the
  * function's source to the page. Defaults may not use the constants above.
@@ -106,6 +113,7 @@ export function installFakeWallet({
   canDisconnect = true,
   refuseSign = false,
   canSignMessages = true,
+  canSignTransactions = true,
 }: FakeWalletOptions): () => void {
   const listeners = new Set<StandardEventsListeners['change']>();
   let accounts: readonly WalletAccount[] = [];
@@ -120,14 +128,17 @@ export function installFakeWallet({
     address: key.address,
     publicKey: new Uint8Array(key.publicKey),
     chains: ['solana:devnet', 'solana:testnet', 'solana:mainnet'],
-    features: canSignMessages ? ['solana:signMessage'] : [],
+    features: [
+      ...(canSignMessages ? ['solana:signMessage' as const] : []),
+      ...(canSignTransactions ? ['solana:signTransaction' as const] : []),
+    ],
   };
 
   // Imported on the first signature, not here: a page without
   // `crypto.subtle`, such as `about:blank`, also runs the init script.
   let signingKey: Promise<CryptoKey> | undefined;
 
-  const sign = async ({ account: signer, message }: SolanaSignMessageInput) => {
+  const signBytes = async (signer: WalletAccount, bytes: Uint8Array) => {
     if (signer.address !== account.address) {
       throw new Error('The wallet has no such account.');
     }
@@ -142,9 +153,42 @@ export function installFakeWallet({
     const signature = await crypto.subtle.sign(
       'Ed25519',
       await signingKey,
-      new Uint8Array(message),
+      new Uint8Array(bytes),
     );
-    return { signedMessage: message, signature: new Uint8Array(signature) };
+    return new Uint8Array(signature);
+  };
+
+  const sign = async ({
+    account: signer,
+    message,
+  }: SolanaSignMessageInput) => ({
+    signedMessage: message,
+    signature: await signBytes(signer, message),
+  });
+
+  // A wire transaction is its signature count (a compact-u16: 7 bits a byte,
+  // high bit set when another byte follows), 64 bytes per signature, then the
+  // message. The wallet signs as the fee payer, whose signature comes first:
+  // the page's sends have no other signer.
+  const signTransaction = async ({
+    account: signer,
+    transaction,
+  }: SolanaSignTransactionInput) => {
+    let count = 0;
+    let offset = 0;
+    for (let shift = 0; ; shift += 7) {
+      const byte = transaction[offset++] ?? 0;
+      count |= (byte & 0x7f) << shift;
+      if (byte < 0x80) break;
+    }
+    if (count === 0) throw new Error('The transaction needs no signature.');
+    const signature = await signBytes(
+      signer,
+      transaction.subarray(offset + 64 * count),
+    );
+    const signedTransaction = new Uint8Array(transaction);
+    signedTransaction.set(signature, offset);
+    return { signedTransaction };
   };
 
   const connectFeature = {
@@ -178,6 +222,17 @@ export function installFakeWallet({
     },
   } satisfies SolanaSignMessageFeature;
 
+  const signTransactionFeature = {
+    'solana:signTransaction': {
+      version: '1.0.0',
+      supportedTransactionVersions: ['legacy', 0],
+      signTransaction: async (...inputs) => {
+        if (refuseSign) throw new Error('User rejected the request.');
+        return Promise.all(inputs.map(signTransaction));
+      },
+    },
+  } satisfies SolanaSignTransactionFeature;
+
   const eventsFeature = {
     'standard:events': {
       version: '1.0.0',
@@ -202,6 +257,7 @@ export function installFakeWallet({
       ...connectFeature,
       ...eventsFeature,
       ...(canSignMessages ? signMessageFeature : {}),
+      ...(canSignTransactions ? signTransactionFeature : {}),
       ...(canDisconnect ? disconnectFeature : {}),
     },
   } satisfies WalletWithFeatures<

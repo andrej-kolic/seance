@@ -2,7 +2,7 @@
  * Links to Solana Explorer, the Solana Foundation's public block explorer.
  */
 
-import type { SolanaNetwork } from '@repo/core';
+import type { SolanaNetwork } from './networks';
 
 /**
  * The Explorer page of the transaction with `signature` on `network`. Mainnet

@@ -1,12 +1,6 @@
 import { useActionState } from 'react';
-import {
-  address,
-  getBase58Decoder,
-  getPublicKeyFromAddress,
-  getUtf8Encoder,
-  isAbortError,
-  verifySignature,
-} from '@solana/kit';
+import { getBase58Decoder, getUtf8Encoder, isAbortError } from '@solana/kit';
+import { isSignedBy } from '@repo/core';
 import type { UiWalletAccount } from '../client';
 import { useWalletClient } from '../WalletClientProvider';
 
@@ -33,13 +27,10 @@ export function useSignMessage(account: UiWalletAccount) {
       const message = getUtf8Encoder().encode(text);
       try {
         const signature = await walletClient.wallet.signMessage(message);
-        const publicKey = await getPublicKeyFromAddress(
-          address(account.address),
-        );
         return {
           text,
           signature: getBase58Decoder().decode(signature),
-          verified: await verifySignature(publicKey, signature, message),
+          verified: await isSignedBy(account.address, message, signature),
         };
       } catch (cause) {
         if (isAbortError(cause)) return null;

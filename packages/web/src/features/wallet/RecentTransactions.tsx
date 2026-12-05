@@ -1,6 +1,6 @@
 import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { explorerTransactionUrl } from './explorer';
+import { explorerTransactionUrl } from '@repo/core';
 import { recentTransactionsQueryOptions } from './queries';
 import { shortenSignature } from './signature';
 import { useWalletClient } from './WalletClientProvider';

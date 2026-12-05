@@ -8,6 +8,8 @@ import { RPC_URLS } from '../lib/rpc-urls';
 import { AppPage } from '../pages/app.page';
 import { WalletPage } from '../pages/wallet.page';
 
+const RECIPIENT = 'GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp';
+
 test.describe('wallet', () => {
   test('asks to install Phantom when the browser has no wallet', async ({
     page,
@@ -132,6 +134,72 @@ test.describe('wallet', () => {
     await expect(wallet.signing.getByRole('alert')).toHaveText(
       'Could not sign: User rejected the request.',
     );
+    await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+  });
+
+  test('sends SOL after showing the fee, then shows the signature, the new balance and the transaction', async ({
+    page,
+  }) => {
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
+    await wallet.connect();
+    await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+
+    await wallet.fillTransfer(RECIPIENT, '0.25');
+    await expect(wallet.sending).toContainText('Network fee: 0.000005 SOL');
+    await wallet.send();
+
+    const link = wallet.sending.getByRole('link');
+    await expect(link).toHaveAttribute(
+      'href',
+      /^https:\/\/explorer\.solana\.com\/tx\/\w+\?cluster=devnet$/,
+    );
+    await expect(wallet.balance('1.249995 SOL (devnet)')).toBeVisible();
+    const signature = await link.getAttribute('title');
+    await expect(
+      wallet.transactions.getByTitle(signature ?? 'no signature'),
+    ).toBeVisible();
+  });
+
+  test("shows the wallet's message when it refuses the transfer, and keeps the balance", async ({
+    page,
+  }) => {
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet({ refuseSign: true });
+    await wallet.goto();
+    await wallet.connect();
+    await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+
+    await wallet.fillTransfer(RECIPIENT, '0.25');
+    await wallet.send();
+
+    await expect(wallet.sending.getByRole('alert')).toHaveText(
+      'Could not send: User rejected the request.',
+    );
+    await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+  });
+
+  test('shows the error when the send fails, and keeps the balance', async ({
+    page,
+    network,
+  }) => {
+    network.use(failRpcMethod(RPC_URLS.devnet, 'sendTransaction'));
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
+    await wallet.connect();
+    await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+
+    await wallet.fillTransfer(RECIPIENT, '0.25');
+    await wallet.send();
+
+    // A production build shows Kit's error as a code; a unit test checks the
+    // dev build's text.
+    await expect(wallet.sending.getByRole('alert')).toContainText(
+      'Could not send: Solana error',
+    );
+    await expect(wallet.sending.getByRole('link')).toBeHidden();
     await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
   });
 
