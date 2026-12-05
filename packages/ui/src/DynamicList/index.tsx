@@ -1,4 +1,5 @@
-import React, { useEffect, useEffectEvent, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useListObserver, type ListStatus } from './hooks';
 
 import './styles.css';
 
@@ -7,9 +8,11 @@ export type ListItem = {
   content: ReactNode;
 };
 
+export type { ListStatus };
+
 type DynamicListProps = {
   items: ListItem[];
-  listStatus: 'idle' | 'loading' | 'aborted' | 'error' | 'done';
+  listStatus: ListStatus;
   fetchNext: () => Promise<void>;
   abortFetch: () => void;
   'data-testid'?: string;
@@ -18,8 +21,8 @@ type DynamicListProps = {
 /**
  * Infinite-scroll list driven by IntersectionObserver: auto-calls fetchNext
  * when the trigger enters view.
- * On unmount, disconnects the observer and calls abortFetch to cancel in-flight
- * loads.
+ * Calls abortFetch, which cancels an in-flight load, whenever listStatus or
+ * abortFetch changes, and on unmount.
  */
 export function DynamicList(props: DynamicListProps) {
   const {
@@ -30,54 +33,7 @@ export function DynamicList(props: DynamicListProps) {
     'data-testid': dataTestId,
   } = props;
 
-  const containerRef = React.useRef<HTMLDivElement>(null);
-
-  const doFetch = useEffectEvent(async () => {
-    if (listStatus === 'loading') return;
-    await fetchNext();
-  });
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const container = containerRef.current;
-
-    const options: IntersectionObserverInit = {
-      root: container,
-      rootMargin: '0px',
-      threshold: 1,
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const element = entry.target as HTMLElement;
-        if (entry.isIntersecting) {
-          if (element.classList.contains('DynamicList__trigger')) {
-            console.log('Trigger is visible, load more items...');
-            void doFetch();
-          } else {
-            element.classList.add('DynamicList__item--visible');
-          }
-        } else {
-          element.classList.remove('DynamicList__item--visible');
-        }
-      });
-    }, options);
-
-    const items = container.querySelectorAll('.DynamicList__item');
-    items.forEach((item) => {
-      observer.observe(item);
-    });
-
-    if (listStatus === 'idle') {
-      const trigger = container.querySelector('.DynamicList__trigger');
-      if (trigger) observer.observe(trigger);
-    }
-
-    return () => {
-      observer.disconnect();
-      abortFetch();
-    };
-  }, [listStatus, abortFetch]);
+  const containerRef = useListObserver({ listStatus, fetchNext, abortFetch });
 
   return (
     <>

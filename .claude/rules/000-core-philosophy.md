@@ -1,7 +1,3 @@
----
-paths:
-  - '*'
----
 # Engineering Philosophy
 
 Turborepo + pnpm monorepo, TypeScript strict. Branch: `main`. Repo commands: `AGENTS.md`.
