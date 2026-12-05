@@ -1,7 +1,7 @@
 /**
  * Shared helper for the E2E tests of the wallet page: finds its parts and does
  * what a test needs (add the fake wallet, open the page, connect, disconnect,
- * pick a network, sign a message).
+ * pick a network, sign a message, send SOL).
  */
 
 import type { Locator, Page } from '@playwright/test';
@@ -20,6 +20,7 @@ export class WalletPage {
   readonly balanceError: Locator;
   readonly transactions: Locator;
   readonly signing: Locator;
+  readonly sending: Locator;
   private key: FakeWalletKey | undefined;
 
   constructor(page: Page) {
@@ -40,6 +41,7 @@ export class WalletPage {
     this.signing = this.walletPage.getByRole('region', {
       name: 'Sign a message',
     });
+    this.sending = this.walletPage.getByRole('region', { name: 'Send SOL' });
   }
 
   /**
@@ -86,6 +88,20 @@ export class WalletPage {
 
   async sign(): Promise<void> {
     await this.signing.getByRole('button', { name: 'Sign' }).click();
+  }
+
+  /** Fills in the transfer, `amount` in SOL such as `0.25`, without sending. */
+  async fillTransfer(recipient: string, amount: string): Promise<void> {
+    await this.sending
+      .getByRole('textbox', { name: 'Recipient address' })
+      .fill(recipient);
+    await this.sending
+      .getByRole('textbox', { name: 'Amount in SOL' })
+      .fill(amount);
+  }
+
+  async send(): Promise<void> {
+    await this.sending.getByRole('button', { name: 'Send' }).click();
   }
 
   /** The balance as the page shows it, such as `1.5 SOL (devnet)`. */

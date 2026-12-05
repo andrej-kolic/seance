@@ -166,7 +166,10 @@ describe('mocked API', () => {
     await loadOptionalFeatures();
 
     expect(createWorker).toHaveBeenCalledExactlyOnceWith({
-      rpcUrls: { devnet: '/api/devnet', testnet: '/api/testnet' },
+      rpcUrls: {
+        devnet: `${location.origin}/api/devnet`,
+        testnet: `${location.origin}/api/testnet`,
+      },
     });
     expect(start).toHaveBeenCalledExactlyOnceWith({
       onUnhandledFrame: 'bypass',
@@ -216,7 +219,7 @@ describe('mocked API', () => {
     await loadOptionalFeatures();
 
     expect(createWorker).toHaveBeenCalledExactlyOnceWith({
-      rpcUrls: { testnet: '/api/testnet' },
+      rpcUrls: { testnet: `${location.origin}/api/testnet` },
     });
   });
 

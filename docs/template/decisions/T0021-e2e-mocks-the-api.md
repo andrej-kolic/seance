@@ -1,6 +1,6 @@
 # E2E tests answer the API themselves, with the mock from `@repo/core`
 
-- Status: accepted
+- Status: accepted; CI's checked build superseded by [T0032-ci-checks-the-build-without-the-mock](T0032-ci-checks-the-build-without-the-mock.md)
 - Date: 2026-11-25
 
 ## Context

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { decimalFixedPointToString, lamportsToSol } from '@solana/kit';
+import { formatSol } from './amount';
 import { balanceQueryOptions } from './queries';
 import { useWalletClient } from './WalletClientProvider';
 
@@ -14,7 +14,7 @@ export function Balance({ address }: BalanceProps): React.JSX.Element {
   );
   return (
     <>
-      {decimalFixedPointToString(lamportsToSol(lamports))} SOL ({network})
+      {formatSol(lamports)} ({network})
     </>
   );
 }

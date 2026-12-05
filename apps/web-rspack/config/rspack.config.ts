@@ -99,8 +99,8 @@ const rspackConfig = (
     },
 
     // Names the lazy-loaded files of Sentry and of the mocked API (MSW)
-    // sentry-*.js and msw-browser-*.js, as Vite and esbuild do, so the size
-    // check can measure each on its own: see
+    // sentry-*.js and msw-browser-*.js, as Vite and esbuild do. The size check
+    // measures Sentry's file on its own: see
     // packages/dev-tools/config/size-limit.ts.
     optimization: {
       splitChunks: {

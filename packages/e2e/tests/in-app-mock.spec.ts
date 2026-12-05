@@ -35,3 +35,24 @@ test(
     await expect(wallet.balance('1.5 SOL (testnet)')).toBeVisible();
   },
 );
+
+test(
+  'sends SOL through the mock inside the app',
+  { tag: '@in-app-mock' },
+  async ({ page }) => {
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
+    await wallet.connect();
+    await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+
+    await wallet.fillTransfer(
+      'GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp',
+      '0.25',
+    );
+    await wallet.send();
+
+    await expect(wallet.sending.getByRole('link')).toBeVisible();
+    await expect(wallet.balance('1.249995 SOL (devnet)')).toBeVisible();
+  },
+);

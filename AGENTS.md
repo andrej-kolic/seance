@@ -70,6 +70,7 @@ Avoid root `pnpm dev` unless you need all bundlers + Storybook + commons watch a
 - While developing: browser snapshot / screenshot / validate (browser-tools)
 - CI regression: the full Playwright E2E suite on every bundler's preview build in verify-build.yml (`BUNDLER` in `.env` locally)
 - Multi-bundler boot: verify-dev.yml (every bundler's dev server, `@smoke` test)
+- Mock inside the app: verify-mock.yml (`@in-app-mock` test, on PRs that change the mock; not required)
 - Debug on failure: Playwright trace (+ optional browser-capture)
 
 E2E runs against a **production preview** build; only the `@smoke` test also runs on the dev server, in verify-dev.yml. How to run it: [`docs/template/e2e.md`](docs/template/e2e.md); [T0003-e2e-on-preview-build](docs/template/decisions/T0003-e2e-on-preview-build.md).
@@ -134,7 +135,7 @@ The `concision`, `conversation-style`, `documentation`, `git`, `jsdoc`, `securit
 
 ## Starter sync
 
-Last sync from [turborepo-react-starter](https://github.com/andrej-kolic/turborepo-react-starter): commit `d719c57`, 2026-12-04T14:30:54+01:00.
+Last sync from [turborepo-react-starter](https://github.com/andrej-kolic/turborepo-react-starter): commit `6f3003c`, 2026-12-05T16:01:30+01:00.
 
 To sync:
 

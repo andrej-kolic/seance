@@ -43,13 +43,14 @@ catalog:
   # @solana/react: only web uses it, but it releases with @solana/kit and must
   # match its version.
   '@solana/react': 8.6.0
+  '@solana-program/system': 0.16.0
 
   # Browser capture
   playwright-core: 1.65.1
 
   # Testing
   # @playwright/test: only e2e uses it, but it must match playwright-core, and CI reads the
-  # Playwright container version from here (verify-build.yml, verify-dev.yml).
+  # Playwright container version from here (verify-build.yml, verify-dev.yml, verify-mock.yml).
   '@playwright/test': 1.65.1
   vitest: 5.1.2
   jsdom: 31.0.1

@@ -1,6 +1,7 @@
 /**
  * The wallet client for one Solana network: finds the browser's wallets,
- * connects one, and saves it in `localStorage` to reconnect on the next visit.
+ * connects one, saves it in `localStorage` to reconnect on the next visit, and
+ * sends transactions the connected wallet signs through the network's RPC.
  * Each client is bound to one network, so switching networks builds a new one
  * (`WalletClientProvider`).
  * Why this plugin:
@@ -10,33 +11,27 @@
  */
 
 import { createClient, extendClient } from '@solana/kit';
-import {
-  walletWithoutSigner,
-  type WalletState,
-} from '@solana/kit-plugin-wallet';
-import {
-  SOLANA_DEVNET_CHAIN,
-  SOLANA_MAINNET_CHAIN,
-  SOLANA_TESTNET_CHAIN,
-  type SolanaChain,
-} from '@solana/wallet-standard-chains';
-import type { SolanaNetwork } from '@repo/core';
-
-const CHAINS = {
-  devnet: SOLANA_DEVNET_CHAIN,
-  testnet: SOLANA_TESTNET_CHAIN,
-  mainnet: SOLANA_MAINNET_CHAIN,
-} as const satisfies Record<SolanaNetwork, SolanaChain>;
+import { solanaRpc } from '@solana/kit-plugin-rpc';
+import { walletSigner, type WalletState } from '@solana/kit-plugin-wallet';
+import { SOLANA_CHAINS, type SolanaNetwork } from '@repo/core';
 
 /**
  * A wallet client for `network`, carrying the network and its RPC address:
  * code that calls the RPC reads them from the client in use, never from the
  * setting, which changes one render before the new client is published.
+ * `client.sendTransaction` needs a connected wallet that signs transactions;
+ * `rpcUrl` must be absolute, since its WebSocket confirms each send.
  */
 export function createWalletClient(network: SolanaNetwork, rpcUrl: string) {
-  return createClient()
-    .use(walletWithoutSigner({ chain: CHAINS[network] }))
-    .use((client) => extendClient(client, { network, rpcUrl }));
+  return (
+    createClient()
+      .use(walletSigner({ chain: SOLANA_CHAINS[network] }))
+      // Version 0, not the plugin's default 1: not every wallet signs version
+      // 1, and a transfer doesn't need its larger size. Why:
+      // docs/decisions/0007-send-version-0-transactions.md
+      .use(solanaRpc({ rpcUrl, transactionConfig: { version: 0 } }))
+      .use((client) => extendClient(client, { network, rpcUrl }))
+  );
 }
 
 export type WalletClient = ReturnType<typeof createWalletClient>;

@@ -1,31 +1,64 @@
 /**
  * Fake Solana RPC for the in-app mock, unit tests and E2E tests, one per
- * network. Every account holds 1.5 SOL and has three sample transactions on
- * every network until `resetBalances` or `resetTransactions` gives it others,
- * so any wallet that connects shows some.
+ * network: the HTTP methods here, the WebSocket that confirms a send in
+ * `./mock-subscriptions.ts`. Both answer from the fake chain in
+ * `./fake-ledger.ts`.
  */
 
 import {
   getBase58Decoder,
+  getBase64Encoder,
   isAddress,
   isJsonRpcPayload,
   SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
   SOLANA_ERROR__JSON_RPC__INVALID_REQUEST,
   SOLANA_ERROR__JSON_RPC__METHOD_NOT_FOUND,
+  SOLANA_ERROR__JSON_RPC__SERVER_ERROR_SEND_TRANSACTION_PREFLIGHT_FAILURE,
+  SOLANA_ERROR__JSON_RPC__SERVER_ERROR_TRANSACTION_SIGNATURE_VERIFICATION_FAILURE,
 } from '@solana/kit';
 import { http, HttpResponse } from 'msw';
 import * as z from 'zod';
+import {
+  applyTransaction,
+  balanceOf,
+  CONTEXT,
+  feeOf,
+  isSent,
+  RENT_EXEMPT_MINIMUM,
+  simulateTransaction,
+  transactionsOf,
+  type TransactionError,
+} from './fake-ledger';
+import { subscriptionsHandler } from './mock-subscriptions';
 import { SOLANA_NETWORKS, type RpcUrls, type SolanaNetwork } from './networks';
 
-const SAMPLE_LAMPORTS = 1_500_000_000n;
+let blockhashCount = 0;
+
+// Returns a new blockhash on every call, as a real network does every few
+// hundred milliseconds. That way two identical transfers get different
+// signatures, and both go through. The fake doesn't check blockhashes.
+function nextBlockhash(): string {
+  const bytes = new Uint8Array(32);
+  new DataView(bytes.buffer).setUint32(28, ++blockhashCount);
+  return getBase58Decoder().decode(bytes);
+}
 
 /**
- * The RPC methods the fake answers. The E2E tests fail on any other, which
- * the fake answers with a JSON-RPC error the page may not show.
+ * The RPC methods the fake answers over HTTP. The E2E tests fail on any
+ * other, which the fake answers with a JSON-RPC error the page may not show.
+ * Its WebSocket at the same address (`ws` for `http`) answers the
+ * subscriptions that confirm a send: `signatureSubscribe` and `slotSubscribe`.
  */
 export const RPC_METHODS: readonly string[] = [
   'getBalance',
   'getSignaturesForAddress',
+  'getLatestBlockhash',
+  'getFeeForMessage',
+  'simulateTransaction',
+  'sendTransaction',
+  'getEpochInfo',
+  'getSignatureStatuses',
+  'getMinimumBalanceForRentExemption',
 ];
 
 const addressSchema = z.string().refine(isAddress);
@@ -40,87 +73,12 @@ const getSignaturesParamsSchema = z.tuple([
   z.looseObject({ limit: z.int().min(1).max(1000).optional() }).optional(),
 ]);
 
-/** A transaction the fake RPC lists for an account, newest first. */
-export type FakeTransaction = Readonly<{
-  signature: string;
-  /** Seconds since 1970, or null for a transaction with no block time. */
-  blockTime: number | null;
-  failed?: boolean;
-}>;
+// The params of the methods that take a base64 message or transaction first.
+const base64ParamsSchema = z.tuple([z.base64()]).rest(z.unknown());
 
-// A valid signature: 64 bytes, all `byte`, in base58.
-function sampleSignature(byte: number): string {
-  return getBase58Decoder().decode(new Uint8Array(64).fill(byte));
-}
-
-const SAMPLE_TRANSACTIONS: readonly FakeTransaction[] = [
-  { signature: sampleSignature(1), blockTime: Date.UTC(2026, 11, 3, 9) / 1000 },
-  {
-    signature: sampleSignature(2),
-    blockTime: Date.UTC(2026, 11, 2, 15, 30) / 1000,
-    failed: true,
-  },
-  { signature: sampleSignature(3), blockTime: Date.UTC(2026, 11, 1, 8) / 1000 },
-];
-
-type Transactions = Readonly<Record<string, readonly FakeTransaction[]>>;
-
-let transactions: Transactions = {};
-let networkTransactions: Readonly<
-  Partial<Record<SolanaNetwork, Transactions>>
-> = {};
-
-type Balances = Readonly<Record<string, bigint>>;
-
-let balances: Balances = {};
-let networkBalances: Readonly<Partial<Record<SolanaNetwork, Balances>>> = {};
-
-/**
- * Gives each address in `accounts` its balance in lamports on every network,
- * and each address in `byNetwork[network]` its balance on that network only,
- * which wins. Every other address holds 1.5 SOL. Tests call it before each
- * test.
- * @example resetBalances({ [address]: 2n }, { testnet: { [address]: 5n } })
- */
-export function resetBalances(
-  accounts: Balances = {},
-  byNetwork: Readonly<Partial<Record<SolanaNetwork, Balances>>> = {},
-): void {
-  balances = accounts;
-  networkBalances = byNetwork;
-}
-
-/**
- * Gives each address in `accounts` its transactions on every network, and
- * each address in `byNetwork[network]` its transactions on that network only,
- * which wins. Every other address has three sample transactions. Tests call it
- * before each test.
- * @example resetTransactions({}, { testnet: { [address]: [] } })
- */
-export function resetTransactions(
-  accounts: Transactions = {},
-  byNetwork: Readonly<Partial<Record<SolanaNetwork, Transactions>>> = {},
-): void {
-  transactions = accounts;
-  networkTransactions = byNetwork;
-}
-
-function transactionsOf(
-  network: SolanaNetwork,
-  account: string,
-): readonly FakeTransaction[] {
-  return (
-    networkTransactions[network]?.[account] ??
-    transactions[account] ??
-    SAMPLE_TRANSACTIONS
-  );
-}
-
-function balanceOf(network: SolanaNetwork, account: string): bigint {
-  return (
-    networkBalances[network]?.[account] ?? balances[account] ?? SAMPLE_LAMPORTS
-  );
-}
+const getSignatureStatusesParamsSchema = z
+  .tuple([z.array(z.string())])
+  .rest(z.unknown());
 
 // The request's JSON body, or undefined when it is not JSON, so the JSON-RPC
 // check fails and the handler replies with an error.
@@ -132,8 +90,31 @@ async function readJson(request: Request): Promise<unknown> {
   }
 }
 
-function rpcError(id: string | number | null, code: number, message: string) {
-  return HttpResponse.json({ jsonrpc: '2.0', id, error: { code, message } });
+function rpcError(
+  id: string | number | null,
+  code: number,
+  message: string,
+  data?: unknown,
+) {
+  return HttpResponse.json({
+    jsonrpc: '2.0',
+    id,
+    error: { code, message, data },
+  });
+}
+
+// The reply a real RPC gives when it refuses a send before running it.
+function preflightError(id: string | number | null, err: TransactionError) {
+  return rpcError(
+    id,
+    SOLANA_ERROR__JSON_RPC__SERVER_ERROR_SEND_TRANSACTION_PREFLIGHT_FAILURE,
+    'Transaction simulation failed',
+    { err, logs: [], accounts: null, unitsConsumed: 0, returnData: null },
+  );
+}
+
+function rpcResult(id: string | number | null, result: unknown) {
+  return HttpResponse.json({ jsonrpc: '2.0', id, result });
 }
 
 /**
@@ -144,7 +125,9 @@ function rpcError(id: string | number | null, code: number, message: string) {
 export function walletHandlers(rpcUrls: RpcUrls) {
   return SOLANA_NETWORKS.flatMap((network) => {
     const rpcUrl = rpcUrls[network];
-    return rpcUrl === undefined ? [] : [rpcHandler(network, rpcUrl)];
+    return rpcUrl === undefined
+      ? []
+      : [rpcHandler(network, rpcUrl), subscriptionsHandler(network, rpcUrl)];
   });
 }
 
@@ -178,7 +161,7 @@ function rpcHandler(network: SolanaNetwork, rpcUrl: string) {
         return HttpResponse.json({
           jsonrpc: '2.0',
           id,
-          result: { context: { slot: 1 }, value: Number(lamports) },
+          result: { context: CONTEXT, value: Number(lamports) },
         });
       }
       case 'getSignaturesForAddress': {
@@ -206,6 +189,94 @@ function rpcHandler(network: SolanaNetwork, rpcUrl: string) {
             blockTime,
             confirmationStatus: 'finalized',
           })),
+        });
+      }
+      case 'getLatestBlockhash':
+        return rpcResult(id, {
+          context: CONTEXT,
+          value: { blockhash: nextBlockhash(), lastValidBlockHeight: 1000 },
+        });
+      case 'getFeeForMessage': {
+        const parsed = base64ParamsSchema.safeParse(params);
+        if (!parsed.success)
+          return rpcError(
+            id,
+            SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
+            'Invalid params',
+          );
+        const fee = feeOf(
+          new Uint8Array(getBase64Encoder().encode(parsed.data[0])),
+        );
+        return rpcResult(id, { context: CONTEXT, value: Number(fee) });
+      }
+      case 'simulateTransaction': {
+        const parsed = base64ParamsSchema.safeParse(params);
+        if (!parsed.success)
+          return rpcError(
+            id,
+            SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
+            'Invalid params',
+          );
+        return rpcResult(id, {
+          context: CONTEXT,
+          value: {
+            err: simulateTransaction(network, parsed.data[0]),
+            logs: [],
+            accounts: null,
+            unitsConsumed: 150,
+            returnData: null,
+          },
+        });
+      }
+      case 'getMinimumBalanceForRentExemption':
+        return rpcResult(id, Number(RENT_EXEMPT_MINIMUM));
+      case 'sendTransaction': {
+        const parsed = base64ParamsSchema.safeParse(params);
+        if (!parsed.success)
+          return rpcError(
+            id,
+            SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
+            'Invalid params',
+          );
+        const sent = await applyTransaction(network, parsed.data[0]);
+        if (!('error' in sent)) return rpcResult(id, sent.signature);
+        return sent.error === 'signature'
+          ? rpcError(
+              id,
+              SOLANA_ERROR__JSON_RPC__SERVER_ERROR_TRANSACTION_SIGNATURE_VERIFICATION_FAILURE,
+              'Transaction signature verification failure',
+            )
+          : preflightError(id, sent.error);
+      }
+      case 'getEpochInfo':
+        return rpcResult(id, {
+          absoluteSlot: 1,
+          blockHeight: 1,
+          epoch: 0,
+          slotIndex: 1,
+          slotsInEpoch: 432_000,
+          transactionCount: null,
+        });
+      case 'getSignatureStatuses': {
+        const parsed = getSignatureStatusesParamsSchema.safeParse(params);
+        if (!parsed.success)
+          return rpcError(
+            id,
+            SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
+            'Invalid params',
+          );
+        return rpcResult(id, {
+          context: CONTEXT,
+          value: parsed.data[0].map((signature) =>
+            isSent(network, signature)
+              ? {
+                  slot: 1,
+                  confirmations: null,
+                  err: null,
+                  confirmationStatus: 'confirmed',
+                }
+              : null,
+          ),
         });
       }
       default:

@@ -8,13 +8,12 @@
 import { walletHandlers } from '../wallet/mocks';
 import type { RpcUrls } from '../wallet/networks';
 
+export { failRpcMethod, RPC_METHODS } from '../wallet/mocks';
 export {
-  failRpcMethod,
   resetBalances,
   resetTransactions,
-  RPC_METHODS,
   type FakeTransaction,
-} from '../wallet/mocks';
+} from '../wallet/fake-ledger';
 
 /** Where each fake API answers: the addresses the API functions are given. */
 export type MockUrls = {
