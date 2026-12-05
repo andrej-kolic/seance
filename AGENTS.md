@@ -93,7 +93,7 @@ See root `README.md` and `package.json` scripts. Typical loop:
 
 ## Documentation map
 
-`docs/template/` holds the docs of the template repo, [`andrej-kolic/turborepo-react-starter`](https://github.com/andrej-kolic/turborepo-react-starter). A repo made from it never adds its own text to these files: it syncs them from the template repo, and deletes the text about code it removed, such as the demos ([`remove-demos.md`](https://github.com/andrej-kolic/turborepo-react-starter/blob/13664bd/docs/template/remove-demos.md)) or a bundler app. Its own docs go in the rest of `docs/`, such as `docs/<topic>.md`, `docs/decisions/` and `docs/test-ids.md`, listed in this map: [T0033-no-project-text-in-template-docs](docs/template/decisions/T0033-no-project-text-in-template-docs.md).
+`docs/template/` holds the docs of the template repo, [`andrej-kolic/turborepo-react-starter`](https://github.com/andrej-kolic/turborepo-react-starter). A repo made from it never adds its own text to these files: it syncs them from the template repo, and deletes the text about code it removed, such as the demos (`remove-demos.md`) or a bundler app. Its own docs go in the rest of `docs/`, such as `docs/<topic>.md`, `docs/decisions/` and `docs/test-ids.md`, listed in this map: [T0033-no-project-text-in-template-docs](docs/template/decisions/T0033-no-project-text-in-template-docs.md).
 
 Decision records: a decision about the template repo goes in `docs/template/decisions/` as the next `T` number (`T0034-<slug>.md`); a repo made from it puts its own in `docs/decisions/` from `0001`. Every citation shows number and slug (`T0025-package-dependency-rules`), never the number alone. This replaces the decisions rule's record names and link format, here and in every repo made from the template: [T0031-starter-records-carry-t-prefix](docs/template/decisions/T0031-starter-records-carry-t-prefix.md).
 
@@ -115,6 +115,7 @@ Decision records: a decision about the template repo goes in `docs/template/deci
 | [`docs/template/dependency-updates.md`](docs/template/dependency-updates.md)                       | Dependabot PRs: review them, run it now, turn on security updates                       |
 | [`docs/template/component-validation-contract.md`](docs/template/component-validation-contract.md) | `data-testid` naming, scope and registry                                                |
 | [`docs/template/design-spec-validation.md`](docs/template/design-spec-validation.md)               | Agent design checks: snapshot, screenshot, `browser eval`                               |
+| [`docs/template/sync.md`](docs/template/sync.md)                                                   | Sync a repo made from the template: steps, the last-sync line                           |
 | [`docs/template/decisions/`](docs/template/decisions/)                                             | Decision records: why the repo works this way                                           |
 | [`docs/rpc.md`](docs/rpc.md)                                                                       | Solana RPC variables, the mocked RPC, placeholder addresses, E2E commands               |
 | [`docs/wallet.md`](docs/wallet.md)                                                                 | The wallet feature: how it differs from core.md, its mock data in tests                 |
@@ -140,15 +141,7 @@ The `concision`, `conversation-style`, `documentation`, `git`, `jsdoc`, `securit
 
 ## Starter sync
 
-Last sync from [turborepo-react-starter](https://github.com/andrej-kolic/turborepo-react-starter): commit `8972588`, 2026-12-05T18:31:16+01:00.
-
-To sync:
-
-1. Read the starter's commits since that commit.
-2. Group them into features and mark each one: take, skip (dependency bumps, which seance's own Dependabot handles, and changes to files or features seance deleted), or already in seance.
-3. Show them in a numbered table: #, feature, commits, mark, reason.
-4. Wait for the user's choice before changing anything.
-5. After the sync, update the commit and time above.
+Last sync from turborepo-react-starter: commit `5ca2a3a`, 2026-12-05T18:44:40+01:00. Steps: [`docs/template/sync.md`](docs/template/sync.md).
 
 ## Gotchas
 

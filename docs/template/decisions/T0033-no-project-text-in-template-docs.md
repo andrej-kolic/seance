@@ -12,7 +12,7 @@ Some edits there are still needed: removing the demos deletes `demo:`-marked lin
 ## Decision
 
 - A repo made from the template never adds its own text to files in `docs/template/`, records in `docs/template/decisions/` included.
-- It changes them only by syncing them from the template repo, and by deleting the text about code it removed: the `demo:`-marked lines ([`remove-demos.md`](https://github.com/andrej-kolic/turborepo-react-starter/blob/13664bd/docs/template/remove-demos.md)), and the links and registry rows of a bundler app or component it deleted.
+- It changes them only by syncing them from the template repo, and by deleting the text about code it removed: the `demo:`-marked lines (`remove-demos.md`), and the links and registry rows of a bundler app or component it deleted.
 - Its own docs go in the rest of `docs/`: `docs/<topic>.md`, records in `docs/decisions/`, and its `data-testid` rows in `docs/test-ids.md`, with the columns of the [registry](../component-validation-contract.md#registry). [`routing.md`](../routing.md) step 4 points there.
 - A decision every such repo needs is made in the template repo.
 - `AGENTS.md` and `README.md` state this.
