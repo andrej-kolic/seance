@@ -76,9 +76,9 @@ Every app builds for the `browserslist` query in the root `package.json`, `basel
 
 ## Documentation
 
-Docs about the starter itself live in `docs/template/`. The rest of `docs/` is free for the docs of the project you build from it.
+Docs about this template live in `docs/template/`. A repo made from it never adds its own text there: it syncs them from [`andrej-kolic/turborepo-react-starter`](https://github.com/andrej-kolic/turborepo-react-starter) and deletes the text about code it removed. Its own docs go in the rest of `docs/`. Why: [T0033-no-project-text-in-template-docs](docs/template/decisions/T0033-no-project-text-in-template-docs.md)
 
-- [`docs/template/features.md`](docs/template/features.md): everything the starter does for you
+- [`docs/template/features.md`](docs/template/features.md): everything this template does for you
 - [`docs/template/e2e.md`](docs/template/e2e.md): run and extend the E2E tests
 - [`docs/template/bundle-size.md`](docs/template/bundle-size.md): the bundle size check, how to block merges on it, and how to raise a limit
 - [`docs/template/error-reporting.md`](docs/template/error-reporting.md): turn on Sentry error reporting
@@ -98,4 +98,4 @@ Issues and pull requests are welcome: see [`CONTRIBUTING.md`](CONTRIBUTING.md). 
 
 [MIT](LICENSE), except `infra/aws`, which is based on an AWS sample and stays under [Apache-2.0](infra/aws/LICENSE).
 
-In a project you build from this starter, add your own copyright line to `LICENSE` (MIT requires keeping the existing one), and replace the contact in `CODE_OF_CONDUCT.md` and the link in `SECURITY.md`.
+In a repo made from this template, add your own copyright line to `LICENSE` (MIT requires keeping the existing one), and replace the contact in `CODE_OF_CONDUCT.md` and the link in `SECURITY.md`.
