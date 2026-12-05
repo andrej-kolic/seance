@@ -24,4 +24,4 @@
 - The size limits measure only what production ships. Nothing measures the mock's size.
 - A change that breaks the mock from a file outside `verify-mock.yml`'s paths, such as a bundler config, shows up only in a run by hand or on the next PR that touches the mock. A deploy that ships the mock still checks its env guards.
 - Each `Build + E2E` job builds its app once, not three times.
-- The placeholder address is in three places: [`packages/e2e/lib/api-url.ts`](https://github.com/andrej-kolic/turborepo-react-starter/blob/13664bd/packages/e2e/lib/api-url.ts), `verify-build.yml` and the root `package.json` check scripts.
+- The placeholder address is in three places: `packages/e2e/lib/api-url.ts`, `verify-build.yml` and the root `package.json` check scripts.
