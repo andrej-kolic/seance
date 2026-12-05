@@ -21,7 +21,7 @@ Everything below works out of the box.
 - **Type-safe validation**\
   Zod-validated API, models and env; type-checked routes. [Env](docs/template/env.md) · [Routing](docs/template/routing.md)
 - **Opt-in features**\
-  Sentry error reporting and an MSW mocked API, with zero bundle cost until configured. [Sentry](docs/template/error-reporting.md) · [Mock](docs/template/env.md#the-mocked-api)
+  Sentry error reporting and an MSW mocked API, with zero bundle cost until configured. [Sentry](docs/template/error-reporting.md) · [Mock](docs/rpc.md)
 - **CI quality gates**\
   E2E tests, bundle size limits and dev server checks on every bundler; weekly performance check. [E2E](docs/template/e2e.md) · [Size](docs/template/bundle-size.md)
 - **AWS and Netlify deployment**\

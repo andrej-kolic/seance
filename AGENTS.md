@@ -73,7 +73,7 @@ Avoid root `pnpm dev` unless you need all bundlers + Storybook + commons watch a
 - Mock inside the app: verify-mock.yml (`@in-app-mock` test, on PRs that change the mock; not required)
 - Debug on failure: Playwright trace (+ optional browser-capture)
 
-E2E runs against a **production preview** build; only the `@smoke` test also runs on the dev server, in verify-dev.yml. How to run it: [`docs/template/e2e.md`](docs/template/e2e.md); [T0003-e2e-on-preview-build](docs/template/decisions/T0003-e2e-on-preview-build.md).
+E2E runs against a **production preview** build; only the `@smoke` test also runs on the dev server, in verify-dev.yml. How to run it: [`docs/template/e2e.md`](docs/template/e2e.md), with seance's RPC variables in place of `APP_REACT_API_URL`: [`docs/rpc.md`](docs/rpc.md#e2e-commands); [T0003-e2e-on-preview-build](docs/template/decisions/T0003-e2e-on-preview-build.md).
 
 ## Common commands
 
@@ -84,7 +84,7 @@ See root `README.md` and `package.json` scripts. Typical loop:
 - E2E: `pnpm e2e` for the `bare` profile, `BUILD_PROFILE=features pnpm e2e` for `features`; both build and start the preview; `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm e2e` tests the mock inside the app (profiles: [`docs/template/build-profiles.md`](docs/template/build-profiles.md))
 - Build app (current `BUNDLER`): `pnpm build:app`
 - Bundle size (builds first; CI runs it for all bundlers and both profiles): `pnpm check:size` for the `bare` profile, `BUILD_PROFILE=features pnpm check:size` for `features`
-- Env guards (builds first; every workflow that builds through `.github/actions/build-project` runs it): `pnpm check:env-guards` for the `bare` profile, `BUILD_PROFILE=features pnpm check:env-guards` for `features`, see [`docs/template/env.md`](docs/template/env.md)
+- Env guards (builds first; every workflow that builds through `.github/actions/build-project` runs it): `pnpm check:env-guards` for the `bare` profile, `BUILD_PROFILE=features pnpm check:env-guards` for `features`, see [`docs/template/env.md`](docs/template/env.md), and [`docs/rpc.md`](docs/rpc.md) for the mocked RPC
 - Page split (builds first; takes a profile and runs where env guards run): `pnpm check:page-split` fails when a page's component is in the scripts that load before the app starts
 - Format check: `pnpm check:format`
 - Unused files, dependencies and exports (knip): `pnpm check:unused`
@@ -97,25 +97,30 @@ See root `README.md` and `package.json` scripts. Typical loop:
 
 Decision records: a decision about the template repo goes in `docs/template/decisions/` as the next `T` number (`T0034-<slug>.md`); a repo made from it puts its own in `docs/decisions/` from `0001`. Every citation shows number and slug (`T0025-package-dependency-rules`), never the number alone. This replaces the decisions rule's record names and link format, here and in every repo made from the template: [T0031-starter-records-carry-t-prefix](docs/template/decisions/T0031-starter-records-carry-t-prefix.md).
 
-| Doc                                                                                                | Purpose                                                                      |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [`README.md`](README.md)                                                                           | Human-oriented package inventory and basic commands                          |
-| [`.claude/skills/x-browser-validation/SKILL.md`](.claude/skills/x-browser-validation/SKILL.md)     | Browser **verify** workflow — tier A → B → C (read before any DOM check)     |
-| [`.claude/skills/x-browser-capture/SKILL.md`](.claude/skills/x-browser-capture/SKILL.md)           | HAR, traces, Web Vitals — capture only, not routine verification             |
-| [`docs/template/routing.md`](docs/template/routing.md)                                             | Add a route: two files per page, regenerate the route tree, deep-link limits |
-| [`docs/template/e2e.md`](docs/template/e2e.md)                                                     | Playwright E2E: run locally, other bundler, add a test                       |
-| [`docs/template/bundle-size.md`](docs/template/bundle-size.md)                                     | Bundle size check: run it, block merges on it, limits, raise a limit         |
-| [`docs/template/build-profiles.md`](docs/template/build-profiles.md)                               | Build profiles `bare` / `features`: which build every check runs on          |
-| [`docs/template/browser-validation.md`](docs/template/browser-validation.md)                       | Special setups: `--attach`, remote URL, SSH tunnel, Storybook                |
-| [`docs/template/app-url.md`](docs/template/app-url.md)                                             | URL resolution, ports, `TARGET_URL`, `dev-tools-app-target`                  |
-| [`docs/template/core.md`](docs/template/core.md)                                                   | Add a feature to `@repo/core`: what may go in it, API, model, mock, store    |
-| [`docs/template/env.md`](docs/template/env.md)                                                     | Add an `APP_REACT_*` env variable; the build validates it                    |
-| [`docs/template/error-reporting.md`](docs/template/error-reporting.md)                             | Turn on Sentry error reporting: the DSN locally and in CI                    |
-| [`docs/template/deploy.md`](docs/template/deploy.md)                                               | Deploy to AWS or Netlify, from your machine or from GitHub                   |
-| [`docs/template/dependency-updates.md`](docs/template/dependency-updates.md)                       | Dependabot PRs: review them, run it now, turn on security updates            |
-| [`docs/template/component-validation-contract.md`](docs/template/component-validation-contract.md) | `data-testid` naming, scope and registry                                     |
-| [`docs/template/design-spec-validation.md`](docs/template/design-spec-validation.md)               | Agent design checks: snapshot, screenshot, `browser eval`                    |
-| [`docs/template/decisions/`](docs/template/decisions/)                                             | Decision records: why the repo works this way                                |
+| Doc                                                                                                | Purpose                                                                                 |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [`README.md`](README.md)                                                                           | Human-oriented package inventory and basic commands                                     |
+| [`.claude/skills/x-browser-validation/SKILL.md`](.claude/skills/x-browser-validation/SKILL.md)     | Browser **verify** workflow — tier A → B → C (read before any DOM check)                |
+| [`.claude/skills/x-browser-capture/SKILL.md`](.claude/skills/x-browser-capture/SKILL.md)           | HAR, traces, Web Vitals — capture only, not routine verification                        |
+| [`docs/template/routing.md`](docs/template/routing.md)                                             | Add a route: two files per page, regenerate the route tree, deep-link limits            |
+| [`docs/template/e2e.md`](docs/template/e2e.md)                                                     | Playwright E2E: run locally, other bundler, add a test; RPC variables: `docs/rpc.md`    |
+| [`docs/template/bundle-size.md`](docs/template/bundle-size.md)                                     | Bundle size check: run it, block merges on it, limits, raise a limit                    |
+| [`docs/template/build-profiles.md`](docs/template/build-profiles.md)                               | Build profiles `bare` / `features`: which build every check runs on                     |
+| [`docs/template/browser-validation.md`](docs/template/browser-validation.md)                       | Special setups: `--attach`, remote URL, SSH tunnel, Storybook                           |
+| [`docs/template/app-url.md`](docs/template/app-url.md)                                             | URL resolution, ports, `TARGET_URL`, `dev-tools-app-target`                             |
+| [`docs/template/core.md`](docs/template/core.md)                                                   | Add a feature to `@repo/core`: what may go in it, API, model, mock, store               |
+| [`docs/template/env.md`](docs/template/env.md)                                                     | Add an `APP_REACT_*` env variable; the build validates it; RPC variables: `docs/rpc.md` |
+| [`docs/template/error-reporting.md`](docs/template/error-reporting.md)                             | Turn on Sentry error reporting: the DSN locally and in CI                               |
+| [`docs/template/deploy.md`](docs/template/deploy.md)                                               | Deploy to AWS or Netlify, from your machine or from GitHub                              |
+| [`docs/template/dependency-updates.md`](docs/template/dependency-updates.md)                       | Dependabot PRs: review them, run it now, turn on security updates                       |
+| [`docs/template/component-validation-contract.md`](docs/template/component-validation-contract.md) | `data-testid` naming, scope and registry                                                |
+| [`docs/template/design-spec-validation.md`](docs/template/design-spec-validation.md)               | Agent design checks: snapshot, screenshot, `browser eval`                               |
+| [`docs/template/decisions/`](docs/template/decisions/)                                             | Decision records: why the repo works this way                                           |
+| [`docs/rpc.md`](docs/rpc.md)                                                                       | Solana RPC variables, the mocked RPC, placeholder addresses, E2E commands               |
+| [`docs/wallet.md`](docs/wallet.md)                                                                 | The wallet feature: how it differs from core.md, its mock data in tests                 |
+| [`docs/test-ids.md`](docs/test-ids.md)                                                             | Séance's own `data-testid` values                                                       |
+| [`docs/error-reporting.md`](docs/error-reporting.md)                                               | Séance's Sentry release name                                                            |
+| [`docs/decisions/`](docs/decisions/)                                                               | Séance's own decision records                                                           |
 
 Pick the **lightest** tool for the question: `pnpm test` (logic) · `pnpm e2e` (CI regression) ·
 Storybook (isolated UI) · browser-validation skill (live dev DOM/text) · browser-capture skill (artifacts).

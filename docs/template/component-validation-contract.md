@@ -51,7 +51,6 @@ This table lists the template repo's test IDs. A repo made from it lists its own
 | `not-found`     | `NotFound` (no route matches)      | `packages/web/src/components/NotFound/index.tsx`         |
 | `home-page`     | `HomePage` (`/`)                   | `packages/web/src/routes/index.lazy.tsx`                 |
 | `about-page`    | `AboutPage` (`/about`)             | `packages/web/src/routes/about.lazy.tsx`                 |
-| `wallet-page`   | `WalletPage` (`/wallet`)           | `packages/web/src/features/wallet/WalletPage.tsx`        |
 | `settings-page` | `SettingsPage` (`/settings`)       | `packages/web/src/routes/settings.lazy.tsx`              |
 
 `@repo/ui` components with a `data-testid` prop:

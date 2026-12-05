@@ -4,7 +4,7 @@ Build profiles exist only for checks: `pnpm e2e`, `pnpm check:size`, `pnpm check
 
 `BUILD_PROFILE` names one of two builds: `bare`, with no optional features, as a fork ships it, and `features`, with every optional feature on with fake values. Running a check on both checks every feature off and on.
 
-The four checks build with placeholder RPC addresses, so without the mocked RPC, as production ships, unless the shell sets `APP_REACT_RPC_URL_DEVNET` or `_TESTNET`. Setting both to `mock` puts the mock in, as in `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm e2e` ([e2e.md](e2e.md#run-locally)). Other builds on a profile, such as `BUILD_PROFILE=bare pnpm build:app`, ship the mock while `packages/web/.env` sets both to `"mock"` and the stage's file keeps it; `.env.staging` and `.env.production` replace both with Solana's public addresses ([env.md](env.md#the-mocked-api)). Only `features` sets `APP_REACT_RPC_URL_MAINNET`, so only its page lists mainnet.
+The four checks build with a placeholder API address, so without the mocked API, as production ships, unless the shell sets `APP_REACT_API_URL`. `APP_REACT_API_URL=mock` puts the mock in, as in `APP_REACT_API_URL=mock pnpm e2e` ([e2e.md](e2e.md#run-locally)). Other builds on a profile, such as `BUILD_PROFILE=bare pnpm build:app`, ship the mock while `packages/web/.env` has `APP_REACT_API_URL="mock"` ([env.md](env.md#the-mocked-api)).
 
 The dev server, `pnpm build:app` and deploys take no profile: they load the `.local` files and your real values, and the dev server also loads `.env.dev-server` ([env.md](env.md#which-env-files-load)). A deploy workflow checks env guards and page split on the build it ships, so there they take no profile either.
 
