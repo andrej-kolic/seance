@@ -41,7 +41,7 @@ With `TARGET_URL`, E2E builds and starts nothing, and tests whatever runs there:
 
 ## Add a test
 
-1. Assert page regions with `getByTestId`, using values from the [registry](component-validation-contract.md#registry). Use `getByRole` and `getByText` for user flows (clicks, forms, navigation).
+1. Assert page regions with `getByTestId`, using values from the test ID registry: the [registry table](component-validation-contract.md#registry) in the template repo, `docs/test-ids.md` in a repo made from it. Use `getByRole` and `getByText` for user flows (clicks, forms, navigation).
 2. Put page selectors and actions in a page class under `packages/e2e/pages/` (like `app.page.ts`).
 3. Write the spec in `packages/e2e/tests/`, using the `test` fixture from `packages/e2e/fixtures/app-target.ts`; `pnpm lint` fails on a test that imports `test` from Playwright instead, since that test could send to Sentry or the API. A test that needs an optional feature, such as Sentry, gets `{ tag: '@features' }`, as `tests/web-vitals.spec.ts` does; it then runs only on the `features` build.
 4. Every test fails if the app asks the API for something the mock doesn't know. To change an address's replies, before the page opens:
