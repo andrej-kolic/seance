@@ -14,19 +14,7 @@ import {
   walletWithoutSigner,
   type WalletState,
 } from '@solana/kit-plugin-wallet';
-import {
-  SOLANA_DEVNET_CHAIN,
-  SOLANA_MAINNET_CHAIN,
-  SOLANA_TESTNET_CHAIN,
-  type SolanaChain,
-} from '@solana/wallet-standard-chains';
-import type { SolanaNetwork } from '@repo/core';
-
-const CHAINS = {
-  devnet: SOLANA_DEVNET_CHAIN,
-  testnet: SOLANA_TESTNET_CHAIN,
-  mainnet: SOLANA_MAINNET_CHAIN,
-} as const satisfies Record<SolanaNetwork, SolanaChain>;
+import { SOLANA_CHAINS, type SolanaNetwork } from '@repo/core';
 
 /**
  * A wallet client for `network`, carrying the network and its RPC address:
@@ -35,7 +23,7 @@ const CHAINS = {
  */
 export function createWalletClient(network: SolanaNetwork, rpcUrl: string) {
   return createClient()
-    .use(walletWithoutSigner({ chain: CHAINS[network] }))
+    .use(walletWithoutSigner({ chain: SOLANA_CHAINS[network] }))
     .use((client) => extendClient(client, { network, rpcUrl }));
 }
 

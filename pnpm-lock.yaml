@@ -622,6 +622,9 @@ importers:
       '@solana/kit':
         specifier: 'catalog:'
         version: 8.6.0(typescript@7.0.2)
+      '@solana/wallet-standard-chains':
+        specifier: 1.1.2
+        version: 1.1.2
       msw:
         specifier: 'catalog:'
         version: 3.0.8(@types/node@26.6.11)(supports-color@11.0.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -799,9 +802,6 @@ importers:
       '@solana/react':
         specifier: 'catalog:'
         version: 8.6.0(@solana/kit@8.6.0(typescript@7.0.2))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
-      '@solana/wallet-standard-chains':
-        specifier: 1.1.2
-        version: 1.1.2
       '@tanstack/react-query':
         specifier: 5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
