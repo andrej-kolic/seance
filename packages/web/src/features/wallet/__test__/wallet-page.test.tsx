@@ -1,71 +1,33 @@
+// First: it sets up the mocked RPC, which must start before Kit loads.
+import {
+  addFakeWallet,
+  connect,
+  CONNECT,
+  removeFakeWallet,
+  setUpWalletPage,
+  walletKey,
+} from './wallet-page-setup';
+import { server } from '../../../../test/rpc-server';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import {
-  address,
-  getBase58Encoder,
-  getPublicKeyFromAddress,
-  getUtf8Encoder,
-  signatureBytes,
-  verifySignature,
-} from '@solana/kit';
-import {
-  createFakeWalletKey,
   FAKE_WALLET_NAME,
   installFakeWallet,
-  type FakeWalletKey,
 } from '@repo/core/mocks/fake-wallet';
 import {
   failRpcMethod,
   resetBalances,
   resetTransactions,
 } from '@repo/core/mocks/handlers';
-import { createServer } from '@repo/core/mocks/node';
 import { renderAt } from '../../../app/__test__/render-at';
 import { rpcUrls } from '../../../config/rpc';
 import { settingsStore } from '../../../stores/settings';
 
-const server = createServer({ rpcUrls });
-let unregister: (() => void) | undefined;
-// A new key for each test:
-// docs/decisions/0006-test-wallet-signs-with-a-new-key-per-test.md
-let key: FakeWalletKey;
+setUpWalletPage();
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-beforeEach(async () => {
-  key = await createFakeWalletKey();
-  resetBalances();
-  resetTransactions();
-  localStorage.clear();
-  // The store outlives localStorage.clear(); a test's pick would stay.
-  settingsStore.getState().setNetwork('devnet');
-});
-afterEach(() => {
-  unregister?.();
-  unregister = undefined;
-  server.resetHandlers();
-});
-afterAll(() => server.close());
-
-const CONNECT = `Connect ${FAKE_WALLET_NAME}`;
 const SIGNATURE_A =
   '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW';
 const SIGNATURE_B =
   '4hTrm8LwQe9xk2FpVbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW5VERv8NMvzbJMEkV8xnrLkEa';
-
-function addFakeWallet(
-  options: Partial<Parameters<typeof installFakeWallet>[0]> = {},
-) {
-  unregister = installFakeWallet({ key, name: FAKE_WALLET_NAME, ...options });
-}
-
-async function connect() {
-  fireEvent.click(await screen.findByRole('button', { name: CONNECT }));
-}
-
-async function typeMessage(text: string) {
-  fireEvent.change(await screen.findByRole('textbox', { name: 'Message' }), {
-    target: { value: text },
-  });
-}
 
 async function pickNetwork(network: string) {
   fireEvent.change(await screen.findByRole('combobox', { name: 'Network' }), {
@@ -92,94 +54,8 @@ describe('/wallet', () => {
 
     await connect();
 
-    expect(await screen.findByText(key.address)).toBeInTheDocument();
+    expect(await screen.findByText(walletKey().address)).toBeInTheDocument();
     expect(await screen.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
-  });
-
-  it('showsVerifiedSignatureOfTypedText_whenWalletSignsMessage', async () => {
-    addFakeWallet();
-    renderAt('/wallet');
-    await connect();
-    await typeMessage('Sign this, please');
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Sign' }));
-
-    const signing = screen.getByRole('region', { name: 'Sign a message' });
-    expect(await within(signing).findByText('Verified')).toBeInTheDocument();
-    const shown = within(signing).getByTitle(/^[1-9A-HJ-NP-Za-km-z]{86,88}$/);
-    expect(shown).toHaveTextContent(/^.{4}….{4}$/);
-    // Checked here too, so signing other bytes can't pass as Verified.
-    expect(
-      await verifySignature(
-        await getPublicKeyFromAddress(address(key.address)),
-        signatureBytes(getBase58Encoder().encode(shown.title)),
-        getUtf8Encoder().encode('Sign this, please'),
-      ),
-    ).toBe(true);
-  });
-
-  it('hidesSignature_whenMessageChangesAfterSigning', async () => {
-    addFakeWallet();
-    renderAt('/wallet');
-    await connect();
-    fireEvent.click(await screen.findByRole('button', { name: 'Sign' }));
-    await screen.findByText('Verified');
-
-    await typeMessage('Something else');
-
-    expect(screen.queryByText('Verified')).not.toBeInTheDocument();
-  });
-
-  it('saysSignatureDoesNotMatch_whenWalletSignsWithAnotherKey', async () => {
-    const other = await createFakeWalletKey();
-    addFakeWallet({ key: { ...key, secretKey: other.secretKey } });
-    renderAt('/wallet');
-    await connect();
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Sign' }));
-
-    expect(
-      await screen.findByText('The signature does not match.'),
-    ).toBeInTheDocument();
-    expect(screen.queryByText('Verified')).not.toBeInTheDocument();
-  });
-
-  it('showsWhyAndKeepsBalance_whenWalletRefusesToSign', async () => {
-    addFakeWallet({ refuseSign: true });
-    renderAt('/wallet');
-    await connect();
-    await screen.findByText('1.5 SOL (devnet)');
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Sign' }));
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Could not sign: User rejected the request.',
-    );
-    expect(screen.getByText('1.5 SOL (devnet)')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign' })).toBeEnabled();
-  });
-
-  it('disablesSignButton_whenAccountCannotSignMessages', async () => {
-    addFakeWallet({ canSignMessages: false });
-    renderAt('/wallet');
-
-    await connect();
-
-    expect(
-      await screen.findByRole('button', {
-        name: 'Wallet cannot sign messages',
-      }),
-    ).toBeDisabled();
-  });
-
-  it('disablesSignButton_whenMessageIsEmpty', async () => {
-    addFakeWallet();
-    renderAt('/wallet');
-    await connect();
-
-    await typeMessage('');
-
-    expect(screen.getByRole('button', { name: 'Sign' })).toBeDisabled();
   });
 
   it('showsConnectButtonAgain_whenDisconnected', async () => {
@@ -192,7 +68,7 @@ describe('/wallet', () => {
     expect(
       await screen.findByRole('button', { name: CONNECT }),
     ).toBeInTheDocument();
-    expect(screen.queryByText(key.address)).not.toBeInTheDocument();
+    expect(screen.queryByText(walletKey().address)).not.toBeInTheDocument();
   });
 
   it('showsWhyAndKeepsConnectButton_whenWalletRefuses', async () => {
@@ -219,7 +95,10 @@ describe('/wallet', () => {
   });
 
   it('showsLoading_whileWaitingForSavedWalletThatIsNotInstalled', async () => {
-    localStorage.setItem('kit-wallet', `${FAKE_WALLET_NAME}:${key.address}`);
+    localStorage.setItem(
+      'kit-wallet',
+      `${FAKE_WALLET_NAME}:${walletKey().address}`,
+    );
     renderAt('/wallet');
 
     expect(await screen.findByText('Loading…')).toBeInTheDocument();
@@ -235,7 +114,7 @@ describe('/wallet', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Could not disconnect: The wallet is not responding.',
     );
-    expect(screen.queryByText(key.address)).not.toBeInTheDocument();
+    expect(screen.queryByText(walletKey().address)).not.toBeInTheDocument();
   });
 
   it('showsOnlyConnectError_whenConnectFailsAfterFailedDisconnect', async () => {
@@ -245,7 +124,7 @@ describe('/wallet', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
     await screen.findByRole('alert');
     const removedWalletButton = screen.getByRole('button', { name: CONNECT });
-    unregister?.();
+    removeFakeWallet();
     addFakeWallet({ refuseConnect: true });
     await waitFor(() => expect(removedWalletButton).not.toBeInTheDocument());
 
@@ -260,7 +139,10 @@ describe('/wallet', () => {
 
   it('dropsRefusalWithItsWallet_whenTwoWalletsShareAName', async () => {
     addFakeWallet({ refuseConnect: true });
-    const unregisterSecond = installFakeWallet({ key, name: FAKE_WALLET_NAME });
+    const unregisterSecond = installFakeWallet({
+      key: walletKey(),
+      name: FAKE_WALLET_NAME,
+    });
     onTestFinished(unregisterSecond);
     renderAt('/wallet');
     const [refusing, other] = await screen.findAllByRole('button', {
@@ -270,7 +152,7 @@ describe('/wallet', () => {
     fireEvent.click(refusing);
     await screen.findByRole('alert');
 
-    unregister?.();
+    removeFakeWallet();
 
     await waitFor(() =>
       expect(screen.getAllByRole('button', { name: CONNECT })).toHaveLength(1),
@@ -301,7 +183,7 @@ describe('/wallet', () => {
       'Could not load the balance: HTTP error (500): Internal Server Error',
     );
     // the rest of the page stays
-    expect(screen.getByText(key.address)).toBeInTheDocument();
+    expect(screen.getByText(walletKey().address)).toBeInTheDocument();
     fireEvent.click(within(error).getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
@@ -323,8 +205,8 @@ describe('/wallet', () => {
 
   it('showsBalanceOnPickedNetwork_whenNetworkChanges', async () => {
     resetBalances(
-      { [key.address]: 2_250_000_000n },
-      { testnet: { [key.address]: 750_000_000n } },
+      { [walletKey().address]: 2_250_000_000n },
+      { testnet: { [walletKey().address]: 750_000_000n } },
     );
     addFakeWallet();
     renderAt('/wallet');
@@ -334,13 +216,13 @@ describe('/wallet', () => {
     await pickNetwork('testnet');
 
     expect(await screen.findByText('0.75 SOL (testnet)')).toBeInTheDocument();
-    expect(screen.getByText(key.address)).toBeInTheDocument();
+    expect(screen.getByText(walletKey().address)).toBeInTheDocument();
     expect(settingsStore.getState().network).toBe('testnet');
   });
 
   it('listsRecentTransactionsWithExplorerLinks_whenWalletConnects', async () => {
     resetTransactions({
-      [key.address]: [
+      [walletKey().address]: [
         { signature: SIGNATURE_A, blockTime: 1_764_756_000 },
         { signature: SIGNATURE_B, blockTime: null, failed: true },
       ],
@@ -376,7 +258,7 @@ describe('/wallet', () => {
   });
 
   it('saysNoTransactionsYet_whenAccountHasNone', async () => {
-    resetTransactions({ [key.address]: [] });
+    resetTransactions({ [walletKey().address]: [] });
     addFakeWallet();
     renderAt('/wallet');
 
@@ -387,10 +269,10 @@ describe('/wallet', () => {
 
   it('listsPickedNetworksTransactions_whenNetworkChanges', async () => {
     resetTransactions(
-      { [key.address]: [] },
+      { [walletKey().address]: [] },
       {
         testnet: {
-          [key.address]: [{ signature: SIGNATURE_A, blockTime: null }],
+          [walletKey().address]: [{ signature: SIGNATURE_A, blockTime: null }],
         },
       },
     );
@@ -413,7 +295,7 @@ describe('/wallet', () => {
     server.use(
       failRpcMethod(rpcUrls.devnet, 'getSignaturesForAddress', { once: true }),
     );
-    resetTransactions({ [key.address]: [] });
+    resetTransactions({ [walletKey().address]: [] });
     addFakeWallet();
     renderAt('/wallet');
     await connect();

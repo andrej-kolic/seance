@@ -1,8 +1,30 @@
 import {
+  address,
+  appendTransactionMessageInstruction,
+  compileTransaction,
+  createSolanaRpc,
+  createTransactionMessage,
+  generateKeyPairSigner,
+  getBase64EncodedWireTransaction,
+  isSolanaError,
+  lamports,
+  pipe,
+  setTransactionMessageFeePayerSigner,
+  setTransactionMessageLifetimeUsingBlockhash,
+  signTransactionMessageWithSigners,
   SOLANA_ERROR__JSON_RPC__INVALID_REQUEST,
+  SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
   SOLANA_ERROR__JSON_RPC__METHOD_NOT_FOUND,
+  SOLANA_ERROR__JSON_RPC__SERVER_ERROR_SEND_TRANSACTION_PREFLIGHT_FAILURE,
+  SOLANA_ERROR__JSON_RPC__SERVER_ERROR_TRANSACTION_SIGNATURE_VERIFICATION_FAILURE,
+  SOLANA_ERROR__TRANSACTION_ERROR__ALREADY_PROCESSED,
+  SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_FEE,
+  SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_RENT,
   SolanaError,
+  type Base64EncodedWireTransaction,
+  type KeyPairSigner,
 } from '@solana/kit';
+import { getTransferSolInstruction } from '@solana-program/system';
 import { http, HttpResponse } from 'msw';
 import {
   afterAll,
@@ -13,9 +35,15 @@ import {
   expect,
   it,
 } from 'vitest';
-import { failRpcMethod, resetBalances, resetTransactions } from '../mocks';
+import { resetBalances, resetTransactions } from '../fake-ledger';
+import { failRpcMethod } from '../mocks';
 import { createServer } from '../../mocks/msw-node';
-import { getBalance, getRecentTransactions } from '../api';
+import {
+  getBalance,
+  getRecentTransactions,
+  getRentExemptMinimum,
+  getTransferFee,
+} from '../api';
 
 const RPC_URL = 'http://localhost/rpc/devnet';
 const TESTNET_RPC_URL = 'http://localhost/rpc/testnet';
@@ -190,5 +218,270 @@ describe('the mocked RPC', () => {
       id: 1,
       error: { code: SOLANA_ERROR__JSON_RPC__METHOD_NOT_FOUND },
     });
+  });
+});
+
+describe('getTransferFee', () => {
+  it('returns the fee for one signature, 5000 lamports', async () => {
+    expect(
+      await getTransferFee(RPC_URL, ACCOUNT, RECIPIENT, lamports(1_000n)),
+    ).toBe(5000n);
+  });
+
+  it('throws when the recipient is not a Solana address', async () => {
+    await expect(
+      getTransferFee(RPC_URL, ACCOUNT, 'not-an-address', lamports(1_000n)),
+    ).rejects.toThrow(SolanaError);
+  });
+
+  it('throws when the RPC replies with an HTTP error', async () => {
+    server.use(failRpcMethod(RPC_URL, 'getFeeForMessage'));
+
+    await expect(
+      getTransferFee(RPC_URL, ACCOUNT, RECIPIENT, lamports(1_000n)),
+    ).rejects.toThrow(SolanaError);
+  });
+});
+
+const RECIPIENT = 'GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp';
+
+// Awaits `sending` and returns the Kit error code saying why the mock refused
+// it. Kit reports a refused send as a preflight error, the reason as its cause.
+async function refusalCode(sending: Promise<unknown>): Promise<number> {
+  const error = await sending.then(
+    () => undefined,
+    (refusal: unknown) => refusal,
+  );
+  if (
+    !isSolanaError(
+      error,
+      SOLANA_ERROR__JSON_RPC__SERVER_ERROR_SEND_TRANSACTION_PREFLIGHT_FAILURE,
+    ) ||
+    !isSolanaError(error.cause)
+  )
+    throw new Error('Expected a refused send', { cause: error });
+  return error.cause.context.__code;
+}
+
+// Builds a transfer of `amount` lamports from `sender` to `recipient`, with a
+// blockhash from the mock at `rpcUrl`, and returns it as a base64 wire
+// transaction. With `sign: false`, the sender's signature is left empty.
+async function buildTransfer(
+  rpcUrl: string,
+  sender: KeyPairSigner,
+  amount: bigint,
+  { sign = true, recipient = RECIPIENT } = {},
+) {
+  const { value: latestBlockhash } = await createSolanaRpc(rpcUrl)
+    .getLatestBlockhash()
+    .send();
+  const message = pipe(
+    createTransactionMessage({ version: 0 }),
+    (draft) => setTransactionMessageFeePayerSigner(sender, draft),
+    (draft) =>
+      setTransactionMessageLifetimeUsingBlockhash(latestBlockhash, draft),
+    (draft) =>
+      appendTransactionMessageInstruction(
+        getTransferSolInstruction({
+          source: sender,
+          destination: address(recipient),
+          amount,
+        }),
+        draft,
+      ),
+  );
+  const transaction = sign
+    ? await signTransactionMessageWithSigners(message)
+    : compileTransaction(message);
+  return getBase64EncodedWireTransaction(transaction);
+}
+
+function sendWire(
+  rpcUrl: string,
+  wireTransaction: Base64EncodedWireTransaction,
+) {
+  return createSolanaRpc(rpcUrl)
+    .sendTransaction(wireTransaction, { encoding: 'base64' })
+    .send();
+}
+
+// Builds a transfer of `amount` lamports from `sender` and sends it through
+// the mock at `rpcUrl`.
+async function sendTransfer(
+  rpcUrl: string,
+  sender: KeyPairSigner,
+  amount: bigint,
+  options: { sign?: boolean; recipient?: string } = {},
+) {
+  return sendWire(rpcUrl, await buildTransfer(rpcUrl, sender, amount, options));
+}
+
+describe('the mocked RPC on a send', () => {
+  it('moves the SOL, charges the fee and lists the transaction for both accounts', async () => {
+    const sender = await generateKeyPairSigner();
+
+    const signature = await sendTransfer(RPC_URL, sender, 1_000_000n);
+
+    expect(await getBalance(RPC_URL, sender.address)).toBe(
+      1_500_000_000n - 1_000_000n - 5000n,
+    );
+    expect(await getBalance(RPC_URL, RECIPIENT)).toBe(
+      1_500_000_000n + 1_000_000n,
+    );
+    for (const account of [sender.address, RECIPIENT]) {
+      const listed = await getRecentTransactions(RPC_URL, account);
+      expect(listed[0]).toMatchObject({ signature, err: null });
+    }
+  });
+
+  it('changes nothing on another network', async () => {
+    const sender = await generateKeyPairSigner();
+
+    await sendTransfer(RPC_URL, sender, 1_000_000n);
+
+    expect(await getBalance(TESTNET_RPC_URL, sender.address)).toBe(
+      1_500_000_000n,
+    );
+  });
+
+  it('forgets the send on reset', async () => {
+    const sender = await generateKeyPairSigner();
+    await sendTransfer(RPC_URL, sender, 1_000_000n);
+
+    resetBalances();
+    resetTransactions();
+
+    expect(await getBalance(RPC_URL, sender.address)).toBe(1_500_000_000n);
+    expect(await getRecentTransactions(RPC_URL, sender.address)).toHaveLength(
+      3,
+    );
+  });
+
+  it('reports the signature confirmed', async () => {
+    const sender = await generateKeyPairSigner();
+    const signature = await sendTransfer(RPC_URL, sender, 1_000_000n);
+
+    const { value } = await createSolanaRpc(RPC_URL)
+      .getSignatureStatuses([signature])
+      .send();
+
+    expect(value[0]).toMatchObject({ confirmationStatus: 'confirmed' });
+  });
+
+  it('refuses a transaction its fee payer did not sign, and changes nothing', async () => {
+    const sender = await generateKeyPairSigner();
+
+    await expect(
+      sendTransfer(RPC_URL, sender, 1_000_000n, { sign: false }),
+    ).rejects.toMatchObject({
+      context: {
+        __code:
+          SOLANA_ERROR__JSON_RPC__SERVER_ERROR_TRANSACTION_SIGNATURE_VERIFICATION_FAILURE,
+      },
+    });
+    expect(await getBalance(RPC_URL, sender.address)).toBe(1_500_000_000n);
+  });
+
+  it('refuses a transfer of more than the sender holds, and changes nothing', async () => {
+    const sender = await generateKeyPairSigner();
+    resetBalances({ [sender.address]: 1_000_000n });
+
+    expect(await refusalCode(sendTransfer(RPC_URL, sender, 1_000_000n))).toBe(
+      SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
+    );
+    expect(await getBalance(RPC_URL, sender.address)).toBe(1_000_000n);
+    expect(await getBalance(RPC_URL, RECIPIENT)).toBe(1_500_000_000n);
+    expect(await getRecentTransactions(RPC_URL, sender.address)).toHaveLength(
+      3,
+    );
+  });
+
+  it('refuses a send whose fee payer cannot pay the fee', async () => {
+    const sender = await generateKeyPairSigner();
+    resetBalances({ [sender.address]: 4999n });
+
+    expect(await refusalCode(sendTransfer(RPC_URL, sender, 0n))).toBe(
+      SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_FEE,
+    );
+    expect(await getBalance(RPC_URL, sender.address)).toBe(4999n);
+  });
+
+  it('refuses the same transaction sent again, and charges it once', async () => {
+    const sender = await generateKeyPairSigner();
+    const transfer = await buildTransfer(RPC_URL, sender, 1_000_000n);
+    await sendWire(RPC_URL, transfer);
+
+    expect(await refusalCode(sendWire(RPC_URL, transfer))).toBe(
+      SOLANA_ERROR__TRANSACTION_ERROR__ALREADY_PROCESSED,
+    );
+    expect(await getBalance(RPC_URL, sender.address)).toBe(
+      1_500_000_000n - 1_000_000n - 5000n,
+    );
+  });
+
+  it('lands the same transfer built twice, as a new blockhash makes it new', async () => {
+    const sender = await generateKeyPairSigner();
+
+    await sendTransfer(RPC_URL, sender, 1_000_000n);
+    await sendTransfer(RPC_URL, sender, 1_000_000n);
+
+    expect(await getBalance(RPC_URL, sender.address)).toBe(
+      1_500_000_000n - 2n * (1_000_000n + 5000n),
+    );
+  });
+
+  it('refuses a send that leaves the sender some SOL, but less than the minimum', async () => {
+    const sender = await generateKeyPairSigner();
+    const minimum = await getRentExemptMinimum(RPC_URL);
+    resetBalances({ [sender.address]: 10_000_000n });
+
+    expect(
+      await refusalCode(
+        sendTransfer(RPC_URL, sender, 10_000_000n - 5000n - minimum + 1n),
+      ),
+    ).toBe(SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_RENT);
+    expect(await getBalance(RPC_URL, sender.address)).toBe(10_000_000n);
+  });
+
+  it('lands a send that leaves the sender exactly empty', async () => {
+    const sender = await generateKeyPairSigner();
+    resetBalances({ [sender.address]: 10_000_000n });
+
+    await sendTransfer(RPC_URL, sender, 10_000_000n - 5000n);
+
+    expect(await getBalance(RPC_URL, sender.address)).toBe(0n);
+  });
+
+  it('refuses a first payment below the minimum to an empty account', async () => {
+    const sender = await generateKeyPairSigner();
+    const minimum = await getRentExemptMinimum(RPC_URL);
+    resetBalances({ [RECIPIENT]: 0n });
+
+    expect(await refusalCode(sendTransfer(RPC_URL, sender, minimum - 1n))).toBe(
+      SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_RENT,
+    );
+    await sendTransfer(RPC_URL, sender, minimum);
+    expect(await getBalance(RPC_URL, RECIPIENT)).toBe(minimum);
+  });
+
+  it('reports in a simulation why a send would be refused, and changes nothing', async () => {
+    const sender = await generateKeyPairSigner();
+    resetBalances({ [sender.address]: 1_000_000n });
+    const transfer = await buildTransfer(RPC_URL, sender, 1_000_000n, {
+      sign: false,
+    });
+
+    const { value } = await createSolanaRpc(RPC_URL)
+      .simulateTransaction(transfer, { encoding: 'base64', sigVerify: false })
+      .send();
+
+    expect(value.err).toEqual({ InstructionError: [0n, { Custom: 1n }] });
+    expect(await getBalance(RPC_URL, sender.address)).toBe(1_000_000n);
+  });
+});
+
+describe('getRentExemptMinimum', () => {
+  it('returns the minimum the mock enforces', async () => {
+    expect(await getRentExemptMinimum(RPC_URL)).toBe(890_880n);
   });
 });

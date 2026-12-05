@@ -4,7 +4,12 @@
  * CLI or MCP server can use it.
  */
 
-export { getBalance, getRecentTransactions } from './wallet/api';
+export {
+  getBalance,
+  getRecentTransactions,
+  getRentExemptMinimum,
+  getTransferFee,
+} from './wallet/api';
 export {
   networkFor,
   networksWithRpc,
@@ -13,8 +18,19 @@ export {
   type RpcUrls,
   type SolanaNetwork,
 } from './wallet/networks';
+export {
+  FEE_PER_SIGNATURE,
+  parseTransfer,
+  recipientCheckPending,
+  transferRefusal,
+  type Transfer,
+  type TransferFacts,
+  type TransferRefusal,
+} from './wallet/transfer';
+export { parseSolAmount } from './wallet/amount';
 export { explorerTransactionUrl } from './wallet/explorer';
 export { isSignedBy } from './wallet/signing';
+export { rootErrorMessage } from './wallet/errors';
 export {
   createSettingsStore,
   type Settings,

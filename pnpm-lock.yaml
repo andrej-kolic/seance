@@ -179,6 +179,9 @@ catalogs:
     '@size-limit/file':
       specifier: 14.3.0
       version: 14.3.0
+    '@solana-program/system':
+      specifier: 0.16.0
+      version: 0.16.0
     '@solana/kit':
       specifier: 8.6.0
       version: 8.6.0
@@ -619,6 +622,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@solana-program/system':
+        specifier: 'catalog:'
+        version: 0.16.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana/kit':
         specifier: 'catalog:'
         version: 8.6.0(typescript@7.0.2)
@@ -793,9 +799,15 @@ importers:
       '@sentry/react':
         specifier: 11.20.0
         version: 11.20.0(react@19.3.1)
+      '@solana-program/system':
+        specifier: 'catalog:'
+        version: 0.16.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana/kit':
         specifier: 'catalog:'
         version: 8.6.0(typescript@7.0.2)
+      '@solana/kit-plugin-rpc':
+        specifier: 0.23.0
+        version: 0.23.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana/kit-plugin-wallet':
         specifier: 0.23.0
         version: 0.23.0(@solana/kit@8.6.0(typescript@7.0.2))(@solana/react@8.6.0(@solana/kit@8.6.0(typescript@7.0.2))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
@@ -3687,6 +3699,11 @@ packages:
   '@so-ric/colorspace@1.1.6':
     resolution: {integrity: sha512-/KiKkpHNOBgkFJwu9sh48LkHSMYGyuTcSFK/qMBdnOAlrRJzRSXAOFB5qwzaVQuDl8wAvHVMkaASQDReTahxuw==}
 
+  '@solana-program/system@0.16.0':
+    resolution: {integrity: sha512-/RG6q2E2vG/XpdOt8Jj/kbQktPlL5JyJuNGAeN9wDcxKDKQtrGTJpDrJgQUxiEy23fsPNXQbLN8XeCtYoMof3Q==}
+    peerDependencies:
+      '@solana/kit': ^8.5.0
+
   '@solana/accounts@8.6.0':
     resolution: {integrity: sha512-yIcrKjbUXzs1K6KkcRJfAHFOsn8Jpp9AeczcHOHQoBv11AxHM5KmdCTv8rnv7OObq696sd3gpbamVxtqnL0meQ==}
     engines: {node: '>=20.18.0'}
@@ -3825,6 +3842,16 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
+
+  '@solana/kit-plugin-instruction-plan@0.23.0':
+    resolution: {integrity: sha512-TjL2oL0fWPrzwxwbaaRaog66jDlDokVQ1+ONR9EdYiVeLYl797WqtEU3YF5D1im2DXrbrUO3Lf3XOr7h6Ok4SQ==}
+    peerDependencies:
+      '@solana/kit': ^8.6.0
+
+  '@solana/kit-plugin-rpc@0.23.0':
+    resolution: {integrity: sha512-BsCpiD2sm8XJGyhqSBHFZgm6mNslomAf1572DFt9eRb+GMb0jN5rdWTiDvoFcPn95h+Pe2GLx+F4AWsTWxrkjA==}
+    peerDependencies:
+      '@solana/kit': ^8.6.0
 
   '@solana/kit-plugin-wallet@0.23.0':
     resolution: {integrity: sha512-8OUc3qFv3o1p2kBXRiYI15IuKCDIpVr+Jt1PIVKrY5oGNxWnzy25tlsDrsezIw5H9Y8mnpFbric9sG2Wkwfrqw==}
@@ -11550,6 +11577,10 @@ snapshots:
       color: 5.0.3
       text-hex: 1.0.0
 
+  '@solana-program/system@0.16.0(@solana/kit@8.6.0(typescript@7.0.2))':
+    dependencies:
+      '@solana/kit': 8.6.0(typescript@7.0.2)
+
   '@solana/accounts@8.6.0(typescript@7.0.2)':
     dependencies:
       '@solana/addresses': 8.6.0(typescript@7.0.2)
@@ -11677,6 +11708,15 @@ snapshots:
       typescript: 7.0.2
     transitivePeerDependencies:
       - fastestsmallesttextencoderdecoder
+
+  '@solana/kit-plugin-instruction-plan@0.23.0(@solana/kit@8.6.0(typescript@7.0.2))':
+    dependencies:
+      '@solana/kit': 8.6.0(typescript@7.0.2)
+
+  '@solana/kit-plugin-rpc@0.23.0(@solana/kit@8.6.0(typescript@7.0.2))':
+    dependencies:
+      '@solana/kit': 8.6.0(typescript@7.0.2)
+      '@solana/kit-plugin-instruction-plan': 0.23.0(@solana/kit@8.6.0(typescript@7.0.2))
 
   '@solana/kit-plugin-wallet@0.23.0(@solana/kit@8.6.0(typescript@7.0.2))(@solana/react@8.6.0(@solana/kit@8.6.0(typescript@7.0.2))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)':
     dependencies:

@@ -4,12 +4,15 @@
  * `/api/<network>` on the app's own address, by the mocked RPC
  * (`app/optional-features.ts`). Why one per network:
  * docs/decisions/0005-page-picks-the-solana-network.md
+ * Each address is absolute: a send's WebSocket (`ws` for `http`) needs one.
  */
 
 import type { RpcUrls, SolanaNetwork } from '@repo/core';
 
 function rpcUrl(network: SolanaNetwork, value: string): string {
-  return value === 'mock' ? `/api/${network}` : value;
+  return value === 'mock'
+    ? new URL(`/api/${network}`, globalThis.location.origin).href
+    : value;
 }
 
 /** Devnet and testnet always have an address; mainnet only when it is set. */
