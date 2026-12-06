@@ -1,6 +1,7 @@
 import {
   address,
   appendTransactionMessageInstruction,
+  appendTransactionMessageInstructionPlan,
   compileTransaction,
   createSolanaRpc,
   createTransactionMessage,
@@ -36,13 +37,20 @@ import {
   it,
 } from 'vitest';
 import { resetBalances, resetTokens, resetTransactions } from '../fake-ledger';
-import { failRpcMethod } from '../mocks';
+import { failRpcMethod, tokenAccountAddress } from '../mocks';
+import {
+  tokenTransferInstructionPlan,
+  type TokenHolding,
+} from '../token-transfer';
 import { createServer } from '../../mocks/msw-node';
 import {
   getBalance,
   getRecentTransactions,
   getRentExemptMinimum,
+  getTokenAccountRent,
   getTokenAccounts,
+  getTokenRecipient,
+  getTokenTransferFee,
   getSolTransferFee,
 } from '../api';
 
@@ -546,5 +554,180 @@ describe('the mocked RPC on a send', () => {
 describe('getRentExemptMinimum', () => {
   it('returns the minimum the mock enforces', async () => {
     expect(await getRentExemptMinimum(RPC_URL)).toBe(890_880n);
+  });
+});
+
+describe('getTokenAccountRent', () => {
+  it('returns what the mock charges for a token account', async () => {
+    expect(await getTokenAccountRent(RPC_URL)).toBe(2_039_280n);
+  });
+});
+
+// The sample 12.5 USDC that `owner` holds, as the page passes it on.
+async function usdcHolding(owner: string): Promise<TokenHolding> {
+  return {
+    source: address(await tokenAccountAddress(owner, USDC_MINT)),
+    mint: address(USDC_MINT),
+    decimals: 6,
+    amount: 12_500_000n,
+  };
+}
+
+// Builds a send of `amount` USDC units from `sender` to `recipient`, with a
+// blockhash from the mock at `rpcUrl`, signed, as a base64 wire transaction.
+async function sendUsdc(
+  rpcUrl: string,
+  sender: KeyPairSigner,
+  amount: bigint,
+  recipient = RECIPIENT,
+) {
+  const plan = await tokenTransferInstructionPlan(
+    sender,
+    await usdcHolding(sender.address),
+    { recipient: address(recipient), amount },
+  );
+  const { value: latestBlockhash } = await createSolanaRpc(rpcUrl)
+    .getLatestBlockhash()
+    .send();
+  const message = pipe(
+    createTransactionMessage({ version: 0 }),
+    (draft) => setTransactionMessageFeePayerSigner(sender, draft),
+    (draft) =>
+      setTransactionMessageLifetimeUsingBlockhash(latestBlockhash, draft),
+    (draft) => appendTransactionMessageInstructionPlan(plan, draft),
+  );
+  return sendWire(
+    rpcUrl,
+    getBase64EncodedWireTransaction(
+      await signTransactionMessageWithSigners(message),
+    ),
+  );
+}
+
+// The amount of USDC, in units, that `owner` holds, or undefined for none.
+async function usdcOf(owner: string): Promise<string | undefined> {
+  const listed = await getTokenAccounts(RPC_URL, owner);
+  return listed.find(
+    ({ account }) => account.data.parsed.info.mint === USDC_MINT,
+  )?.account.data.parsed.info.tokenAmount.amount;
+}
+
+describe('getTokenTransferFee', () => {
+  it('returns the fee for one signature, 5000 lamports', async () => {
+    expect(
+      await getTokenTransferFee(RPC_URL, ACCOUNT, await usdcHolding(ACCOUNT), {
+        recipient: address(RECIPIENT),
+        amount: 1n,
+      }),
+    ).toBe(5000n);
+  });
+});
+
+describe('getTokenRecipient', () => {
+  it('finds the token account of a wallet that holds the mint', async () => {
+    expect(await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT)).toEqual({
+      isTokenAccount: false,
+      hasTokenAccount: true,
+      isUnused: false,
+    });
+  });
+
+  it('finds no token account for a wallet without the mint', async () => {
+    resetTokens({ [RECIPIENT]: [] });
+
+    expect(await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT)).toEqual({
+      isTokenAccount: false,
+      hasTokenAccount: false,
+      isUnused: false,
+    });
+  });
+
+  it('marks an address with no SOL and no transactions as unused', async () => {
+    resetBalances({ [RECIPIENT]: 0n });
+    resetTransactions({ [RECIPIENT]: [] });
+
+    expect(
+      await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT),
+    ).toMatchObject({ isUnused: true });
+  });
+
+  it('does not mark an address with no SOL but past transactions as unused', async () => {
+    resetBalances({ [RECIPIENT]: 0n });
+
+    expect(
+      await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT),
+    ).toMatchObject({ isUnused: false });
+  });
+
+  it('tells a token account from a wallet', async () => {
+    const [listed] = await getTokenAccounts(RPC_URL, ACCOUNT);
+
+    expect(
+      await getTokenRecipient(RPC_URL, listed?.pubkey ?? '', USDC_MINT),
+    ).toMatchObject({ isTokenAccount: true });
+  });
+
+  it('throws when the RPC replies with an HTTP error', async () => {
+    server.use(failRpcMethod(RPC_URL, 'getAccountInfo'));
+
+    await expect(
+      getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT),
+    ).rejects.toThrow(SolanaError);
+  });
+});
+
+describe('the mocked RPC on a token send', () => {
+  it('creates the recipient token account, charges the fee and rent, and moves the tokens', async () => {
+    const sender = await generateKeyPairSigner();
+    resetTokens({ [RECIPIENT]: [] });
+
+    const signature = await sendUsdc(RPC_URL, sender, 2_500_000n);
+
+    expect(await usdcOf(sender.address)).toBe('10000000');
+    expect(await usdcOf(RECIPIENT)).toBe('2500000');
+    expect(await getBalance(RPC_URL, sender.address)).toBe(
+      1_500_000_000n - 5000n - 2_039_280n,
+    );
+    expect(await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT)).toEqual({
+      isTokenAccount: false,
+      hasTokenAccount: true,
+      isUnused: false,
+    });
+    for (const account of [sender.address, RECIPIENT]) {
+      const listed = await getRecentTransactions(RPC_URL, account);
+      expect(listed[0]).toMatchObject({ signature, err: null });
+    }
+  });
+
+  it('charges no rent when the recipient has its token account', async () => {
+    const sender = await generateKeyPairSigner();
+
+    await sendUsdc(RPC_URL, sender, 2_500_000n);
+
+    expect(await usdcOf(RECIPIENT)).toBe('15000000');
+    expect(await getBalance(RPC_URL, sender.address)).toBe(
+      1_500_000_000n - 5000n,
+    );
+  });
+
+  it('refuses a send of more tokens than the sender holds, and changes nothing', async () => {
+    const sender = await generateKeyPairSigner();
+
+    expect(await refusalCode(sendUsdc(RPC_URL, sender, 12_500_001n))).toBe(
+      SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
+    );
+    expect(await usdcOf(sender.address)).toBe('12500000');
+    expect(await getBalance(RPC_URL, sender.address)).toBe(1_500_000_000n);
+  });
+
+  it('refuses a send whose sender cannot pay the token account rent', async () => {
+    const sender = await generateKeyPairSigner();
+    resetBalances({ [sender.address]: 2_000_000n });
+    resetTokens({ [RECIPIENT]: [] });
+
+    expect(await refusalCode(sendUsdc(RPC_URL, sender, 1n))).toBe(
+      SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
+    );
+    expect(await usdcOf(RECIPIENT)).toBeUndefined();
   });
 });

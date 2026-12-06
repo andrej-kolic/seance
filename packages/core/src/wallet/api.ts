@@ -7,7 +7,7 @@
 
 import {
   address,
-  appendTransactionMessageInstruction,
+  appendTransactionMessageInstructionPlan,
   compileTransactionMessage,
   createNoopSigner,
   createSolanaRpc,
@@ -15,23 +15,30 @@ import {
   getBase64Decoder,
   getCompiledTransactionMessageEncoder,
   pipe,
+  sequentialInstructionPlan,
   setTransactionMessageFeePayer,
   setTransactionMessageLifetimeUsingBlockhash,
+  type Address,
+  type InstructionPlan,
   type Lamports,
   type TransactionMessageBytesBase64,
 } from '@solana/kit';
 import { getTransferSolInstruction } from '@solana-program/system';
+import {
+  findAssociatedTokenPda,
+  TOKEN_PROGRAM_ADDRESS,
+} from '@solana-program/token';
+import {
+  tokenTransferInstructionPlan,
+  type TokenHolding,
+  type TokenRecipient,
+  type TokenTransfer,
+} from './token-transfer';
 
 const RECENT_TRANSACTIONS_LIMIT = 10;
 
-/**
- * This is the address of the Token program, the program that keeps track of
- * SPL tokens such as USDC. Token-2022, the newer token program, has a
- * different address, so `getTokenAccounts` doesn't return its tokens.
- */
-export const TOKEN_PROGRAM_ADDRESS = address(
-  'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
-);
+// The size, in bytes, of a Token program token account.
+const TOKEN_ACCOUNT_SIZE = 165n;
 
 /**
  * The balance of the account at `accountAddress`, in lamports (a billionth of a
@@ -73,9 +80,10 @@ export async function getRecentTransactions(
 }
 
 /**
- * Returns the tokens that the account at `accountAddress` holds, one row per
- * token. Each row is Kit's reply, unchanged. The page needs only the token's
- * mint and its amount, which sit deep inside the row:
+ * Returns the tokens of the Token program, the program that keeps track of
+ * SPL tokens such as USDC, that the account at `accountAddress` holds, one
+ * row per token. Each row is Kit's reply, unchanged. The page needs only the
+ * token's mint and its amount, which sit deep inside the row:
  *
  * ```ts
  * {
@@ -100,6 +108,8 @@ export async function getRecentTransactions(
  *
  * When the account has emptied a token, its row stays, with `amount: '0'`.
  * When the chain has never seen the account, the function returns `[]`.
+ * Token-2022, the newer token program, has a different address, so its tokens
+ * are not returned.
  * @throws when `accountAddress` is not a Solana address, the request fails or
  *   the RPC replies with an error
  */
@@ -127,22 +137,56 @@ export async function getSolTransferFee(
   to: string,
   amount: Lamports,
 ): Promise<Lamports> {
+  return getMessageFee(
+    rpcUrl,
+    address(from),
+    sequentialInstructionPlan([
+      getTransferSolInstruction({
+        source: createNoopSigner(address(from)),
+        destination: address(to),
+        amount,
+      }),
+    ]),
+  );
+}
+
+/**
+ * The network fee, in lamports, for sending `transfer` of `holding`'s token
+ * from `from`, as the RPC prices it now. Like `getSolTransferFee`, it needs no
+ * wallet. It leaves out the rent of a token account the send creates; see
+ * `getTokenAccountRent`.
+ * @throws when an address is not a Solana address, the request fails, the RPC
+ *   replies with an error or has no price for the message
+ */
+export async function getTokenTransferFee(
+  rpcUrl: string,
+  from: string,
+  holding: TokenHolding,
+  transfer: TokenTransfer,
+): Promise<Lamports> {
+  const plan = await tokenTransferInstructionPlan(
+    createNoopSigner(address(from)),
+    holding,
+    transfer,
+  );
+  return getMessageFee(rpcUrl, address(from), plan);
+}
+
+// Asks the RPC for the fee of one transaction that `feePayer` pays for and
+// that runs the instructions in `plan`.
+async function getMessageFee(
+  rpcUrl: string,
+  feePayer: Address,
+  plan: InstructionPlan,
+): Promise<Lamports> {
   const rpc = createSolanaRpc(rpcUrl);
   const { value: latestBlockhash } = await rpc.getLatestBlockhash().send();
   const message = pipe(
     createTransactionMessage({ version: 0 }),
-    (draft) => setTransactionMessageFeePayer(address(from), draft),
+    (draft) => setTransactionMessageFeePayer(feePayer, draft),
     (draft) =>
       setTransactionMessageLifetimeUsingBlockhash(latestBlockhash, draft),
-    (draft) =>
-      appendTransactionMessageInstruction(
-        getTransferSolInstruction({
-          source: createNoopSigner(address(from)),
-          destination: address(to),
-          amount,
-        }),
-        draft,
-      ),
+    (draft) => appendTransactionMessageInstructionPlan(plan, draft),
   );
   const bytes = getCompiledTransactionMessageEncoder().encode(
     compileTransactionMessage(message),
@@ -159,6 +203,59 @@ export async function getSolTransferFee(
 }
 
 /**
+ * Checks the address `recipient` before a send of the token `mint`. For a
+ * wallet that was never used, it returns:
+ *
+ * ```ts
+ * {
+ *   isTokenAccount: false, // a wallet address, not a token account
+ *   hasTokenAccount: false, // the send creates the wallet's token account
+ *   isUnused: true, // no SOL, no transactions: maybe a typo
+ * }
+ * ```
+ * @throws when an address is not a Solana address, a request fails or the RPC
+ *   replies with an error
+ */
+export async function getTokenRecipient(
+  rpcUrl: string,
+  recipient: string,
+  mint: string,
+): Promise<TokenRecipient> {
+  const rpc = createSolanaRpc(rpcUrl);
+  const owner = address(recipient);
+  const [tokenAccount] = await findAssociatedTokenPda({
+    owner,
+    mint: address(mint),
+    tokenProgram: TOKEN_PROGRAM_ADDRESS,
+  });
+  const [{ value: info }, { value: held }, signatures] = await Promise.all([
+    // Only the owner is needed, so the reply leaves out the data.
+    rpc
+      .getAccountInfo(owner, {
+        encoding: 'base64',
+        dataSlice: { offset: 0, length: 0 },
+      })
+      .send(),
+    // Not getAccountInfo on `tokenAccount`: a fake RPC can't tell whose
+    // account an address is, but it can list an owner's accounts.
+    rpc
+      .getTokenAccountsByOwner(
+        owner,
+        { mint: address(mint) },
+        { encoding: 'jsonParsed' },
+      )
+      .send(),
+    rpc.getSignaturesForAddress(owner, { limit: 1 }).send(),
+  ]);
+  return {
+    isTokenAccount: info?.owner === TOKEN_PROGRAM_ADDRESS,
+    hasTokenAccount: held.some(({ pubkey }) => pubkey === tokenAccount),
+    // The RPC returns no account for an address that holds no SOL.
+    isUnused: info === null && signatures.length === 0,
+  };
+}
+
+/**
  * Returns the minimum balance, in lamports, that a wallet account must keep
  * unless it is emptied completely. A send that would leave less fails. The
  * network lowers this value over time, so it comes from the RPC instead of
@@ -168,4 +265,18 @@ export async function getSolTransferFee(
 export async function getRentExemptMinimum(rpcUrl: string): Promise<Lamports> {
   // A wallet account stores no data, so its size is 0.
   return createSolanaRpc(rpcUrl).getMinimumBalanceForRentExemption(0n).send();
+}
+
+/**
+ * Returns what a new token account costs, in lamports: the minimum balance a
+ * token account must hold, which its creator pays. A token send pays it when
+ * the recipient has no token account for the mint yet. Like
+ * `getRentExemptMinimum`, it comes from the RPC: devnet charges less than
+ * mainnet.
+ * @throws when the request fails or the RPC replies with an error
+ */
+export async function getTokenAccountRent(rpcUrl: string): Promise<Lamports> {
+  return createSolanaRpc(rpcUrl)
+    .getMinimumBalanceForRentExemption(TOKEN_ACCOUNT_SIZE)
+    .send();
 }

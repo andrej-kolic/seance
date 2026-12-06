@@ -8,7 +8,10 @@ export {
   getBalance,
   getRecentTransactions,
   getRentExemptMinimum,
+  getTokenAccountRent,
   getTokenAccounts,
+  getTokenRecipient,
+  getTokenTransferFee,
   getSolTransferFee,
 } from './wallet/api';
 export {
@@ -28,6 +31,19 @@ export {
   type SolTransferFacts,
   type SolTransferRefusal,
 } from './wallet/sol-transfer';
+export {
+  hasTokensToSend,
+  newTokenAccountRent,
+  parseTokenTransfer,
+  tokenRecipientUnchecked,
+  tokenTransferInstructionPlan,
+  tokenTransferRefusal,
+  type TokenHolding,
+  type TokenRecipient,
+  type TokenTransfer,
+  type TokenTransferFacts,
+  type TokenTransferRefusal,
+} from './wallet/token-transfer';
 export { parseSolAmount } from './wallet/amount';
 export { explorerAddressUrl, explorerTransactionUrl } from './wallet/explorer';
 export { isSignedBy } from './wallet/signing';

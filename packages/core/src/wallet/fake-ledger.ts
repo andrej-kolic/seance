@@ -4,11 +4,13 @@
  * every account starts with 1.5 SOL, three sample transactions and two sample
  * tokens, so any wallet that connects shows some. `resetBalances`,
  * `resetTransactions` and `resetTokens` give an account other ones.
- * A SOL transfer sent to it moves the SOL, charges the fee and lists the
- * transaction for both accounts. Like a real network, it refuses a transfer
- * the sender can't pay for, one that leaves an account with less than the
- * minimum it must keep, and a transaction sent twice. `./mocks.ts`
- * answers the RPC from it.
+ * A transaction sent to it charges the fee, moves the SOL of each system
+ * transfer and the tokens of each token transfer, creates the recipient's
+ * token account when the send carries its creation, and lists the transaction
+ * for every account involved. Like a real network, it refuses a transfer the
+ * sender can't pay for, one that leaves an account with less than the minimum
+ * it must keep, and a transaction sent twice. `./mocks.ts` answers the RPC
+ * from it.
  */
 
 import {
@@ -25,6 +27,14 @@ import {
   SYSTEM_PROGRAM_ADDRESS,
   TRANSFER_SOL_DISCRIMINATOR,
 } from '@solana-program/system';
+import {
+  ASSOCIATED_TOKEN_PROGRAM_ADDRESS,
+  CREATE_ASSOCIATED_TOKEN_IDEMPOTENT_DISCRIMINATOR,
+  parseCreateAssociatedTokenIdempotentInstruction,
+  parseTransferCheckedInstruction,
+  TOKEN_PROGRAM_ADDRESS,
+  TRANSFER_CHECKED_DISCRIMINATOR,
+} from '@solana-program/token';
 import type { SolanaNetwork } from './networks';
 import { FEE_PER_SIGNATURE, rentAllows } from './sol-transfer';
 
@@ -159,6 +169,23 @@ type Tokens = Readonly<Record<string, readonly FakeToken[]>>;
 let tokens: Tokens = {};
 let networkTokens: Readonly<Partial<Record<SolanaNetwork, Tokens>>> = {};
 
+// How much of a token one owner's sends changed, in the token's smallest
+// unit, such as { change: -250_000n, decimals: 6 } for 0.25 USDC sent.
+type TokenChange = { change: bigint; decimals: number };
+
+// The token changes of the sends since the last reset, per network, owner and
+// mint: { devnet: { [owner]: { [mint]: TokenChange } } }.
+let sentTokens: Partial<
+  Record<SolanaNetwork, Record<string, Record<string, TokenChange>>>
+> = {};
+
+// The token accounts the fake has listed or created, by address. An address
+// always belongs to the same owner and mint, so resets keep them.
+const tokenAccounts = new Map<
+  string,
+  Readonly<{ owner: string; mint: string }>
+>();
+
 /**
  * Sets the tokens that the fake chain lists for each account. An address in
  * `accounts` gets its tokens on every network. An address in
@@ -181,14 +208,60 @@ export function resetTokens(
 ): void {
   tokens = accounts;
   networkTokens = byNetwork;
+  sentTokens = {};
 }
 
-/** Returns the tokens that `account` holds on `network`. */
+/**
+ * Returns the tokens that `account` holds on `network`: the ones it was given,
+ * then the ones sends gave it since the last reset.
+ */
 export function tokensOf(
   network: SolanaNetwork,
   account: string,
 ): readonly FakeToken[] {
-  return networkTokens[network]?.[account] ?? tokens[account] ?? SAMPLE_TOKENS;
+  const given =
+    networkTokens[network]?.[account] ?? tokens[account] ?? SAMPLE_TOKENS;
+  const sent = sentTokens[network]?.[account] ?? {};
+  const received = Object.entries(sent)
+    .filter(([mint]) => !given.some((token) => token.mint === mint))
+    .map(([mint, { change, decimals }]) => ({
+      mint,
+      amount: change,
+      decimals,
+    }));
+  return [
+    ...given.map((token) => ({
+      ...token,
+      amount: token.amount + (sent[token.mint]?.change ?? 0n),
+    })),
+    ...received,
+  ];
+}
+
+/**
+ * Records that the token account at `pubkey` holds `owner`'s token `mint`, so
+ * `tokenAccountAt` finds it. `./mocks.ts` calls it for each token account it
+ * lists.
+ */
+export function rememberTokenAccount(
+  pubkey: string,
+  owner: string,
+  mint: string,
+): void {
+  tokenAccounts.set(pubkey, { owner, mint });
+}
+
+/**
+ * Returns the owner and mint of the token account at `address` on `network`,
+ * or undefined when the fake hasn't listed or created it, or its owner holds
+ * no such token there.
+ */
+export function tokenAccountAt(network: SolanaNetwork, address: string) {
+  const account = tokenAccounts.get(address);
+  return account &&
+    tokensOf(network, account.owner).some(({ mint }) => mint === account.mint)
+    ? account
+    : undefined;
 }
 
 /** `account`'s balance on `network`, in lamports. */
@@ -215,67 +288,107 @@ export function feeOf(messageBytes: Uint8Array): bigint {
 }
 
 /**
- * The minimum balance, in lamports, that an account must keep in the fake
- * unless it is empty. A real network's value changes over time; this is the
- * value it had for years.
+ * The minimum balance, in lamports, that an account storing `size` bytes must
+ * keep unless it is empty: 890_880n for a wallet, which stores none, and
+ * 2_039_280n for a token account, which stores 165. A real network's value
+ * changes over time; this is the formula it used for years.
  */
-export const RENT_EXEMPT_MINIMUM = 890_880n;
+export function rentExemptMinimum(size: bigint): bigint {
+  return (128n + size) * 6960n;
+}
+
+// The minimum balance, in lamports, that a wallet account must keep.
+const RENT_EXEMPT_MINIMUM = rentExemptMinimum(0n);
+
+/** What creating a token account costs its payer, in lamports. */
+export const TOKEN_ACCOUNT_RENT = rentExemptMinimum(165n);
 
 /**
  * Why the fake refuses a transaction, in the words a real RPC uses:
  * - `InsufficientFundsForFee`: the fee payer can't pay the fee.
  * - `AlreadyProcessed`: the same transaction was sent before.
- * - `InstructionError`: the transfer at that position in the transaction
- *   needs more SOL than its sender has.
+ * - `InstructionError`: the instruction at that position in the transaction
+ *   failed: with `Custom: 1`, its transfer or account creation needs more SOL
+ *   or tokens than its sender has; with `InvalidAccountData`, a token
+ *   transfer's source or destination account doesn't exist.
  * - `InsufficientFundsForRent`: the account at that position would be left
  *   with some SOL, but less than `RENT_EXEMPT_MINIMUM`.
  */
 export type TransactionError =
   | 'InsufficientFundsForFee'
   | 'AlreadyProcessed'
-  | { InstructionError: [number, { Custom: number }] }
+  | { InstructionError: [number, { Custom: number } | 'InvalidAccountData'] }
   | { InsufficientFundsForRent: { account_index: number } };
 
-// The system program's error code for a transfer the sender can't cover.
-const RESULT_WITH_NEGATIVE_LAMPORTS = 1;
+// The error code that the system program gives for a transfer the sender
+// can't cover, and the Token program for a token transfer it can't cover.
+const INSUFFICIENT_FUNDS = 1;
 
-// Works out how much each account's balance would change if the transaction
-// ran, or why a real network would refuse it. It doesn't change the fake chain.
+// What a transaction would change if it ran:
+// - `changes`: each account's change in lamports.
+// - `tokenChanges`: each owner's change of each token, by mint.
+// - `tokenAccounts`: the owner and mint of each token account that its
+//   account creations name, by address, whether the account is new or not.
+type Plan = {
+  changes: Record<string, bigint>;
+  tokenChanges: Record<string, Record<string, TokenChange>>;
+  tokenAccounts: Record<string, Readonly<{ owner: string; mint: string }>>;
+};
+
+// Works out what the transaction would change if it ran, or why a real
+// network would refuse it. It doesn't change the fake chain. It derives no
+// addresses, which is async: `applyTransaction` must not wait between its
+// check and its changes. See `moveTokens` for how it finds token accounts.
 function plan(
   network: SolanaNetwork,
   messageBytes: Uint8Array,
-): { changes: Record<string, bigint> } | { error: TransactionError } {
+): Plan | { error: TransactionError } {
   const compiled = getCompiledTransactionMessageDecoder().decode(messageBytes);
   const feePayer = compiled.staticAccounts[0];
   const fee = feeOf(messageBytes);
   if (!feePayer || balanceOf(network, feePayer) < fee)
     return { error: 'InsufficientFundsForFee' };
 
-  const changes: Record<string, bigint> = { [feePayer]: -fee };
+  const result: Plan = {
+    changes: { [feePayer]: -fee },
+    tokenChanges: {},
+    tokenAccounts: {},
+  };
+  const { changes } = result;
   const instructions = decompileTransactionMessage(compiled).instructions;
   for (const [index, instruction] of instructions.entries()) {
+    const { accounts, data } = instruction;
+    if (!accounts || !data) continue;
+    const parsable = { ...instruction, accounts, data };
+    let failure: { Custom: number } | 'InvalidAccountData' | undefined;
     if (
-      instruction.programAddress !== SYSTEM_PROGRAM_ADDRESS ||
-      instruction.data?.[0] !== TRANSFER_SOL_DISCRIMINATOR ||
-      instruction.accounts?.length !== 2
-    )
-      continue;
-    const { accounts, data } = parseTransferSolInstruction({
-      ...instruction,
-      accounts: instruction.accounts,
-      data: instruction.data,
-    });
-    const source = accounts.source.address;
-    const destination = accounts.destination.address;
-    const sourceChange = changes[source] ?? 0n;
-    if (balanceOf(network, source) + sourceChange < data.amount)
-      return {
-        error: {
-          InstructionError: [index, { Custom: RESULT_WITH_NEGATIVE_LAMPORTS }],
-        },
-      };
-    changes[source] = sourceChange - data.amount;
-    changes[destination] = (changes[destination] ?? 0n) + data.amount;
+      instruction.programAddress === SYSTEM_PROGRAM_ADDRESS &&
+      data[0] === TRANSFER_SOL_DISCRIMINATOR &&
+      accounts.length === 2
+    ) {
+      const parsed = parseTransferSolInstruction(parsable);
+      failure = moveLamports(
+        network,
+        changes,
+        parsed.accounts.source.address,
+        parsed.accounts.destination.address,
+        parsed.data.amount,
+      );
+    } else if (
+      instruction.programAddress === ASSOCIATED_TOKEN_PROGRAM_ADDRESS &&
+      data[0] === CREATE_ASSOCIATED_TOKEN_IDEMPOTENT_DISCRIMINATOR &&
+      accounts.length === 6
+    ) {
+      failure = createTokenAccount(network, result, parsable);
+    } else if (
+      instruction.programAddress === TOKEN_PROGRAM_ADDRESS &&
+      data[0] === TRANSFER_CHECKED_DISCRIMINATOR &&
+      accounts.length >= 4
+    ) {
+      failure = moveTokens(network, result, parsable);
+    }
+    if (failure !== undefined)
+      return { error: { InstructionError: [index, failure] } };
   }
 
   for (const [account, change] of Object.entries(changes)) {
@@ -291,7 +404,111 @@ function plan(
         },
       };
   }
-  return { changes };
+  return result;
+}
+
+// Moves `amount` lamports from `source` to `destination` in `changes`. Returns
+// the error when `source` can't cover it.
+function moveLamports(
+  network: SolanaNetwork,
+  changes: Record<string, bigint>,
+  source: string,
+  destination: string,
+  amount: bigint,
+): { Custom: number } | undefined {
+  const sourceChange = changes[source] ?? 0n;
+  if (balanceOf(network, source) + sourceChange < amount)
+    return { Custom: INSUFFICIENT_FUNDS };
+  changes[source] = sourceChange - amount;
+  changes[destination] = (changes[destination] ?? 0n) + amount;
+  return undefined;
+}
+
+// Whether `owner` holds a token account for `mint`, counting the accounts the
+// transaction created so far.
+function holdsToken(
+  network: SolanaNetwork,
+  result: Plan,
+  owner: string,
+  mint: string,
+): boolean {
+  return (
+    tokensOf(network, owner).some((token) => token.mint === mint) ||
+    Object.values(result.tokenAccounts).some(
+      (account) => account.owner === owner && account.mint === mint,
+    )
+  );
+}
+
+// Records the token account that the instruction creates, and charges its
+// payer the rent, unless the owner already has it: the instruction is the
+// idempotent one, which then does nothing.
+function createTokenAccount(
+  network: SolanaNetwork,
+  result: Plan,
+  instruction: Parameters<
+    typeof parseCreateAssociatedTokenIdempotentInstruction
+  >[0],
+): { Custom: number } | undefined {
+  const { accounts } =
+    parseCreateAssociatedTokenIdempotentInstruction(instruction);
+  const owner = accounts.owner.address;
+  const mint = accounts.mint.address;
+  const exists = holdsToken(network, result, owner, mint);
+  result.tokenAccounts[accounts.ata.address] = { owner, mint };
+  if (exists) return undefined;
+
+  // The fake doesn't track a token account's own SOL, only what its payer
+  // paid.
+  const payer = accounts.payer.address;
+  const payerChange = result.changes[payer] ?? 0n;
+  if (balanceOf(network, payer) + payerChange < TOKEN_ACCOUNT_RENT)
+    return { Custom: INSUFFICIENT_FUNDS };
+  result.changes[payer] = payerChange - TOKEN_ACCOUNT_RENT;
+  return undefined;
+}
+
+// Moves the tokens of a `transferChecked` instruction from its authority to
+// the owner of its destination. The fake takes the authority as the source's
+// owner, without checking the source's address. It knows the destination from
+// an account creation earlier in the transaction, or as a token account it
+// listed before.
+function moveTokens(
+  network: SolanaNetwork,
+  result: Plan,
+  instruction: Parameters<typeof parseTransferCheckedInstruction>[0],
+): { Custom: number } | 'InvalidAccountData' | undefined {
+  const { accounts, data } = parseTransferCheckedInstruction(instruction);
+  const sender = accounts.authority.address;
+  const mint = accounts.mint.address;
+  const destination = accounts.destination.address;
+  const recipient =
+    result.tokenAccounts[destination] ?? tokenAccountAt(network, destination);
+  if (
+    !recipient ||
+    recipient.mint !== mint ||
+    !holdsToken(network, result, sender, mint)
+  )
+    return 'InvalidAccountData';
+
+  const held =
+    tokensOf(network, sender).find((token) => token.mint === mint)?.amount ??
+    0n;
+  const senderChanges = (result.tokenChanges[sender] ??= {});
+  const senderChange = (senderChanges[mint] ??= {
+    change: 0n,
+    decimals: data.decimals,
+  });
+  if (held + senderChange.change < data.amount)
+    return { Custom: INSUFFICIENT_FUNDS };
+  senderChange.change -= data.amount;
+  const recipientChanges = (result.tokenChanges[recipient.owner] ??= {});
+  const recipientChange = (recipientChanges[mint] ??= {
+    change: 0n,
+    decimals: data.decimals,
+  });
+  recipientChange.change += data.amount;
+  return undefined;
 }
 
 /**
@@ -319,8 +536,9 @@ type SendResult =
  * Applies the base64 `wireTransaction` on `network`. It checks the fee
  * payer's signature and refuses what a real network refuses (see
  * `TransactionError`). Otherwise it charges the fee, moves the SOL of each
- * system transfer, and lists the transaction for every account involved.
- * It ignores other instructions.
+ * system transfer and the tokens of each token transfer, creates token
+ * accounts, and lists the transaction for every account and token owner
+ * involved. It ignores other instructions.
  */
 export async function applyTransaction(
   network: SolanaNetwork,
@@ -357,10 +575,28 @@ export async function applyTransaction(
     blockTime: Math.floor(Date.now() / 1000),
   };
   const networkLamports = (sentLamports[network] ??= {});
-  const networkSent = (sentTransactions[network] ??= {});
-  for (const [account, lamports] of Object.entries(result.changes)) {
+  for (const [account, lamports] of Object.entries(result.changes))
     networkLamports[account] = (networkLamports[account] ?? 0n) + lamports;
-    networkSent[account] = [sent, ...(networkSent[account] ?? [])];
+
+  const tokensSent = (sentTokens[network] ??= {});
+  for (const [owner, byMint] of Object.entries(result.tokenChanges)) {
+    const ownerTokens = (tokensSent[owner] ??= {});
+    for (const [mint, { change, decimals }] of Object.entries(byMint)) {
+      ownerTokens[mint] = {
+        change: (ownerTokens[mint]?.change ?? 0n) + change,
+        decimals,
+      };
+    }
   }
+  for (const [pubkey, { owner, mint }] of Object.entries(result.tokenAccounts))
+    rememberTokenAccount(pubkey, owner, mint);
+
+  const involved = new Set([
+    ...Object.keys(result.changes),
+    ...Object.keys(result.tokenChanges),
+  ]);
+  const networkSent = (sentTransactions[network] ??= {});
+  for (const account of involved)
+    networkSent[account] = [sent, ...(networkSent[account] ?? [])];
   return { signature };
 }

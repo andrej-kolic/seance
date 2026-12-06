@@ -1,0 +1,225 @@
+/**
+ * A token transfer from the connected account, the instructions that send it,
+ * and the checks a real network makes before it accepts one. Like
+ * `./sol-transfer.ts`, the checks return a reason, not a message, so each
+ * client words it its own way.
+ */
+
+import {
+  decimalFixedPoint,
+  isAddress,
+  lamports,
+  type Address,
+  type InstructionPlan,
+  type Lamports,
+  type TransactionSigner,
+} from '@solana/kit';
+import { getTransferToATAInstructionPlanAsync } from '@solana-program/token';
+import { FEE_PER_SIGNATURE, rentAllows } from './sol-transfer';
+
+/**
+ * One token the connected account holds, as its row in `getTokenAccounts`
+ * gives it. For 12.5 devnet USDC:
+ *
+ * ```ts
+ * {
+ *   source: 'Bp3k…',  // the row's `pubkey`: the account that holds the token
+ *   mint: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
+ *   decimals: 6,
+ *   amount: 12_500_000n, // in the token's smallest unit
+ * }
+ * ```
+ */
+export type TokenHolding = Readonly<{
+  source: Address;
+  mint: Address;
+  decimals: number;
+  amount: bigint;
+}>;
+
+/**
+ * Whether the account has any of `holding`'s token to send. An emptied token
+ * keeps its row, with an amount of 0, and has nothing to send.
+ */
+export function hasTokensToSend(holding: TokenHolding): boolean {
+  return holding.amount > 0n;
+}
+
+/**
+ * A token transfer: the recipient's wallet address and the amount in the
+ * token's smallest unit, such as `250_000n` for 0.25 USDC.
+ */
+export type TokenTransfer = Readonly<{ recipient: Address; amount: bigint }>;
+
+/**
+ * Reads `text` as an amount of a token with `decimals` decimals, in the
+ * token's smallest unit: `('0.25', 6)` gives `250_000n`. Returns null when it
+ * is not an amount above zero, or has more decimals than the token.
+ */
+export function parseTokenAmount(
+  text: string,
+  decimals: number,
+): bigint | null {
+  try {
+    const { raw } = decimalFixedPoint('unsigned', 64, decimals)(text.trim());
+    return raw > 0n ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reads the transfer from the recipient and amount a user typed, for a token
+ * with `decimals` decimals. Returns null if either one is invalid.
+ */
+export function parseTokenTransfer(
+  recipient: string,
+  amountText: string,
+  decimals: number,
+): TokenTransfer | null {
+  const trimmed = recipient.trim();
+  const amount = parseTokenAmount(amountText, decimals);
+  return isAddress(trimmed) && amount !== null
+    ? { recipient: trimmed, amount }
+    : null;
+}
+
+/**
+ * Builds the instructions that send `transfer` of `holding`'s token, signed
+ * and paid for by `owner`. They create the recipient's token account for the
+ * mint first, which does nothing when the account exists, then move the
+ * tokens into it.
+ */
+export function tokenTransferInstructionPlan(
+  owner: TransactionSigner,
+  holding: TokenHolding,
+  transfer: TokenTransfer,
+): Promise<InstructionPlan> {
+  return getTransferToATAInstructionPlanAsync({
+    payer: owner,
+    authority: owner,
+    source: holding.source,
+    mint: holding.mint,
+    recipient: transfer.recipient,
+    amount: transfer.amount,
+    decimals: holding.decimals,
+  });
+}
+
+/**
+ * What the network says about a token transfer's recipient, for one mint:
+ * - `isTokenAccount`: the address is itself a token account, or another
+ *   account of the Token program such as a mint, not a wallet.
+ * - `hasTokenAccount`: the wallet already has its token account for the mint,
+ *   so the send doesn't create one.
+ * - `isUnused`: the address holds no SOL and has no transactions, as a
+ *   mistyped address does. A send to it still lands, and no one can use the
+ *   tokens, so a client asks the user to check the address first, as Phantom
+ *   does.
+ */
+export type TokenRecipient = Readonly<{
+  isTokenAccount: boolean;
+  hasTokenAccount: boolean;
+  isUnused: boolean;
+}>;
+
+/**
+ * What a client knows from the network when it checks a token transfer. A
+ * value is missing while it is still loading.
+ * - `balance`: the sender's SOL balance, which pays the fee and the rent.
+ * - `tokenAccountRent`: what creating a token account costs, in lamports.
+ */
+export type TokenTransferFacts = Readonly<{
+  balance?: Lamports;
+  fee?: Lamports;
+  rentExemptMinimum?: Lamports;
+  recipient?: TokenRecipient;
+  tokenAccountRent?: Lamports;
+}>;
+
+/**
+ * Why a token transfer would be refused, or would lose the tokens:
+ * - `recipient-is-token-account`: the recipient is a token account, not a
+ *   wallet. A real network accepts the send, but no wallet controls the
+ *   tokens it receives.
+ * - `insufficient-tokens`: the amount is more than the account holds.
+ * - `insufficient-sol`: the SOL balance can't pay `cost`, the network fee
+ *   plus the recipient's new token account when it has none.
+ * - `sender-below-minimum`: paying `cost` would leave the sender some SOL, but
+ *   less than `minimum`.
+ */
+export type TokenTransferRefusal =
+  | Readonly<{ reason: 'recipient-is-token-account' }>
+  | Readonly<{ reason: 'insufficient-tokens' }>
+  | Readonly<{ reason: 'insufficient-sol'; cost: Lamports }>
+  | Readonly<{
+      reason: 'sender-below-minimum';
+      cost: Lamports;
+      minimum: Lamports;
+    }>;
+
+/**
+ * Returns what creating the recipient's token account costs, in lamports,
+ * when the send creates it because the recipient has none for the mint.
+ * Returns undefined when the recipient has one, or while the recipient or the
+ * rent is still loading.
+ */
+export function newTokenAccountRent({
+  recipient,
+  tokenAccountRent,
+}: TokenTransferFacts): Lamports | undefined {
+  return recipient?.hasTokenAccount === false ? tokenAccountRent : undefined;
+}
+
+/**
+ * Whether a token send must wait: true while `facts` has no recipient answer,
+ * because it is still loading or failed to load. Unlike a SOL send, a failed
+ * check doesn't let the send go: no network refuses a send to a token
+ * account, so nothing else would stop tokens that no one could use.
+ */
+export function tokenRecipientUnchecked(facts: TokenTransferFacts): boolean {
+  return facts.recipient === undefined;
+}
+
+/**
+ * What a token transfer costs in SOL: the network fee, plus the rent of the
+ * recipient's token account when the send creates it. Until the fee loads, it
+ * uses `FEE_PER_SIGNATURE`. Returns undefined while it can't tell yet whether
+ * the send creates the account.
+ */
+export function tokenTransferCost({
+  fee = FEE_PER_SIGNATURE,
+  recipient,
+  tokenAccountRent,
+}: TokenTransferFacts): Lamports | undefined {
+  if (recipient?.hasTokenAccount) return fee;
+  const rent = newTokenAccountRent({ recipient, tokenAccountRent });
+  return rent === undefined ? undefined : lamports(fee + rent);
+}
+
+/**
+ * Checks `transfer` of `holding`'s token against what a real network would
+ * do. Returns why it would be refused or lose the tokens, or null. Until a
+ * value in `facts` loads, the checks that need it are skipped.
+ */
+export function tokenTransferRefusal(
+  holding: TokenHolding,
+  transfer: TokenTransfer,
+  facts: TokenTransferFacts,
+): TokenTransferRefusal | null {
+  if (facts.recipient?.isTokenAccount)
+    return { reason: 'recipient-is-token-account' };
+  if (transfer.amount > holding.amount)
+    return { reason: 'insufficient-tokens' };
+
+  const { balance, rentExemptMinimum } = facts;
+  const cost = tokenTransferCost(facts);
+  if (balance === undefined || cost === undefined) return null;
+  if (cost > balance) return { reason: 'insufficient-sol', cost };
+  if (
+    rentExemptMinimum !== undefined &&
+    !rentAllows(balance, balance - cost, rentExemptMinimum)
+  )
+    return { reason: 'sender-below-minimum', cost, minimum: rentExemptMinimum };
+  return null;
+}

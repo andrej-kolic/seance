@@ -7,10 +7,8 @@
 
 import {
   address,
-  getAddressEncoder,
   getBase58Decoder,
   getBase64Encoder,
-  getProgramDerivedAddress,
   isAddress,
   isJsonRpcPayload,
   SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
@@ -21,15 +19,22 @@ import {
 } from '@solana/kit';
 import { http, HttpResponse } from 'msw';
 import * as z from 'zod';
-import { TOKEN_PROGRAM_ADDRESS } from './api';
+import { SYSTEM_PROGRAM_ADDRESS } from '@solana-program/system';
+import {
+  findAssociatedTokenPda,
+  TOKEN_PROGRAM_ADDRESS,
+} from '@solana-program/token';
 import {
   applyTransaction,
   balanceOf,
   CONTEXT,
   feeOf,
   isSent,
-  RENT_EXEMPT_MINIMUM,
+  rememberTokenAccount,
+  rentExemptMinimum,
   simulateTransaction,
+  TOKEN_ACCOUNT_RENT,
+  tokenAccountAt,
   tokensOf,
   transactionsOf,
   type FakeToken,
@@ -66,6 +71,7 @@ export const RPC_METHODS: readonly string[] = [
   'getSignatureStatuses',
   'getMinimumBalanceForRentExemption',
   'getTokenAccountsByOwner',
+  'getAccountInfo',
 ];
 
 const addressSchema = z.string().refine(isAddress);
@@ -80,14 +86,34 @@ const getSignaturesParamsSchema = z.tuple([
   z.looseObject({ limit: z.int().min(1).max(1000).optional() }).optional(),
 ]);
 
-// These are the params of getTokenAccountsByOwner. The fake answers only the
-// `jsonParsed` encoding, the one that the page asks for:
+// These are the params of getTokenAccountsByOwner: the owner, then its tokens
+// of one program or of one mint. The fake answers only the `jsonParsed`
+// encoding, the one that the page asks for:
 // ['9WzD…', { programId: 'Tokenkeg…' }, { encoding: 'jsonParsed' }]
+// ['9WzD…', { mint: '4zMM…' }, { encoding: 'jsonParsed' }]
 const getTokenAccountsParamsSchema = z.tuple([
   addressSchema,
-  z.object({ programId: addressSchema }),
+  z.union([
+    z.object({ programId: addressSchema }),
+    z.object({ mint: addressSchema }),
+  ]),
   z.looseObject({ encoding: z.literal('jsonParsed') }),
 ]);
+
+// These are the params of getAccountInfo. The fake answers only the `base64`
+// encoding, with no data, the one that the page asks for:
+// ['9WzD…', { encoding: 'base64', dataSlice: { offset: 0, length: 0 } }]
+const getAccountInfoParamsSchema = z.tuple([
+  addressSchema,
+  z.looseObject({
+    encoding: z.literal('base64'),
+    dataSlice: z.object({ offset: z.literal(0), length: z.literal(0) }),
+  }),
+]);
+
+// getMinimumBalanceForRentExemption's params: the account's size in bytes,
+// then an optional config.
+const rentParamsSchema = z.tuple([z.int().min(0)]).rest(z.unknown());
 
 // The params of the methods that take a base64 message or transaction first.
 const base64ParamsSchema = z.tuple([z.base64()]).rest(z.unknown());
@@ -133,12 +159,6 @@ function rpcResult(id: string | number | null, result: unknown) {
   return HttpResponse.json({ jsonrpc: '2.0', id, result });
 }
 
-const ASSOCIATED_TOKEN_PROGRAM_ADDRESS = address(
-  'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL',
-);
-
-// A token account must hold this many lamports, or the network deletes it.
-const TOKEN_ACCOUNT_LAMPORTS = 2_039_280;
 const TOKEN_ACCOUNT_SIZE = 165;
 
 // Writes `amount` in whole tokens, the way a real RPC writes it. It drops
@@ -158,20 +178,29 @@ function uiAmountString(amount: bigint, decimals: number): string {
   return fraction === '' ? whole : `${whole}.${fraction}`;
 }
 
-// Builds the row that a real RPC returns for one token of `owner`, such as
-// { pubkey, account: { data: { parsed: { info: { mint, tokenAmount } } } } }.
-// Its `pubkey` is the address where a wallet keeps that token for the owner,
-// which is worked out from the owner and the mint.
-async function tokenAccountRow(owner: string, token: FakeToken) {
-  const encoder = getAddressEncoder();
-  const [pubkey] = await getProgramDerivedAddress({
-    programAddress: ASSOCIATED_TOKEN_PROGRAM_ADDRESS,
-    seeds: [
-      encoder.encode(address(owner)),
-      encoder.encode(TOKEN_PROGRAM_ADDRESS),
-      encoder.encode(address(token.mint)),
-    ],
+/**
+ * Returns the address where a wallet keeps the token `mint` for `owner`, which
+ * the fake lists as the token's account. A test that needs a token account's
+ * address, such as to paste it as a recipient, gets it here.
+ */
+export async function tokenAccountAddress(
+  owner: string,
+  mint: string,
+): Promise<string> {
+  const [pubkey] = await findAssociatedTokenPda({
+    owner: address(owner),
+    mint: address(mint),
+    tokenProgram: TOKEN_PROGRAM_ADDRESS,
   });
+  return pubkey;
+}
+
+// Builds the row that a real RPC returns for one token of `owner`, such as
+// { pubkey, account: { data: { parsed: { info: { mint, tokenAmount } } } } },
+// and remembers its `pubkey` as a token account, for getAccountInfo.
+async function tokenAccountRow(owner: string, token: FakeToken) {
+  const pubkey = await tokenAccountAddress(owner, token.mint);
+  rememberTokenAccount(pubkey, owner, token.mint);
   return {
     pubkey,
     account: {
@@ -195,12 +224,35 @@ async function tokenAccountRow(owner: string, token: FakeToken) {
         space: TOKEN_ACCOUNT_SIZE,
       },
       executable: false,
-      lamports: TOKEN_ACCOUNT_LAMPORTS,
+      lamports: Number(TOKEN_ACCOUNT_RENT),
       owner: TOKEN_PROGRAM_ADDRESS,
       rentEpoch: 0,
       space: TOKEN_ACCOUNT_SIZE,
     },
   };
+}
+
+// Builds getAccountInfo's reply, without the data, for the account at
+// `accountAddress`: a token account the fake listed or created, a wallet that
+// holds SOL, or null for an account with neither.
+function accountInfo(network: SolanaNetwork, accountAddress: string) {
+  const base = { data: ['', 'base64'], executable: false, rentEpoch: 0 };
+  if (tokenAccountAt(network, accountAddress))
+    return {
+      ...base,
+      lamports: Number(TOKEN_ACCOUNT_RENT),
+      owner: TOKEN_PROGRAM_ADDRESS,
+      space: TOKEN_ACCOUNT_SIZE,
+    };
+  const lamports = balanceOf(network, accountAddress);
+  return lamports === 0n
+    ? null
+    : {
+        ...base,
+        lamports: Number(lamports),
+        owner: SYSTEM_PROGRAM_ADDRESS,
+        space: 0,
+      };
 }
 
 /**
@@ -322,11 +374,14 @@ function rpcHandler(network: SolanaNetwork, rpcUrl: string) {
             SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
             'Invalid params',
           );
-        const [owner, { programId }] = parsed.data;
+        const [owner, filter] = parsed.data;
         // Every token in the fake chain is a Token program token, so a
         // request for another program's tokens, such as Token-2022, gets [].
-        const held =
-          programId === TOKEN_PROGRAM_ADDRESS ? tokensOf(network, owner) : [];
+        const held = tokensOf(network, owner).filter((token) =>
+          'mint' in filter
+            ? token.mint === filter.mint
+            : filter.programId === TOKEN_PROGRAM_ADDRESS,
+        );
         return rpcResult(id, {
           context: CONTEXT,
           value: await Promise.all(
@@ -334,8 +389,29 @@ function rpcHandler(network: SolanaNetwork, rpcUrl: string) {
           ),
         });
       }
-      case 'getMinimumBalanceForRentExemption':
-        return rpcResult(id, Number(RENT_EXEMPT_MINIMUM));
+      case 'getAccountInfo': {
+        const parsed = getAccountInfoParamsSchema.safeParse(params);
+        if (!parsed.success)
+          return rpcError(
+            id,
+            SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
+            'Invalid params',
+          );
+        return rpcResult(id, {
+          context: CONTEXT,
+          value: accountInfo(network, parsed.data[0]),
+        });
+      }
+      case 'getMinimumBalanceForRentExemption': {
+        const parsed = rentParamsSchema.safeParse(params);
+        if (!parsed.success)
+          return rpcError(
+            id,
+            SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
+            'Invalid params',
+          );
+        return rpcResult(id, Number(rentExemptMinimum(BigInt(parsed.data[0]))));
+      }
       case 'sendTransaction': {
         const parsed = base64ParamsSchema.safeParse(params);
         if (!parsed.success)

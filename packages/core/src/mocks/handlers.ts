@@ -8,7 +8,11 @@
 import { walletHandlers } from '../wallet/mocks';
 import type { RpcUrls } from '../wallet/networks';
 
-export { failRpcMethod, RPC_METHODS } from '../wallet/mocks';
+export {
+  failRpcMethod,
+  RPC_METHODS,
+  tokenAccountAddress,
+} from '../wallet/mocks';
 export {
   resetBalances,
   resetTokens,
