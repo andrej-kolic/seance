@@ -35,13 +35,14 @@ import {
   expect,
   it,
 } from 'vitest';
-import { resetBalances, resetTransactions } from '../fake-ledger';
+import { resetBalances, resetTokens, resetTransactions } from '../fake-ledger';
 import { failRpcMethod } from '../mocks';
 import { createServer } from '../../mocks/msw-node';
 import {
   getBalance,
   getRecentTransactions,
   getRentExemptMinimum,
+  getTokenAccounts,
   getTransferFee,
 } from '../api';
 
@@ -56,6 +57,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 beforeEach(() => {
   resetBalances();
   resetTransactions();
+  resetTokens();
 });
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
@@ -171,6 +173,67 @@ describe('getRecentTransactions', () => {
     server.use(failRpcMethod(RPC_URL, 'getSignaturesForAddress'));
 
     await expect(getRecentTransactions(RPC_URL, ACCOUNT)).rejects.toThrow(
+      SolanaError,
+    );
+  });
+});
+
+const USDC_MINT = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
+const OTHER_MINT = 'So11111111111111111111111111111111111111112';
+const THIRD_MINT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
+
+describe('getTokenAccounts', () => {
+  it('returns the two sample tokens for an account the mock has none for', async () => {
+    const listed = await getTokenAccounts(RPC_URL, ACCOUNT);
+
+    expect(
+      listed.map(({ account }) => account.data.parsed.info.tokenAmount),
+    ).toMatchObject([
+      { amount: '12500000', decimals: 6, uiAmountString: '12.5' },
+      { amount: '250000000', decimals: 9, uiAmountString: '0.25' },
+    ]);
+  });
+
+  it('returns each token the mock was given, in whole tokens by its decimals', async () => {
+    resetTokens({
+      [ACCOUNT]: [
+        { mint: USDC_MINT, amount: 1_000_000n, decimals: 6 },
+        { mint: OTHER_MINT, amount: 0n, decimals: 2 },
+        { mint: THIRD_MINT, amount: 7n, decimals: 0 },
+      ],
+    });
+
+    const listed = await getTokenAccounts(RPC_URL, ACCOUNT);
+
+    expect(
+      listed.map(({ account }) => [
+        account.data.parsed.info.mint,
+        account.data.parsed.info.tokenAmount.uiAmountString,
+      ]),
+    ).toEqual([
+      [USDC_MINT, '1'],
+      [OTHER_MINT, '0'],
+      [THIRD_MINT, '7'],
+    ]);
+  });
+
+  it('returns the tokens the mock was given for the account on that network', async () => {
+    resetTokens({}, { testnet: { [ACCOUNT]: [] } });
+
+    expect(await getTokenAccounts(RPC_URL, ACCOUNT)).toHaveLength(2);
+    expect(await getTokenAccounts(TESTNET_RPC_URL, ACCOUNT)).toEqual([]);
+  });
+
+  it('throws when the address is not a Solana address', async () => {
+    await expect(getTokenAccounts(RPC_URL, 'not-an-address')).rejects.toThrow(
+      SolanaError,
+    );
+  });
+
+  it('throws when the RPC replies with an HTTP error', async () => {
+    server.use(failRpcMethod(RPC_URL, 'getTokenAccountsByOwner'));
+
+    await expect(getTokenAccounts(RPC_URL, ACCOUNT)).rejects.toThrow(
       SolanaError,
     );
   });

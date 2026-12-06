@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { explorerTransactionUrl } from '../explorer';
+import { explorerAddressUrl, explorerTransactionUrl } from '../explorer';
 
 const SIGNATURE =
   '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW';
@@ -23,6 +23,19 @@ describe('explorerTransactionUrl', () => {
   it('keepsTheSignatureInThePath_whenItHasUrlCharacters', () => {
     expect(explorerTransactionUrl('devnet', 'a?b#c')).toBe(
       'https://explorer.solana.com/tx/a%3Fb%23c?cluster=devnet',
+    );
+  });
+});
+
+const MINT = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
+
+describe('explorerAddressUrl', () => {
+  it('linksTheAddressPage_withTheClusterOffMainnet', () => {
+    expect(explorerAddressUrl('devnet', MINT)).toBe(
+      `https://explorer.solana.com/address/${MINT}?cluster=devnet`,
+    );
+    expect(explorerAddressUrl('mainnet', MINT)).toBe(
+      `https://explorer.solana.com/address/${MINT}`,
     );
   });
 });

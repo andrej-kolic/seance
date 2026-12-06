@@ -8,6 +8,7 @@ export {
   getBalance,
   getRecentTransactions,
   getRentExemptMinimum,
+  getTokenAccounts,
   getTransferFee,
 } from './wallet/api';
 export {
@@ -28,7 +29,7 @@ export {
   type TransferRefusal,
 } from './wallet/transfer';
 export { parseSolAmount } from './wallet/amount';
-export { explorerTransactionUrl } from './wallet/explorer';
+export { explorerAddressUrl, explorerTransactionUrl } from './wallet/explorer';
 export { isSignedBy } from './wallet/signing';
 export { rootErrorMessage } from './wallet/errors';
 export {
