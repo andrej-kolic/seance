@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { transferFeeQueryOptions } from '../queries';
 import { parseTransfer } from '@repo/core';
 import { TYPING_PAUSE_MS } from '../transfer';
-import { useWalletClient } from '../WalletClientProvider';
+import { useWalletClient } from '../components/WalletClientProvider';
 import { useDebouncedValue } from '../../../hooks/use-debounced-value';
 
 /**

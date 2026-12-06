@@ -6,8 +6,8 @@ import {
   removeFakeWallet,
   setUpWalletPage,
   walletKey,
-} from './wallet-page-setup';
-import { server } from '../../../../test/rpc-server';
+} from '../../../__test__/wallet-page-setup';
+import { server } from '../../../../../../test/rpc-server';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import {
   FAKE_WALLET_NAME,
@@ -18,9 +18,9 @@ import {
   resetBalances,
   resetTransactions,
 } from '@repo/core/mocks/handlers';
-import { renderAt } from '../../../app/__test__/render-at';
-import { rpcUrls } from '../../../config/rpc';
-import { settingsStore } from '../../../stores/settings';
+import { renderAt } from '../../../../../app/__test__/render-at';
+import { rpcUrls } from '../../../../../config/rpc';
+import { settingsStore } from '../../../../../stores/settings';
 
 setUpWalletPage();
 

@@ -1,10 +1,10 @@
 import React, { useId, useState } from 'react';
-import type { UiWalletAccount } from './client';
+import type { UiWalletAccount } from '../../client';
 import { explorerTransactionUrl } from '@repo/core';
-import { useSendSol } from './hooks/use-send-sol';
-import { shortenSignature } from './signature';
-import { TransferFee } from './TransferFee';
-import { useWalletClient } from './WalletClientProvider';
+import { useSendSol } from '../../hooks/use-send-sol';
+import { shortenSignature } from '../../signature';
+import { TransferFee } from '../TransferFee';
+import { useWalletClient } from '../WalletClientProvider';
 
 type SendSolProps = { account: UiWalletAccount };
 

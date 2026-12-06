@@ -1,8 +1,8 @@
 import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { explorerTransactionUrl } from '@repo/core';
-import { recentTransactionsQueryOptions } from './queries';
-import { shortenSignature } from './signature';
+import { recentTransactionsQueryOptions } from '../queries';
+import { shortenSignature } from '../signature';
 import { useWalletClient } from './WalletClientProvider';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, {

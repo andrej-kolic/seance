@@ -4,12 +4,12 @@ import {
   connect,
   setUpWalletPage,
   walletKey,
-} from './wallet-page-setup';
-import { server } from '../../../../test/rpc-server';
+} from '../../../__test__/wallet-page-setup';
+import { server } from '../../../../../../test/rpc-server';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { failRpcMethod, resetBalances } from '@repo/core/mocks/handlers';
-import { renderAt } from '../../../app/__test__/render-at';
-import { rpcUrls } from '../../../config/rpc';
+import { renderAt } from '../../../../../app/__test__/render-at';
+import { rpcUrls } from '../../../../../config/rpc';
 
 setUpWalletPage();
 

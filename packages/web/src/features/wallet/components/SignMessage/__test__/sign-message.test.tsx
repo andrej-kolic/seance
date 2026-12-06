@@ -4,7 +4,7 @@ import {
   connect,
   setUpWalletPage,
   walletKey,
-} from './wallet-page-setup';
+} from '../../../__test__/wallet-page-setup';
 import { fireEvent, screen, within } from '@testing-library/react';
 import {
   address,
@@ -15,7 +15,7 @@ import {
   verifySignature,
 } from '@solana/kit';
 import { createFakeWalletKey } from '@repo/core/mocks/fake-wallet';
-import { renderAt } from '../../../app/__test__/render-at';
+import { renderAt } from '../../../../../app/__test__/render-at';
 
 setUpWalletPage();
 

@@ -3,7 +3,7 @@ import { isAddress, type Lamports } from '@solana/kit';
 import { useDebouncedValue } from '../../../hooks/use-debounced-value';
 import { balanceQueryOptions } from '../queries';
 import { TYPING_PAUSE_MS } from '../transfer';
-import { useWalletClient } from '../WalletClientProvider';
+import { useWalletClient } from '../components/WalletClientProvider';
 
 /**
  * Loads the balance of the address in the recipient field, on the wallet

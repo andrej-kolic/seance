@@ -1,7 +1,7 @@
 import React from 'react';
 import type { SolanaNetwork } from '@repo/core';
-import { useSettings } from '../../stores/settings';
-import { availableNetworks, useSelectedNetwork } from './network';
+import { useSettings } from '../../../stores/settings';
+import { availableNetworks, useSelectedNetwork } from '../network';
 
 const LABELS = {
   devnet: 'Devnet',
