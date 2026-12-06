@@ -12,10 +12,11 @@ type TokensProps = { account: UiWalletAccount };
 // Shows one row per token that the account holds: its mint, linked to
 // Explorer, its amount in whole tokens, such as "4zMM…ncDU 12.5", and, unless
 // the amount is 0, a Send button that opens the send form under the row, one
-// row at a time. The RPC
-// gives no token names, so the mint is the only label a token has. While the
-// tokens load, the component suspends, and when loading fails, it throws, so
-// it needs a Suspense boundary and an error boundary around it.
+// row at a time. An open form keeps its Cancel button after a send empties
+// the token. The RPC gives no token names, so the mint is the only label a
+// token has. While the tokens load, the component suspends, and when loading
+// fails, it throws, so it needs a Suspense boundary and an error boundary
+// around it.
 export function Tokens({ account }: TokensProps): React.JSX.Element {
   const { network, rpcUrl } = useWalletClient();
   const { data: tokens } = useSuspenseQuery(
@@ -51,7 +52,7 @@ export function Tokens({ account }: TokensProps): React.JSX.Element {
             <span className="WalletPage__amount">
               {tokenAmount.uiAmountString}
             </span>
-            {hasTokensToSend(holding) && (
+            {(isOpen || hasTokensToSend(holding)) && (
               <button
                 type="button"
                 aria-expanded={isOpen}

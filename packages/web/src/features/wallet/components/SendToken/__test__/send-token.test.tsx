@@ -205,6 +205,22 @@ describe('/wallet send a token', () => {
     expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
   });
 
+  it('keepsCancel_afterSendingTheWholeBalance', async () => {
+    const form = await openUsdcForm();
+
+    fillTransfer(form, RECIPIENT, '12.5');
+    const send = within(form).getByRole('button', { name: 'Send' });
+    await vi.waitFor(() => expect(send).toBeEnabled());
+    fireEvent.click(send);
+    await within(usdcRow()).findByText('0');
+    fireEvent.click(within(usdcRow()).getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+    expect(
+      within(usdcRow()).queryByRole('button', { name: 'Send' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('closesTheForm_whenCancelIsClicked', async () => {
     await openUsdcForm();
 
