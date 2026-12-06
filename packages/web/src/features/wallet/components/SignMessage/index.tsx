@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
-import type { UiWalletAccount } from './client';
-import { useSignMessage } from './hooks/use-sign-message';
-import { shortenSignature } from './signature';
+import type { UiWalletAccount } from '../../client';
+import { useSignMessage } from '../../hooks/use-sign-message';
+import { shortenSignature } from '../../signature';
 
 const DEFAULT_MESSAGE = 'Hello from Seance';
 

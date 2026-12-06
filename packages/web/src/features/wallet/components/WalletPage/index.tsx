@@ -5,9 +5,9 @@
  */
 
 import React from 'react';
-import { NetworkPicker } from './NetworkPicker';
-import { WalletClientProvider } from './WalletClientProvider';
-import { WalletPanel } from './WalletPanel';
+import { NetworkPicker } from '../NetworkPicker';
+import { WalletClientProvider } from '../WalletClientProvider';
+import { WalletPanel } from '../WalletPanel';
 import './styles.css';
 
 export function WalletPage(): React.JSX.Element {

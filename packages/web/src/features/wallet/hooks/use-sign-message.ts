@@ -2,7 +2,7 @@ import { useActionState } from 'react';
 import { getBase58Decoder, getUtf8Encoder, isAbortError } from '@solana/kit';
 import { isSignedBy } from '@repo/core';
 import type { UiWalletAccount } from '../client';
-import { useWalletClient } from '../WalletClientProvider';
+import { useWalletClient } from '../components/WalletClientProvider';
 
 // `text` is what was signed, so a caller can drop a result the field no
 // longer matches.

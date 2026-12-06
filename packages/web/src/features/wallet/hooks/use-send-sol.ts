@@ -13,7 +13,7 @@ import {
   type Transfer,
 } from '@repo/core';
 import { transferProblem } from '../transfer';
-import { useWalletClient } from '../WalletClientProvider';
+import { useWalletClient } from '../components/WalletClientProvider';
 import { useRecipientBalance } from './use-recipient-balance';
 import { useTransferFee } from './use-transfer-fee';
 
@@ -24,9 +24,9 @@ const SIGNING_FEATURES = [
 ];
 
 /**
- * The send form's state and actions, for the transfer the `recipient` and
- * `amountText` fields describe:
- * - `transfer`: that transfer, or null if either field is invalid.
+ * The state and actions for sending the transfer that `recipient` and
+ * `amountText` describe:
+ * - `transfer`: that transfer, or null if either is invalid.
  * - `fee`: the query for its network fee.
  * - `problem`: why the network would refuse the transfer, or null if it
  *   wouldn't (see `transferProblem`).

@@ -4,7 +4,7 @@
  */
 
 import { createLazyFileRoute } from '@tanstack/react-router';
-import { WalletPage } from '../features/wallet/WalletPage';
+import { WalletPage } from '../features/wallet/components/WalletPage';
 
 export const Route = createLazyFileRoute('/wallet')({
   component: WalletPage,

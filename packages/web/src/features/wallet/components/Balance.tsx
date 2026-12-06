@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { formatSol } from './amount';
-import { balanceQueryOptions } from './queries';
+import { formatSol } from '../amount';
+import { balanceQueryOptions } from '../queries';
 import { useWalletClient } from './WalletClientProvider';
 
 type BalanceProps = { address: string };

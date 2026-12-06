@@ -28,7 +28,7 @@ export const pages = [
   },
   {
     path: '/wallet',
-    source: 'src/features/wallet/WalletPage.tsx',
+    source: 'src/features/wallet/components/WalletPage/index.tsx',
     testId: 'wallet-page',
   },
   {
