@@ -39,7 +39,7 @@ To turn it off, remove the value.
 
 ## Readable stack traces
 
-Every production build writes source maps (`.map` files) without linking them from the JS, so a browser never asks for them. Before anything is published, both deploy scripts (`infra/aws/scripts/deploy.sh`, `infra/netlify/tools/deploy-netlify.sh`) run `dev-tools-sentry-sourcemaps`: it uploads the maps to Sentry with `sentry-cli`, then deletes every `.map` from `dist/`. Sentry then shows the original file and line for each error. [T0011-source-maps-with-sentry-cli](decisions/T0011-source-maps-with-sentry-cli.md).
+Every production build writes source maps (`.map` files) without linking them from the JS, so a browser never asks for them. Before anything is published, both deploy scripts (`infra/aws/scripts/deploy.sh`, `infra/netlify/tools/deploy-netlify.sh`) run `dev-tools-sentry-sourcemaps`: it uploads the maps to Sentry with the Sentry CLI (the `sentry` package), then deletes every `.map` from `dist/`. Sentry then shows the original file and line for each error. [T0035-source-maps-with-sentry-cli-4](decisions/T0035-source-maps-with-sentry-cli-4.md).
 
 | Bundler     | Setting                                                |
 | ----------- | ------------------------------------------------------ |
@@ -47,9 +47,16 @@ Every production build writes source maps (`.map` files) without linking them fr
 | web-rspack  | `devtool: 'hidden-source-map'`, production builds only |
 | web-esbuild | `sourcemap: 'external'`                                |
 
-The upload needs a Sentry auth token, org slug and project slug. Without all three (a fork), it skips the upload with a warning and still deletes the maps.
+The upload needs an organization auth token (Sentry → **Settings → Auth Tokens**), the org slug and the project slug. Without a token (a fork), it skips the upload with a warning and still deletes the maps. With a token but no slugs, the Sentry CLI guesses them from a DSN in the repo or the folder name; a guess outside your token's org fails the upload with a warning.
 
-1. Locally: run `pnpm --filter @repo/dev-tools exec sentry-cli login --global`. It asks for an organization auth token, offering to open Sentry in the browser to create one, and saves only that token to `~/.sentryclirc`; without `--global` it saves it to `packages/dev-tools/.sentryclirc`, since `pnpm --filter` runs the command there. Then add the slugs to `~/.sentryclirc`:
+1. Locally: write the token to `~/.sentryclirc`, which every repo shares:
+
+   ```ini
+   [auth]
+   token=<organization auth token>
+   ```
+
+   Write the slugs to `.sentryclirc` in the repo's root, which git ignores. It takes priority over `~/.sentryclirc`, so another repo made from the template uploads to its own project:
 
    ```ini
    [defaults]
@@ -57,7 +64,7 @@ The upload needs a Sentry auth token, org slug and project slug. Without all thr
    project=<project slug>
    ```
 
-   Or set `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` instead. `pnpm --filter @repo/dev-tools exec sentry-cli info` shows what it finds.
+   Or set `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` instead. `sentry auth login --token` doesn't work here: it refuses an organization auth token.
 
 2. In CI: a repository secret `SENTRY_AUTH_TOKEN` and repository variables `SENTRY_ORG` and `SENTRY_PROJECT`. Only the deploy workflows get them:
 
@@ -69,7 +76,7 @@ The upload needs a Sentry auth token, org slug and project slug. Without all thr
 
 Errors are filed under the release `turborepo-react-starter@<APP_REACT_VERSION>+<first 7 characters of the commit>`, made by [`release.ts`](../../packages/web/src/error-reporting/release.ts). The build reads the commit from git, locally and in CI alike; a build with uncommitted changes gets the last commit's. The maps are uploaded without a release: Sentry matches them by debug ID.
 
-If the upload fails, for example while Sentry is down or the `sentry-cli` binary isn't installed, the deploy goes ahead with a warning, as with Sentry's bundler plugins; that deploy's errors stay minified in Sentry. The deploy stops before publishing anything only if a `.map` is left in `dist/`.
+If the upload fails, for example while Sentry is down or can't process a map, the deploy goes ahead with a warning, as with Sentry's bundler plugins; that deploy's errors stay minified in Sentry. The deploy stops before publishing anything only if a `.map` is left in `dist/`.
 
 ## Web Vitals
 

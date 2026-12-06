@@ -28,9 +28,9 @@
   "devDependencies": {
     "@repo/client-types": "workspace:*",
     "@repo/oxlint-config": "workspace:*",
-    "@sentry/cli": "3.8.3",
     "@types/node": "catalog:",
     "dotenv-flow": "4.1.0",
+    "sentry": "4.3.0",
     "size-limit": "catalog:",
     "tsx": "catalog:",
     "vitest": "catalog:",

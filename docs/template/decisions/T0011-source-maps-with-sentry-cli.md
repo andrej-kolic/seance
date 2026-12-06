@@ -1,6 +1,6 @@
 # Source maps go to Sentry with `sentry-cli`, never to the host
 
-- Status: accepted; release name superseded by [0001-sentry-release-named-seance](../../decisions/0001-sentry-release-named-seance.md)
+- Status: accepted; release name superseded by [0001-sentry-release-named-seance](../../decisions/0001-sentry-release-named-seance.md); CLI calls superseded by [T0035-source-maps-with-sentry-cli-4](T0035-source-maps-with-sentry-cli-4.md)
 - Date: 2026-11-15
 
 ## Context

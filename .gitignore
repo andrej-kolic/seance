@@ -28,7 +28,8 @@ yarn-error.log*
 .env.local
 .env.*.local
 
-# sentry-cli login without --global writes its token here
+# The Sentry CLI reads a .sentryclirc in any parent folder: each repo's own
+# holds its org and project
 .sentryclirc
 
 # turbo

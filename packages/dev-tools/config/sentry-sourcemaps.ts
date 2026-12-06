@@ -1,12 +1,9 @@
-import { spawnSync } from 'node:child_process';
+import { type SpawnSyncOptions, spawnSync } from 'node:child_process';
 import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { SentryCli } from '@sentry/cli';
+import { getPath } from 'sentry';
 
-type ConfigStatus = {
-  config: { org: string | null; project: string | null };
-  auth: { type: string | null };
-};
+type ConfigStatus = { auth: { type: string | null } };
 
 function findSourceMaps(distDir: string) {
   return readdirSync(distDir, { recursive: true, encoding: 'utf8' }).filter(
@@ -14,53 +11,85 @@ function findSourceMaps(distDir: string) {
   );
 }
 
-/**
- * Names of the credentials `sentry-cli` can't find, in env vars or
- * `~/.sentryclirc`.
- */
-function missingCredentials(sentryCli: string) {
-  const result = spawnSync(sentryCli, ['info', '--config-status-json'], {
+// The token check gives up after this, so a stalled Sentry API can't hold up
+// a deploy.
+const INFO_TIMEOUT_MS = 30_000;
+// How long the upload waits for Sentry to process the maps; the CLI's own
+// default is 300.
+const UPLOAD_WAIT_SECONDS = 120;
+
+// The CLI is a Node script, so it runs with the Node running this one.
+// SENTRY_FORCE_ENV_TOKEN makes the CLI use SENTRY_AUTH_TOKEN or a
+// .sentryclirc token over a stored `sentry auth login`, which may belong to
+// another org.
+function runSentry(
+  sentryCli: string,
+  args: string[],
+  options: Pick<SpawnSyncOptions, 'stdio' | 'timeout'>,
+) {
+  return spawnSync(process.execPath, [sentryCli, ...args], {
+    ...options,
     encoding: 'utf8',
+    env: {
+      ...process.env,
+      SENTRY_CLI_NO_TELEMETRY: '1',
+      SENTRY_FORCE_ENV_TOKEN: '1',
+    },
   });
+}
+
+/**
+ * Whether the Sentry CLI finds an auth token: in `SENTRY_AUTH_TOKEN` or a
+ * `.sentryclirc`.
+ * Only the token: `info` doesn't report the org and project a `.sentryclirc`
+ * sets, though the upload reads them.
+ */
+function hasToken(sentryCli: string) {
+  const result = runSentry(sentryCli, ['info', '--config-status-json'], {
+    stdio: 'pipe',
+    timeout: INFO_TIMEOUT_MS,
+  });
+  if (result.error) {
+    throw result.error;
+  }
   if (result.status !== 0) {
     throw new Error(
-      `sentry-cli info failed (exit ${result.status}): ${result.stderr}`,
+      `sentry info failed (exit ${result.status}): ${result.stderr}`,
     );
   }
-  const { config, auth } = JSON.parse(result.stdout) as ConfigStatus;
-  return [
-    !auth.type && 'SENTRY_AUTH_TOKEN',
-    !config.org && 'SENTRY_ORG',
-    !config.project && 'SENTRY_PROJECT',
-  ].filter((name) => name !== false);
+  const { auth } = JSON.parse(result.stdout) as ConfigStatus;
+  return auth.type !== null;
 }
 
 function upload(sentryCli: string, distDir: string) {
-  const missing = missingCredentials(sentryCli);
-  if (missing.length > 0) {
+  if (!hasToken(sentryCli)) {
     console.warn(
-      `⚠ Sentry source map upload skipped: ${missing.join(', ')} not set. See docs/template/error-reporting.md.`,
+      '⚠ Sentry source map upload skipped: no Sentry auth token found. See docs/template/error-reporting.md.',
     );
     return true;
   }
+  // No stdin: on an auth error CLI 4 would otherwise prompt for a login in a
+  // terminal and hang the deploy.
   const run = (args: string[]) =>
-    spawnSync(sentryCli, args, { stdio: 'inherit' }).status === 0;
+    runSentry(sentryCli, args, { stdio: ['ignore', 'inherit', 'inherit'] })
+      .status === 0;
   // No --release: Sentry matches each map to its file by the debug ID inject
   // writes into both.
-  // Without --strict, a map that can't be uploaded still exits 0.
+  // --wait makes a map Sentry fails to process a failed upload; only CI waits
+  // without it.
   return (
-    run(['sourcemaps', 'inject', distDir]) &&
-    run(['sourcemaps', 'upload', '--strict', distDir])
+    run(['sourcemap', 'inject', distDir]) &&
+    run(['sourcemap', 'upload', `--wait=${UPLOAD_WAIT_SECONDS}`, distDir])
   );
 }
 
 /**
  * Uploads the build's source maps to Sentry, then deletes every `.map` in
  * `distDir`, so none is published.
- * Without Sentry credentials (a fork) it skips the upload with a warning and
+ * Without a Sentry auth token (a fork) it skips the upload with a warning and
  * still deletes the maps.
- * Why `sentry-cli` and not the bundler plugins:
- * docs/template/decisions/T0011-source-maps-with-sentry-cli.md
+ * Why the Sentry CLI and not the bundler plugins:
+ * docs/template/decisions/T0035-source-maps-with-sentry-cli-4.md
  *
  * @param distDir the build output to deploy
  *
@@ -75,16 +104,14 @@ export function uploadSourceMaps({
 }: {
   distDir: string;
   /**
-   * Path to the `sentry-cli` binary; defaults to the one `@sentry/cli`
-   * installed.
+   * Path to the Sentry CLI's Node script; defaults to the one the `sentry`
+   * package installed.
    */
   sentryCli?: string;
 }) {
   let uploaded = false;
   try {
-    // Inside the try: getPath() throws when the binary for this platform isn't
-    // installed.
-    uploaded = upload(sentryCli ?? SentryCli.getPath(), distDir);
+    uploaded = upload(sentryCli ?? getPath(), distDir);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
   } finally {
