@@ -330,7 +330,7 @@ describe('/wallet', () => {
     const list = await screen.findByRole('region', { name: 'Tokens' });
     const rows = await within(list).findAllByRole('listitem');
     expect(rows.map((row) => row.textContent)).toEqual([
-      '4zMM…ncDU12.5',
+      '4zMM…ncDU12.5Send',
       'Es9v…wNYB0',
     ]);
     expect(

@@ -1,0 +1,248 @@
+// First: it sets up the mocked RPC, which must start before Kit loads.
+import {
+  addFakeWallet,
+  connect,
+  setUpWalletPage,
+  walletKey,
+} from '../../../__test__/wallet-page-setup';
+import { server } from '../../../../../../test/rpc-server';
+import { fireEvent, screen, within } from '@testing-library/react';
+import {
+  failRpcMethod,
+  resetBalances,
+  resetTokens,
+  resetTransactions,
+  tokenAccountAddress,
+} from '@repo/core/mocks/handlers';
+import { renderAt } from '../../../../../app/__test__/render-at';
+import { rpcUrls } from '../../../../../config/rpc';
+
+setUpWalletPage();
+
+const RECIPIENT = 'GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp';
+const USDC_MINT = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
+
+function usdcRow() {
+  const tokens = screen.getByRole('region', { name: 'Tokens' });
+  const [row] = within(tokens)
+    .getAllByRole('listitem')
+    .filter((item) => item.textContent?.startsWith('4zMM…ncDU'));
+  if (!row) throw new Error('No USDC row');
+  return row;
+}
+
+// Connects the fake wallet and opens the USDC row's send form.
+async function openUsdcForm() {
+  addFakeWallet();
+  renderAt('/wallet');
+  await connect();
+  await screen.findByText('1.5 SOL (devnet)');
+  await screen.findByText('12.5');
+  fireEvent.click(within(usdcRow()).getByRole('button', { name: 'Send' }));
+  return screen.getByRole('form', { name: 'Send 4zMM…ncDU' });
+}
+
+function fillTransfer(form: HTMLElement, recipient: string, amount: string) {
+  fireEvent.change(
+    within(form).getByRole('textbox', { name: 'Recipient address' }),
+    { target: { value: recipient } },
+  );
+  fireEvent.change(within(form).getByRole('textbox', { name: 'Amount' }), {
+    target: { value: amount },
+  });
+}
+
+describe('/wallet send a token', () => {
+  it('sendsTheTokenAndShowsTheSignatureAndNewAmounts_whenRecipientHasItsTokenAccount', async () => {
+    const form = await openUsdcForm();
+
+    fillTransfer(form, RECIPIENT, '2.5');
+    expect(
+      await within(form).findByText('Network fee: 0.000005 SOL'),
+    ).toBeInTheDocument();
+    const send = within(form).getByRole('button', { name: 'Send' });
+    await vi.waitFor(() => expect(send).toBeEnabled());
+    expect(
+      within(form).queryByText(/new token account/),
+    ).not.toBeInTheDocument();
+    fireEvent.click(send);
+
+    const link = await within(form).findByRole('link');
+    expect(link).toHaveAttribute(
+      'href',
+      `https://explorer.solana.com/tx/${link.getAttribute('title') ?? ''}?cluster=devnet`,
+    );
+    expect(await screen.findByText('10')).toBeInTheDocument();
+    expect(
+      await screen.findByText('1.499995 SOL (devnet)'),
+    ).toBeInTheDocument();
+    expect(within(form).getByRole('textbox', { name: 'Amount' })).toHaveValue(
+      '',
+    );
+  });
+
+  it('showsAndChargesTheNewTokenAccount_whenRecipientHasNone', async () => {
+    resetTokens({ [RECIPIENT]: [] });
+    const form = await openUsdcForm();
+
+    fillTransfer(form, RECIPIENT, '2.5');
+
+    expect(
+      await within(form).findByText(
+        "Recipient's new token account: 0.00203928 SOL",
+      ),
+    ).toBeInTheDocument();
+    const send = within(form).getByRole('button', { name: 'Send' });
+    await vi.waitFor(() => expect(send).toBeEnabled());
+    fireEvent.click(send);
+    expect(
+      await screen.findByText('1.49795572 SOL (devnet)'),
+    ).toBeInTheDocument();
+  });
+
+  it('refusesAndDisablesSend_whenRecipientIsNotAWallet', async () => {
+    const tokenAccount = await tokenAccountAddress(
+      walletKey().address,
+      USDC_MINT,
+    );
+    const form = await openUsdcForm();
+
+    fillTransfer(form, tokenAccount, '1');
+
+    expect(await within(form).findByRole('alert')).toHaveTextContent(
+      "This address is not a wallet, such as a token account or a program: no one could use tokens sent to it. Paste the wallet's address.",
+    );
+    expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
+  it('refusesAndDisablesSend_whenRecipientIsTheSender', async () => {
+    const form = await openUsdcForm();
+
+    fillTransfer(form, walletKey().address, '1');
+
+    expect(await within(form).findByRole('alert')).toHaveTextContent(
+      'This is your own address: the tokens would stay where they are.',
+    );
+    expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
+  it('refusesAndDisablesSend_whenAmountIsMoreThanTheAccountHolds', async () => {
+    const form = await openUsdcForm();
+
+    fillTransfer(form, RECIPIENT, '12.6');
+
+    expect(await within(form).findByRole('alert')).toHaveTextContent(
+      'The account holds less of this token than the amount.',
+    );
+    expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
+  it('refusesAndDisablesSend_whenSolCannotPayTheFeeAndNewTokenAccount', async () => {
+    resetBalances({ [walletKey().address]: 1_000_000n });
+    resetTokens({ [RECIPIENT]: [] });
+    addFakeWallet();
+    renderAt('/wallet');
+    await connect();
+    await screen.findByText('0.001 SOL (devnet)');
+    await screen.findByText('12.5');
+    fireEvent.click(within(usdcRow()).getByRole('button', { name: 'Send' }));
+    const form = screen.getByRole('form', { name: 'Send 4zMM…ncDU' });
+
+    fillTransfer(form, RECIPIENT, '1');
+
+    expect(await within(form).findByRole('alert')).toHaveTextContent(
+      'Not enough SOL to pay 0.00204428 SOL for this send.',
+    );
+    expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
+  it('keepsSendDisabledUntilTheAddressIsTicked_whenRecipientWasNeverUsed', async () => {
+    resetBalances({ [RECIPIENT]: 0n });
+    resetTransactions({ [RECIPIENT]: [] });
+    resetTokens({ [RECIPIENT]: [] });
+    const form = await openUsdcForm();
+
+    fillTransfer(form, RECIPIENT, '1');
+
+    expect(await within(form).findByRole('alert')).toHaveTextContent(
+      'This address has no SOL and no transactions. If it is mistyped, no one can ever use the tokens you send to it.',
+    );
+    const send = within(form).getByRole('button', { name: 'Send' });
+    await within(form).findByText(/new token account/);
+    expect(send).toBeDisabled();
+    fireEvent.click(
+      within(form).getByRole('checkbox', { name: 'I checked the address' }),
+    );
+    await vi.waitFor(() => expect(send).toBeEnabled());
+  });
+
+  it('keepsSendDisabled_whenTheRecipientCheckFails', async () => {
+    server.use(failRpcMethod(rpcUrls.devnet, 'getAccountInfo'));
+    const form = await openUsdcForm();
+
+    fillTransfer(form, RECIPIENT, '1');
+
+    expect(await within(form).findByRole('alert')).toHaveTextContent(
+      "Could not check the recipient's address.",
+    );
+    expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
+  it('keepsSendDisabled_whenTheNewTokenAccountRentFails', async () => {
+    resetTokens({ [RECIPIENT]: [] });
+    server.use(
+      failRpcMethod(rpcUrls.devnet, 'getMinimumBalanceForRentExemption'),
+    );
+    const form = await openUsdcForm();
+
+    fillTransfer(form, RECIPIENT, '1');
+
+    expect(
+      await within(form).findByText(
+        "Could not load what the recipient's new token account costs.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
+  it('keepsCancel_afterSendingTheWholeBalance', async () => {
+    const form = await openUsdcForm();
+
+    fillTransfer(form, RECIPIENT, '12.5');
+    const send = within(form).getByRole('button', { name: 'Send' });
+    await vi.waitFor(() => expect(send).toBeEnabled());
+    fireEvent.click(send);
+    await within(usdcRow()).findByText('0');
+    fireEvent.click(within(usdcRow()).getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+    expect(
+      within(usdcRow()).queryByRole('button', { name: 'Send' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('closesTheForm_whenTheNetworkChanges', async () => {
+    await openUsdcForm();
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Network' }), {
+      target: { value: 'testnet' },
+    });
+
+    await screen.findByText('1.5 SOL (testnet)');
+    expect(
+      await within(usdcRow()).findByRole('button', { name: 'Send' }),
+    ).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+  });
+
+  it('closesTheForm_whenCancelIsClicked', async () => {
+    await openUsdcForm();
+
+    fireEvent.click(within(usdcRow()).getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+    expect(
+      within(usdcRow()).getByRole('button', { name: 'Send' }),
+    ).toHaveAttribute('aria-expanded', 'false');
+  });
+});

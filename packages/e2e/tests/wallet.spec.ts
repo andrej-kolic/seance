@@ -3,6 +3,7 @@ import {
   resetBalances,
   resetTokens,
   resetTransactions,
+  tokenAccountAddress,
 } from '@repo/core/mocks/handlers';
 import { expect, test } from '../fixtures/app-target';
 import { RPC_URLS } from '../lib/rpc-urls';
@@ -108,7 +109,7 @@ test.describe('wallet', () => {
     await wallet.connect();
 
     const rows = wallet.tokens.getByRole('listitem');
-    await expect(rows).toHaveText(['4zMM…ncDU12.5', 'Es9v…wNYB0']);
+    await expect(rows).toHaveText(['4zMM…ncDU12.5Send', 'Es9v…wNYB0']);
     await expect(
       rows.first().getByRole('link', { name: '4zMM…ncDU' }),
     ).toHaveAttribute(
@@ -266,6 +267,69 @@ test.describe('wallet', () => {
     );
     await expect(wallet.sending.getByRole('link')).toBeHidden();
     await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+  });
+
+  test('sends a token after showing the fee, then shows the signature and the new amounts', async ({
+    page,
+  }) => {
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
+    await wallet.connect();
+    await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+
+    const form = await wallet.fillTokenTransfer('4zMM…ncDU', RECIPIENT, '2.5');
+    await expect(form).toContainText('Network fee: 0.000005 SOL');
+    await expect(form).not.toContainText('new token account');
+    await form.getByRole('button', { name: 'Send' }).click();
+
+    await expect(form.getByRole('link')).toHaveAttribute(
+      'href',
+      /^https:\/\/explorer\.solana\.com\/tx\/\w+\?cluster=devnet$/,
+    );
+    await expect(wallet.tokenRow('4zMM…ncDU')).toContainText('10');
+    await expect(wallet.balance('1.499995 SOL (devnet)')).toBeVisible();
+  });
+
+  test("shows and charges the recipient's new token account when it has none", async ({
+    page,
+  }) => {
+    resetTokens({ [RECIPIENT]: [] });
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
+    await wallet.connect();
+    await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+
+    const form = await wallet.fillTokenTransfer('4zMM…ncDU', RECIPIENT, '2.5');
+    await expect(form).toContainText(
+      "Recipient's new token account: 0.00203928 SOL",
+    );
+    await form.getByRole('button', { name: 'Send' }).click();
+
+    await expect(form.getByRole('link')).toBeVisible();
+    await expect(wallet.balance('1.49795572 SOL (devnet)')).toBeVisible();
+  });
+
+  test('refuses to send a token to a token account', async ({ page }) => {
+    const wallet = new WalletPage(page);
+    const { address } = await wallet.addFakeWallet();
+    await wallet.goto();
+    await wallet.connect();
+
+    const form = await wallet.fillTokenTransfer(
+      '4zMM…ncDU',
+      await tokenAccountAddress(
+        address,
+        '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
+      ),
+      '1',
+    );
+
+    await expect(form.getByRole('alert')).toContainText(
+      'This address is not a wallet',
+    );
+    await expect(form.getByRole('button', { name: 'Send' })).toBeDisabled();
   });
 
   test(

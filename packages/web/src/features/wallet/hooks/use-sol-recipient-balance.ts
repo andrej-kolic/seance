@@ -12,7 +12,7 @@ import { useWalletClient } from '../components/WalletClientProvider';
  * hasn't changed for `TYPING_PAUSE_MS`, and sends no request while the field
  * doesn't hold a valid address.
  */
-export function useRecipientBalance(recipient: string): {
+export function useSolRecipientBalance(recipient: string): {
   balance?: Lamports;
   failed: boolean;
 } {

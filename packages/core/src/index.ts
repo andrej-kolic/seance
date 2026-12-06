@@ -8,8 +8,11 @@ export {
   getBalance,
   getRecentTransactions,
   getRentExemptMinimum,
+  getTokenAccountRent,
   getTokenAccounts,
-  getTransferFee,
+  getTokenRecipient,
+  getTokenTransferFee,
+  getSolTransferFee,
 } from './wallet/api';
 export {
   networkFor,
@@ -21,13 +24,26 @@ export {
 } from './wallet/networks';
 export {
   FEE_PER_SIGNATURE,
-  parseTransfer,
-  recipientCheckPending,
-  transferRefusal,
-  type Transfer,
-  type TransferFacts,
-  type TransferRefusal,
-} from './wallet/transfer';
+  parseSolTransfer,
+  solRecipientUnchecked,
+  solTransferRefusal,
+  type SolTransfer,
+  type SolTransferFacts,
+  type SolTransferRefusal,
+} from './wallet/sol-transfer';
+export {
+  hasTokensToSend,
+  newTokenAccountRent,
+  parseTokenTransfer,
+  tokenTransferInstructionPlan,
+  tokenTransferRefusal,
+  tokenTransferUnchecked,
+  type TokenHolding,
+  type TokenRecipient,
+  type TokenTransfer,
+  type TokenTransferFacts,
+  type TokenTransferRefusal,
+} from './wallet/token-transfer';
 export { parseSolAmount } from './wallet/amount';
 export { explorerAddressUrl, explorerTransactionUrl } from './wallet/explorer';
 export { isSignedBy } from './wallet/signing';

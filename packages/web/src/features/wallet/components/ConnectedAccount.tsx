@@ -52,7 +52,8 @@ export function ConnectedAccount({
           resetKeys={[account.address]}
         >
           <Suspense fallback="Loading…">
-            <Tokens address={account.address} />
+            {/* Keyed, so another account starts with every form closed. */}
+            <Tokens key={account.address} account={account} />
           </Suspense>
         </LoadBoundary>
       </section>

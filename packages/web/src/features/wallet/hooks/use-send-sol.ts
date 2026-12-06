@@ -1,27 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getTransferSolInstruction } from '@solana-program/system';
-import type { UiWalletAccount } from '../client';
+import { canSignTransactions, type UiWalletAccount } from '../client';
 import {
   balanceQueryOptions,
   recentTransactionsQueryOptions,
   rentExemptMinimumQueryOptions,
 } from '../queries';
 import {
-  parseTransfer,
-  recipientCheckPending,
+  parseSolTransfer,
+  solRecipientUnchecked,
   rootErrorMessage,
-  type Transfer,
+  type SolTransfer,
 } from '@repo/core';
-import { transferProblem } from '../transfer';
+import { solTransferProblem } from '../transfer';
 import { useWalletClient } from '../components/WalletClientProvider';
-import { useRecipientBalance } from './use-recipient-balance';
-import { useTransferFee } from './use-transfer-fee';
-
-// The plugin signs with either feature, and looks it up on the account.
-const SIGNING_FEATURES = [
-  'solana:signTransaction',
-  'solana:signAndSendTransaction',
-];
+import { useSolRecipientBalance } from './use-sol-recipient-balance';
+import { useSolTransferFee } from './use-sol-transfer-fee';
 
 /**
  * The state and actions for sending the transfer that `recipient` and
@@ -29,7 +23,7 @@ const SIGNING_FEATURES = [
  * - `transfer`: that transfer, or null if either is invalid.
  * - `fee`: the query for its network fee.
  * - `problem`: why the network would refuse the transfer, or null if it
- *   wouldn't (see `transferProblem`).
+ *   wouldn't (see `solTransferProblem`).
  * - `isCheckingRecipient`: true while `problem` can't be known yet, because
  *   the recipient's balance it needs is still loading. It turns false if that
  *   balance fails to load.
@@ -50,18 +44,18 @@ export function useSendSol(
   const walletClient = useWalletClient();
   const queryClient = useQueryClient();
   const { network, rpcUrl } = walletClient;
-  const fee = useTransferFee(account.address, recipient, amountText);
+  const fee = useSolTransferFee(account.address, recipient, amountText);
   const { data: balance } = useQuery(
     balanceQueryOptions(network, rpcUrl, account.address),
   );
   const { balance: recipientBalance, failed: recipientBalanceFailed } =
-    useRecipientBalance(recipient);
+    useSolRecipientBalance(recipient);
   const { data: rentExemptMinimum } = useQuery(
     rentExemptMinimumQueryOptions(network, rpcUrl),
   );
 
   const mutation = useMutation({
-    mutationFn: async ({ destination, amount }: Transfer) => {
+    mutationFn: async ({ destination, amount }: SolTransfer) => {
       const result = await walletClient.sendTransaction([
         getTransferSolInstruction({
           source: walletClient.payer,
@@ -86,9 +80,10 @@ export function useSendSol(
       ]),
   });
 
-  const transfer = parseTransfer(recipient, amountText);
+  const transfer = parseSolTransfer(recipient, amountText);
   const facts = { balance, fee: fee.data, rentExemptMinimum, recipientBalance };
-  const problem = transfer && transferProblem(account.address, transfer, facts);
+  const problem =
+    transfer && solTransferProblem(account.address, transfer, facts);
   return {
     transfer,
     fee,
@@ -98,10 +93,8 @@ export function useSendSol(
     isCheckingRecipient:
       transfer !== null &&
       !recipientBalanceFailed &&
-      recipientCheckPending(account.address, transfer, facts),
-    canSend: account.features.some((feature) =>
-      SIGNING_FEATURES.includes(feature),
-    ),
+      solRecipientUnchecked(account.address, transfer, facts),
+    canSend: canSignTransactions(account),
     sendAction: () => {
       if (transfer) mutation.mutate(transfer, { onSuccess: onSent });
     },

@@ -8,16 +8,16 @@ import { isAddress, lamports, type Address, type Lamports } from '@solana/kit';
 import { parseSolAmount } from './amount';
 
 /** A SOL transfer: the recipient's address and the amount in lamports. */
-export type Transfer = Readonly<{ destination: Address; amount: Lamports }>;
+export type SolTransfer = Readonly<{ destination: Address; amount: Lamports }>;
 
 /**
  * Reads the transfer from the recipient and amount a user typed. Returns null
  * if either one is invalid.
  */
-export function parseTransfer(
+export function parseSolTransfer(
   recipient: string,
   amountText: string,
-): Transfer | null {
+): SolTransfer | null {
   const destination = recipient.trim();
   const amount = parseSolAmount(amountText);
   return isAddress(destination) && amount !== null
@@ -35,7 +35,7 @@ export const FEE_PER_SIGNATURE = lamports(5000n);
  * What a client knows from the network when it checks a transfer. A value is
  * missing while it is still loading.
  */
-export type TransferFacts = Readonly<{
+export type SolTransferFacts = Readonly<{
   balance?: Lamports;
   fee?: Lamports;
   rentExemptMinimum?: Lamports;
@@ -68,7 +68,7 @@ export function rentAllows(
  *   less than `minimum`. `smallestAmount` is the least it must receive, which
  *   is all of `minimum` for an empty account.
  */
-export type TransferRefusal =
+export type SolTransferRefusal =
   | Readonly<{ reason: 'insufficient-funds' }>
   | Readonly<{
       reason: 'sender-below-minimum';
@@ -86,18 +86,18 @@ export type TransferRefusal =
  * `sender`. Returns why it would be refused, or null if it would go through.
  * Until the fee loads, the check uses `FEE_PER_SIGNATURE`. Until a balance or
  * the minimum loads, the checks that need it are skipped; see
- * `recipientCheckPending`.
+ * `solRecipientUnchecked`.
  */
-export function transferRefusal(
+export function solTransferRefusal(
   sender: string,
-  transfer: Transfer,
+  transfer: SolTransfer,
   {
     balance,
     fee = FEE_PER_SIGNATURE,
     rentExemptMinimum,
     recipientBalance,
-  }: TransferFacts,
-): TransferRefusal | null {
+  }: SolTransferFacts,
+): SolTransferRefusal | null {
   const { amount, destination } = transfer;
   if (balance !== undefined && amount + fee > balance)
     return { reason: 'insufficient-funds' };
@@ -129,15 +129,15 @@ export function transferRefusal(
 }
 
 /**
- * Whether `transferRefusal` can't tell yet if the recipient would end below
+ * Whether `solTransferRefusal` can't tell yet if the recipient would end below
  * the minimum, because the recipient's balance is still loading. It can't
  * only when the amount is less than the minimum: a larger amount brings any
  * account to it.
  */
-export function recipientCheckPending(
+export function solRecipientUnchecked(
   sender: string,
-  transfer: Transfer,
-  { rentExemptMinimum, recipientBalance }: TransferFacts,
+  transfer: SolTransfer,
+  { rentExemptMinimum, recipientBalance }: SolTransferFacts,
 ): boolean {
   return (
     transfer.destination !== sender &&

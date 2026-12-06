@@ -5,18 +5,32 @@ Séance's [`wallet`](../packages/core/src/wallet) feature in `@repo/core` calls 
 ## How it differs from core.md
 
 - It has no DTO file, and one mock handler for every method at each network's RPC address.
-- Its rules are plain functions on Kit's types, such as [`transfer.ts`](../packages/core/src/wallet/transfer.ts), which checks a transfer as a real network would and returns the reason for a refusal; each client words that reason itself.
+- Its rules are plain functions on Kit's types, such as [`sol-transfer.ts`](../packages/core/src/wallet/sol-transfer.ts), which checks a transfer as a real network would and returns the reason for a refusal; each client words that reason itself.
 - It returns Kit's types: the balance as `Lamports`, which the page formats with Kit's `lamportsToSol`, recent transactions as Kit's rows, whose `blockTime` and `err` the page turns into a date and a failed mark, and tokens as Kit's rows, whose mint and `uiAmountString` the page shows. The page fetches the balance, transactions and tokens, because only the connected wallet knows the account's address.
 - The page passes the selected network's RPC address from [`config/rpc.ts`](../packages/web/src/config/rpc.ts), which its wallet client carries. A new feature passes its API's address, set in `packages/web/src/config/`.
 - A new feature's mock handlers go in `createHandlers` in [`mocks/handlers.ts`](../packages/core/src/mocks/handlers.ts), with the feature's address in its `MockUrls`; unit tests give `createServer` the feature's absolute address there. To store records, add `@msw/data` to `packages/core/package.json`: seance's core doesn't have it.
 
+## Token accounts
+
+A wallet holds each token in its own token account, at an address computed from the wallet's address and the token. The wallet owns that account: only the wallet's key can move the tokens. A sender types only the recipient's wallet address. If the recipient has no token account for the token, the send creates one. The created account belongs to the recipient, not the sender: only the recipient's wallet can move its tokens. The sender pays its deposit, 0.00203928 SOL on mainnet, and only the recipient can get it back, by closing the account.
+
 ## Test it
 
-Every account starts with 1.5 SOL on every network. Like a real network, the mock refuses a send the sender can't pay for, one that leaves an account with less than 0.00089088 SOL but not empty, and one sent twice.
+Unit tests, E2E tests and local dev run against a mocked Solana RPC, [`mocks/handlers.ts`](../packages/core/src/mocks/handlers.ts), which keeps balances in a fake ledger, [`fake-ledger.ts`](../packages/core/src/wallet/fake-ledger.ts). Local dev uses it when `packages/web/.env` sets a network's RPC address to `mock`.
+
+In the mocked RPC, every account holds 1.5 SOL on every network until a test sets another balance with `resetBalances`, below. Like a real network, the mocked RPC refuses three kinds of send:
+
+- a send the sender can't pay for;
+- a send that would leave an account with more than 0 but less than 0.00089088 SOL, the least a real network lets an account hold;
+- the same signed send a second time.
+
+The mocked RPC creates token accounts and charges their deposit as a real network does. It finds a token account by its address only after it has seen that account: after a send created it, or after the page listed its owner's tokens. Before that, `getAccountInfo` on the address returns a wallet with 1.5 SOL, as for any address without a balance of its own, so the token send form doesn't refuse it.
 
 - `resetBalances({ [address]: lamports })`, from `@repo/core/mocks/handlers`, gives one another balance, and `resetBalances({}, { testnet: { [address]: lamports } })` gives it one on that network only, as [`tests/wallet.spec.ts`](../packages/e2e/tests/wallet.spec.ts) does.
 - Every account also has three sample transactions, and `resetTransactions` gives one others the same way.
-- Every account also holds two sample tokens: 12.5 devnet USDC and 0.25 of a token with 9 decimals. `resetTokens` gives one others the same way, and `resetTokens({ [address]: [] })` leaves it with none.
+- Every account also holds two sample tokens: 12.5 devnet USDC and 0.25 of a token with 9 decimals. `resetTokens` gives one others the same way, and `resetTokens({ [address]: [] })` leaves it with none, so a token send to it creates its token account.
+- An address with no SOL and no transactions, `resetBalances({ [address]: 0n })` with `resetTransactions({ [address]: [] })`, makes the token send form warn that the address may be mistyped, and keep Send disabled until the user ticks "I checked the address".
+- `tokenAccountAddress(owner, mint)` returns the address of `owner`'s token account for `mint`, such as to paste a token account as the recipient.
 - `network.use(failRpcMethod(url, method))` fails one RPC method, `{ once: true }` only its first request. To change another address's replies, use `RPC_URLS` from `packages/e2e/lib/rpc-urls.ts` in place of [e2e.md](template/e2e.md#add-a-test)'s `API_URL`:
 
   ```ts
