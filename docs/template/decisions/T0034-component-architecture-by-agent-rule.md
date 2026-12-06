@@ -9,7 +9,7 @@ The template needs one architecture for React code, whoever writes it: what a co
 
 ## Decision
 
-- [`.rulesync/rules/react.md`](../../../.rulesync/rules/react.md) says where React code goes: a component holds JSX and trivial hook calls; a feature's components sit in its `components/` folder; code sits in the closest folder shared by everything that uses it (component folder, then feature, then `src/`); an effect only syncs with something outside React.
+- [`.rulesync/rules/react.md`](../../../.rulesync/rules/react.md) says where React code goes: a component holds JSX and trivial hook calls; a feature's components sit in its `components/` folder; code sits as close as possible to where it's relevant (colocation): a component's own logic in its folder, a feature's in the feature's folder, shared code higher up; a component with its own files gets a folder, and component folders can nest; an effect only syncs with something outside React.
 - [`AGENTS.md`](../../../AGENTS.md) says that logic every client shares goes in `@repo/core`. It is not in the React rule: a client may have no React, and every agent loads `AGENTS.md` at session start, before it opens a file.
 - The template's demos follow it, so an agent copying them copies the rule.
 - No lint rule checks component size or where a component or hook goes. The only folder check stays the one from [T0023-feature-folders-in-web](T0023-feature-folders-in-web.md): a feature may not import another feature, and shared code may not import a feature.
