@@ -191,19 +191,25 @@ export function newTokenAccountRent({
 
 /**
  * Whether a token send must wait: true while `facts` has no recipient answer,
- * because it is still loading or failed to load. Unlike a SOL send, a failed
- * check doesn't let the send go: no network refuses a send to a token
- * account, so nothing else would stop tokens that no one could use.
+ * or, when the send creates the recipient's token account, no rent, because
+ * either is still loading or failed to load. Unlike a SOL send, a failed
+ * recipient check doesn't let the send go: no network refuses a send to a
+ * token account, so nothing else would stop tokens that no one could use.
+ * Without the rent, the form could neither show what the new account costs
+ * nor check that the SOL balance pays for it.
  */
-export function tokenRecipientUnchecked(facts: TokenTransferFacts): boolean {
-  return facts.recipient === undefined;
+export function tokenTransferUnchecked(facts: TokenTransferFacts): boolean {
+  const creates = createsTokenAccount(facts.recipient);
+  return (
+    creates === undefined || (creates && facts.tokenAccountRent === undefined)
+  );
 }
 
 /**
  * What a token transfer costs in SOL: the network fee, plus the rent of the
  * recipient's token account when the send creates it. Until the fee loads, it
  * uses `FEE_PER_SIGNATURE`. Returns undefined while it can't tell yet whether
- * the send creates the account.
+ * the send creates the account, or while the rent of one it creates loads.
  */
 export function tokenTransferCost({
   fee = FEE_PER_SIGNATURE,

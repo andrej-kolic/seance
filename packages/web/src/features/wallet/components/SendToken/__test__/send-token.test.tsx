@@ -188,6 +188,23 @@ describe('/wallet send a token', () => {
     expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
   });
 
+  it('keepsSendDisabled_whenTheNewTokenAccountRentFails', async () => {
+    resetTokens({ [RECIPIENT]: [] });
+    server.use(
+      failRpcMethod(rpcUrls.devnet, 'getMinimumBalanceForRentExemption'),
+    );
+    const form = await openUsdcForm();
+
+    fillTransfer(form, RECIPIENT, '1');
+
+    expect(
+      await within(form).findByText(
+        "Could not load what the recipient's new token account costs.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
   it('closesTheForm_whenCancelIsClicked', async () => {
     await openUsdcForm();
 

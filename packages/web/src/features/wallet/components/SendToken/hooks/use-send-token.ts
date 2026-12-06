@@ -3,8 +3,8 @@ import {
   newTokenAccountRent,
   parseTokenTransfer,
   rootErrorMessage,
-  tokenRecipientUnchecked,
   tokenTransferInstructionPlan,
+  tokenTransferUnchecked,
   type TokenHolding,
   type TokenTransfer,
 } from '@repo/core';
@@ -30,9 +30,12 @@ import { useTokenTransferFee } from './use-token-transfer-fee';
  *   `newTokenAccountRent`).
  * - `problem`: why the network would refuse the transfer or the tokens would
  *   be lost, or null (see `tokenTransferProblem`).
- * - `isRecipientUnchecked`: true while the send must wait for the recipient
- *   check, which is loading or failed (see `tokenRecipientUnchecked`).
- * - `recipientFailed`: true when that check failed to load.
+ * - `isUnchecked`: true while the send must wait for the recipient check, or
+ *   for the rent of the token account the send creates, which is loading or
+ *   failed (see `tokenTransferUnchecked`).
+ * - `recipientFailed`: true when the recipient check failed to load.
+ * - `rentFailed`: true when the rent of the token account the send creates
+ *   failed to load.
  * - `isRecipientUnused`: true when the recipient holds no SOL and has no
  *   transactions, as a mistyped address does (see `TokenRecipient`).
  * - `canSend`: whether the connected wallet can sign the send.
@@ -67,7 +70,7 @@ export function useSendToken(
   const { data: rentExemptMinimum } = useQuery(
     rentExemptMinimumQueryOptions(network, rpcUrl),
   );
-  const { data: tokenAccountRent } = useQuery(
+  const { data: tokenAccountRent, isError: rentQueryFailed } = useQuery(
     tokenAccountRentQueryOptions(network, rpcUrl),
   );
 
@@ -113,8 +116,13 @@ export function useSendToken(
     fee,
     newAccountRent: newTokenAccountRent(facts),
     problem: transfer && tokenTransferProblem(holding, transfer, facts),
-    isRecipientUnchecked: transfer !== null && tokenRecipientUnchecked(facts),
+    isUnchecked: transfer !== null && tokenTransferUnchecked(facts),
     recipientFailed: transfer !== null && recipientFailed,
+    rentFailed:
+      transfer !== null &&
+      rentQueryFailed &&
+      recipientFacts?.isWallet === true &&
+      !recipientFacts.hasTokenAccount,
     isRecipientUnused: transfer !== null && recipientFacts?.isUnused === true,
     canSend: canSignTransactions(account),
     sendAction: () => {

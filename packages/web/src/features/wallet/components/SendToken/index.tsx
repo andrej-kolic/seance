@@ -14,10 +14,10 @@ type SendTokenProps = { account: UiWalletAccount; holding: TokenHolding };
  * network fee, the cost of the recipient's new token account when it has
  * none, and a Send button. Like `SendSol`, Send is disabled, with the reason
  * shown, when the send would be refused or lose the tokens, and while the
- * recipient check loads. When the recipient address was never used, Send
- * also waits until the user ticks that they checked it. Once the send is
- * confirmed, the form links to it on
- * Solana Explorer, and a successful send clears the amount.
+ * recipient check or the cost of the recipient's new token account loads.
+ * When the recipient address was never used, Send also waits until the user
+ * ticks that they checked it. Once the send is confirmed, the form links to it
+ * on Solana Explorer, and a successful send clears the amount.
  */
 export function SendToken({
   account,
@@ -34,8 +34,9 @@ export function SendToken({
     fee,
     newAccountRent,
     problem,
-    isRecipientUnchecked,
+    isUnchecked,
     recipientFailed,
+    rentFailed,
     isRecipientUnused,
     canSend,
     sendAction,
@@ -89,6 +90,11 @@ export function SendToken({
       {recipientFailed && (
         <p role="alert">Could not check the recipient&apos;s address.</p>
       )}
+      {rentFailed && (
+        <p role="alert">
+          Could not load what the recipient&apos;s new token account costs.
+        </p>
+      )}
       {isRecipientUnused && (
         <>
           <p role="alert">
@@ -113,7 +119,7 @@ export function SendToken({
           !canSend ||
           !transfer ||
           problem !== null ||
-          isRecipientUnchecked ||
+          isUnchecked ||
           (isRecipientUnused && !recipientChecked) ||
           isSending
         }

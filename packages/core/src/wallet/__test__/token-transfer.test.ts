@@ -5,9 +5,9 @@ import {
   newTokenAccountRent,
   parseTokenAmount,
   parseTokenTransfer,
-  tokenRecipientUnchecked,
   tokenTransferCost,
   tokenTransferRefusal,
+  tokenTransferUnchecked,
   type TokenHolding,
   type TokenTransfer,
 } from '../token-transfer';
@@ -223,12 +223,28 @@ describe('newTokenAccountRent', () => {
   });
 });
 
-describe('tokenRecipientUnchecked', () => {
+describe('tokenTransferUnchecked', () => {
   it('returnsTrue_untilTheRecipientAnswerLoads', () => {
-    expect(tokenRecipientUnchecked({ fee: FEE })).toBe(true);
-    expect(tokenRecipientUnchecked({ recipient: WALLET_WITH_ACCOUNT })).toBe(
+    expect(tokenTransferUnchecked({ fee: FEE })).toBe(true);
+    expect(tokenTransferUnchecked({ recipient: WALLET_WITH_ACCOUNT })).toBe(
       false,
     );
+  });
+
+  it('returnsTrue_untilTheRentLoads_whenTheSendCreatesTheTokenAccount', () => {
+    expect(tokenTransferUnchecked({ recipient: WALLET_WITHOUT_ACCOUNT })).toBe(
+      true,
+    );
+    expect(
+      tokenTransferUnchecked({
+        recipient: WALLET_WITHOUT_ACCOUNT,
+        tokenAccountRent: RENT,
+      }),
+    ).toBe(false);
+  });
+
+  it('returnsFalse_withoutTheRent_whenTheRecipientIsNotAWallet', () => {
+    expect(tokenTransferUnchecked({ recipient: NOT_A_WALLET })).toBe(false);
   });
 });
 
