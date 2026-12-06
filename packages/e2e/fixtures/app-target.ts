@@ -13,6 +13,7 @@ import { expect, test as base } from '@playwright/test';
 import {
   createHandlers,
   resetBalances,
+  resetTokens,
   resetTransactions,
   RPC_METHODS,
 } from '@repo/core/mocks/handlers';
@@ -64,7 +65,9 @@ type AppTargetFixtures = {
    * balance, call `resetBalances({ [address]: lamports })`, or
    * `resetBalances({}, { testnet: { [address]: lamports } })` for one
    * network. Every account also has three sample transactions;
-   * `resetTransactions` gives one others the same way. To fail one RPC
+   * `resetTransactions` gives one others the same way. Every account also
+   * holds two sample tokens, and `resetTokens` gives one others the same way:
+   * `resetTokens({ [address]: [] })` leaves it with none. To fail one RPC
    * method, call `network.use(failRpcMethod(url, method))`.
    */
   network: NetworkFixture;
@@ -95,10 +98,11 @@ export const test = base.extend<AppTargetFixtures>({
   ],
   network: [
     async ({ context }, use) => {
-      // Tests share these balances and transactions, so reset them.
+      // Tests share these balances, transactions and tokens, so reset them.
       // Otherwise one test's would show up in the next test.
       resetBalances();
       resetTransactions();
+      resetTokens();
 
       const unknownRequests: string[] = [];
       const network = defineNetworkFixture({

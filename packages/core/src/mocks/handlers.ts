@@ -11,7 +11,9 @@ import type { RpcUrls } from '../wallet/networks';
 export { failRpcMethod, RPC_METHODS } from '../wallet/mocks';
 export {
   resetBalances,
+  resetTokens,
   resetTransactions,
+  type FakeToken,
   type FakeTransaction,
 } from '../wallet/fake-ledger';
 

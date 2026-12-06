@@ -2,7 +2,7 @@ import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { explorerTransactionUrl } from '@repo/core';
 import { recentTransactionsQueryOptions } from '../queries';
-import { shortenSignature } from '../signature';
+import { shortenBase58 } from '../base58';
 import { useWalletClient } from './WalletClientProvider';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, {
@@ -21,7 +21,11 @@ function BlockTime({ seconds }: BlockTimeProps): React.JSX.Element {
 
 type RecentTransactionsProps = { address: string };
 
-// A failed load shows LoadBoundary's message; its "Try again" loads again.
+// Shows the account's newest transactions, one row each: its signature,
+// linked to Explorer, a "failed" mark when it failed, and its time, such as
+// "5VER…kQUW failed Dec 3, 2025, 10:00 AM". While the transactions load, the
+// component suspends, and when loading fails, it throws, so it needs a
+// Suspense boundary and an error boundary around it.
 export function RecentTransactions({
   address,
 }: RecentTransactionsProps): React.JSX.Element {
@@ -43,7 +47,7 @@ export function RecentTransactions({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {shortenSignature(signature)}
+            {shortenBase58(signature)}
           </a>
           {err !== null && <span className="WalletPage__failed">failed</span>}
           {blockTime === null ? (

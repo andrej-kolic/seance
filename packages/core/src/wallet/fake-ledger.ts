@@ -1,8 +1,9 @@
 /**
- * The fake Solana RPC's chain, one per network: each account's balance and
- * transactions, and the transfers sent to it. Every account holds 1.5 SOL and
- * has three sample transactions on every network until `resetBalances` or
- * `resetTransactions` gives it others, so any wallet that connects shows some.
+ * The fake Solana RPC's chain, one per network: each account's balance,
+ * transactions and tokens, and the transfers sent to it. On every network,
+ * every account starts with 1.5 SOL, three sample transactions and two sample
+ * tokens, so any wallet that connects shows some. `resetBalances`,
+ * `resetTransactions` and `resetTokens` give an account other ones.
  * A SOL transfer sent to it moves the SOL, charges the fee and lists the
  * transaction for both accounts. Like a real network, it refuses a transfer
  * the sender can't pay for, one that leaves an account with less than the
@@ -117,6 +118,77 @@ export function transactionsOf(
       transactions[account] ??
       SAMPLE_TRANSACTIONS),
   ];
+}
+
+/**
+ * Describes one token that an account holds in the fake chain. For example,
+ * 12.5 devnet USDC is:
+ *
+ * ```ts
+ * {
+ *   mint: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
+ *   amount: 12_500_000n, // in the token's smallest unit
+ *   decimals: 6,         // 12_500_000 / 10^6 = 12.5
+ * }
+ * ```
+ */
+export type FakeToken = Readonly<{
+  mint: string;
+  amount: bigint;
+  decimals: number;
+}>;
+
+// This is Circle's USDC on devnet, the token that testers get from Circle's
+// faucet.
+const DEVNET_USDC_MINT = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
+
+// The second sample token has 9 decimals instead of USDC's 6, so a page that
+// formats every amount with the same decimals shows a wrong amount for one of
+// them: 0.25 here, not 250.
+const SAMPLE_TOKENS: readonly FakeToken[] = [
+  { mint: DEVNET_USDC_MINT, amount: 12_500_000n, decimals: 6 },
+  {
+    mint: getBase58Decoder().decode(new Uint8Array(32).fill(7)),
+    amount: 250_000_000n,
+    decimals: 9,
+  },
+];
+
+type Tokens = Readonly<Record<string, readonly FakeToken[]>>;
+
+let tokens: Tokens = {};
+let networkTokens: Readonly<Partial<Record<SolanaNetwork, Tokens>>> = {};
+
+/**
+ * Sets the tokens that the fake chain lists for each account. An address in
+ * `accounts` gets its tokens on every network. An address in
+ * `byNetwork[network]` gets its tokens on that network only, and those win.
+ * Every other address keeps the two sample tokens. Tests call it before each
+ * test.
+ * @example
+ * // The account holds no tokens on any network.
+ * resetTokens({ [address]: [] });
+ * // The account holds 3 USDC on testnet, and the sample tokens elsewhere.
+ * resetTokens({}, {
+ *   testnet: {
+ *     [address]: [{ mint: usdcMint, amount: 3_000_000n, decimals: 6 }],
+ *   },
+ * });
+ */
+export function resetTokens(
+  accounts: Tokens = {},
+  byNetwork: Readonly<Partial<Record<SolanaNetwork, Tokens>>> = {},
+): void {
+  tokens = accounts;
+  networkTokens = byNetwork;
+}
+
+/** Returns the tokens that `account` holds on `network`. */
+export function tokensOf(
+  network: SolanaNetwork,
+  account: string,
+): readonly FakeToken[] {
+  return networkTokens[network]?.[account] ?? tokens[account] ?? SAMPLE_TOKENS;
 }
 
 /** `account`'s balance on `network`, in lamports. */

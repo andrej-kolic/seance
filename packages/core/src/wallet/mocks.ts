@@ -6,8 +6,11 @@
  */
 
 import {
+  address,
+  getAddressEncoder,
   getBase58Decoder,
   getBase64Encoder,
+  getProgramDerivedAddress,
   isAddress,
   isJsonRpcPayload,
   SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
@@ -18,6 +21,7 @@ import {
 } from '@solana/kit';
 import { http, HttpResponse } from 'msw';
 import * as z from 'zod';
+import { TOKEN_PROGRAM_ADDRESS } from './api';
 import {
   applyTransaction,
   balanceOf,
@@ -26,7 +30,9 @@ import {
   isSent,
   RENT_EXEMPT_MINIMUM,
   simulateTransaction,
+  tokensOf,
   transactionsOf,
+  type FakeToken,
   type TransactionError,
 } from './fake-ledger';
 import { subscriptionsHandler } from './mock-subscriptions';
@@ -59,6 +65,7 @@ export const RPC_METHODS: readonly string[] = [
   'getEpochInfo',
   'getSignatureStatuses',
   'getMinimumBalanceForRentExemption',
+  'getTokenAccountsByOwner',
 ];
 
 const addressSchema = z.string().refine(isAddress);
@@ -71,6 +78,15 @@ const getBalanceParamsSchema = z.tuple([addressSchema]).rest(z.unknown());
 const getSignaturesParamsSchema = z.tuple([
   addressSchema,
   z.looseObject({ limit: z.int().min(1).max(1000).optional() }).optional(),
+]);
+
+// These are the params of getTokenAccountsByOwner. The fake answers only the
+// `jsonParsed` encoding, the one that the page asks for:
+// ['9WzD…', { programId: 'Tokenkeg…' }, { encoding: 'jsonParsed' }]
+const getTokenAccountsParamsSchema = z.tuple([
+  addressSchema,
+  z.object({ programId: addressSchema }),
+  z.looseObject({ encoding: z.literal('jsonParsed') }),
 ]);
 
 // The params of the methods that take a base64 message or transaction first.
@@ -115,6 +131,76 @@ function preflightError(id: string | number | null, err: TransactionError) {
 
 function rpcResult(id: string | number | null, result: unknown) {
   return HttpResponse.json({ jsonrpc: '2.0', id, result });
+}
+
+const ASSOCIATED_TOKEN_PROGRAM_ADDRESS = address(
+  'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL',
+);
+
+// A token account must hold this many lamports, or the network deletes it.
+const TOKEN_ACCOUNT_LAMPORTS = 2_039_280;
+const TOKEN_ACCOUNT_SIZE = 165;
+
+// Writes `amount` in whole tokens, the way a real RPC writes it. It drops
+// trailing zeros: (12_500_000n, 6) gives '12.5', and (7n, 0) gives '7'.
+function uiAmountString(amount: bigint, decimals: number): string {
+  // Drops the zeros as digits of the number, not with a regular expression
+  // such as /0+$/, which runs slowly on a long run of zeros.
+  let units = amount;
+  let places = decimals;
+  while (places > 0 && units % 10n === 0n) {
+    units /= 10n;
+    places -= 1;
+  }
+  const digits = units.toString().padStart(places + 1, '0');
+  const whole = digits.slice(0, digits.length - places);
+  const fraction = digits.slice(digits.length - places);
+  return fraction === '' ? whole : `${whole}.${fraction}`;
+}
+
+// Builds the row that a real RPC returns for one token of `owner`, such as
+// { pubkey, account: { data: { parsed: { info: { mint, tokenAmount } } } } }.
+// Its `pubkey` is the address where a wallet keeps that token for the owner,
+// which is worked out from the owner and the mint.
+async function tokenAccountRow(owner: string, token: FakeToken) {
+  const encoder = getAddressEncoder();
+  const [pubkey] = await getProgramDerivedAddress({
+    programAddress: ASSOCIATED_TOKEN_PROGRAM_ADDRESS,
+    seeds: [
+      encoder.encode(address(owner)),
+      encoder.encode(TOKEN_PROGRAM_ADDRESS),
+      encoder.encode(address(token.mint)),
+    ],
+  });
+  return {
+    pubkey,
+    account: {
+      data: {
+        parsed: {
+          info: {
+            isNative: false,
+            mint: token.mint,
+            owner,
+            state: 'initialized',
+            tokenAmount: {
+              amount: token.amount.toString(),
+              decimals: token.decimals,
+              uiAmount: Number(token.amount) / 10 ** token.decimals,
+              uiAmountString: uiAmountString(token.amount, token.decimals),
+            },
+          },
+          type: 'account',
+        },
+        program: 'spl-token',
+        space: TOKEN_ACCOUNT_SIZE,
+      },
+      executable: false,
+      lamports: TOKEN_ACCOUNT_LAMPORTS,
+      owner: TOKEN_PROGRAM_ADDRESS,
+      rentEpoch: 0,
+      space: TOKEN_ACCOUNT_SIZE,
+    },
+  };
 }
 
 /**
@@ -226,6 +312,26 @@ function rpcHandler(network: SolanaNetwork, rpcUrl: string) {
             unitsConsumed: 150,
             returnData: null,
           },
+        });
+      }
+      case 'getTokenAccountsByOwner': {
+        const parsed = getTokenAccountsParamsSchema.safeParse(params);
+        if (!parsed.success)
+          return rpcError(
+            id,
+            SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
+            'Invalid params',
+          );
+        const [owner, { programId }] = parsed.data;
+        // Every token in the fake chain is a Token program token, so a
+        // request for another program's tokens, such as Token-2022, gets [].
+        const held =
+          programId === TOKEN_PROGRAM_ADDRESS ? tokensOf(network, owner) : [];
+        return rpcResult(id, {
+          context: CONTEXT,
+          value: await Promise.all(
+            held.map((token) => tokenAccountRow(owner, token)),
+          ),
         });
       }
       case 'getMinimumBalanceForRentExemption':

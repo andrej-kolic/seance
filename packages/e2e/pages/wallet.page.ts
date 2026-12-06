@@ -18,6 +18,7 @@ export class WalletPage {
   readonly connectButton: Locator;
   readonly networkPicker: Locator;
   readonly balanceError: Locator;
+  readonly tokens: Locator;
   readonly transactions: Locator;
   readonly signing: Locator;
   readonly sending: Locator;
@@ -35,6 +36,7 @@ export class WalletPage {
     this.balanceError = this.walletPage
       .getByRole('alert')
       .filter({ hasText: 'Could not load the balance' });
+    this.tokens = this.walletPage.getByRole('region', { name: 'Tokens' });
     this.transactions = this.walletPage.getByRole('region', {
       name: 'Recent transactions',
     });

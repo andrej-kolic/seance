@@ -25,6 +25,15 @@ import { getTransferSolInstruction } from '@solana-program/system';
 const RECENT_TRANSACTIONS_LIMIT = 10;
 
 /**
+ * This is the address of the Token program, the program that keeps track of
+ * SPL tokens such as USDC. Token-2022, the newer token program, has a
+ * different address, so `getTokenAccounts` doesn't return its tokens.
+ */
+export const TOKEN_PROGRAM_ADDRESS = address(
+  'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
+);
+
+/**
  * The balance of the account at `accountAddress`, in lamports (a billionth of a
  * SOL each); 0 for an account the chain has never seen. Kit's `lamportsToSol`
  * turns it into SOL.
@@ -61,6 +70,48 @@ export async function getRecentTransactions(
       limit: RECENT_TRANSACTIONS_LIMIT,
     })
     .send();
+}
+
+/**
+ * Returns the tokens that the account at `accountAddress` holds, one row per
+ * token. Each row is Kit's reply, unchanged. The page needs only the token's
+ * mint and its amount, which sit deep inside the row:
+ *
+ * ```ts
+ * {
+ *   pubkey: 'Bp3k…',  // the account that holds this token for its owner
+ *   account: {
+ *     data: {
+ *       parsed: {
+ *         info: {
+ *           // devnet USDC
+ *           mint: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
+ *           tokenAmount: {
+ *             amount: '12500000',     // in the token's smallest unit
+ *             decimals: 6,            // 12500000 / 10^6 = 12.5
+ *             uiAmountString: '12.5', // in whole tokens; show this one
+ *           },
+ *         },
+ *       },
+ *     },
+ *   },
+ * }
+ * ```
+ *
+ * When the account has emptied a token, its row stays, with `amount: '0'`.
+ * When the chain has never seen the account, the function returns `[]`.
+ * @throws when `accountAddress` is not a Solana address, the request fails or
+ *   the RPC replies with an error
+ */
+export async function getTokenAccounts(rpcUrl: string, accountAddress: string) {
+  const { value } = await createSolanaRpc(rpcUrl)
+    .getTokenAccountsByOwner(
+      address(accountAddress),
+      { programId: TOKEN_PROGRAM_ADDRESS },
+      { encoding: 'jsonParsed' },
+    )
+    .send();
+  return value;
 }
 
 /**

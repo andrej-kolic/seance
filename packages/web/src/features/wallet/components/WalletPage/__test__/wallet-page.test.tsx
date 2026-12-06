@@ -16,6 +16,7 @@ import {
 import {
   failRpcMethod,
   resetBalances,
+  resetTokens,
   resetTransactions,
 } from '@repo/core/mocks/handlers';
 import { renderAt } from '../../../../../app/__test__/render-at';
@@ -28,6 +29,9 @@ const SIGNATURE_A =
   '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW';
 const SIGNATURE_B =
   '4hTrm8LwQe9xk2FpVbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW5VERv8NMvzbJMEkV8xnrLkEa';
+
+const USDC_MINT = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
+const OTHER_MINT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
 
 async function pickNetwork(network: string) {
   fireEvent.change(await screen.findByRole('combobox', { name: 'Network' }), {
@@ -308,6 +312,62 @@ describe('/wallet', () => {
     fireEvent.click(within(error).getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText('No transactions yet.')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('listsTokensByMintWithExplorerLinksAndAmounts_whenWalletConnects', async () => {
+    resetTokens({
+      [walletKey().address]: [
+        { mint: OTHER_MINT, amount: 0n, decimals: 9 },
+        { mint: USDC_MINT, amount: 12_500_000n, decimals: 6 },
+      ],
+    });
+    addFakeWallet();
+    renderAt('/wallet');
+
+    await connect();
+
+    const list = await screen.findByRole('region', { name: 'Tokens' });
+    const rows = await within(list).findAllByRole('listitem');
+    expect(rows.map((row) => row.textContent)).toEqual([
+      '4zMM…ncDU12.5',
+      'Es9v…wNYB0',
+    ]);
+    expect(
+      within(list).getByRole('link', { name: '4zMM…ncDU' }),
+    ).toHaveAttribute(
+      'href',
+      `https://explorer.solana.com/address/${USDC_MINT}?cluster=devnet`,
+    );
+  });
+
+  it('saysNoSplTokensYet_whenAccountHasNone', async () => {
+    resetTokens({ [walletKey().address]: [] });
+    addFakeWallet();
+    renderAt('/wallet');
+
+    await connect();
+
+    expect(await screen.findByText('No SPL tokens yet.')).toBeInTheDocument();
+  });
+
+  it('keepsBalanceAndShowsTokensAfterTryAgain_whenTokensFailToLoad', async () => {
+    server.use(
+      failRpcMethod(rpcUrls.devnet, 'getTokenAccountsByOwner', { once: true }),
+    );
+    resetTokens({ [walletKey().address]: [] });
+    addFakeWallet();
+    renderAt('/wallet');
+    await connect();
+
+    const error = await screen.findByRole('alert');
+    expect(error).toHaveTextContent(
+      'Could not load the tokens: HTTP error (500): Internal Server Error',
+    );
+    expect(await screen.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
+    fireEvent.click(within(error).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('No SPL tokens yet.')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
