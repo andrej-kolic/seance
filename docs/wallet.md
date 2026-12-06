@@ -12,7 +12,13 @@ Séance's [`wallet`](../packages/core/src/wallet) feature in `@repo/core` calls 
 
 ## Test it
 
-Every account starts with 1.5 SOL on every network. Like a real network, the mock refuses a send the sender can't pay for, one that leaves an account with less than 0.00089088 SOL but not empty, and one sent twice.
+Unit tests, E2E tests and local dev run against a mocked Solana RPC, [`mocks/handlers.ts`](../packages/core/src/mocks/handlers.ts), which keeps balances in a fake ledger, [`fake-ledger.ts`](../packages/core/src/wallet/fake-ledger.ts). Local dev uses it when `packages/web/.env` sets a network's RPC address to `mock`.
+
+In the mocked RPC, every account holds 1.5 SOL on every network until a test sets another balance with `resetBalances`, below. Like a real network, the mocked RPC refuses three kinds of send:
+
+- a send the sender can't pay for;
+- a send that would leave an account with more than 0 but less than 0.00089088 SOL, the least a real network lets an account hold;
+- the same signed send a second time.
 
 - `resetBalances({ [address]: lamports })`, from `@repo/core/mocks/handlers`, gives one another balance, and `resetBalances({}, { testnet: { [address]: lamports } })` gives it one on that network only, as [`tests/wallet.spec.ts`](../packages/e2e/tests/wallet.spec.ts) does.
 - Every account also has three sample transactions, and `resetTransactions` gives one others the same way.
