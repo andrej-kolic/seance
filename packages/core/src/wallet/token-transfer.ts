@@ -108,8 +108,12 @@ export function tokenTransferInstructionPlan(
 
 /**
  * What the network says about a token transfer's recipient, for one mint:
- * - `isTokenAccount`: the address is itself a token account, or another
- *   account of the Token program such as a mint, not a wallet.
+ * - `isWallet`: the address is a wallet, or holds nothing yet. False for an
+ *   account that a program owns or that stores data, such as a token
+ *   account, a mint, a program or a stake account: no key signs for it, so
+ *   no one could move tokens sent to it.
+ * - `tokenAccount`: the address of the wallet's token account for the mint,
+ *   which the send pays into, whether it exists yet or not.
  * - `hasTokenAccount`: the wallet already has its token account for the mint,
  *   so the send doesn't create one.
  * - `isUnused`: the address holds no SOL and has no transactions, as a
@@ -118,7 +122,8 @@ export function tokenTransferInstructionPlan(
  *   does.
  */
 export type TokenRecipient = Readonly<{
-  isTokenAccount: boolean;
+  isWallet: boolean;
+  tokenAccount: Address;
   hasTokenAccount: boolean;
   isUnused: boolean;
 }>;
@@ -139,9 +144,13 @@ export type TokenTransferFacts = Readonly<{
 
 /**
  * Why a token transfer would be refused, or would lose the tokens:
- * - `recipient-is-token-account`: the recipient is a token account, not a
- *   wallet. A real network accepts the send, but no wallet controls the
- *   tokens it receives.
+ * - `recipient-not-wallet`: the recipient is not a wallet (see
+ *   `TokenRecipient`). A real network accepts the send, but no wallet
+ *   controls the tokens it receives.
+ * - `recipient-is-source`: the recipient's token account is the one the
+ *   tokens are in, so they would stay where they are, and the send would
+ *   still cost the fee. A send to one's own address from another token
+ *   account isn't refused: it gathers the tokens into this one.
  * - `insufficient-tokens`: the amount is more than the account holds.
  * - `insufficient-sol`: the SOL balance can't pay `cost`, the network fee
  *   plus the recipient's new token account when it has none.
@@ -149,7 +158,8 @@ export type TokenTransferFacts = Readonly<{
  *   less than `minimum`.
  */
 export type TokenTransferRefusal =
-  | Readonly<{ reason: 'recipient-is-token-account' }>
+  | Readonly<{ reason: 'recipient-not-wallet' }>
+  | Readonly<{ reason: 'recipient-is-source' }>
   | Readonly<{ reason: 'insufficient-tokens' }>
   | Readonly<{ reason: 'insufficient-sol'; cost: Lamports }>
   | Readonly<{
@@ -158,17 +168,25 @@ export type TokenTransferRefusal =
       minimum: Lamports;
     }>;
 
+// Whether the send creates the recipient's token account: the recipient is a
+// wallet with none for the mint. Undefined while the recipient loads.
+function createsTokenAccount(
+  recipient: TokenRecipient | undefined,
+): boolean | undefined {
+  return recipient && recipient.isWallet && !recipient.hasTokenAccount;
+}
+
 /**
  * Returns what creating the recipient's token account costs, in lamports,
- * when the send creates it because the recipient has none for the mint.
- * Returns undefined when the recipient has one, or while the recipient or the
- * rent is still loading.
+ * when the send creates it because the recipient is a wallet with none for
+ * the mint. Returns undefined when the send creates none, or while the
+ * recipient or the rent is still loading.
  */
 export function newTokenAccountRent({
   recipient,
   tokenAccountRent,
 }: TokenTransferFacts): Lamports | undefined {
-  return recipient?.hasTokenAccount === false ? tokenAccountRent : undefined;
+  return createsTokenAccount(recipient) ? tokenAccountRent : undefined;
 }
 
 /**
@@ -192,23 +210,25 @@ export function tokenTransferCost({
   recipient,
   tokenAccountRent,
 }: TokenTransferFacts): Lamports | undefined {
-  if (recipient?.hasTokenAccount) return fee;
+  if (createsTokenAccount(recipient) === false) return fee;
   const rent = newTokenAccountRent({ recipient, tokenAccountRent });
   return rent === undefined ? undefined : lamports(fee + rent);
 }
 
 /**
  * Checks `transfer` of `holding`'s token against what a real network would
- * do. Returns why it would be refused or lose the tokens, or null. Until a
- * value in `facts` loads, the checks that need it are skipped.
+ * do. Returns why it would be refused, lose the tokens or do nothing, or
+ * null. Until a value in `facts` loads, the checks that need it are skipped.
  */
 export function tokenTransferRefusal(
   holding: TokenHolding,
   transfer: TokenTransfer,
   facts: TokenTransferFacts,
 ): TokenTransferRefusal | null {
-  if (facts.recipient?.isTokenAccount)
-    return { reason: 'recipient-is-token-account' };
+  if (facts.recipient?.tokenAccount === holding.source)
+    return { reason: 'recipient-is-source' };
+  if (facts.recipient?.isWallet === false)
+    return { reason: 'recipient-not-wallet' };
   if (transfer.amount > holding.amount)
     return { reason: 'insufficient-tokens' };
 

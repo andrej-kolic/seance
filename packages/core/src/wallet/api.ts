@@ -23,7 +23,10 @@ import {
   type Lamports,
   type TransactionMessageBytesBase64,
 } from '@solana/kit';
-import { getTransferSolInstruction } from '@solana-program/system';
+import {
+  getTransferSolInstruction,
+  SYSTEM_PROGRAM_ADDRESS,
+} from '@solana-program/system';
 import {
   findAssociatedTokenPda,
   TOKEN_PROGRAM_ADDRESS,
@@ -208,7 +211,8 @@ async function getMessageFee(
  *
  * ```ts
  * {
- *   isTokenAccount: false, // a wallet address, not a token account
+ *   isWallet: true, // no program owns it, so its key can move the tokens
+ *   tokenAccount: '7xKX…', // its token account for the mint
  *   hasTokenAccount: false, // the send creates the wallet's token account
  *   isUnused: true, // no SOL, no transactions: maybe a typo
  * }
@@ -229,7 +233,8 @@ export async function getTokenRecipient(
     tokenProgram: TOKEN_PROGRAM_ADDRESS,
   });
   const [{ value: info }, { value: held }, signatures] = await Promise.all([
-    // Only the owner is needed, so the reply leaves out the data.
+    // Only the owner and the data's size are needed, so the reply leaves out
+    // the data.
     rpc
       .getAccountInfo(owner, {
         encoding: 'base64',
@@ -248,7 +253,12 @@ export async function getTokenRecipient(
     rpc.getSignaturesForAddress(owner, { limit: 1 }).send(),
   ]);
   return {
-    isTokenAccount: info?.owner === TOKEN_PROGRAM_ADDRESS,
+    tokenAccount,
+    // A wallet is an account of the System program that stores no data. A
+    // nonce account is the System program's too, but stores data.
+    isWallet:
+      info === null ||
+      (info.owner === SYSTEM_PROGRAM_ADDRESS && info.space === 0n),
     hasTokenAccount: held.some(({ pubkey }) => pubkey === tokenAccount),
     // The RPC returns no account for an address that holds no SOL.
     isUnused: info === null && signatures.length === 0,

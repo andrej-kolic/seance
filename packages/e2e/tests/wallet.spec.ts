@@ -327,7 +327,7 @@ test.describe('wallet', () => {
     );
 
     await expect(form.getByRole('alert')).toContainText(
-      'This address is a token account, not a wallet',
+      'This address is not a wallet',
     );
     await expect(form.getByRole('button', { name: 'Send' })).toBeDisabled();
   });

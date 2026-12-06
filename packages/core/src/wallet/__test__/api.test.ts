@@ -187,6 +187,39 @@ describe('getRecentTransactions', () => {
 });
 
 const USDC_MINT = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
+
+// Answers getAccountInfo, on devnet, with an account of `owner` that stores
+// `space` bytes, and leaves every other method to the mocked RPC.
+function replyToGetAccountInfo({
+  owner,
+  space,
+}: {
+  owner: string;
+  space: number;
+}) {
+  return http.post(RPC_URL, async ({ request }) => {
+    const body = (await request.clone().json()) as {
+      id: unknown;
+      method: unknown;
+    };
+    if (body.method !== 'getAccountInfo') return undefined;
+    return HttpResponse.json({
+      jsonrpc: '2.0',
+      id: body.id,
+      result: {
+        context: { slot: 1 },
+        value: {
+          data: ['', 'base64'],
+          executable: false,
+          lamports: 1_000_000_000,
+          owner,
+          rentEpoch: 0,
+          space,
+        },
+      },
+    });
+  });
+}
 const OTHER_MINT = 'So11111111111111111111111111111111111111112';
 const THIRD_MINT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
 
@@ -626,7 +659,8 @@ describe('getTokenTransferFee', () => {
 describe('getTokenRecipient', () => {
   it('finds the token account of a wallet that holds the mint', async () => {
     expect(await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT)).toEqual({
-      isTokenAccount: false,
+      isWallet: true,
+      tokenAccount: await tokenAccountAddress(RECIPIENT, USDC_MINT),
       hasTokenAccount: true,
       isUnused: false,
     });
@@ -636,7 +670,8 @@ describe('getTokenRecipient', () => {
     resetTokens({ [RECIPIENT]: [] });
 
     expect(await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT)).toEqual({
-      isTokenAccount: false,
+      isWallet: true,
+      tokenAccount: await tokenAccountAddress(RECIPIENT, USDC_MINT),
       hasTokenAccount: false,
       isUnused: false,
     });
@@ -664,7 +699,34 @@ describe('getTokenRecipient', () => {
 
     expect(
       await getTokenRecipient(RPC_URL, listed?.pubkey ?? '', USDC_MINT),
-    ).toMatchObject({ isTokenAccount: true });
+    ).toMatchObject({ isWallet: false });
+  });
+
+  it('marks an account that another program owns as not a wallet', async () => {
+    server.use(
+      replyToGetAccountInfo({
+        owner: 'Stake11111111111111111111111111111111111111',
+        space: 200,
+      }),
+    );
+
+    expect(
+      await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT),
+    ).toMatchObject({ isWallet: false });
+  });
+
+  it('marks a System program account that stores data as not a wallet', async () => {
+    // A nonce account stores 80 bytes.
+    server.use(
+      replyToGetAccountInfo({
+        owner: '11111111111111111111111111111111',
+        space: 80,
+      }),
+    );
+
+    expect(
+      await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT),
+    ).toMatchObject({ isWallet: false });
   });
 
   it('throws when the RPC replies with an HTTP error', async () => {
@@ -689,7 +751,8 @@ describe('the mocked RPC on a token send', () => {
       1_500_000_000n - 5000n - 2_039_280n,
     );
     expect(await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT)).toEqual({
-      isTokenAccount: false,
+      isWallet: true,
+      tokenAccount: await tokenAccountAddress(RECIPIENT, USDC_MINT),
       hasTokenAccount: true,
       isUnused: false,
     });

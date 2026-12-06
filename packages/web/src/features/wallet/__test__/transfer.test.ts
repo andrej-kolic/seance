@@ -88,7 +88,8 @@ describe('tokenTransferProblem', () => {
   const transfer = { recipient: RECIPIENT, amount: 1n };
   const rent = lamports(2_039_280n);
   const newAccount = {
-    isTokenAccount: false,
+    isWallet: true,
+    tokenAccount: RECIPIENT,
     hasTokenAccount: false,
     isUnused: false,
   };
@@ -116,5 +117,22 @@ describe('tokenTransferProblem', () => {
     ).toBe(
       'Paying 0.00204428 SOL for this send would leave less than 0.00089088 SOL in the account.',
     );
+  });
+
+  it('saysTheTokensWouldStay_whenTheRecipientsTokenAccountIsTheSource', () => {
+    expect(
+      tokenTransferProblem(
+        holding,
+        { recipient: address(SENDER), amount: 1n },
+        {
+          recipient: {
+            isWallet: true,
+            tokenAccount: holding.source,
+            hasTokenAccount: true,
+            isUnused: false,
+          },
+        },
+      ),
+    ).toBe('This is your own address: the tokens would stay where they are.');
   });
 });

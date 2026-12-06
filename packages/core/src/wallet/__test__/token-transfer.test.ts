@@ -12,17 +12,29 @@ import {
   type TokenTransfer,
 } from '../token-transfer';
 
+// The recipient's token account for the mint.
+const RECIPIENT_TOKEN_ACCOUNT = address(
+  '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+);
 const RECIPIENT = address('GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp');
 const MINIMUM = lamports(890_880n);
 const FEE = lamports(5000n);
 const RENT = lamports(2_039_280n);
 const WALLET_WITH_ACCOUNT = {
-  isTokenAccount: false,
+  isWallet: true,
+  tokenAccount: RECIPIENT_TOKEN_ACCOUNT,
   hasTokenAccount: true,
   isUnused: false,
 };
 const WALLET_WITHOUT_ACCOUNT = {
-  isTokenAccount: false,
+  isWallet: true,
+  tokenAccount: RECIPIENT_TOKEN_ACCOUNT,
+  hasTokenAccount: false,
+  isUnused: false,
+};
+const NOT_A_WALLET = {
+  isWallet: false,
+  tokenAccount: RECIPIENT_TOKEN_ACCOUNT,
   hasTokenAccount: false,
   isUnused: false,
 };
@@ -106,17 +118,34 @@ describe('tokenTransferRefusal', () => {
     ).toBeNull();
   });
 
-  it('refuses_whenTheRecipientIsATokenAccount', () => {
+  it('refuses_whenTheRecipientIsNotAWallet', () => {
     expect(
       tokenTransferRefusal(HOLDING, transferOf(1n), {
         ...facts,
-        recipient: {
-          isTokenAccount: true,
-          hasTokenAccount: false,
-          isUnused: false,
-        },
+        recipient: NOT_A_WALLET,
       }),
-    ).toEqual({ reason: 'recipient-is-token-account' });
+    ).toEqual({ reason: 'recipient-not-wallet' });
+  });
+
+  it('refuses_whenTheRecipientsTokenAccountIsTheSource', () => {
+    expect(
+      tokenTransferRefusal(
+        { ...HOLDING, source: RECIPIENT_TOKEN_ACCOUNT },
+        transferOf(1n),
+        { ...facts, recipient: WALLET_WITH_ACCOUNT },
+      ),
+    ).toEqual({ reason: 'recipient-is-source' });
+  });
+
+  it('returnsNull_whenTheSenderGathersTokensFromAnotherOfItsAccounts', () => {
+    // HOLDING's source isn't the recipient's token account for the mint, as
+    // when the recipient is the sender and the tokens are in another account.
+    expect(
+      tokenTransferRefusal(HOLDING, transferOf(1n), {
+        ...facts,
+        recipient: WALLET_WITH_ACCOUNT,
+      }),
+    ).toBeNull();
   });
 
   it('refuses_whenTheAmountIsMoreThanTheAccountHolds', () => {
@@ -185,6 +214,12 @@ describe('newTokenAccountRent', () => {
       }),
     ).toBeUndefined();
     expect(newTokenAccountRent({ tokenAccountRent: RENT })).toBeUndefined();
+  });
+
+  it('returnsUndefined_whenTheRecipientIsNotAWallet', () => {
+    expect(
+      newTokenAccountRent({ recipient: NOT_A_WALLET, tokenAccountRent: RENT }),
+    ).toBeUndefined();
   });
 });
 

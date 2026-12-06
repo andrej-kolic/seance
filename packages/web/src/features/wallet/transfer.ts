@@ -46,7 +46,8 @@ export function solTransferProblem(
 /**
  * Checks `transfer` of `holding`'s token (see `tokenTransferRefusal` in
  * @repo/core). Returns a message for the form that says why the network would
- * refuse it or the tokens would be lost, or null if it would go through.
+ * refuse it, the tokens would be lost or the send would do nothing, or null if
+ * it would go through.
  */
 export function tokenTransferProblem(
   holding: TokenHolding,
@@ -57,8 +58,10 @@ export function tokenTransferProblem(
   switch (refusal?.reason) {
     case undefined:
       return null;
-    case 'recipient-is-token-account':
-      return "This address is a token account, not a wallet: no one could use tokens sent to it. Paste the wallet's address.";
+    case 'recipient-is-source':
+      return 'This is your own address: the tokens would stay where they are.';
+    case 'recipient-not-wallet':
+      return "This address is not a wallet, such as a token account or a program: no one could use tokens sent to it. Paste the wallet's address.";
     case 'insufficient-tokens':
       return 'The account holds less of this token than the amount.';
     case 'insufficient-sol':

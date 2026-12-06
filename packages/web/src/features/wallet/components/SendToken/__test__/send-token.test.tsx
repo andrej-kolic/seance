@@ -100,7 +100,7 @@ describe('/wallet send a token', () => {
     ).toBeInTheDocument();
   });
 
-  it('refusesAndDisablesSend_whenRecipientIsATokenAccount', async () => {
+  it('refusesAndDisablesSend_whenRecipientIsNotAWallet', async () => {
     const tokenAccount = await tokenAccountAddress(
       walletKey().address,
       USDC_MINT,
@@ -110,7 +110,18 @@ describe('/wallet send a token', () => {
     fillTransfer(form, tokenAccount, '1');
 
     expect(await within(form).findByRole('alert')).toHaveTextContent(
-      "This address is a token account, not a wallet: no one could use tokens sent to it. Paste the wallet's address.",
+      "This address is not a wallet, such as a token account or a program: no one could use tokens sent to it. Paste the wallet's address.",
+    );
+    expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
+  it('refusesAndDisablesSend_whenRecipientIsTheSender', async () => {
+    const form = await openUsdcForm();
+
+    fillTransfer(form, walletKey().address, '1');
+
+    expect(await within(form).findByRole('alert')).toHaveTextContent(
+      'This is your own address: the tokens would stay where they are.',
     );
     expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
   });
