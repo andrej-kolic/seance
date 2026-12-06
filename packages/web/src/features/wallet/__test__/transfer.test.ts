@@ -1,20 +1,20 @@
 import { address, lamports } from '@solana/kit';
-import type { Transfer } from '@repo/core';
-import { transferProblem } from '../transfer';
+import type { SolTransfer } from '@repo/core';
+import { solTransferProblem } from '../transfer';
 
 const SENDER = 'So11111111111111111111111111111111111111112';
 const RECIPIENT = address('GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp');
 const MINIMUM = lamports(890_880n);
 const FEE = lamports(5000n);
 
-function transferOf(amount: bigint): Transfer {
+function transferOf(amount: bigint): SolTransfer {
   return { destination: RECIPIENT, amount: lamports(amount) };
 }
 
-describe('transferProblem', () => {
+describe('solTransferProblem', () => {
   it('returnsNull_whenTheNetworkWouldAcceptTheTransfer', () => {
     expect(
-      transferProblem(SENDER, transferOf(1n), {
+      solTransferProblem(SENDER, transferOf(1n), {
         balance: lamports(1_000_000n),
       }),
     ).toBeNull();
@@ -22,7 +22,7 @@ describe('transferProblem', () => {
 
   it('saysNotEnoughSol_whenAmountAndFeeExceedBalance', () => {
     expect(
-      transferProblem(SENDER, transferOf(1_000_000n), {
+      solTransferProblem(SENDER, transferOf(1_000_000n), {
         balance: lamports(1_000_000n),
         fee: FEE,
       }),
@@ -31,7 +31,7 @@ describe('transferProblem', () => {
 
   it('asksToLeaveTheMinimumOrSendAll_whenSenderWouldKeepLessThanIt', () => {
     expect(
-      transferProblem(SENDER, transferOf(10_000_000n - 5000n - 890_879n), {
+      solTransferProblem(SENDER, transferOf(10_000_000n - 5000n - 890_879n), {
         balance: lamports(10_000_000n),
         fee: FEE,
         rentExemptMinimum: MINIMUM,
@@ -43,7 +43,7 @@ describe('transferProblem', () => {
 
   it('asksForTheMinimum_whenRecipientIsEmptyAndAmountIsBelowIt', () => {
     expect(
-      transferProblem(SENDER, transferOf(890_879n), {
+      solTransferProblem(SENDER, transferOf(890_879n), {
         rentExemptMinimum: MINIMUM,
         recipientBalance: lamports(0n),
       }),
@@ -54,7 +54,7 @@ describe('transferProblem', () => {
 
   it('asksToLeaveTheMinimum_whenSenderSendsToItselfAndWouldKeepLessThanIt', () => {
     expect(
-      transferProblem(
+      solTransferProblem(
         SENDER,
         { destination: address(SENDER), amount: lamports(1n) },
         {
@@ -68,7 +68,7 @@ describe('transferProblem', () => {
 
   it('asksForTheMissingPart_whenRecipientHoldsLessThanTheMinimum', () => {
     expect(
-      transferProblem(SENDER, transferOf(1n), {
+      solTransferProblem(SENDER, transferOf(1n), {
         rentExemptMinimum: MINIMUM,
         recipientBalance: lamports(100_000n),
       }),

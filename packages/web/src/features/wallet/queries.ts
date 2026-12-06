@@ -15,9 +15,9 @@ import {
   getRecentTransactions,
   getRentExemptMinimum,
   getTokenAccounts,
-  getTransferFee,
+  getSolTransferFee,
   type SolanaNetwork,
-  type Transfer,
+  type SolTransfer,
 } from '@repo/core';
 
 /**
@@ -94,17 +94,17 @@ function compareMints(a: string, b: string): number {
  * While `transfer` is null, it sends no request. While a new fee loads, the
  * previous fee stays on screen.
  */
-export function transferFeeQueryOptions(
+export function solTransferFeeQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
   from: string,
-  transfer: Transfer | null,
+  transfer: SolTransfer | null,
 ) {
   return queryOptions({
     // The amount is a string here because TanStack Query turns keys into
     // JSON, and JSON can't hold a bigint.
     queryKey: [
-      'transfer-fee',
+      'sol-transfer-fee',
       network,
       from,
       transfer?.destination,
@@ -112,7 +112,7 @@ export function transferFeeQueryOptions(
     ],
     queryFn: transfer
       ? () =>
-          getTransferFee(rpcUrl, from, transfer.destination, transfer.amount)
+          getSolTransferFee(rpcUrl, from, transfer.destination, transfer.amount)
       : skipToken,
     placeholderData: keepPreviousData,
     retry: false,

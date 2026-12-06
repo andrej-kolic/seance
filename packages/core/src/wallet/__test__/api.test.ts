@@ -43,7 +43,7 @@ import {
   getRecentTransactions,
   getRentExemptMinimum,
   getTokenAccounts,
-  getTransferFee,
+  getSolTransferFee,
 } from '../api';
 
 const RPC_URL = 'http://localhost/rpc/devnet';
@@ -284,16 +284,16 @@ describe('the mocked RPC', () => {
   });
 });
 
-describe('getTransferFee', () => {
+describe('getSolTransferFee', () => {
   it('returns the fee for one signature, 5000 lamports', async () => {
     expect(
-      await getTransferFee(RPC_URL, ACCOUNT, RECIPIENT, lamports(1_000n)),
+      await getSolTransferFee(RPC_URL, ACCOUNT, RECIPIENT, lamports(1_000n)),
     ).toBe(5000n);
   });
 
   it('throws when the recipient is not a Solana address', async () => {
     await expect(
-      getTransferFee(RPC_URL, ACCOUNT, 'not-an-address', lamports(1_000n)),
+      getSolTransferFee(RPC_URL, ACCOUNT, 'not-an-address', lamports(1_000n)),
     ).rejects.toThrow(SolanaError);
   });
 
@@ -301,7 +301,7 @@ describe('getTransferFee', () => {
     server.use(failRpcMethod(RPC_URL, 'getFeeForMessage'));
 
     await expect(
-      getTransferFee(RPC_URL, ACCOUNT, RECIPIENT, lamports(1_000n)),
+      getSolTransferFee(RPC_URL, ACCOUNT, RECIPIENT, lamports(1_000n)),
     ).rejects.toThrow(SolanaError);
   });
 });

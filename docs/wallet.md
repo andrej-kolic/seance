@@ -5,7 +5,7 @@ Séance's [`wallet`](../packages/core/src/wallet) feature in `@repo/core` calls 
 ## How it differs from core.md
 
 - It has no DTO file, and one mock handler for every method at each network's RPC address.
-- Its rules are plain functions on Kit's types, such as [`transfer.ts`](../packages/core/src/wallet/transfer.ts), which checks a transfer as a real network would and returns the reason for a refusal; each client words that reason itself.
+- Its rules are plain functions on Kit's types, such as [`sol-transfer.ts`](../packages/core/src/wallet/sol-transfer.ts), which checks a transfer as a real network would and returns the reason for a refusal; each client words that reason itself.
 - It returns Kit's types: the balance as `Lamports`, which the page formats with Kit's `lamportsToSol`, recent transactions as Kit's rows, whose `blockTime` and `err` the page turns into a date and a failed mark, and tokens as Kit's rows, whose mint and `uiAmountString` the page shows. The page fetches the balance, transactions and tokens, because only the connected wallet knows the account's address.
 - The page passes the selected network's RPC address from [`config/rpc.ts`](../packages/web/src/config/rpc.ts), which its wallet client carries. A new feature passes its API's address, set in `packages/web/src/config/`.
 - A new feature's mock handlers go in `createHandlers` in [`mocks/handlers.ts`](../packages/core/src/mocks/handlers.ts), with the feature's address in its `MockUrls`; unit tests give `createServer` the feature's absolute address there. To store records, add `@msw/data` to `packages/core/package.json`: seance's core doesn't have it.

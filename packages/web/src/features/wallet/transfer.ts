@@ -1,4 +1,8 @@
-import { transferRefusal, type Transfer, type TransferFacts } from '@repo/core';
+import {
+  solTransferRefusal,
+  type SolTransfer,
+  type SolTransferFacts,
+} from '@repo/core';
 import { formatSol } from './amount';
 
 /**
@@ -9,15 +13,15 @@ export const TYPING_PAUSE_MS = 300;
 
 /**
  * Checks whether a real network would accept `transfer` from the address
- * `sender` (see `transferRefusal` in @repo/core). Returns a message for the
+ * `sender` (see `solTransferRefusal` in @repo/core). Returns a message for the
  * form that says why it would be refused, or null if it would go through.
  */
-export function transferProblem(
+export function solTransferProblem(
   sender: string,
-  transfer: Transfer,
-  facts: TransferFacts,
+  transfer: SolTransfer,
+  facts: SolTransferFacts,
 ): string | null {
-  const refusal = transferRefusal(sender, transfer, facts);
+  const refusal = solTransferRefusal(sender, transfer, facts);
   switch (refusal?.reason) {
     case undefined:
       return null;

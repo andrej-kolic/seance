@@ -26,7 +26,7 @@ import {
   TRANSFER_SOL_DISCRIMINATOR,
 } from '@solana-program/system';
 import type { SolanaNetwork } from './networks';
-import { FEE_PER_SIGNATURE, rentAllows } from './transfer';
+import { FEE_PER_SIGNATURE, rentAllows } from './sol-transfer';
 
 const SAMPLE_LAMPORTS = 1_500_000_000n;
 

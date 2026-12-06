@@ -121,7 +121,7 @@ export async function getTokenAccounts(rpcUrl: string, accountAddress: string) {
  * @throws when an address is not a Solana address, the request fails, the RPC
  *   replies with an error or has no price for the message
  */
-export async function getTransferFee(
+export async function getSolTransferFee(
   rpcUrl: string,
   from: string,
   to: string,
