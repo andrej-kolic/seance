@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getTransferSolInstruction } from '@solana-program/system';
-import type { UiWalletAccount } from '../client';
+import { canSignTransactions, type UiWalletAccount } from '../client';
 import {
   balanceQueryOptions,
   recentTransactionsQueryOptions,
@@ -16,12 +16,6 @@ import { solTransferProblem } from '../transfer';
 import { useWalletClient } from '../components/WalletClientProvider';
 import { useSolRecipientBalance } from './use-sol-recipient-balance';
 import { useSolTransferFee } from './use-sol-transfer-fee';
-
-// The plugin signs with either feature, and looks it up on the account.
-const SIGNING_FEATURES = [
-  'solana:signTransaction',
-  'solana:signAndSendTransaction',
-];
 
 /**
  * The state and actions for sending the transfer that `recipient` and
@@ -100,9 +94,7 @@ export function useSendSol(
       transfer !== null &&
       !recipientBalanceFailed &&
       solRecipientUnchecked(account.address, transfer, facts),
-    canSend: account.features.some((feature) =>
-      SIGNING_FEATURES.includes(feature),
-    ),
+    canSend: canSignTransactions(account),
     sendAction: () => {
       if (transfer) mutation.mutate(transfer, { onSuccess: onSent });
     },

@@ -37,3 +37,14 @@ export function createWalletClient(network: SolanaNetwork, rpcUrl: string) {
 export type WalletClient = ReturnType<typeof createWalletClient>;
 export type UiWallet = WalletState['wallets'][number];
 export type UiWalletAccount = NonNullable<WalletState['connected']>['account'];
+
+// The plugin signs with either feature, and looks it up on the account.
+const SIGNING_FEATURES = [
+  'solana:signTransaction',
+  'solana:signAndSendTransaction',
+];
+
+/** Whether the wallet of `account` can sign the transactions the page sends. */
+export function canSignTransactions(account: UiWalletAccount): boolean {
+  return account.features.some((feature) => SIGNING_FEATURES.includes(feature));
+}
