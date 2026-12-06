@@ -18,9 +18,8 @@ export default {
       rspack: { config: ['config/rspack.config.ts'] },
     },
     'infra/netlify': {
-      // Run as `pnpm netlify` from tools/deploy-netlify.sh; knip doesn't read
-      // shell scripts.
-      ignoreDependencies: ['netlify-cli'],
+      // Run by tools/deploy-netlify.sh, which knip can't follow.
+      entry: ['tools/deploy-to-netlify.ts'],
     },
     'packages/dev-tools': {
       // bin/app-target.js loads it by file name through run-ts.js.

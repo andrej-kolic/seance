@@ -24,16 +24,12 @@ cp "${SCRIPT_DIR}/../_redirects" "${MONOREPO_ROOT_DIR}/apps/${BUNDLER}/dist/_red
 # Before the deploy, so no .map file is ever published: see docs/template/error-reporting.md.
 pnpm --dir "${MONOREPO_ROOT_DIR}" exec dev-tools-sentry-sourcemaps "${MONOREPO_ROOT_DIR}/apps/${BUNDLER}/dist"
 
-# Determine if we are deploying to production
+# Only production updates the live site; any other stage makes a draft deploy.
 prod_flag=""
 if [ "${BUILD_ENVIRONMENT}" = "production" ]; then prod_flag="--prod"; fi
 
-# Deploy to Netlify
-pnpm netlify deploy \
---dir apps/"${BUNDLER}"/dist \
---site "${NETLIFY_SITE_ID}" \
---auth "${NETLIFY_AUTH_TOKEN}" \
---filter "${BUNDLER}" \
-$prod_flag \
---json \
-> deploy_output.json
+# Through Netlify's API, not netlify-cli: docs/template/decisions/T0036-deploy-netlify-through-api.md.
+node "${SCRIPT_DIR}/deploy-to-netlify.ts" \
+  "${MONOREPO_ROOT_DIR}/apps/${BUNDLER}/dist" \
+  $prod_flag \
+  > deploy_output.json

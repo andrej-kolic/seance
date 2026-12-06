@@ -87,12 +87,16 @@ jobs:
           SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
         # NOTE: output saved in a file we can read (deploy_output.json), in this format:
         # {
-        #   "site_name": "turborepo-react-starter",
+        #   "site_id": "3f2b1c9e-5d4a-4e8b-9c7f-1a2b3c4d5e6f",
+        #   "site_name": "seance",
         #   "deploy_id": "672197a700d5efd972e83103",
-        #   "deploy_url": "https://672197a700d5efd972e83103--turborepo-react-starter.netlify.app",
-        #   "logs": "https://app.netlify.com/sites/turborepo-react-starter/deploys/672197a700d5efd972e83103",
-        #   "url": "https://turborepo-react-starter.netlify.app"
+        #   "deploy_url": "https://672197a700d5efd972e83103--seance.netlify.app",
+        #   "logs": "https://app.netlify.com/projects/seance/deploys/672197a700d5efd972e83103",
+        #   "function_logs": "https://app.netlify.com/projects/seance/logs/functions",
+        #   "edge_function_logs": "https://app.netlify.com/projects/seance/logs/edge-functions",
+        #   "url": "https://seance.netlify.app"
         # }
+        # `url`, the site's address, is there only for production; jq prints null for a draft.
 
       - name: Generate URLs
         id: generate_urls

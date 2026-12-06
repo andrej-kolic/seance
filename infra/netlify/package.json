@@ -2,16 +2,23 @@
   "name": "@repo/infra-netlify",
   "version": "0.0.0",
   "description": "",
+  "type": "module",
   "scripts": {
     "envprint": "printenv",
     "envtest": "dotenv -- pnpm envprint",
     "deploy": "dotenv -- ./tools/deploy-netlify.sh && cat deploy_output.json",
-    "deploy:ci": "./tools/deploy-netlify.sh"
+    "deploy:ci": "./tools/deploy-netlify.sh",
+    "lint": "oxlint --type-aware",
+    "check:type": "tsc --noEmit",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
   "license": "MIT",
   "devDependencies": {
-    "netlify-cli": "27.23.0"
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
   }
 }
