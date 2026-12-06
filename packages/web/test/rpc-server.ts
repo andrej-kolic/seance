@@ -9,9 +9,19 @@
 
 import { setupServer } from 'msw/node';
 
-/** The server; `resetRpcHandlers` puts back its handlers after a test. */
+/**
+ * The server; `resetRpcHandlers` puts back its handlers after a test, and it
+ * closes after the file's last test.
+ */
 export const server = setupServer();
 server.listen({ onUnhandledFrame: 'error' });
+// A request still running when the file's tests end, such as a refetch after
+// the last test, would otherwise get its response after jsdom is torn down:
+// MSW then reads `XMLHttpRequest`, which is gone, and Vitest reports a
+// ReferenceError as an unhandled error. Closed, the server drops it instead.
+afterAll(() => {
+  server.close();
+});
 
 const { createHandlers } = await import('@repo/core/mocks/handlers');
 const { rpcUrls } = await import('../src/config/rpc');
