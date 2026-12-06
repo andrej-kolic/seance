@@ -12,7 +12,7 @@ Frontend-only **pnpm + Turborepo** monorepo (`seance`). The main product is `@re
 - Internal packages use `@repo/` prefix and `workspace:*` in `package.json`.
 - Extend `@repo/typescript-config` and `@repo/oxlint-config`.
 - A package uses another only through its declared dependencies and `exports`, never by path; tooling never depends on product packages: [T0025-package-dependency-rules](docs/template/decisions/T0025-package-dependency-rules.md).
-- Logic every client shares (API calls, models, validation, domain rules, stores) goes in `@repo/core`. A client package (`@repo/web`, later a mobile app, CLI or MCP server) holds only its platform code and reaches the API only through `core`: [`docs/template/core.md`](docs/template/core.md).
+- Logic every client shares (API calls, models, validation, domain rules, stores) goes in `@repo/core`, as plain TypeScript every client can run: no UI framework, no platform API and no code tied to one client (React, the DOM, Node's `fs`, query options). A client package (`@repo/web`, later a mobile app, CLI or MCP server) holds only its platform code and reaches the API only through `core`: [`docs/template/core.md`](docs/template/core.md).
 - An external dependency used by two or more packages gets its version in the `pnpm-workspace.yaml` catalog and `catalog:` in each `package.json`. One used by a single package is pinned in that package, unless it must match a catalog entry's version (`@playwright/test` matches `playwright-core`, `turbo` matches `@turbo/gen`).
 - Quality loop: `pnpm lint` · `pnpm test` · `pnpm check:type` · `pnpm check:unused` · `pnpm check:agents` · `pnpm quality-checks`
 - Commit messages and PR titles: Conventional Commits, subject starts lowercase, header at most 72 characters (aim for 50). Enforced by the `commit-msg` hook and the `Verify: Commits` workflow (PRs, and pushes to `main`); rules in `commitlint.config.js`.
@@ -142,7 +142,7 @@ The `concision`, `conversation-style`, `documentation`, `git`, `jsdoc`, `securit
 
 ## Starter sync
 
-Last sync from turborepo-react-starter: commit `854c767`, 2026-12-06T00:42:52+01:00. Steps: [`docs/template/sync.md`](docs/template/sync.md).
+Last sync from turborepo-react-starter: commit `2ca3ad8`, 2026-12-06T12:13:42+01:00. Steps: [`docs/template/sync.md`](docs/template/sync.md).
 
 ## Gotchas
 

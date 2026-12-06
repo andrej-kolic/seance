@@ -1,6 +1,6 @@
 import React from 'react';
 import { screen, render } from '@testing-library/react';
-import { Card } from '../Card';
+import { Card } from '..';
 
 describe('Card', () => {
   it('should render', () => {
