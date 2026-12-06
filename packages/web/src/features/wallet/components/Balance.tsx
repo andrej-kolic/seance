@@ -6,7 +6,10 @@ import { useWalletClient } from './WalletClientProvider';
 
 type BalanceProps = { address: string };
 
-// A failed load shows LoadBoundary's message; its "Try again" loads again.
+// Shows the account's balance in SOL and the network it is on, such as
+// "1.5 SOL (devnet)". While the balance loads, the component suspends, and
+// when loading fails, it throws, so it needs a Suspense boundary and an error
+// boundary around it.
 export function Balance({ address }: BalanceProps): React.JSX.Element {
   const { network, rpcUrl } = useWalletClient();
   const { data: lamports } = useSuspenseQuery(

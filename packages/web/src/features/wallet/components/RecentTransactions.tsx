@@ -21,7 +21,11 @@ function BlockTime({ seconds }: BlockTimeProps): React.JSX.Element {
 
 type RecentTransactionsProps = { address: string };
 
-// A failed load shows LoadBoundary's message; its "Try again" loads again.
+// Shows the account's newest transactions, one row each: its signature,
+// linked to Explorer, a "failed" mark when it failed, and its time, such as
+// "5VER…kQUW failed Dec 3, 2025, 10:00 AM". While the transactions load, the
+// component suspends, and when loading fails, it throws, so it needs a
+// Suspense boundary and an error boundary around it.
 export function RecentTransactions({
   address,
 }: RecentTransactionsProps): React.JSX.Element {
