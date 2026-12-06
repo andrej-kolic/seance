@@ -63,7 +63,6 @@ engineStrict: true
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
-  netlify-cli: true
   sharp: true
   tldjs: true
   unix-dgram: false
@@ -73,7 +72,6 @@ onlyBuiltDependencies:
   - '@parcel/watcher'
   - core-js-pure
   - esbuild
-  - netlify-cli
   - sharp
   - unrs-resolver
 
