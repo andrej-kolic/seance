@@ -221,6 +221,20 @@ describe('/wallet send a token', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('closesTheForm_whenTheNetworkChanges', async () => {
+    await openUsdcForm();
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Network' }), {
+      target: { value: 'testnet' },
+    });
+
+    await screen.findByText('1.5 SOL (testnet)');
+    expect(
+      await within(usdcRow()).findByRole('button', { name: 'Send' }),
+    ).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+  });
+
   it('closesTheForm_whenCancelIsClicked', async () => {
     await openUsdcForm();
 
