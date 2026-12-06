@@ -1,29 +1,42 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { explorerAddressUrl } from '@repo/core';
+import { explorerAddressUrl, hasTokensToSend } from '@repo/core';
+import type { UiWalletAccount } from '../client';
 import { shortenBase58 } from '../base58';
 import { tokensQueryOptions } from '../queries';
+import { SendToken } from './SendToken';
 import { useWalletClient } from './WalletClientProvider';
 
-type TokensProps = { address: string };
+type TokensProps = { account: UiWalletAccount };
 
 // Shows one row per token that the account holds: its mint, linked to
-// Explorer, and its amount in whole tokens, such as "4zMM…ncDU 12.5". The RPC
+// Explorer, its amount in whole tokens, such as "4zMM…ncDU 12.5", and, unless
+// the amount is 0, a Send button that opens the send form under the row, one
+// row at a time. The RPC
 // gives no token names, so the mint is the only label a token has. While the
 // tokens load, the component suspends, and when loading fails, it throws, so
 // it needs a Suspense boundary and an error boundary around it.
-export function Tokens({ address }: TokensProps): React.JSX.Element {
+export function Tokens({ account }: TokensProps): React.JSX.Element {
   const { network, rpcUrl } = useWalletClient();
   const { data: tokens } = useSuspenseQuery(
-    tokensQueryOptions(network, rpcUrl, address),
+    tokensQueryOptions(network, rpcUrl, account.address),
   );
+  // The address of the token account whose send form is open.
+  const [sendingFrom, setSendingFrom] = useState<string | null>(null);
 
   if (tokens.length === 0) return <p>No SPL tokens yet.</p>;
 
   return (
     <ul className="WalletPage__tokens">
-      {tokens.map(({ pubkey, account }) => {
-        const { mint, tokenAmount } = account.data.parsed.info;
+      {tokens.map(({ pubkey, account: tokenAccount }) => {
+        const { mint, tokenAmount } = tokenAccount.data.parsed.info;
+        const isOpen = sendingFrom === pubkey;
+        const holding = {
+          source: pubkey,
+          mint,
+          decimals: tokenAmount.decimals,
+          amount: BigInt(tokenAmount.amount),
+        };
         return (
           <li key={pubkey}>
             <a
@@ -38,6 +51,16 @@ export function Tokens({ address }: TokensProps): React.JSX.Element {
             <span className="WalletPage__amount">
               {tokenAmount.uiAmountString}
             </span>
+            {hasTokensToSend(holding) && (
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setSendingFrom(isOpen ? null : pubkey)}
+              >
+                {isOpen ? 'Cancel' : 'Send'}
+              </button>
+            )}
+            {isOpen && <SendToken account={account} holding={holding} />}
           </li>
         );
       })}

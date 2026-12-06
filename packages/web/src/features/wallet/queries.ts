@@ -1,8 +1,9 @@
 /**
  * Query options for the data the wallet page loads: the connected account's
- * balance, tokens and recent transactions, the fee for a transfer, and the
- * minimum balance an account must keep. The `Balance`, `Tokens`,
- * `RecentTransactions` and `SendSol` components use them.
+ * balance, tokens and recent transactions, the fee for a SOL or token
+ * transfer, a token transfer's recipient, and the minimum balances a wallet
+ * and a token account must keep. The `Balance`, `Tokens`,
+ * `RecentTransactions`, `SendSol` and `SendToken` components use them.
  */
 
 import {
@@ -14,9 +15,14 @@ import {
   getBalance,
   getRecentTransactions,
   getRentExemptMinimum,
+  getTokenAccountRent,
   getTokenAccounts,
+  getTokenRecipient,
+  getTokenTransferFee,
   getSolTransferFee,
   type SolanaNetwork,
+  type TokenHolding,
+  type TokenTransfer,
   type SolTransfer,
 } from '@repo/core';
 
@@ -131,6 +137,71 @@ export function rentExemptMinimumQueryOptions(
   return queryOptions({
     queryKey: ['rent-exempt-minimum', network],
     queryFn: () => getRentExemptMinimum(rpcUrl),
+    retry: false,
+  });
+}
+
+/**
+ * Query options for the network fee of sending `transfer` of `holding`'s
+ * token from the address `from`. It behaves like `solTransferFeeQueryOptions`.
+ */
+export function tokenTransferFeeQueryOptions(
+  network: SolanaNetwork,
+  rpcUrl: string,
+  from: string,
+  holding: TokenHolding,
+  transfer: TokenTransfer | null,
+) {
+  return queryOptions({
+    // The holding's amount is left out: the fee doesn't depend on it.
+    queryKey: [
+      'token-transfer-fee',
+      network,
+      from,
+      holding.source,
+      holding.mint,
+      holding.decimals,
+      transfer?.recipient,
+      transfer?.amount.toString(),
+    ],
+    queryFn: transfer
+      ? () => getTokenTransferFee(rpcUrl, from, holding, transfer)
+      : skipToken,
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+/**
+ * Query options for what the network says about `recipient` as the receiver
+ * of the token `mint`: whether it is a token account instead of a wallet, and
+ * whether it has its token account for the mint. It takes the same `network`
+ * and `rpcUrl` as `balanceQueryOptions`.
+ */
+export function tokenRecipientQueryOptions(
+  network: SolanaNetwork,
+  rpcUrl: string,
+  recipient: string,
+  mint: string,
+) {
+  return queryOptions({
+    queryKey: ['token-recipient', network, recipient, mint],
+    queryFn: () => getTokenRecipient(rpcUrl, recipient, mint),
+    retry: false,
+  });
+}
+
+/**
+ * Query options for what a new token account costs on `network`, which a
+ * token send pays when the recipient has no token account for the mint.
+ */
+export function tokenAccountRentQueryOptions(
+  network: SolanaNetwork,
+  rpcUrl: string,
+) {
+  return queryOptions({
+    queryKey: ['token-account-rent', network],
+    queryFn: () => getTokenAccountRent(rpcUrl),
     retry: false,
   });
 }

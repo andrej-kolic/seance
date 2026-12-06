@@ -1,6 +1,6 @@
 import { address, lamports } from '@solana/kit';
-import type { SolTransfer } from '@repo/core';
-import { solTransferProblem } from '../transfer';
+import type { TokenHolding, SolTransfer } from '@repo/core';
+import { tokenTransferProblem, solTransferProblem } from '../transfer';
 
 const SENDER = 'So11111111111111111111111111111111111111112';
 const RECIPIENT = address('GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp');
@@ -74,6 +74,47 @@ describe('solTransferProblem', () => {
       }),
     ).toBe(
       "The recipient's account holds less than 0.00089088 SOL: send at least 0.00079088 SOL.",
+    );
+  });
+});
+
+describe('tokenTransferProblem', () => {
+  const holding: TokenHolding = {
+    source: address(SENDER),
+    mint: address('4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU'),
+    decimals: 6,
+    amount: 12_500_000n,
+  };
+  const transfer = { recipient: RECIPIENT, amount: 1n };
+  const rent = lamports(2_039_280n);
+  const newAccount = {
+    isTokenAccount: false,
+    hasTokenAccount: false,
+    isUnused: false,
+  };
+
+  it('returnsNull_whenTheNetworkWouldAcceptTheTransfer', () => {
+    expect(
+      tokenTransferProblem(holding, transfer, {
+        balance: lamports(10_000_000n),
+        fee: FEE,
+        recipient: newAccount,
+        tokenAccountRent: rent,
+      }),
+    ).toBeNull();
+  });
+
+  it('namesTheCostAndMinimum_whenPayingLeavesTheSenderBelowTheMinimum', () => {
+    expect(
+      tokenTransferProblem(holding, transfer, {
+        balance: lamports(FEE + rent + 1n),
+        fee: FEE,
+        rentExemptMinimum: MINIMUM,
+        recipient: newAccount,
+        tokenAccountRent: rent,
+      }),
+    ).toBe(
+      'Paying 0.00204428 SOL for this send would leave less than 0.00089088 SOL in the account.',
     );
   });
 });

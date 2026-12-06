@@ -50,6 +50,10 @@
   gap: 8px 16px;
 }
 
+.WalletPage__tokens form {
+  flex-basis: 100%;
+}
+
 .WalletPage__mint,
 .WalletPage__signature {
   font-family: monospace;

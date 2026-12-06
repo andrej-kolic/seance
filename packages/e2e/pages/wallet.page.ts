@@ -1,7 +1,7 @@
 /**
  * Shared helper for the E2E tests of the wallet page: finds its parts and does
  * what a test needs (add the fake wallet, open the page, connect, disconnect,
- * pick a network, sign a message, send SOL).
+ * pick a network, sign a message, send SOL or a token).
  */
 
 import type { Locator, Page } from '@playwright/test';
@@ -104,6 +104,30 @@ export class WalletPage {
 
   async send(): Promise<void> {
     await this.sending.getByRole('button', { name: 'Send' }).click();
+  }
+
+  /** The row of the token whose shortened mint is `mint`: `4zMM…ncDU`. */
+  tokenRow(mint: string): Locator {
+    return this.tokens.getByRole('listitem').filter({ hasText: mint });
+  }
+
+  /**
+   * Opens the send form of the token whose shortened mint is `mint`, fills in
+   * the transfer, `amount` in whole tokens such as `2.5`, and returns the
+   * form, without sending.
+   */
+  async fillTokenTransfer(
+    mint: string,
+    recipient: string,
+    amount: string,
+  ): Promise<Locator> {
+    await this.tokenRow(mint).getByRole('button', { name: 'Send' }).click();
+    const form = this.tokens.getByRole('form', { name: `Send ${mint}` });
+    await form
+      .getByRole('textbox', { name: 'Recipient address' })
+      .fill(recipient);
+    await form.getByRole('textbox', { name: 'Amount' }).fill(amount);
+    return form;
   }
 
   /** The balance as the page shows it, such as `1.5 SOL (devnet)`. */

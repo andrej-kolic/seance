@@ -1,5 +1,9 @@
 import {
+  tokenTransferRefusal,
   solTransferRefusal,
+  type TokenHolding,
+  type TokenTransfer,
+  type TokenTransferFacts,
   type SolTransfer,
   type SolTransferFacts,
 } from '@repo/core';
@@ -36,5 +40,30 @@ export function solTransferProblem(
       return refusal.smallestAmount === refusal.minimum
         ? `The recipient's account is empty: send at least ${formatSol(refusal.minimum)} to open it.`
         : `The recipient's account holds less than ${formatSol(refusal.minimum)}: send at least ${formatSol(refusal.smallestAmount)}.`;
+  }
+}
+
+/**
+ * Checks `transfer` of `holding`'s token (see `tokenTransferRefusal` in
+ * @repo/core). Returns a message for the form that says why the network would
+ * refuse it or the tokens would be lost, or null if it would go through.
+ */
+export function tokenTransferProblem(
+  holding: TokenHolding,
+  transfer: TokenTransfer,
+  facts: TokenTransferFacts,
+): string | null {
+  const refusal = tokenTransferRefusal(holding, transfer, facts);
+  switch (refusal?.reason) {
+    case undefined:
+      return null;
+    case 'recipient-is-token-account':
+      return "This address is a token account, not a wallet: no one could use tokens sent to it. Paste the wallet's address.";
+    case 'insufficient-tokens':
+      return 'The account holds less of this token than the amount.';
+    case 'insufficient-sol':
+      return `Not enough SOL to pay ${formatSol(refusal.cost)} for this send.`;
+    case 'sender-below-minimum':
+      return `Paying ${formatSol(refusal.cost)} for this send would leave less than ${formatSol(refusal.minimum)} in the account.`;
   }
 }
