@@ -24,7 +24,7 @@ In the mocked RPC, every account holds 1.5 SOL on every network until a test set
 - a send that would leave an account with more than 0 but less than 0.00089088 SOL, the least a real network lets an account hold;
 - the same signed send a second time.
 
-The mocked RPC creates token accounts and charges their deposit as a real network does. It finds a token account by its address only after it has seen that account: after a send created it, or after the page listed its owner's tokens. Before that, `getAccountInfo` on the address returns no account.
+The mocked RPC creates token accounts and charges their deposit as a real network does. It finds a token account by its address only after it has seen that account: after a send created it, or after the page listed its owner's tokens. Before that, `getAccountInfo` on the address returns a wallet with 1.5 SOL, as for any address without a balance of its own, so the token send form doesn't refuse it.
 
 - `resetBalances({ [address]: lamports })`, from `@repo/core/mocks/handlers`, gives one another balance, and `resetBalances({}, { testnet: { [address]: lamports } })` gives it one on that network only, as [`tests/wallet.spec.ts`](../packages/e2e/tests/wallet.spec.ts) does.
 - Every account also has three sample transactions, and `resetTransactions` gives one others the same way.
