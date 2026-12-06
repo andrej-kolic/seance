@@ -1,9 +1,13 @@
 import type { Preview } from '@storybook/react-vite';
+import { themes } from 'storybook/theming';
 
 import '@repo/ui/theme.css';
 
 const preview: Preview = {
   parameters: {
+    // Docs pages default to the light theme; `normal` is the light or dark
+    // theme, whichever the system prefers.
+    docs: { theme: themes.normal },
     controls: {
       matchers: {
         color: /(background|color)$/i,
