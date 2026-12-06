@@ -144,9 +144,17 @@ const TOKEN_ACCOUNT_SIZE = 165;
 // Writes `amount` in whole tokens, the way a real RPC writes it. It drops
 // trailing zeros: (12_500_000n, 6) gives '12.5', and (7n, 0) gives '7'.
 function uiAmountString(amount: bigint, decimals: number): string {
-  const digits = amount.toString().padStart(decimals + 1, '0');
-  const whole = digits.slice(0, digits.length - decimals);
-  const fraction = digits.slice(digits.length - decimals).replace(/0+$/, '');
+  // Drops the zeros as digits of the number, not with a regular expression
+  // such as /0+$/, which runs slowly on a long run of zeros.
+  let units = amount;
+  let places = decimals;
+  while (places > 0 && units % 10n === 0n) {
+    units /= 10n;
+    places -= 1;
+  }
+  const digits = units.toString().padStart(places + 1, '0');
+  const whole = digits.slice(0, digits.length - places);
+  const fraction = digits.slice(digits.length - places);
   return fraction === '' ? whole : `${whole}.${fraction}`;
 }
 
