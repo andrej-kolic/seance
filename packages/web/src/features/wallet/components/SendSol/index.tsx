@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react';
 import type { UiWalletAccount } from '../../client';
 import { explorerTransactionUrl } from '@repo/core';
 import { useSendSol } from '../../hooks/use-send-sol';
-import { shortenSignature } from '../../signature';
+import { shortenBase58 } from '../../base58';
 import { TransferFee } from '../TransferFee';
 import { useWalletClient } from '../WalletClientProvider';
 
@@ -98,7 +98,7 @@ export function SendSol({ account }: SendSolProps): React.JSX.Element {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {shortenSignature(signature)}
+              {shortenBase58(signature)}
             </a>
           </>
         )}

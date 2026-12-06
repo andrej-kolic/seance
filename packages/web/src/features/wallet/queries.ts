@@ -1,8 +1,8 @@
 /**
  * Query options for the data the wallet page loads: the connected account's
- * balance and recent transactions, the fee for a transfer, and the minimum
- * balance an account must keep. The `Balance`, `RecentTransactions` and
- * `SendSol` components use them.
+ * balance, tokens and recent transactions, the fee for a transfer, and the
+ * minimum balance an account must keep. The `Balance`, `Tokens`,
+ * `RecentTransactions` and `SendSol` components use them.
  */
 
 import {
@@ -14,6 +14,7 @@ import {
   getBalance,
   getRecentTransactions,
   getRentExemptMinimum,
+  getTokenAccounts,
   getTransferFee,
   type SolanaNetwork,
   type Transfer,
@@ -53,6 +54,38 @@ export function recentTransactionsQueryOptions(
     queryFn: () => getRecentTransactions(rpcUrl, address),
     retry: false,
   });
+}
+
+/**
+ * Query options for the tokens that `address` holds, one row per token,
+ * sorted by mint address. It takes the same arguments as
+ * `balanceQueryOptions`.
+ */
+export function tokensQueryOptions(
+  network: SolanaNetwork,
+  rpcUrl: string,
+  address: string,
+) {
+  return queryOptions({
+    queryKey: ['tokens', network, address],
+    // The RPC returns the rows in no fixed order, so without sorting, the rows
+    // could swap places on screen each time the list reloads.
+    queryFn: async () =>
+      [...(await getTokenAccounts(rpcUrl, address))].sort((a, b) =>
+        compareMints(
+          a.account.data.parsed.info.mint,
+          b.account.data.parsed.info.mint,
+        ),
+      ),
+    retry: false,
+  });
+}
+
+// Compares by character code instead of with `localeCompare`, so the order is
+// the same in every browser language: '4zMM…' comes before 'Es9v…'.
+function compareMints(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
 }
 
 /**

@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import type { UiWalletAccount } from '../../client';
 import { useSignMessage } from '../../hooks/use-sign-message';
-import { shortenSignature } from '../../signature';
+import { shortenBase58 } from '../../base58';
 
 const DEFAULT_MESSAGE = 'Hello from Seance';
 
@@ -42,7 +42,7 @@ export function SignMessage({ account }: SignMessageProps): React.JSX.Element {
       {result && 'signature' in result && (
         <p>
           <span className="WalletPage__signature" title={result.signature}>
-            {shortenSignature(result.signature)}
+            {shortenBase58(result.signature)}
           </span>{' '}
           {result.verified ? (
             'Verified'

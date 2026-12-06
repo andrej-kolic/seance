@@ -2,7 +2,7 @@ import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { explorerTransactionUrl } from '@repo/core';
 import { recentTransactionsQueryOptions } from '../queries';
-import { shortenSignature } from '../signature';
+import { shortenBase58 } from '../base58';
 import { useWalletClient } from './WalletClientProvider';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, {
@@ -43,7 +43,7 @@ export function RecentTransactions({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {shortenSignature(signature)}
+            {shortenBase58(signature)}
           </a>
           {err !== null && <span className="WalletPage__failed">failed</span>}
           {blockTime === null ? (

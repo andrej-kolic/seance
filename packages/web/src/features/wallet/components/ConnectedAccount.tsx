@@ -5,6 +5,7 @@ import { LoadBoundary } from './LoadBoundary';
 import { RecentTransactions } from './RecentTransactions';
 import { SendSol } from './SendSol';
 import { SignMessage } from './SignMessage';
+import { Tokens } from './Tokens';
 
 type ConnectedAccountProps = {
   account: UiWalletAccount;
@@ -19,6 +20,7 @@ export function ConnectedAccount({
   disconnectAction,
   isDisconnecting,
 }: ConnectedAccountProps): React.JSX.Element {
+  const tokensHeading = useId();
   const signHeading = useId();
   const sendHeading = useId();
   const transactionsHeading = useId();
@@ -42,6 +44,18 @@ export function ConnectedAccount({
           </LoadBoundary>
         </dd>
       </dl>
+
+      <section aria-labelledby={tokensHeading}>
+        <h2 id={tokensHeading}>Tokens</h2>
+        <LoadBoundary
+          message="Could not load the tokens"
+          resetKeys={[account.address]}
+        >
+          <Suspense fallback="Loading…">
+            <Tokens address={account.address} />
+          </Suspense>
+        </LoadBoundary>
+      </section>
 
       <section aria-labelledby={signHeading}>
         <h2 id={signHeading}>Sign a message</h2>

@@ -11,7 +11,11 @@ import {
   installFakeWallet,
   type FakeWalletKey,
 } from '@repo/core/mocks/fake-wallet';
-import { resetBalances, resetTransactions } from '@repo/core/mocks/handlers';
+import {
+  resetBalances,
+  resetTokens,
+  resetTransactions,
+} from '@repo/core/mocks/handlers';
 import { settingsStore } from '../../../stores/settings';
 
 /** The name of the fake wallet's Connect button. */
@@ -23,15 +27,17 @@ let unregister: (() => void) | undefined;
 let key: FakeWalletKey | undefined;
 
 /**
- * Before each test: a new wallet key, the fake RPC's sample balances and
- * transactions, no saved wallet and devnet. After it: no fake wallet and no
- * handler the test added. Call it once at the top of the test file.
+ * Before each test, it creates a new wallet key, puts back the fake RPC's
+ * sample balances, transactions and tokens, forgets the saved wallet and
+ * picks devnet. After each test, it removes the fake wallet and every handler
+ * the test added. Call it once at the top of the test file.
  */
 export function setUpWalletPage(): void {
   beforeEach(async () => {
     key = await createFakeWalletKey();
     resetBalances();
     resetTransactions();
+    resetTokens();
     localStorage.clear();
     // The store outlives localStorage.clear(); a test's pick would stay.
     settingsStore.getState().setNetwork('devnet');

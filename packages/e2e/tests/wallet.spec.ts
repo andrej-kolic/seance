@@ -1,6 +1,7 @@
 import {
   failRpcMethod,
   resetBalances,
+  resetTokens,
   resetTransactions,
 } from '@repo/core/mocks/handlers';
 import { expect, test } from '../fixtures/app-target';
@@ -84,6 +85,70 @@ test.describe('wallet', () => {
       'href',
       `https://explorer.solana.com/tx/${signature}?cluster=devnet`,
     );
+  });
+
+  test('lists the tokens with explorer links and amounts, a 0 balance included', async ({
+    page,
+  }) => {
+    const usdc = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
+    const wallet = new WalletPage(page);
+    const { address } = await wallet.addFakeWallet();
+    resetTokens({
+      [address]: [
+        { mint: usdc, amount: 12_500_000n, decimals: 6 },
+        {
+          mint: 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB',
+          amount: 0n,
+          decimals: 9,
+        },
+      ],
+    });
+    await wallet.goto();
+
+    await wallet.connect();
+
+    const rows = wallet.tokens.getByRole('listitem');
+    await expect(rows).toHaveText(['4zMM…ncDU12.5', 'Es9v…wNYB0']);
+    await expect(
+      rows.first().getByRole('link', { name: '4zMM…ncDU' }),
+    ).toHaveAttribute(
+      'href',
+      `https://explorer.solana.com/address/${usdc}?cluster=devnet`,
+    );
+  });
+
+  test('says the account has no tokens', async ({ page }) => {
+    const wallet = new WalletPage(page);
+    const { address } = await wallet.addFakeWallet();
+    resetTokens({ [address]: [] });
+    await wallet.goto();
+
+    await wallet.connect();
+
+    await expect(wallet.tokens).toContainText('No SPL tokens yet.');
+  });
+
+  test('shows the tokens error in place of the list, keeps the balance, and recovers on Try again', async ({
+    page,
+    network,
+  }) => {
+    network.use(
+      failRpcMethod(RPC_URLS.devnet, 'getTokenAccountsByOwner', {
+        once: true,
+      }),
+    );
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
+
+    await wallet.connect();
+    const error = wallet.tokens.getByRole('alert');
+    await expect(error).toContainText('Could not load the tokens');
+    await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
+
+    await error.getByRole('button', { name: 'Try again' }).click();
+    await expect(error).toBeHidden();
+    await expect(wallet.tokens.getByRole('listitem')).toHaveCount(2);
   });
 
   test('shows the balance on the network the user picks, and keeps the pick after a reload', async ({
