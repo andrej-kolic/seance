@@ -656,6 +656,9 @@ importers:
       '@solana/wallet-standard-chains':
         specifier: 1.1.2
         version: 1.1.2
+      '@tanstack/query-core':
+        specifier: 'catalog:'
+        version: 5.108.5
       msw:
         specifier: 'catalog:'
         version: 3.0.9(@types/node@26.6.11)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))

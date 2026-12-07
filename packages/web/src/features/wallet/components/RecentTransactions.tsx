@@ -1,8 +1,7 @@
 import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Address } from '@solana/kit';
-import { explorerTransactionUrl } from '@repo/core';
-import { recentTransactionsQueryOptions } from '../queries';
+import { walletQueries, explorerTransactionUrl } from '@repo/core';
 import { shortenBase58 } from '../base58';
 import { useWalletClient } from './WalletClientProvider';
 
@@ -29,7 +28,7 @@ export function RecentTransactions({
 }: RecentTransactionsProps): React.JSX.Element {
   const { network, rpcUrl } = useWalletClient();
   const { data: transactions } = useSuspenseQuery(
-    recentTransactionsQueryOptions(network, rpcUrl, address),
+    walletQueries.recentTransactions(network, rpcUrl, address),
   );
 
   if (transactions.length === 0) return <p>No transactions yet.</p>;

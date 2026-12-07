@@ -1,5 +1,6 @@
 /**
- * Logic shared by every client: API functions, models and stores.
+ * Logic shared by every client: API functions, models, TanStack Query
+ * definitions and stores.
  * Plain TypeScript with no React, DOM or Node APIs, so a web app, mobile app,
  * CLI or MCP server can use it.
  */
@@ -49,6 +50,8 @@ export {
   type TokenTransferRefusal,
 } from './wallet/token-transfer';
 export type { TokenInfo } from './wallet/token-info';
+export { walletKeys, walletQueries } from './wallet/queries';
+export { walletMutations, type SendClient } from './wallet/mutations';
 export { parseSolAmount } from './wallet/amount';
 export { explorerAddressUrl, explorerTransactionUrl } from './wallet/explorer';
 export { isSignedBy } from './wallet/signing';

@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import {
+  walletQueries,
   explorerAddressUrl,
   hasTokensToSend,
   tokenAmountToString,
 } from '@repo/core';
 import { accountAddress, type UiWalletAccount } from '../client';
 import { shortenBase58 } from '../base58';
-import { tokensQueryOptions } from '../queries';
 import { tokenLogoSrc } from '../token-logo';
 import { SendToken } from './SendToken';
 import { useWalletClient } from './WalletClientProvider';
@@ -26,7 +26,7 @@ type TokensProps = { account: UiWalletAccount };
 export function Tokens({ account }: TokensProps): React.JSX.Element {
   const { network, rpcUrl } = useWalletClient();
   const { data: tokens } = useSuspenseQuery(
-    tokensQueryOptions(network, rpcUrl, accountAddress(account)),
+    walletQueries.tokens(network, rpcUrl, accountAddress(account)),
   );
   // The address of the token account whose send form is open.
   const [sendingFrom, setSendingFrom] = useState<string | null>(null);
