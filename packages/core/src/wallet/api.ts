@@ -27,7 +27,9 @@ import {
   findAssociatedTokenPda,
   TOKEN_PROGRAM_ADDRESS,
 } from '@solana-program/token';
+import type { SolanaNetwork } from './networks';
 import { solTransferInstructionPlan } from './sol-transfer';
+import { getTokenInfo } from './token-info';
 import {
   tokenTransferInstructionPlan,
   type TokenHolding,
@@ -98,7 +100,8 @@ export async function getRecentTransactions(
 /**
  * Returns the tokens of the Token program, the program that keeps track of
  * SPL tokens such as USDC, that the account at `accountAddress` holds, one
- * per token, sorted by mint address. For 12.5 devnet USDC:
+ * per token, sorted by mint address, with the name, symbol and logo of each
+ * token that the app knows on `network`. For 12.5 devnet USDC:
  *
  * ```ts
  * {
@@ -106,6 +109,7 @@ export async function getRecentTransactions(
  *   mint: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
  *   decimals: 6,
  *   amount: 12_500_000n, // in the token's smallest unit
+ *   info: { name: 'USD Coin', symbol: 'USDC', logo: 'usdc' },
  * }
  * ```
  *
@@ -117,6 +121,7 @@ export async function getRecentTransactions(
  */
 export async function getTokenHoldings(
   rpcUrl: string,
+  network: SolanaNetwork,
   accountAddress: Address,
 ): Promise<TokenHolding[]> {
   const { value } = await createSolanaRpc(rpcUrl)
@@ -130,11 +135,13 @@ export async function getTokenHoldings(
     value
       .map(({ pubkey, account }) => {
         const { mint, tokenAmount } = account.data.parsed.info;
+        const info = getTokenInfo(network, mint);
         return {
           source: pubkey,
           mint,
           decimals: tokenAmount.decimals,
           amount: BigInt(tokenAmount.amount),
+          ...(info && { info }),
         };
       })
       // The RPC returns the tokens in no fixed order, so without sorting, a

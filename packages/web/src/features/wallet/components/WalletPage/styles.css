@@ -59,6 +59,12 @@
   font-family: monospace;
 }
 
+.WalletPage__token {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .WalletPage__amount {
   overflow-wrap: anywhere;
 }

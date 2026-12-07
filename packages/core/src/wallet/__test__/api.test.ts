@@ -217,7 +217,7 @@ const THIRD_MINT = address('Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB');
 
 describe('getTokenHoldings', () => {
   it('returns the two sample tokens for an account the mock has none for', async () => {
-    const listed = await getTokenHoldings(RPC_URL, ACCOUNT);
+    const listed = await getTokenHoldings(RPC_URL, 'devnet', ACCOUNT);
 
     expect(listed).toEqual([
       {
@@ -225,6 +225,7 @@ describe('getTokenHoldings', () => {
         mint: USDC_MINT,
         decimals: 6,
         amount: 12_500_000n,
+        info: { name: 'USD Coin', symbol: 'USDC', logo: 'usdc' },
       },
       expect.objectContaining({ decimals: 9, amount: 250_000_000n }),
     ]);
@@ -239,7 +240,7 @@ describe('getTokenHoldings', () => {
       ],
     });
 
-    const listed = await getTokenHoldings(RPC_URL, ACCOUNT);
+    const listed = await getTokenHoldings(RPC_URL, 'devnet', ACCOUNT);
 
     expect(listed.map(({ mint, amount }) => [mint, amount])).toEqual([
       [USDC_MINT, 1_000_000n],
@@ -251,14 +252,16 @@ describe('getTokenHoldings', () => {
   it('returns the tokens the mock was given for the account on that network', async () => {
     resetTokens({}, { testnet: { [ACCOUNT]: [] } });
 
-    expect(await getTokenHoldings(RPC_URL, ACCOUNT)).toHaveLength(2);
-    expect(await getTokenHoldings(TESTNET_RPC_URL, ACCOUNT)).toEqual([]);
+    expect(await getTokenHoldings(RPC_URL, 'devnet', ACCOUNT)).toHaveLength(2);
+    expect(await getTokenHoldings(TESTNET_RPC_URL, 'testnet', ACCOUNT)).toEqual(
+      [],
+    );
   });
 
   it('throws when the RPC replies with an HTTP error', async () => {
     server.use(failRpcMethod(RPC_URL, 'getTokenAccountsByOwner'));
 
-    await expect(getTokenHoldings(RPC_URL, ACCOUNT)).rejects.toThrow(
+    await expect(getTokenHoldings(RPC_URL, 'devnet', ACCOUNT)).rejects.toThrow(
       SolanaError,
     );
   });
@@ -620,7 +623,7 @@ async function sendUsdc(
 
 // The amount of USDC, in units, that `owner` holds, or undefined for none.
 async function usdcOf(owner: Address): Promise<bigint | undefined> {
-  const listed = await getTokenHoldings(RPC_URL, owner);
+  const listed = await getTokenHoldings(RPC_URL, 'devnet', owner);
   return listed.find(({ mint }) => mint === USDC_MINT)?.amount;
 }
 
@@ -676,7 +679,7 @@ describe('getTokenRecipient', () => {
   it('tells a token account from a wallet', async () => {
     // The mocked RPC knows a token account only once it has listed the
     // owner's tokens.
-    await getTokenHoldings(RPC_URL, ACCOUNT);
+    await getTokenHoldings(RPC_URL, 'devnet', ACCOUNT);
     const tokenAccount = address(await tokenAccountAddress(ACCOUNT, USDC_MINT));
 
     expect(

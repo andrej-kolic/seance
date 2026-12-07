@@ -106,23 +106,26 @@ export class WalletPage {
     await this.sending.getByRole('button', { name: 'Send' }).click();
   }
 
-  /** The row of the token whose shortened mint is `mint`: `4zMM…ncDU`. */
-  tokenRow(mint: string): Locator {
-    return this.tokens.getByRole('listitem').filter({ hasText: mint });
+  /**
+   * The row of the token labelled `label`: its name, such as `USD Coin`, or
+   * its shortened mint when the app doesn't know it, such as `Es9v…wNYB`.
+   */
+  tokenRow(label: string): Locator {
+    return this.tokens.getByRole('listitem').filter({ hasText: label });
   }
 
   /**
-   * Opens the send form of the token whose shortened mint is `mint`, fills in
-   * the transfer, `amount` in whole tokens such as `2.5`, and returns the
-   * form, without sending.
+   * Opens the send form of the token labelled `label`, as in `tokenRow`,
+   * fills in the transfer, `amount` in whole tokens such as `2.5`, and
+   * returns the form, without sending.
    */
   async fillTokenTransfer(
-    mint: string,
+    label: string,
     recipient: string,
     amount: string,
   ): Promise<Locator> {
-    await this.tokenRow(mint).getByRole('button', { name: 'Send' }).click();
-    const form = this.tokens.getByRole('form', { name: `Send ${mint}` });
+    await this.tokenRow(label).getByRole('button', { name: 'Send' }).click();
+    const form = this.tokens.getByRole('form', { name: `Send ${label}` });
     await form
       .getByRole('textbox', { name: 'Recipient address' })
       .fill(recipient);

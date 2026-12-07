@@ -22,6 +22,7 @@ import {
 import { renderAt } from '../../../../../app/__test__/render-at';
 import { rpcUrls } from '../../../../../config/rpc';
 import { settingsStore } from '../../../../../stores/settings';
+import usdcLogo from '../../../token-logos/usdc.svg';
 
 setUpWalletPage();
 
@@ -315,7 +316,7 @@ describe('/wallet', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('listsTokensByMintWithExplorerLinksAndAmounts_whenWalletConnects', async () => {
+  it('listsTokensByNameOrMintWithExplorerLinksAndAmounts_whenWalletConnects', async () => {
     resetTokens({
       [walletKey().address]: [
         { mint: OTHER_MINT, amount: 0n, decimals: 9 },
@@ -330,15 +331,22 @@ describe('/wallet', () => {
     const list = await screen.findByRole('region', { name: 'Tokens' });
     const rows = await within(list).findAllByRole('listitem');
     expect(rows.map((row) => row.textContent)).toEqual([
-      '4zMM…ncDU12.5Send',
+      'USD Coin12.5 USDCSend',
       'Es9v…wNYB0',
     ]);
-    expect(
-      within(list).getByRole('link', { name: '4zMM…ncDU' }),
-    ).toHaveAttribute(
+    const usdcLink = within(list).getByRole('link', { name: 'USD Coin' });
+    expect(usdcLink).toHaveAttribute(
       'href',
       `https://explorer.solana.com/address/${USDC_MINT}?cluster=devnet`,
     );
+    expect(usdcLink).toHaveAttribute('title', USDC_MINT);
+    expect(within(usdcLink).getByRole('presentation')).toHaveAttribute(
+      'src',
+      usdcLogo,
+    );
+    expect(
+      within(list).getByRole('link', { name: 'Es9v…wNYB' }),
+    ).toHaveAttribute('title', OTHER_MINT);
   });
 
   it('saysNoSplTokensYet_whenAccountHasNone', async () => {

@@ -26,7 +26,12 @@ function usdcRow() {
   const tokens = screen.getByRole('region', { name: 'Tokens' });
   const [row] = within(tokens)
     .getAllByRole('listitem')
-    .filter((item) => item.textContent?.startsWith('4zMM…ncDU'));
+    // By the link's full mint, because the row names the token only on devnet.
+    .filter((item) =>
+      within(item)
+        .getAllByRole('link')
+        .some((link) => link.title === USDC_MINT),
+    );
   if (!row) throw new Error('No USDC row');
   return row;
 }
@@ -37,9 +42,9 @@ async function openUsdcForm() {
   renderAt('/wallet');
   await connect();
   await screen.findByText('1.5 SOL (devnet)');
-  await screen.findByText('12.5');
+  await screen.findByText('12.5 USDC');
   fireEvent.click(within(usdcRow()).getByRole('button', { name: 'Send' }));
-  return screen.getByRole('form', { name: 'Send 4zMM…ncDU' });
+  return screen.getByRole('form', { name: 'Send USD Coin' });
 }
 
 function fillTransfer(form: HTMLElement, recipient: string, amount: string) {
@@ -72,7 +77,7 @@ describe('/wallet send a token', () => {
       'href',
       `https://explorer.solana.com/tx/${link.getAttribute('title') ?? ''}?cluster=devnet`,
     );
-    expect(await screen.findByText('10')).toBeInTheDocument();
+    expect(await screen.findByText('10 USDC')).toBeInTheDocument();
     expect(
       await screen.findByText('1.499995 SOL (devnet)'),
     ).toBeInTheDocument();
@@ -155,9 +160,9 @@ describe('/wallet send a token', () => {
     renderAt('/wallet');
     await connect();
     await screen.findByText('0.001 SOL (devnet)');
-    await screen.findByText('12.5');
+    await screen.findByText('12.5 USDC');
     fireEvent.click(within(usdcRow()).getByRole('button', { name: 'Send' }));
-    const form = screen.getByRole('form', { name: 'Send 4zMM…ncDU' });
+    const form = screen.getByRole('form', { name: 'Send USD Coin' });
 
     fillTransfer(form, RECIPIENT, '1');
 
@@ -223,7 +228,7 @@ describe('/wallet send a token', () => {
     const send = within(form).getByRole('button', { name: 'Send' });
     await vi.waitFor(() => expect(send).toBeEnabled());
     fireEvent.click(send);
-    await within(usdcRow()).findByText('0');
+    await within(usdcRow()).findByText('0 USDC');
     fireEvent.click(within(usdcRow()).getByRole('button', { name: 'Cancel' }));
 
     expect(screen.queryByRole('form')).not.toBeInTheDocument();

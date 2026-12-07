@@ -8,19 +8,21 @@ import {
 import { accountAddress, type UiWalletAccount } from '../client';
 import { shortenBase58 } from '../base58';
 import { tokensQueryOptions } from '../queries';
+import { tokenLogoSrc } from '../token-logo';
 import { SendToken } from './SendToken';
 import { useWalletClient } from './WalletClientProvider';
 
 type TokensProps = { account: UiWalletAccount };
 
-// Shows one row per token that the account holds: its mint, linked to
-// Explorer, its amount in whole tokens, such as "4zMM…ncDU 12.5", and, unless
-// the amount is 0, a Send button that opens the send form under the row, one
-// row at a time. An open form keeps its Cancel button after a send empties
-// the token. The RPC gives no token names, so the mint is the only label a
-// token has. While the tokens load, the component suspends, and when loading
-// fails, it throws, so it needs a Suspense boundary and an error boundary
-// around it.
+// Shows one row per token that the account holds: its logo and name, linked
+// to Explorer, its amount in whole tokens with its symbol, such as
+// "USD Coin 12.5 USDC", and, unless the amount is 0, a Send button that opens
+// the send form under the row, one row at a time. A token that has no
+// `info`, because the app doesn't know it, shows its shortened mint and a
+// bare amount, such as "Es9v…wNYB 0". An open form keeps its Cancel button
+// after a send empties the token. While the tokens load, the component
+// suspends, and when loading fails, it throws, so it needs a Suspense
+// boundary and an error boundary around it.
 export function Tokens({ account }: TokensProps): React.JSX.Element {
   const { network, rpcUrl } = useWalletClient();
   const { data: tokens } = useSuspenseQuery(
@@ -34,21 +36,25 @@ export function Tokens({ account }: TokensProps): React.JSX.Element {
   return (
     <ul className="WalletPage__tokens">
       {tokens.map((holding) => {
-        const { source, mint } = holding;
+        const { source, mint, info } = holding;
+        const label = info?.name ?? shortenBase58(mint);
+        const logoSrc = tokenLogoSrc(info?.logo);
         const isOpen = sendingFrom === source;
         return (
           <li key={source}>
             <a
-              className="WalletPage__mint"
+              className={info ? 'WalletPage__token' : 'WalletPage__mint'}
               href={explorerAddressUrl(network, mint)}
               title={mint}
               target="_blank"
               rel="noopener noreferrer"
             >
-              {shortenBase58(mint)}
+              {logoSrc && <img src={logoSrc} alt="" width={20} height={20} />}
+              {label}
             </a>
             <span className="WalletPage__amount">
               {tokenAmountToString(holding)}
+              {info && ` ${info.symbol}`}
             </span>
             {(isOpen || hasTokensToSend(holding)) && (
               <button
@@ -59,7 +65,9 @@ export function Tokens({ account }: TokensProps): React.JSX.Element {
                 {isOpen ? 'Cancel' : 'Send'}
               </button>
             )}
-            {isOpen && <SendToken account={account} holding={holding} />}
+            {isOpen && (
+              <SendToken account={account} holding={holding} label={label} />
+            )}
           </li>
         );
       })}

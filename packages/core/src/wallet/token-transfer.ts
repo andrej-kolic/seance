@@ -18,6 +18,7 @@ import {
 } from '@solana/kit';
 import { getTransferToATAInstructionPlanAsync } from '@solana-program/token';
 import { FEE_PER_SIGNATURE, rentAllows } from './sol-transfer';
+import type { TokenInfo } from './token-info';
 
 /**
  * One token the connected account holds, as `getTokenHoldings` returns
@@ -29,14 +30,19 @@ import { FEE_PER_SIGNATURE, rentAllows } from './sol-transfer';
  *   mint: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
  *   decimals: 6,
  *   amount: 12_500_000n, // in the token's smallest unit
+ *   info: { name: 'USD Coin', symbol: 'USDC', logo: 'usdc' },
  * }
  * ```
+ *
+ * `info` is left out for a token the app doesn't know; a client then shows
+ * its mint address.
  */
 export type TokenHolding = Readonly<{
   source: Address;
   mint: Address;
   decimals: number;
   amount: bigint;
+  info?: TokenInfo;
 }>;
 
 /**
