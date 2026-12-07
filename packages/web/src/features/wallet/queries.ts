@@ -27,6 +27,18 @@ import {
   type SolTransfer,
 } from '@repo/core';
 
+// The key and settings both balance queries share, so a balance has one
+// cache entry that every reader loads and keeps the same way.
+function balanceQueryBase(network: SolanaNetwork, address: Address | null) {
+  return {
+    queryKey: ['balance', network, address] as const,
+    // Show a failed load's error right away instead of retrying, as route
+    // loaders do. Why:
+    // docs/template/decisions/T0026-server-state-with-tanstack-query.md
+    retry: false,
+  };
+}
+
 /**
  * Query options for the balance of `address` on `network`, loaded from
  * `rpcUrl`. Pass the `network` and `rpcUrl` of the same wallet client, so the
@@ -38,20 +50,16 @@ export function balanceQueryOptions(
   address: Address,
 ) {
   return queryOptions({
-    queryKey: ['balance', network, address],
+    ...balanceQueryBase(network, address),
     queryFn: () => getBalance(rpcUrl, address),
-    // Show a failed load's error right away instead of retrying, as route
-    // loaders do. Why:
-    // docs/template/decisions/T0026-server-state-with-tanstack-query.md
-    retry: false,
   });
 }
 
 /**
  * Query options for the balance of the address a user typed, such as a
  * recipient's, which is null while the text is not an address: then it sends
- * no request. It shares `balanceQueryOptions`'s key, so invalidating an
- * address's balance reloads it in both queries.
+ * no request. It reads the same cache entry as `balanceQueryOptions`, so
+ * invalidating an address's balance reloads it in both queries.
  */
 export function typedAddressBalanceQueryOptions(
   network: SolanaNetwork,
@@ -59,9 +67,8 @@ export function typedAddressBalanceQueryOptions(
   address: Address | null,
 ) {
   return queryOptions({
-    queryKey: ['balance', network, address],
+    ...balanceQueryBase(network, address),
     queryFn: address ? () => getBalance(rpcUrl, address) : skipToken,
-    retry: false,
   });
 }
 
