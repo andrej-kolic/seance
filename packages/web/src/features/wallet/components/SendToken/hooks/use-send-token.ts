@@ -8,7 +8,11 @@ import {
   type TokenHolding,
   type TokenTransfer,
 } from '@repo/core';
-import { canSignTransactions, type UiWalletAccount } from '../../../client';
+import {
+  accountAddress,
+  canSignTransactions,
+  type UiWalletAccount,
+} from '../../../client';
 import {
   balanceQueryOptions,
   recentTransactionsQueryOptions,
@@ -56,16 +60,12 @@ export function useSendToken(
   const walletClient = useWalletClient();
   const queryClient = useQueryClient();
   const { network, rpcUrl } = walletClient;
-  const fee = useTokenTransferFee(
-    account.address,
-    holding,
-    recipient,
-    amountText,
-  );
+  const owner = accountAddress(account);
+  const fee = useTokenTransferFee(owner, holding, recipient, amountText);
   const { recipient: recipientFacts, failed: recipientFailed } =
     useTokenRecipient(recipient, holding.mint);
   const { data: balance } = useQuery(
-    balanceQueryOptions(network, rpcUrl, account.address),
+    balanceQueryOptions(network, rpcUrl, owner),
   );
   const { data: rentExemptMinimum } = useQuery(
     rentExemptMinimumQueryOptions(network, rpcUrl),
@@ -89,13 +89,13 @@ export function useSendToken(
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries(
-          balanceQueryOptions(network, rpcUrl, account.address),
+          balanceQueryOptions(network, rpcUrl, owner),
         ),
         queryClient.invalidateQueries(
-          tokensQueryOptions(network, rpcUrl, account.address),
+          tokensQueryOptions(network, rpcUrl, owner),
         ),
         queryClient.invalidateQueries(
-          recentTransactionsQueryOptions(network, rpcUrl, account.address),
+          recentTransactionsQueryOptions(network, rpcUrl, owner),
         ),
         queryClient.invalidateQueries({
           queryKey: ['token-recipient', network],

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { Address } from '@solana/kit';
 import { parseTokenTransfer, type TokenHolding } from '@repo/core';
 import { useDebouncedValue } from '../../../../../hooks/use-debounced-value';
 import { tokenTransferFeeQueryOptions } from '../../../queries';
@@ -13,7 +14,7 @@ import { useWalletClient } from '../../WalletClientProvider';
  * transfer.
  */
 export function useTokenTransferFee(
-  from: string,
+  from: Address,
   holding: TokenHolding,
   recipient: string,
   amountText: string,

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
+import type { Address } from '@solana/kit';
 import { explorerTransactionUrl } from '@repo/core';
 import { recentTransactionsQueryOptions } from '../queries';
 import { shortenBase58 } from '../base58';
@@ -19,7 +20,7 @@ function BlockTime({ seconds }: BlockTimeProps): React.JSX.Element {
   return <time dateTime={time.toISOString()}>{timeFormat.format(time)}</time>;
 }
 
-type RecentTransactionsProps = { address: string };
+type RecentTransactionsProps = { address: Address };
 
 // Shows the account's newest transactions, one row each: its signature,
 // linked to Explorer, a "failed" mark when it failed, and its time, such as

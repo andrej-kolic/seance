@@ -10,7 +10,7 @@
  * docs/decisions/0005-page-picks-the-solana-network.md
  */
 
-import { createClient, extendClient } from '@solana/kit';
+import { address, createClient, extendClient, type Address } from '@solana/kit';
 import { solanaRpc } from '@solana/kit-plugin-rpc';
 import { walletSigner, type WalletState } from '@solana/kit-plugin-wallet';
 import { SOLANA_CHAINS, type SolanaNetwork } from '@repo/core';
@@ -37,6 +37,16 @@ export function createWalletClient(network: SolanaNetwork, rpcUrl: string) {
 export type WalletClient = ReturnType<typeof createWalletClient>;
 export type UiWallet = WalletState['wallets'][number];
 export type UiWalletAccount = NonNullable<WalletState['connected']>['account'];
+
+/**
+ * The address of `account` as Kit's `Address`, for the `@repo/core` calls
+ * that take one. It never throws: the wallet plugin drops any account whose
+ * `publicKey` does not encode its `address`, so a connected account's address
+ * is always valid.
+ */
+export function accountAddress(account: UiWalletAccount): Address {
+  return address(account.address);
+}
 
 // The plugin signs with either feature, and looks it up on the account.
 const SIGNING_FEATURES = [

@@ -1,3 +1,4 @@
+import { address } from '@solana/kit';
 import { describe, expect, it } from 'vitest';
 import { explorerAddressUrl, explorerTransactionUrl } from '../explorer';
 
@@ -27,7 +28,7 @@ describe('explorerTransactionUrl', () => {
   });
 });
 
-const MINT = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
+const MINT = address('4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU');
 
 describe('explorerAddressUrl', () => {
   it('linksTheAddressPage_withTheClusterOffMainnet', () => {

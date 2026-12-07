@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { solTransferFeeQueryOptions } from '../queries';
+import type { Address } from '@solana/kit';
 import { parseSolTransfer } from '@repo/core';
 import { TYPING_PAUSE_MS } from '../transfer';
 import { useWalletClient } from '../components/WalletClientProvider';
@@ -12,7 +13,7 @@ import { useDebouncedValue } from '../../../hooks/use-debounced-value';
  * while they don't describe a valid transfer.
  */
 export function useSolTransferFee(
-  from: string,
+  from: Address,
   recipient: string,
   amountText: string,
 ) {

@@ -89,7 +89,7 @@ export type SolTransferRefusal =
  * `solRecipientUnchecked`.
  */
 export function solTransferRefusal(
-  sender: string,
+  sender: Address,
   transfer: SolTransfer,
   {
     balance,
@@ -135,7 +135,7 @@ export function solTransferRefusal(
  * account to it.
  */
 export function solRecipientUnchecked(
-  sender: string,
+  sender: Address,
   transfer: SolTransfer,
   { rentExemptMinimum, recipientBalance }: SolTransferFacts,
 ): boolean {

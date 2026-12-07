@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { isAddress } from '@solana/kit';
+import { isAddress, type Address } from '@solana/kit';
 import type { TokenRecipient } from '@repo/core';
 import { useDebouncedValue } from '../../../../../hooks/use-debounced-value';
 import { tokenRecipientQueryOptions } from '../../../queries';
@@ -16,15 +16,19 @@ import { useWalletClient } from '../../WalletClientProvider';
  */
 export function useTokenRecipient(
   recipientText: string,
-  mint: string,
+  mint: Address,
 ): { recipient?: TokenRecipient; failed: boolean } {
   const { network, rpcUrl } = useWalletClient();
   const current = recipientText.trim();
   const settled = useDebouncedValue(current, TYPING_PAUSE_MS);
-  const { data, isError } = useQuery({
-    ...tokenRecipientQueryOptions(network, rpcUrl, settled, mint),
-    enabled: isAddress(settled),
-  });
+  const { data, isError } = useQuery(
+    tokenRecipientQueryOptions(
+      network,
+      rpcUrl,
+      isAddress(settled) ? settled : null,
+      mint,
+    ),
+  );
   // During the pause, the loaded answer is still the previous address's.
   return settled === current
     ? { recipient: data, failed: isError }

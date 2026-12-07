@@ -2,6 +2,7 @@
  * Links to Solana Explorer, the Solana Foundation's public block explorer.
  */
 
+import type { Address } from '@solana/kit';
 import type { SolanaNetwork } from './networks';
 
 /**
@@ -28,7 +29,7 @@ export function explorerTransactionUrl(
  */
 export function explorerAddressUrl(
   network: SolanaNetwork,
-  accountAddress: string,
+  accountAddress: Address,
 ): string {
   return explorerUrl(network, 'address', accountAddress);
 }

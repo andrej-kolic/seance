@@ -11,6 +11,7 @@ import {
   queryOptions,
   skipToken,
 } from '@tanstack/react-query';
+import type { Address } from '@solana/kit';
 import {
   getBalance,
   getRecentTransactions,
@@ -34,7 +35,7 @@ import {
 export function balanceQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
-  address: string,
+  address: Address,
 ) {
   return queryOptions({
     queryKey: ['balance', network, address],
@@ -47,13 +48,31 @@ export function balanceQueryOptions(
 }
 
 /**
+ * Query options for the balance of the address a user typed, such as a
+ * recipient's, which is null while the text is not an address: then it sends
+ * no request. It shares `balanceQueryOptions`'s key, so invalidating an
+ * address's balance reloads it in both queries.
+ */
+export function typedAddressBalanceQueryOptions(
+  network: SolanaNetwork,
+  rpcUrl: string,
+  address: Address | null,
+) {
+  return queryOptions({
+    queryKey: ['balance', network, address],
+    queryFn: address ? () => getBalance(rpcUrl, address) : skipToken,
+    retry: false,
+  });
+}
+
+/**
  * Query options for the newest transactions of `address`. It takes the same
  * arguments as `balanceQueryOptions`.
  */
 export function recentTransactionsQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
-  address: string,
+  address: Address,
 ) {
   return queryOptions({
     queryKey: ['transactions', network, address],
@@ -70,7 +89,7 @@ export function recentTransactionsQueryOptions(
 export function tokensQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
-  address: string,
+  address: Address,
 ) {
   return queryOptions({
     queryKey: ['tokens', network, address],
@@ -103,7 +122,7 @@ function compareMints(a: string, b: string): number {
 export function solTransferFeeQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
-  from: string,
+  from: Address,
   transfer: SolTransfer | null,
 ) {
   return queryOptions({
@@ -148,7 +167,7 @@ export function rentExemptMinimumQueryOptions(
 export function tokenTransferFeeQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
-  from: string,
+  from: Address,
   holding: TokenHolding,
   transfer: TokenTransfer | null,
 ) {
@@ -176,17 +195,20 @@ export function tokenTransferFeeQueryOptions(
  * Query options for what the network says about `recipient` as the receiver
  * of the token `mint`: whether it is a token account instead of a wallet, and
  * whether it has its token account for the mint. It takes the same `network`
- * and `rpcUrl` as `balanceQueryOptions`.
+ * and `rpcUrl` as `balanceQueryOptions`. While `recipient` is null, it sends
+ * no request.
  */
 export function tokenRecipientQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
-  recipient: string,
-  mint: string,
+  recipient: Address | null,
+  mint: Address,
 ) {
   return queryOptions({
     queryKey: ['token-recipient', network, recipient, mint],
-    queryFn: () => getTokenRecipient(rpcUrl, recipient, mint),
+    queryFn: recipient
+      ? () => getTokenRecipient(rpcUrl, recipient, mint)
+      : skipToken,
     retry: false,
   });
 }
