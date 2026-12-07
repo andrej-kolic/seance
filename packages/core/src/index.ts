@@ -48,6 +48,7 @@ export {
   type TokenTransferFacts,
   type TokenTransferRefusal,
 } from './wallet/token-transfer';
+export type { TokenInfo } from './wallet/token-info';
 export { parseSolAmount } from './wallet/amount';
 export { explorerAddressUrl, explorerTransactionUrl } from './wallet/explorer';
 export { isSignedBy } from './wallet/signing';

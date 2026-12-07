@@ -7,7 +7,12 @@ import { TransferFee } from '../TransferFee';
 import { useWalletClient } from '../WalletClientProvider';
 import { useSendToken } from './hooks/use-send-token';
 
-type SendTokenProps = { account: UiWalletAccount; holding: TokenHolding };
+type SendTokenProps = {
+  account: UiWalletAccount;
+  holding: TokenHolding;
+  // The token's name as its row shows it, such as `USD Coin` or `Es9v…wNYB`.
+  label: string;
+};
 
 /**
  * The form that sends `holding`'s token: recipient and amount fields, the
@@ -22,6 +27,7 @@ type SendTokenProps = { account: UiWalletAccount; holding: TokenHolding };
 export function SendToken({
   account,
   holding,
+  label,
 }: SendTokenProps): React.JSX.Element {
   const recipientId = useId();
   const amountId = useId();
@@ -51,7 +57,7 @@ export function SendToken({
   return (
     <form
       action={sendAction}
-      aria-label={`Send ${shortenBase58(holding.mint)}`}
+      aria-label={`Send ${label}`}
       className="WalletPage__send"
     >
       <label htmlFor={recipientId}>Recipient address</label>

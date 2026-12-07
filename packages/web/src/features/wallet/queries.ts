@@ -99,7 +99,7 @@ export function tokensQueryOptions(
 ) {
   return queryOptions({
     queryKey: ['tokens', network, address],
-    queryFn: () => getTokenHoldings(rpcUrl, address),
+    queryFn: () => getTokenHoldings(rpcUrl, network, address),
     retry: false,
   });
 }
