@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  createsTokenAccount,
   newTokenAccountRent,
   parseTokenTransfer,
   rootErrorMessage,
@@ -8,7 +9,11 @@ import {
   type TokenHolding,
   type TokenTransfer,
 } from '@repo/core';
-import { canSignTransactions, type UiWalletAccount } from '../../../client';
+import {
+  accountAddress,
+  canSignTransactions,
+  type UiWalletAccount,
+} from '../../../client';
 import {
   balanceQueryOptions,
   recentTransactionsQueryOptions,
@@ -35,7 +40,7 @@ import { useTokenTransferFee } from './use-token-transfer-fee';
  *   failed (see `tokenTransferUnchecked`).
  * - `recipientFailed`: true when the recipient check failed to load.
  * - `rentFailed`: true when the rent of the token account the send creates
- *   failed to load.
+ *   failed to load (see `createsTokenAccount`).
  * - `isRecipientUnused`: true when the recipient holds no SOL and has no
  *   transactions, as a mistyped address does (see `TokenRecipient`).
  * - `canSend`: whether the connected wallet can sign the send.
@@ -56,16 +61,12 @@ export function useSendToken(
   const walletClient = useWalletClient();
   const queryClient = useQueryClient();
   const { network, rpcUrl } = walletClient;
-  const fee = useTokenTransferFee(
-    account.address,
-    holding,
-    recipient,
-    amountText,
-  );
+  const owner = accountAddress(account);
+  const fee = useTokenTransferFee(owner, holding, recipient, amountText);
   const { recipient: recipientFacts, failed: recipientFailed } =
     useTokenRecipient(recipient, holding.mint);
   const { data: balance } = useQuery(
-    balanceQueryOptions(network, rpcUrl, account.address),
+    balanceQueryOptions(network, rpcUrl, owner),
   );
   const { data: rentExemptMinimum } = useQuery(
     rentExemptMinimumQueryOptions(network, rpcUrl),
@@ -89,13 +90,13 @@ export function useSendToken(
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries(
-          balanceQueryOptions(network, rpcUrl, account.address),
+          balanceQueryOptions(network, rpcUrl, owner),
         ),
         queryClient.invalidateQueries(
-          tokensQueryOptions(network, rpcUrl, account.address),
+          tokensQueryOptions(network, rpcUrl, owner),
         ),
         queryClient.invalidateQueries(
-          recentTransactionsQueryOptions(network, rpcUrl, account.address),
+          recentTransactionsQueryOptions(network, rpcUrl, owner),
         ),
         queryClient.invalidateQueries({
           queryKey: ['token-recipient', network],
@@ -121,8 +122,7 @@ export function useSendToken(
     rentFailed:
       transfer !== null &&
       rentQueryFailed &&
-      recipientFacts?.isWallet === true &&
-      !recipientFacts.hasTokenAccount,
+      createsTokenAccount(recipientFacts) === true,
     isRecipientUnused: transfer !== null && recipientFacts?.isUnused === true,
     canSend: canSignTransactions(account),
     sendAction: () => {

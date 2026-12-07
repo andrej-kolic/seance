@@ -1,10 +1,19 @@
 /**
- * A SOL transfer from the connected account, and the checks a real network
- * makes before it accepts one. The checks return a reason, not a message, so
- * each client words it its own way.
+ * A SOL transfer from the connected account, the instructions that send it,
+ * and the checks a real network makes before it accepts one. The checks
+ * return a reason, not a message, so each client words it its own way.
  */
 
-import { isAddress, lamports, type Address, type Lamports } from '@solana/kit';
+import {
+  isAddress,
+  lamports,
+  singleInstructionPlan,
+  type Address,
+  type InstructionPlan,
+  type Lamports,
+  type TransactionSigner,
+} from '@solana/kit';
+import { getTransferSolInstruction } from '@solana-program/system';
 import { parseSolAmount } from './amount';
 
 /** A SOL transfer: the recipient's address and the amount in lamports. */
@@ -23,6 +32,18 @@ export function parseSolTransfer(
   return isAddress(destination) && amount !== null
     ? { destination, amount }
     : null;
+}
+
+/**
+ * Builds the instruction that sends `transfer` from `owner`, who signs it.
+ */
+export function solTransferInstructionPlan(
+  owner: TransactionSigner,
+  { destination, amount }: SolTransfer,
+): InstructionPlan {
+  return singleInstructionPlan(
+    getTransferSolInstruction({ source: owner, destination, amount }),
+  );
 }
 
 /**
@@ -89,7 +110,7 @@ export type SolTransferRefusal =
  * `solRecipientUnchecked`.
  */
 export function solTransferRefusal(
-  sender: string,
+  sender: Address,
   transfer: SolTransfer,
   {
     balance,
@@ -135,7 +156,7 @@ export function solTransferRefusal(
  * account to it.
  */
 export function solRecipientUnchecked(
-  sender: string,
+  sender: Address,
   transfer: SolTransfer,
   { rentExemptMinimum, recipientBalance }: SolTransferFacts,
 ): boolean {

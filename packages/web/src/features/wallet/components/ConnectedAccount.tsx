@@ -1,5 +1,5 @@
 import React, { Suspense, useId } from 'react';
-import type { UiWallet, UiWalletAccount } from '../client';
+import { accountAddress, type UiWallet, type UiWalletAccount } from '../client';
 import { Balance } from './Balance';
 import { LoadBoundary } from './LoadBoundary';
 import { RecentTransactions } from './RecentTransactions';
@@ -24,6 +24,7 @@ export function ConnectedAccount({
   const signHeading = useId();
   const sendHeading = useId();
   const transactionsHeading = useId();
+  const owner = accountAddress(account);
 
   return (
     <>
@@ -39,7 +40,7 @@ export function ConnectedAccount({
             resetKeys={[account.address]}
           >
             <Suspense fallback="Loading…">
-              <Balance address={account.address} />
+              <Balance address={owner} />
             </Suspense>
           </LoadBoundary>
         </dd>
@@ -77,7 +78,7 @@ export function ConnectedAccount({
           resetKeys={[account.address]}
         >
           <Suspense fallback="Loading…">
-            <RecentTransactions address={account.address} />
+            <RecentTransactions address={owner} />
           </Suspense>
         </LoadBoundary>
       </section>

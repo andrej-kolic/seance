@@ -9,10 +9,11 @@ export {
   getRecentTransactions,
   getRentExemptMinimum,
   getTokenAccountRent,
-  getTokenAccounts,
+  getTokenHoldings,
   getTokenRecipient,
   getTokenTransferFee,
   getSolTransferFee,
+  type RecentTransaction,
 } from './wallet/api';
 export {
   networkFor,
@@ -26,15 +27,18 @@ export {
   FEE_PER_SIGNATURE,
   parseSolTransfer,
   solRecipientUnchecked,
+  solTransferInstructionPlan,
   solTransferRefusal,
   type SolTransfer,
   type SolTransferFacts,
   type SolTransferRefusal,
 } from './wallet/sol-transfer';
 export {
+  createsTokenAccount,
   hasTokensToSend,
   newTokenAccountRent,
   parseTokenTransfer,
+  tokenAmountToString,
   tokenTransferInstructionPlan,
   tokenTransferRefusal,
   tokenTransferUnchecked,

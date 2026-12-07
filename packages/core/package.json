@@ -18,7 +18,7 @@
     "check:type": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json"
   },
   "dependencies": {
-    "@solana-program/system": "catalog:",
+    "@solana-program/system": "0.16.0",
     "@solana-program/token": "0.18.0",
     "@solana/kit": "catalog:",
     "@solana/wallet-standard-chains": "1.1.2",

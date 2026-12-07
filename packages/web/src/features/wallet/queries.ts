@@ -11,12 +11,13 @@ import {
   queryOptions,
   skipToken,
 } from '@tanstack/react-query';
+import type { Address } from '@solana/kit';
 import {
   getBalance,
   getRecentTransactions,
   getRentExemptMinimum,
   getTokenAccountRent,
-  getTokenAccounts,
+  getTokenHoldings,
   getTokenRecipient,
   getTokenTransferFee,
   getSolTransferFee,
@@ -26,6 +27,18 @@ import {
   type SolTransfer,
 } from '@repo/core';
 
+// The key and settings both balance queries share, so a balance has one
+// cache entry that every reader loads and keeps the same way.
+function balanceQueryBase(network: SolanaNetwork, address: Address | null) {
+  return {
+    queryKey: ['balance', network, address] as const,
+    // Show a failed load's error right away instead of retrying, as route
+    // loaders do. Why:
+    // docs/template/decisions/T0026-server-state-with-tanstack-query.md
+    retry: false,
+  };
+}
+
 /**
  * Query options for the balance of `address` on `network`, loaded from
  * `rpcUrl`. Pass the `network` and `rpcUrl` of the same wallet client, so the
@@ -34,15 +47,28 @@ import {
 export function balanceQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
-  address: string,
+  address: Address,
 ) {
   return queryOptions({
-    queryKey: ['balance', network, address],
+    ...balanceQueryBase(network, address),
     queryFn: () => getBalance(rpcUrl, address),
-    // Show a failed load's error right away instead of retrying, as route
-    // loaders do. Why:
-    // docs/template/decisions/T0026-server-state-with-tanstack-query.md
-    retry: false,
+  });
+}
+
+/**
+ * Query options for the balance of the address a user typed, such as a
+ * recipient's, which is null while the text is not an address: then it sends
+ * no request. It reads the same cache entry as `balanceQueryOptions`, so
+ * invalidating an address's balance reloads it in both queries.
+ */
+export function typedAddressBalanceQueryOptions(
+  network: SolanaNetwork,
+  rpcUrl: string,
+  address: Address | null,
+) {
+  return queryOptions({
+    ...balanceQueryBase(network, address),
+    queryFn: address ? () => getBalance(rpcUrl, address) : skipToken,
   });
 }
 
@@ -53,7 +79,7 @@ export function balanceQueryOptions(
 export function recentTransactionsQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
-  address: string,
+  address: Address,
 ) {
   return queryOptions({
     queryKey: ['transactions', network, address],
@@ -63,35 +89,19 @@ export function recentTransactionsQueryOptions(
 }
 
 /**
- * Query options for the tokens that `address` holds, one row per token,
- * sorted by mint address. It takes the same arguments as
- * `balanceQueryOptions`.
+ * Query options for the tokens that `address` holds, sorted by mint address.
+ * It takes the same arguments as `balanceQueryOptions`.
  */
 export function tokensQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
-  address: string,
+  address: Address,
 ) {
   return queryOptions({
     queryKey: ['tokens', network, address],
-    // The RPC returns the rows in no fixed order, so without sorting, the rows
-    // could swap places on screen each time the list reloads.
-    queryFn: async () =>
-      [...(await getTokenAccounts(rpcUrl, address))].sort((a, b) =>
-        compareMints(
-          a.account.data.parsed.info.mint,
-          b.account.data.parsed.info.mint,
-        ),
-      ),
+    queryFn: () => getTokenHoldings(rpcUrl, address),
     retry: false,
   });
-}
-
-// Compares by character code instead of with `localeCompare`, so the order is
-// the same in every browser language: '4zMM…' comes before 'Es9v…'.
-function compareMints(a: string, b: string): number {
-  if (a === b) return 0;
-  return a < b ? -1 : 1;
 }
 
 /**
@@ -103,7 +113,7 @@ function compareMints(a: string, b: string): number {
 export function solTransferFeeQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
-  from: string,
+  from: Address,
   transfer: SolTransfer | null,
 ) {
   return queryOptions({
@@ -148,7 +158,7 @@ export function rentExemptMinimumQueryOptions(
 export function tokenTransferFeeQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
-  from: string,
+  from: Address,
   holding: TokenHolding,
   transfer: TokenTransfer | null,
 ) {
@@ -176,17 +186,20 @@ export function tokenTransferFeeQueryOptions(
  * Query options for what the network says about `recipient` as the receiver
  * of the token `mint`: whether it is a token account instead of a wallet, and
  * whether it has its token account for the mint. It takes the same `network`
- * and `rpcUrl` as `balanceQueryOptions`.
+ * and `rpcUrl` as `balanceQueryOptions`. While `recipient` is null, it sends
+ * no request.
  */
 export function tokenRecipientQueryOptions(
   network: SolanaNetwork,
   rpcUrl: string,
-  recipient: string,
-  mint: string,
+  recipient: Address | null,
+  mint: Address,
 ) {
   return queryOptions({
     queryKey: ['token-recipient', network, recipient, mint],
-    queryFn: () => getTokenRecipient(rpcUrl, recipient, mint),
+    queryFn: recipient
+      ? () => getTokenRecipient(rpcUrl, recipient, mint)
+      : skipToken,
     retry: false,
   });
 }

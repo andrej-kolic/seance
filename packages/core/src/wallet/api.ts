@@ -6,7 +6,6 @@
  */
 
 import {
-  address,
   appendTransactionMessageInstructionPlan,
   compileTransactionMessage,
   createNoopSigner,
@@ -15,22 +14,20 @@ import {
   getBase64Decoder,
   getCompiledTransactionMessageEncoder,
   pipe,
-  sequentialInstructionPlan,
   setTransactionMessageFeePayer,
   setTransactionMessageLifetimeUsingBlockhash,
   type Address,
   type InstructionPlan,
   type Lamports,
+  type Signature,
   type TransactionMessageBytesBase64,
 } from '@solana/kit';
-import {
-  getTransferSolInstruction,
-  SYSTEM_PROGRAM_ADDRESS,
-} from '@solana-program/system';
+import { SYSTEM_PROGRAM_ADDRESS } from '@solana-program/system';
 import {
   findAssociatedTokenPda,
   TOKEN_PROGRAM_ADDRESS,
 } from '@solana-program/token';
+import { solTransferInstructionPlan } from './sol-transfer';
 import {
   tokenTransferInstructionPlan,
   type TokenHolding,
@@ -47,109 +44,133 @@ const TOKEN_ACCOUNT_SIZE = 165n;
  * The balance of the account at `accountAddress`, in lamports (a billionth of a
  * SOL each); 0 for an account the chain has never seen. Kit's `lamportsToSol`
  * turns it into SOL.
- * @throws when `accountAddress` is not a Solana address, the request fails or
- *   the RPC replies with an error
+ * @throws when the request fails or the RPC replies with an error
  */
 export async function getBalance(
   rpcUrl: string,
-  accountAddress: string,
+  accountAddress: Address,
 ): Promise<Lamports> {
   const { value } = await createSolanaRpc(rpcUrl)
-    .getBalance(address(accountAddress))
+    .getBalance(accountAddress)
     .send();
   return value;
 }
 
 /**
+ * One transaction that touched an account. A failed one:
+ *
+ * ```ts
+ * {
+ *   signature: '5VER…kQUW',
+ *   time: new Date('2025-12-03T10:00:00Z'), // null if the RPC doesn't know
+ *   failed: true,
+ * }
+ * ```
+ */
+export type RecentTransaction = Readonly<{
+  signature: Signature;
+  time: Date | null;
+  failed: boolean;
+}>;
+
+/**
  * The newest transactions that touched the account at `accountAddress`, newest
- * first, at most 10 of them, as Kit's rows: `signature`, `blockTime` (seconds,
- * or null), `err` (null when it succeeded) and more. Empty for an account the
- * chain has never seen.
- * @throws when `accountAddress` is not a Solana address, the request fails or
- *   the RPC replies with an error
+ * first, at most 10 of them. Empty for an account the chain has never seen.
+ * @throws when the request fails or the RPC replies with an error
  */
 export async function getRecentTransactions(
   rpcUrl: string,
-  accountAddress: string,
-) {
-  // Kit's rows, not a model of our own, as Solana Explorer and the Solana
-  // templates do; the web page converts `blockTime` and `err` itself. A second
-  // client, such as a mobile app, would repeat that: then move it here.
-  return createSolanaRpc(rpcUrl)
-    .getSignaturesForAddress(address(accountAddress), {
+  accountAddress: Address,
+): Promise<RecentTransaction[]> {
+  const rows = await createSolanaRpc(rpcUrl)
+    .getSignaturesForAddress(accountAddress, {
       limit: RECENT_TRANSACTIONS_LIMIT,
     })
     .send();
+  return rows.map(({ signature, blockTime, err }) => ({
+    signature,
+    // The RPC gives the time in seconds since 1970.
+    time: blockTime === null ? null : new Date(Number(blockTime) * 1000),
+    failed: err !== null,
+  }));
 }
 
 /**
  * Returns the tokens of the Token program, the program that keeps track of
  * SPL tokens such as USDC, that the account at `accountAddress` holds, one
- * row per token. Each row is Kit's reply, unchanged. The page needs only the
- * token's mint and its amount, which sit deep inside the row:
+ * per token, sorted by mint address. For 12.5 devnet USDC:
  *
  * ```ts
  * {
- *   pubkey: 'Bp3k…',  // the account that holds this token for its owner
- *   account: {
- *     data: {
- *       parsed: {
- *         info: {
- *           // devnet USDC
- *           mint: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
- *           tokenAmount: {
- *             amount: '12500000',     // in the token's smallest unit
- *             decimals: 6,            // 12500000 / 10^6 = 12.5
- *             uiAmountString: '12.5', // in whole tokens; show this one
- *           },
- *         },
- *       },
- *     },
- *   },
+ *   source: 'Bp3k…', // the account that holds this token for its owner
+ *   mint: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
+ *   decimals: 6,
+ *   amount: 12_500_000n, // in the token's smallest unit
  * }
  * ```
  *
- * When the account has emptied a token, its row stays, with `amount: '0'`.
- * When the chain has never seen the account, the function returns `[]`.
+ * When the account has emptied a token, the token stays, with an amount of
+ * 0n. When the chain has never seen the account, the function returns `[]`.
  * Token-2022, the newer token program, has a different address, so its tokens
  * are not returned.
- * @throws when `accountAddress` is not a Solana address, the request fails or
- *   the RPC replies with an error
+ * @throws when the request fails or the RPC replies with an error
  */
-export async function getTokenAccounts(rpcUrl: string, accountAddress: string) {
+export async function getTokenHoldings(
+  rpcUrl: string,
+  accountAddress: Address,
+): Promise<TokenHolding[]> {
   const { value } = await createSolanaRpc(rpcUrl)
     .getTokenAccountsByOwner(
-      address(accountAddress),
+      accountAddress,
       { programId: TOKEN_PROGRAM_ADDRESS },
       { encoding: 'jsonParsed' },
     )
     .send();
-  return value;
+  return (
+    value
+      .map(({ pubkey, account }) => {
+        const { mint, tokenAmount } = account.data.parsed.info;
+        return {
+          source: pubkey,
+          mint,
+          decimals: tokenAmount.decimals,
+          amount: BigInt(tokenAmount.amount),
+        };
+      })
+      // The RPC returns the tokens in no fixed order, so without sorting, a
+      // list on screen could change order each time it reloads.
+      // oxlint-disable-next-line unicorn/no-array-sort -- sorts the new array `map` made; core's TypeScript lib has no `toSorted`
+      .sort((a, b) => compareMints(a.mint, b.mint))
+  );
+}
+
+// Compares by character code instead of with `localeCompare`, so the order is
+// the same in every language: '4zMM…' comes before 'Es9v…'.
+function compareMints(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
 }
 
 /**
  * The network fee, in lamports, for sending `amount` lamports from `from` to
  * `to` in one transaction, as the RPC prices it now. Signing adds nothing to
  * it, so it needs no wallet.
- * @throws when an address is not a Solana address, the request fails, the RPC
- *   replies with an error or has no price for the message
+ * @throws when the request fails, the RPC replies with an error or has no
+ *   price for the message
  */
 export async function getSolTransferFee(
   rpcUrl: string,
-  from: string,
-  to: string,
+  from: Address,
+  to: Address,
   amount: Lamports,
 ): Promise<Lamports> {
   return getMessageFee(
     rpcUrl,
-    address(from),
-    sequentialInstructionPlan([
-      getTransferSolInstruction({
-        source: createNoopSigner(address(from)),
-        destination: address(to),
-        amount,
-      }),
-    ]),
+    from,
+    solTransferInstructionPlan(createNoopSigner(from), {
+      destination: to,
+      amount,
+    }),
   );
 }
 
@@ -158,21 +179,21 @@ export async function getSolTransferFee(
  * from `from`, as the RPC prices it now. Like `getSolTransferFee`, it needs no
  * wallet. It leaves out the rent of a token account the send creates; see
  * `getTokenAccountRent`.
- * @throws when an address is not a Solana address, the request fails, the RPC
- *   replies with an error or has no price for the message
+ * @throws when the request fails, the RPC replies with an error or has no
+ *   price for the message
  */
 export async function getTokenTransferFee(
   rpcUrl: string,
-  from: string,
+  from: Address,
   holding: TokenHolding,
   transfer: TokenTransfer,
 ): Promise<Lamports> {
   const plan = await tokenTransferInstructionPlan(
-    createNoopSigner(address(from)),
+    createNoopSigner(from),
     holding,
     transfer,
   );
-  return getMessageFee(rpcUrl, address(from), plan);
+  return getMessageFee(rpcUrl, from, plan);
 }
 
 // Asks the RPC for the fee of one transaction that `feePayer` pays for and
@@ -217,26 +238,24 @@ async function getMessageFee(
  *   isUnused: true, // no SOL, no transactions: maybe a typo
  * }
  * ```
- * @throws when an address is not a Solana address, a request fails or the RPC
- *   replies with an error
+ * @throws when a request fails or the RPC replies with an error
  */
 export async function getTokenRecipient(
   rpcUrl: string,
-  recipient: string,
-  mint: string,
+  recipient: Address,
+  mint: Address,
 ): Promise<TokenRecipient> {
   const rpc = createSolanaRpc(rpcUrl);
-  const owner = address(recipient);
   const [tokenAccount] = await findAssociatedTokenPda({
-    owner,
-    mint: address(mint),
+    owner: recipient,
+    mint,
     tokenProgram: TOKEN_PROGRAM_ADDRESS,
   });
   const [{ value: info }, { value: held }, signatures] = await Promise.all([
     // Only the owner and the data's size are needed, so the reply leaves out
     // the data.
     rpc
-      .getAccountInfo(owner, {
+      .getAccountInfo(recipient, {
         encoding: 'base64',
         dataSlice: { offset: 0, length: 0 },
       })
@@ -244,13 +263,9 @@ export async function getTokenRecipient(
     // Not getAccountInfo on `tokenAccount`: a fake RPC can't tell whose
     // account an address is, but it can list an owner's accounts.
     rpc
-      .getTokenAccountsByOwner(
-        owner,
-        { mint: address(mint) },
-        { encoding: 'jsonParsed' },
-      )
+      .getTokenAccountsByOwner(recipient, { mint }, { encoding: 'jsonParsed' })
       .send(),
-    rpc.getSignaturesForAddress(owner, { limit: 1 }).send(),
+    rpc.getSignaturesForAddress(recipient, { limit: 1 }).send(),
   ]);
   return {
     tokenAccount,

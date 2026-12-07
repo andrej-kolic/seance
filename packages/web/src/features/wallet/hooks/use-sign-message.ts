@@ -1,7 +1,7 @@
 import { useActionState } from 'react';
 import { getBase58Decoder, getUtf8Encoder, isAbortError } from '@solana/kit';
 import { isSignedBy } from '@repo/core';
-import type { UiWalletAccount } from '../client';
+import { accountAddress, type UiWalletAccount } from '../client';
 import { useWalletClient } from '../components/WalletClientProvider';
 
 // `text` is what was signed, so a caller can drop a result the field no
@@ -30,7 +30,11 @@ export function useSignMessage(account: UiWalletAccount) {
         return {
           text,
           signature: getBase58Decoder().decode(signature),
-          verified: await isSignedBy(account.address, message, signature),
+          verified: await isSignedBy(
+            accountAddress(account),
+            message,
+            signature,
+          ),
         };
       } catch (cause) {
         if (isAbortError(cause)) return null;

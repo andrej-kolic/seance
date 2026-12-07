@@ -27,7 +27,6 @@
     "@repo/core": "workspace:*",
     "@repo/ui": "workspace:*",
     "@sentry/react": "11.23.0",
-    "@solana-program/system": "catalog:",
     "@solana/kit": "catalog:",
     "@solana/kit-plugin-rpc": "0.23.0",
     "@solana/kit-plugin-wallet": "0.23.0",

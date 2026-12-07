@@ -7,8 +7,10 @@
 
 import {
   decimalFixedPoint,
+  decimalFixedPointToString,
   isAddress,
   lamports,
+  rawDecimalFixedPoint,
   type Address,
   type InstructionPlan,
   type Lamports,
@@ -18,8 +20,8 @@ import { getTransferToATAInstructionPlanAsync } from '@solana-program/token';
 import { FEE_PER_SIGNATURE, rentAllows } from './sol-transfer';
 
 /**
- * One token the connected account holds, as its row in `getTokenAccounts`
- * gives it. For 12.5 devnet USDC:
+ * One token the connected account holds, as `getTokenHoldings` returns
+ * it. For 12.5 devnet USDC:
  *
  * ```ts
  * {
@@ -43,6 +45,16 @@ export type TokenHolding = Readonly<{
  */
 export function hasTokensToSend(holding: TokenHolding): boolean {
   return holding.amount > 0n;
+}
+
+/**
+ * The amount of `holding`'s token in whole tokens, for display: 12_500_000n
+ * with 6 decimals gives '12.5', and 1n with 9 decimals gives '0.000000001'.
+ */
+export function tokenAmountToString(holding: TokenHolding): string {
+  return decimalFixedPointToString(
+    rawDecimalFixedPoint('unsigned', 64, holding.decimals)(holding.amount),
+  );
 }
 
 /**
@@ -168,9 +180,12 @@ export type TokenTransferRefusal =
       minimum: Lamports;
     }>;
 
-// Whether the send creates the recipient's token account: the recipient is a
-// wallet with none for the mint. Undefined while the recipient loads.
-function createsTokenAccount(
+/**
+ * Whether a token send to `recipient` creates the recipient's token account:
+ * true for a wallet with none for the mint, false for a wallet that has one
+ * or an address that is not a wallet, and undefined while `recipient` loads.
+ */
+export function createsTokenAccount(
   recipient: TokenRecipient | undefined,
 ): boolean | undefined {
   return recipient && recipient.isWallet && !recipient.hasTokenAccount;

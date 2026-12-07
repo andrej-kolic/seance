@@ -1,3 +1,4 @@
+import type { Address } from '@solana/kit';
 import {
   tokenTransferRefusal,
   solTransferRefusal,
@@ -21,7 +22,7 @@ export const TYPING_PAUSE_MS = 300;
  * form that says why it would be refused, or null if it would go through.
  */
 export function solTransferProblem(
-  sender: string,
+  sender: Address,
   transfer: SolTransfer,
   facts: SolTransferFacts,
 ): string | null {

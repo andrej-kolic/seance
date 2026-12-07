@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getTransferSolInstruction } from '@solana-program/system';
-import { canSignTransactions, type UiWalletAccount } from '../client';
+import {
+  accountAddress,
+  canSignTransactions,
+  type UiWalletAccount,
+} from '../client';
 import {
   balanceQueryOptions,
   recentTransactionsQueryOptions,
@@ -9,6 +12,7 @@ import {
 import {
   parseSolTransfer,
   solRecipientUnchecked,
+  solTransferInstructionPlan,
   rootErrorMessage,
   type SolTransfer,
 } from '@repo/core';
@@ -44,9 +48,10 @@ export function useSendSol(
   const walletClient = useWalletClient();
   const queryClient = useQueryClient();
   const { network, rpcUrl } = walletClient;
-  const fee = useSolTransferFee(account.address, recipient, amountText);
+  const owner = accountAddress(account);
+  const fee = useSolTransferFee(owner, recipient, amountText);
   const { data: balance } = useQuery(
-    balanceQueryOptions(network, rpcUrl, account.address),
+    balanceQueryOptions(network, rpcUrl, owner),
   );
   const { balance: recipientBalance, failed: recipientBalanceFailed } =
     useSolRecipientBalance(recipient);
@@ -55,35 +60,30 @@ export function useSendSol(
   );
 
   const mutation = useMutation({
-    mutationFn: async ({ destination, amount }: SolTransfer) => {
-      const result = await walletClient.sendTransaction([
-        getTransferSolInstruction({
-          source: walletClient.payer,
-          destination,
-          amount,
-        }),
-      ]);
+    mutationFn: async (transfer: SolTransfer) => {
+      const result = await walletClient.sendTransaction(
+        solTransferInstructionPlan(walletClient.payer, transfer),
+      );
       return result.context.signature;
     },
     // Also after a failure: a send that timed out may still have landed.
     onSettled: (_signature, _error, { destination }) =>
       Promise.all([
         queryClient.invalidateQueries(
-          balanceQueryOptions(network, rpcUrl, account.address),
+          balanceQueryOptions(network, rpcUrl, owner),
         ),
         queryClient.invalidateQueries(
           balanceQueryOptions(network, rpcUrl, destination),
         ),
         queryClient.invalidateQueries(
-          recentTransactionsQueryOptions(network, rpcUrl, account.address),
+          recentTransactionsQueryOptions(network, rpcUrl, owner),
         ),
       ]),
   });
 
   const transfer = parseSolTransfer(recipient, amountText);
   const facts = { balance, fee: fee.data, rentExemptMinimum, recipientBalance };
-  const problem =
-    transfer && solTransferProblem(account.address, transfer, facts);
+  const problem = transfer && solTransferProblem(owner, transfer, facts);
   return {
     transfer,
     fee,
@@ -93,7 +93,7 @@ export function useSendSol(
     isCheckingRecipient:
       transfer !== null &&
       !recipientBalanceFailed &&
-      solRecipientUnchecked(account.address, transfer, facts),
+      solRecipientUnchecked(owner, transfer, facts),
     canSend: canSignTransactions(account),
     sendAction: () => {
       if (transfer) mutation.mutate(transfer, { onSuccess: onSent });

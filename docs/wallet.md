@@ -6,7 +6,7 @@ Séance's [`wallet`](../packages/core/src/wallet) feature in `@repo/core` calls 
 
 - It has no DTO file, and one mock handler for every method at each network's RPC address.
 - Its rules are plain functions on Kit's types, such as [`sol-transfer.ts`](../packages/core/src/wallet/sol-transfer.ts), which checks a transfer as a real network would and returns the reason for a refusal; each client words that reason itself.
-- It returns Kit's types: the balance as `Lamports`, which the page formats with Kit's `lamportsToSol`, recent transactions as Kit's rows, whose `blockTime` and `err` the page turns into a date and a failed mark, and tokens as Kit's rows, whose mint and `uiAmountString` the page shows. The page fetches the balance, transactions and tokens, because only the connected wallet knows the account's address.
+- It turns Kit's RPC replies into its own models, so each client only renders them: recent transactions as `RecentTransaction`, with a `Date` and a `failed` flag, and tokens as `TokenHolding`, sorted by mint, whose amount `tokenAmountToString` shows in whole tokens. The balance stays Kit's `Lamports`, which the page formats with Kit's `lamportsToSol`. The page fetches the balance, transactions and tokens, because only the connected wallet knows the account's address.
 - The page passes the selected network's RPC address from [`config/rpc.ts`](../packages/web/src/config/rpc.ts), which its wallet client carries. A new feature passes its API's address, set in `packages/web/src/config/`.
 - A new feature's mock handlers go in `createHandlers` in [`mocks/handlers.ts`](../packages/core/src/mocks/handlers.ts), with the feature's address in its `MockUrls`; unit tests give `createServer` the feature's absolute address there. To store records, add `@msw/data` to `packages/core/package.json`: seance's core doesn't have it.
 
@@ -44,7 +44,7 @@ The mocked RPC creates token accounts and charges their deposit as a real networ
 
 - A test that connects a wallet adds the fake one first, with `addFakeWallet()` from [`pages/wallet.page.ts`](../packages/e2e/pages/wallet.page.ts). It signs with a new key each test and returns it: key mock data by its `address`. [0006-test-wallet-signs-with-a-new-key-per-test](decisions/0006-test-wallet-signs-with-a-new-key-per-test.md).
 
-The wallet functions return Kit's replies unchecked, so a field the real RPC renames passes these tests and breaks only the page.
+The wallet functions read Kit's replies unchecked, so a field the real RPC renames passes these tests and breaks `getTokenHoldings` or `getRecentTransactions` on a real network, for every client.
 
 ## Get a test token on devnet
 

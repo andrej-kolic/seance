@@ -1,10 +1,11 @@
 import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
+import type { Address } from '@solana/kit';
 import { formatSol } from '../amount';
 import { balanceQueryOptions } from '../queries';
 import { useWalletClient } from './WalletClientProvider';
 
-type BalanceProps = { address: string };
+type BalanceProps = { address: Address };
 
 // Shows the account's balance in SOL and the network it is on, such as
 // "1.5 SOL (devnet)". While the balance loads, the component suspends, and

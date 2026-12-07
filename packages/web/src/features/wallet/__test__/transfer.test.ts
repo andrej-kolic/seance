@@ -2,7 +2,7 @@ import { address, lamports } from '@solana/kit';
 import type { TokenHolding, SolTransfer } from '@repo/core';
 import { tokenTransferProblem, solTransferProblem } from '../transfer';
 
-const SENDER = 'So11111111111111111111111111111111111111112';
+const SENDER = address('So11111111111111111111111111111111111111112');
 const RECIPIENT = address('GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp');
 const MINIMUM = lamports(890_880n);
 const FEE = lamports(5000n);

@@ -115,6 +115,17 @@ describe('/wallet send a token', () => {
     expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
   });
 
+  it('keepsSendDisabledUntilTheRecipientIsAnAddress_whenRecipientIsNotAnAddress', async () => {
+    const form = await openUsdcForm();
+    const send = within(form).getByRole('button', { name: 'Send' });
+
+    fillTransfer(form, 'not-an-address', '1');
+    expect(send).toBeDisabled();
+
+    fillTransfer(form, RECIPIENT, '1');
+    await vi.waitFor(() => expect(send).toBeEnabled());
+  });
+
   it('refusesAndDisablesSend_whenRecipientIsTheSender', async () => {
     const form = await openUsdcForm();
 
