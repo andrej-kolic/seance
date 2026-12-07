@@ -6,7 +6,10 @@ export function debugLog() {
   // console.log("* process.env.HOME:", process.env.HOME);
 
   // console.log("* import.meta:", import.meta);
-  console.log('* import.meta.env:', import.meta.env);
+
+  // will log every shell variable in tests!!! do not uncomment
+  // console.log('* import.meta.env:', import.meta.env);
+
   console.log('* getEnvironmentVariables():', getEnvironmentVariables());
 
   console.log(
