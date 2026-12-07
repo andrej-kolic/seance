@@ -20,6 +20,7 @@ import {
   type Address,
   type InstructionPlan,
   type Lamports,
+  type Signature,
   type TransactionMessageBytesBase64,
 } from '@solana/kit';
 import {
@@ -59,63 +60,68 @@ export async function getBalance(
 }
 
 /**
+ * One transaction that touched an account. A failed one:
+ *
+ * ```ts
+ * {
+ *   signature: '5VER…kQUW',
+ *   time: new Date('2025-12-03T10:00:00Z'), // null if the RPC doesn't know
+ *   failed: true,
+ * }
+ * ```
+ */
+export type RecentTransaction = Readonly<{
+  signature: Signature;
+  time: Date | null;
+  failed: boolean;
+}>;
+
+/**
  * The newest transactions that touched the account at `accountAddress`, newest
- * first, at most 10 of them, as Kit's rows: `signature`, `blockTime` (seconds,
- * or null), `err` (null when it succeeded) and more. Empty for an account the
- * chain has never seen.
+ * first, at most 10 of them. Empty for an account the chain has never seen.
  * @throws when the request fails or the RPC replies with an error
  */
 export async function getRecentTransactions(
   rpcUrl: string,
   accountAddress: Address,
-) {
-  // Kit's rows, not a model of our own, as Solana Explorer and the Solana
-  // templates do; the web page converts `blockTime` and `err` itself. A second
-  // client, such as a mobile app, would repeat that: then move it here.
-  return createSolanaRpc(rpcUrl)
+): Promise<RecentTransaction[]> {
+  const rows = await createSolanaRpc(rpcUrl)
     .getSignaturesForAddress(accountAddress, {
       limit: RECENT_TRANSACTIONS_LIMIT,
     })
     .send();
+  return rows.map(({ signature, blockTime, err }) => ({
+    signature,
+    // The RPC gives the time in seconds since 1970.
+    time: blockTime === null ? null : new Date(Number(blockTime) * 1000),
+    failed: err !== null,
+  }));
 }
 
 /**
  * Returns the tokens of the Token program, the program that keeps track of
  * SPL tokens such as USDC, that the account at `accountAddress` holds, one
- * row per token. Each row is Kit's reply, unchanged. The page needs only the
- * token's mint and its amount, which sit deep inside the row:
+ * per token, sorted by mint address. For 12.5 devnet USDC:
  *
  * ```ts
  * {
- *   pubkey: 'Bp3k…',  // the account that holds this token for its owner
- *   account: {
- *     data: {
- *       parsed: {
- *         info: {
- *           // devnet USDC
- *           mint: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
- *           tokenAmount: {
- *             amount: '12500000',     // in the token's smallest unit
- *             decimals: 6,            // 12500000 / 10^6 = 12.5
- *             uiAmountString: '12.5', // in whole tokens; show this one
- *           },
- *         },
- *       },
- *     },
- *   },
+ *   source: 'Bp3k…', // the account that holds this token for its owner
+ *   mint: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
+ *   decimals: 6,
+ *   amount: 12_500_000n, // in the token's smallest unit
  * }
  * ```
  *
- * When the account has emptied a token, its row stays, with `amount: '0'`.
- * When the chain has never seen the account, the function returns `[]`.
+ * When the account has emptied a token, the token stays, with an amount of
+ * 0n. When the chain has never seen the account, the function returns `[]`.
  * Token-2022, the newer token program, has a different address, so its tokens
  * are not returned.
  * @throws when the request fails or the RPC replies with an error
  */
-export async function getTokenAccounts(
+export async function getTokenHoldings(
   rpcUrl: string,
   accountAddress: Address,
-) {
+): Promise<TokenHolding[]> {
   const { value } = await createSolanaRpc(rpcUrl)
     .getTokenAccountsByOwner(
       accountAddress,
@@ -123,7 +129,29 @@ export async function getTokenAccounts(
       { encoding: 'jsonParsed' },
     )
     .send();
-  return value;
+  return (
+    value
+      .map(({ pubkey, account }) => {
+        const { mint, tokenAmount } = account.data.parsed.info;
+        return {
+          source: pubkey,
+          mint,
+          decimals: tokenAmount.decimals,
+          amount: BigInt(tokenAmount.amount),
+        };
+      })
+      // The RPC returns the tokens in no fixed order, so without sorting, a
+      // list on screen could change order each time it reloads.
+      // oxlint-disable-next-line unicorn/no-array-sort -- sorts the new array `map` made; core's TypeScript lib has no `toSorted`
+      .sort((a, b) => compareMints(a.mint, b.mint))
+  );
+}
+
+// Compares by character code instead of with `localeCompare`, so the order is
+// the same in every language: '4zMM…' comes before 'Es9v…'.
+function compareMints(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
 }
 
 /**

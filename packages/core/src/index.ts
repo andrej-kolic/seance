@@ -9,10 +9,11 @@ export {
   getRecentTransactions,
   getRentExemptMinimum,
   getTokenAccountRent,
-  getTokenAccounts,
+  getTokenHoldings,
   getTokenRecipient,
   getTokenTransferFee,
   getSolTransferFee,
+  type RecentTransaction,
 } from './wallet/api';
 export {
   networkFor,
@@ -35,6 +36,7 @@ export {
   hasTokensToSend,
   newTokenAccountRent,
   parseTokenTransfer,
+  tokenAmountToString,
   tokenTransferInstructionPlan,
   tokenTransferRefusal,
   tokenTransferUnchecked,

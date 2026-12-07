@@ -49,7 +49,7 @@ import {
   getRecentTransactions,
   getRentExemptMinimum,
   getTokenAccountRent,
-  getTokenAccounts,
+  getTokenHoldings,
   getTokenRecipient,
   getTokenTransferFee,
   getSolTransferFee,
@@ -125,10 +125,10 @@ describe('getRecentTransactions', () => {
     const listed = await getRecentTransactions(RPC_URL, ACCOUNT);
 
     expect(listed).toHaveLength(3);
-    expect(listed.map(({ err }) => err !== null)).toEqual([false, true, false]);
+    expect(listed.map(({ failed }) => failed)).toEqual([false, true, false]);
   });
 
-  it('returns the block time, signature and error the mock was given', async () => {
+  it('returns the time, signature and failure the mock was given', async () => {
     resetTransactions({
       [ACCOUNT]: [
         { signature: SIGNATURE, blockTime: 1_764_756_000 },
@@ -138,11 +138,14 @@ describe('getRecentTransactions', () => {
 
     const listed = await getRecentTransactions(RPC_URL, ACCOUNT);
 
-    expect(listed).toMatchObject([
-      { signature: SIGNATURE, blockTime: 1_764_756_000n, err: null },
-      { signature: SIGNATURE, blockTime: null },
+    expect(listed).toEqual([
+      {
+        signature: SIGNATURE,
+        time: new Date('2025-12-03T10:00:00Z'),
+        failed: false,
+      },
+      { signature: SIGNATURE, time: null, failed: true },
     ]);
-    expect(listed[1]?.err).not.toBeNull();
   });
 
   it('returns the transactions the mock was given for the account on that network', async () => {
@@ -163,7 +166,7 @@ describe('getRecentTransactions', () => {
     const listed = await getRecentTransactions(RPC_URL, ACCOUNT);
 
     expect(listed).toHaveLength(10);
-    expect(listed[0]?.blockTime).toBe(1_764_756_000n);
+    expect(listed[0]?.time).toEqual(new Date('2025-12-03T10:00:00Z'));
   });
 
   it('throws when the RPC replies with an HTTP error', async () => {
@@ -212,19 +215,22 @@ function replyToGetAccountInfo({
 const OTHER_MINT = address('So11111111111111111111111111111111111111112');
 const THIRD_MINT = address('Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB');
 
-describe('getTokenAccounts', () => {
+describe('getTokenHoldings', () => {
   it('returns the two sample tokens for an account the mock has none for', async () => {
-    const listed = await getTokenAccounts(RPC_URL, ACCOUNT);
+    const listed = await getTokenHoldings(RPC_URL, ACCOUNT);
 
-    expect(
-      listed.map(({ account }) => account.data.parsed.info.tokenAmount),
-    ).toMatchObject([
-      { amount: '12500000', decimals: 6, uiAmountString: '12.5' },
-      { amount: '250000000', decimals: 9, uiAmountString: '0.25' },
+    expect(listed).toEqual([
+      {
+        source: await tokenAccountAddress(ACCOUNT, USDC_MINT),
+        mint: USDC_MINT,
+        decimals: 6,
+        amount: 12_500_000n,
+      },
+      expect.objectContaining({ decimals: 9, amount: 250_000_000n }),
     ]);
   });
 
-  it('returns each token the mock was given, in whole tokens by its decimals', async () => {
+  it('returns each token the mock was given, sorted by mint', async () => {
     resetTokens({
       [ACCOUNT]: [
         { mint: USDC_MINT, amount: 1_000_000n, decimals: 6 },
@@ -233,31 +239,26 @@ describe('getTokenAccounts', () => {
       ],
     });
 
-    const listed = await getTokenAccounts(RPC_URL, ACCOUNT);
+    const listed = await getTokenHoldings(RPC_URL, ACCOUNT);
 
-    expect(
-      listed.map(({ account }) => [
-        account.data.parsed.info.mint,
-        account.data.parsed.info.tokenAmount.uiAmountString,
-      ]),
-    ).toEqual([
-      [USDC_MINT, '1'],
-      [OTHER_MINT, '0'],
-      [THIRD_MINT, '7'],
+    expect(listed.map(({ mint, amount }) => [mint, amount])).toEqual([
+      [USDC_MINT, 1_000_000n],
+      [THIRD_MINT, 7n],
+      [OTHER_MINT, 0n],
     ]);
   });
 
   it('returns the tokens the mock was given for the account on that network', async () => {
     resetTokens({}, { testnet: { [ACCOUNT]: [] } });
 
-    expect(await getTokenAccounts(RPC_URL, ACCOUNT)).toHaveLength(2);
-    expect(await getTokenAccounts(TESTNET_RPC_URL, ACCOUNT)).toEqual([]);
+    expect(await getTokenHoldings(RPC_URL, ACCOUNT)).toHaveLength(2);
+    expect(await getTokenHoldings(TESTNET_RPC_URL, ACCOUNT)).toEqual([]);
   });
 
   it('throws when the RPC replies with an HTTP error', async () => {
     server.use(failRpcMethod(RPC_URL, 'getTokenAccountsByOwner'));
 
-    await expect(getTokenAccounts(RPC_URL, ACCOUNT)).rejects.toThrow(
+    await expect(getTokenHoldings(RPC_URL, ACCOUNT)).rejects.toThrow(
       SolanaError,
     );
   });
@@ -414,7 +415,7 @@ describe('the mocked RPC on a send', () => {
     );
     for (const account of [sender.address, RECIPIENT]) {
       const listed = await getRecentTransactions(RPC_URL, account);
-      expect(listed[0]).toMatchObject({ signature, err: null });
+      expect(listed[0]).toMatchObject({ signature, failed: false });
     }
   });
 
@@ -618,11 +619,9 @@ async function sendUsdc(
 }
 
 // The amount of USDC, in units, that `owner` holds, or undefined for none.
-async function usdcOf(owner: Address): Promise<string | undefined> {
-  const listed = await getTokenAccounts(RPC_URL, owner);
-  return listed.find(
-    ({ account }) => account.data.parsed.info.mint === USDC_MINT,
-  )?.account.data.parsed.info.tokenAmount.amount;
+async function usdcOf(owner: Address): Promise<bigint | undefined> {
+  const listed = await getTokenHoldings(RPC_URL, owner);
+  return listed.find(({ mint }) => mint === USDC_MINT)?.amount;
 }
 
 describe('getTokenTransferFee', () => {
@@ -677,7 +676,7 @@ describe('getTokenRecipient', () => {
   it('tells a token account from a wallet', async () => {
     // The mocked RPC knows a token account only once it has listed the
     // owner's tokens.
-    await getTokenAccounts(RPC_URL, ACCOUNT);
+    await getTokenHoldings(RPC_URL, ACCOUNT);
     const tokenAccount = address(await tokenAccountAddress(ACCOUNT, USDC_MINT));
 
     expect(
@@ -728,8 +727,8 @@ describe('the mocked RPC on a token send', () => {
 
     const signature = await sendUsdc(RPC_URL, sender, 2_500_000n);
 
-    expect(await usdcOf(sender.address)).toBe('10000000');
-    expect(await usdcOf(RECIPIENT)).toBe('2500000');
+    expect(await usdcOf(sender.address)).toBe(10_000_000n);
+    expect(await usdcOf(RECIPIENT)).toBe(2_500_000n);
     expect(await getBalance(RPC_URL, sender.address)).toBe(
       1_500_000_000n - 5000n - 2_039_280n,
     );
@@ -741,7 +740,7 @@ describe('the mocked RPC on a token send', () => {
     });
     for (const account of [sender.address, RECIPIENT]) {
       const listed = await getRecentTransactions(RPC_URL, account);
-      expect(listed[0]).toMatchObject({ signature, err: null });
+      expect(listed[0]).toMatchObject({ signature, failed: false });
     }
   });
 
@@ -750,7 +749,7 @@ describe('the mocked RPC on a token send', () => {
 
     await sendUsdc(RPC_URL, sender, 2_500_000n);
 
-    expect(await usdcOf(RECIPIENT)).toBe('15000000');
+    expect(await usdcOf(RECIPIENT)).toBe(15_000_000n);
     expect(await getBalance(RPC_URL, sender.address)).toBe(
       1_500_000_000n - 5000n,
     );
@@ -762,7 +761,7 @@ describe('the mocked RPC on a token send', () => {
     expect(await refusalCode(sendUsdc(RPC_URL, sender, 12_500_001n))).toBe(
       SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
     );
-    expect(await usdcOf(sender.address)).toBe('12500000');
+    expect(await usdcOf(sender.address)).toBe(12_500_000n);
     expect(await getBalance(RPC_URL, sender.address)).toBe(1_500_000_000n);
   });
 

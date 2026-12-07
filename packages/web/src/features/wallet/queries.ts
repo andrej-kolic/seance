@@ -17,7 +17,7 @@ import {
   getRecentTransactions,
   getRentExemptMinimum,
   getTokenAccountRent,
-  getTokenAccounts,
+  getTokenHoldings,
   getTokenRecipient,
   getTokenTransferFee,
   getSolTransferFee,
@@ -82,9 +82,8 @@ export function recentTransactionsQueryOptions(
 }
 
 /**
- * Query options for the tokens that `address` holds, one row per token,
- * sorted by mint address. It takes the same arguments as
- * `balanceQueryOptions`.
+ * Query options for the tokens that `address` holds, sorted by mint address.
+ * It takes the same arguments as `balanceQueryOptions`.
  */
 export function tokensQueryOptions(
   network: SolanaNetwork,
@@ -93,24 +92,9 @@ export function tokensQueryOptions(
 ) {
   return queryOptions({
     queryKey: ['tokens', network, address],
-    // The RPC returns the rows in no fixed order, so without sorting, the rows
-    // could swap places on screen each time the list reloads.
-    queryFn: async () =>
-      [...(await getTokenAccounts(rpcUrl, address))].sort((a, b) =>
-        compareMints(
-          a.account.data.parsed.info.mint,
-          b.account.data.parsed.info.mint,
-        ),
-      ),
+    queryFn: () => getTokenHoldings(rpcUrl, address),
     retry: false,
   });
-}
-
-// Compares by character code instead of with `localeCompare`, so the order is
-// the same in every browser language: '4zMM…' comes before 'Es9v…'.
-function compareMints(a: string, b: string): number {
-  if (a === b) return 0;
-  return a < b ? -1 : 1;
 }
 
 /**

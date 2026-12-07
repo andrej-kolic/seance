@@ -11,12 +11,9 @@ const timeFormat = new Intl.DateTimeFormat(undefined, {
   timeStyle: 'short',
 });
 
-type BlockTimeProps = { seconds: bigint };
+type TransactionTimeProps = { time: Date };
 
-// A mobile client would repeat this and the `err` check: see
-// `getRecentTransactions` in @repo/core.
-function BlockTime({ seconds }: BlockTimeProps): React.JSX.Element {
-  const time = new Date(Number(seconds) * 1000);
+function TransactionTime({ time }: TransactionTimeProps): React.JSX.Element {
   return <time dateTime={time.toISOString()}>{timeFormat.format(time)}</time>;
 }
 
@@ -39,7 +36,7 @@ export function RecentTransactions({
 
   return (
     <ol className="WalletPage__transactions">
-      {transactions.map(({ signature, blockTime, err }) => (
+      {transactions.map(({ signature, time, failed }) => (
         <li key={signature}>
           <a
             className="WalletPage__signature"
@@ -50,11 +47,11 @@ export function RecentTransactions({
           >
             {shortenBase58(signature)}
           </a>
-          {err !== null && <span className="WalletPage__failed">failed</span>}
-          {blockTime === null ? (
+          {failed && <span className="WalletPage__failed">failed</span>}
+          {time === null ? (
             <span>time unknown</span>
           ) : (
-            <BlockTime seconds={blockTime} />
+            <TransactionTime time={time} />
           )}
         </li>
       ))}
