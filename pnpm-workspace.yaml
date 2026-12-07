@@ -34,6 +34,11 @@ catalog:
   # Validation
   zod: 4.6.7
 
+  # Server state (@repo/core, @repo/web): react-query depends on query-core at
+  # its own exact version, so the two move together.
+  '@tanstack/query-core': 5.108.5
+  '@tanstack/react-query': 5.108.5
+
   # State and API mocking (@repo/core, @repo/web)
   zustand: 5.1.0
   msw: 3.0.9
