@@ -1,20 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   accountAddress,
   canSignTransactions,
   type UiWalletAccount,
 } from '../client';
 import {
-  balanceQueryOptions,
-  recentTransactionsQueryOptions,
-  rentExemptMinimumQueryOptions,
-} from '../queries';
-import {
   parseSolTransfer,
   solRecipientUnchecked,
-  solTransferInstructionPlan,
   rootErrorMessage,
-  type SolTransfer,
+  walletMutations,
+  walletQueries,
 } from '@repo/core';
 import { solTransferProblem } from '../transfer';
 import { useWalletClient } from '../components/WalletClientProvider';
@@ -36,8 +31,7 @@ import { useSolTransferFee } from './use-sol-transfer-fee';
  * - `signature`, `error`: the confirmed send's signature, or why it failed.
  * - `clearResult`: hides `signature` and `error`, unless a send is running.
  * After every send, successful or not, the balance and recent transactions
- * reload. Why a mutation:
- * docs/template/decisions/T0026-server-state-with-tanstack-query.md
+ * reload (`walletMutations.sendSol`).
  */
 export function useSendSol(
   account: UiWalletAccount,
@@ -46,40 +40,19 @@ export function useSendSol(
   onSent: () => void,
 ) {
   const walletClient = useWalletClient();
-  const queryClient = useQueryClient();
   const { network, rpcUrl } = walletClient;
   const owner = accountAddress(account);
   const fee = useSolTransferFee(owner, recipient, amountText);
   const { data: balance } = useQuery(
-    balanceQueryOptions(network, rpcUrl, owner),
+    walletQueries.balance(network, rpcUrl, owner),
   );
   const { balance: recipientBalance, failed: recipientBalanceFailed } =
     useSolRecipientBalance(recipient);
   const { data: rentExemptMinimum } = useQuery(
-    rentExemptMinimumQueryOptions(network, rpcUrl),
+    walletQueries.rentExemptMinimum(network, rpcUrl),
   );
 
-  const mutation = useMutation({
-    mutationFn: async (transfer: SolTransfer) => {
-      const result = await walletClient.sendTransaction(
-        solTransferInstructionPlan(walletClient.payer, transfer),
-      );
-      return result.context.signature;
-    },
-    // Also after a failure: a send that timed out may still have landed.
-    onSettled: (_signature, _error, { destination }) =>
-      Promise.all([
-        queryClient.invalidateQueries(
-          balanceQueryOptions(network, rpcUrl, owner),
-        ),
-        queryClient.invalidateQueries(
-          balanceQueryOptions(network, rpcUrl, destination),
-        ),
-        queryClient.invalidateQueries(
-          recentTransactionsQueryOptions(network, rpcUrl, owner),
-        ),
-      ]),
-  });
+  const mutation = useMutation(walletMutations.sendSol(walletClient, owner));
 
   const transfer = parseSolTransfer(recipient, amountText);
   const facts = { balance, fee: fee.data, rentExemptMinimum, recipientBalance };

@@ -1,6 +1,6 @@
 # Server data goes through TanStack Query, loaded in route loaders
 
-- Status: accepted
+- Status: superseded by [T0037-query-definitions-in-core](T0037-query-definitions-in-core.md)
 - Date: 2026-11-30
 
 ## Context

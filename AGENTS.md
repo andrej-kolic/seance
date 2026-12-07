@@ -12,7 +12,7 @@ Frontend-only **pnpm + Turborepo** monorepo (`seance`). The main product is `@re
 - Internal packages use `@repo/` prefix and `workspace:*` in `package.json`.
 - Extend `@repo/typescript-config` and `@repo/oxlint-config`.
 - A package uses another only through its declared dependencies and `exports`, never by path; tooling never depends on product packages: [T0025-package-dependency-rules](docs/template/decisions/T0025-package-dependency-rules.md).
-- Logic every client shares (API calls, models, validation, domain rules, stores) goes in `@repo/core`, as plain TypeScript every client can run: no UI framework, no platform API and no code tied to one client (React, the DOM, Node's `fs`, query options). A client package (`@repo/web`, later a mobile app, CLI or MCP server) holds only its platform code and reaches the API only through `core`: [`docs/template/core.md`](docs/template/core.md).
+- Logic every client shares (API calls, models, validation, domain rules, stores) goes in `@repo/core`, as plain TypeScript every client can run: no UI framework, no platform API and no code tied to one client (React, the DOM, Node's `fs`). A client package (`@repo/web`, later a mobile app, CLI or MCP server) holds only its platform code and reaches the API only through `core`: [`docs/template/core.md`](docs/template/core.md).
 - An external dependency used by two or more packages gets its version in the `pnpm-workspace.yaml` catalog and `catalog:` in each `package.json`. One used by a single package is pinned in that package, unless it must match a catalog entry's version (`@playwright/test` matches `playwright-core`, `turbo` matches `@turbo/gen`).
 - Quality loop: `pnpm lint` · `pnpm test` · `pnpm check:type` · `pnpm check:unused` · `pnpm check:agents` · `pnpm quality-checks`
 - Commit messages and PR titles: Conventional Commits, subject starts lowercase, header at most 72 characters (aim for 50). Enforced by the `commit-msg` hook and the `Verify: Commits` workflow (PRs, and pushes to `main`); rules in `commitlint.config.js`.
@@ -98,31 +98,31 @@ See root `README.md` and `package.json` scripts. Typical loop:
 
 Decision records: a decision about the template repo goes in `docs/template/decisions/` as the next `T` number (`T0034-<slug>.md`); a repo made from it puts its own in `docs/decisions/` from `0001`. Every citation shows number and slug (`T0025-package-dependency-rules`), never the number alone. This replaces the decisions rule's record names and link format, here and in every repo made from the template: [T0031-starter-records-carry-t-prefix](docs/template/decisions/T0031-starter-records-carry-t-prefix.md).
 
-| Doc                                                                                                | Purpose                                                                                 |
-| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [`README.md`](README.md)                                                                           | Human-oriented package inventory and basic commands                                     |
-| [`.claude/skills/x-browser-validation/SKILL.md`](.claude/skills/x-browser-validation/SKILL.md)     | Browser **verify** workflow — tier A → B → C (read before any DOM check)                |
-| [`.claude/skills/x-browser-capture/SKILL.md`](.claude/skills/x-browser-capture/SKILL.md)           | HAR, traces, Web Vitals — capture only, not routine verification                        |
-| [`docs/template/routing.md`](docs/template/routing.md)                                             | Add a route: two files per page, regenerate the route tree, deep-link limits            |
-| [`docs/template/e2e.md`](docs/template/e2e.md)                                                     | Playwright E2E: run locally, other bundler, add a test; RPC variables: `docs/rpc.md`    |
-| [`docs/template/bundle-size.md`](docs/template/bundle-size.md)                                     | Bundle size check: run it, block merges on it, limits, raise a limit                    |
-| [`docs/template/build-profiles.md`](docs/template/build-profiles.md)                               | Build profiles `bare` / `features`: which build every check runs on                     |
-| [`docs/template/browser-validation.md`](docs/template/browser-validation.md)                       | Special setups: `--attach`, remote URL, SSH tunnel, Storybook                           |
-| [`docs/template/app-url.md`](docs/template/app-url.md)                                             | URL resolution, ports, `TARGET_URL`, `dev-tools-app-target`                             |
-| [`docs/template/core.md`](docs/template/core.md)                                                   | Add a feature to `@repo/core`: what may go in it, API, model, mock, store               |
-| [`docs/template/env.md`](docs/template/env.md)                                                     | Add an `APP_REACT_*` env variable; the build validates it; RPC variables: `docs/rpc.md` |
-| [`docs/template/error-reporting.md`](docs/template/error-reporting.md)                             | Turn on Sentry error reporting: the DSN locally and in CI                               |
-| [`docs/template/deploy.md`](docs/template/deploy.md)                                               | Deploy to AWS or Netlify, from your machine or from GitHub                              |
-| [`docs/template/dependency-updates.md`](docs/template/dependency-updates.md)                       | Dependabot PRs: review them, run it now, turn on security updates                       |
-| [`docs/template/component-validation-contract.md`](docs/template/component-validation-contract.md) | `data-testid` naming, scope and registry                                                |
-| [`docs/template/design-spec-validation.md`](docs/template/design-spec-validation.md)               | Agent design checks: snapshot, screenshot, `browser eval`                               |
-| [`docs/template/sync.md`](docs/template/sync.md)                                                   | Sync a repo made from the template: steps, the last-sync line                           |
-| [`docs/template/decisions/`](docs/template/decisions/)                                             | Decision records: why the repo works this way                                           |
-| [`docs/rpc.md`](docs/rpc.md)                                                                       | Solana RPC variables, the mocked RPC, placeholder addresses, E2E commands               |
-| [`docs/wallet.md`](docs/wallet.md)                                                                 | The wallet feature: how it differs from core.md, its mock data in tests                 |
-| [`docs/test-ids.md`](docs/test-ids.md)                                                             | Séance's own `data-testid` values                                                       |
-| [`docs/error-reporting.md`](docs/error-reporting.md)                                               | Séance's Sentry release name                                                            |
-| [`docs/decisions/`](docs/decisions/)                                                               | Séance's own decision records                                                           |
+| Doc                                                                                                | Purpose                                                                                       |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [`README.md`](README.md)                                                                           | Human-oriented package inventory and basic commands                                           |
+| [`.claude/skills/x-browser-validation/SKILL.md`](.claude/skills/x-browser-validation/SKILL.md)     | Browser **verify** workflow — tier A → B → C (read before any DOM check)                      |
+| [`.claude/skills/x-browser-capture/SKILL.md`](.claude/skills/x-browser-capture/SKILL.md)           | HAR, traces, Web Vitals — capture only, not routine verification                              |
+| [`docs/template/routing.md`](docs/template/routing.md)                                             | Add a route: two files per page, regenerate the route tree, deep-link limits                  |
+| [`docs/template/e2e.md`](docs/template/e2e.md)                                                     | Playwright E2E: run locally, other bundler, add a test; RPC variables: `docs/rpc.md`          |
+| [`docs/template/bundle-size.md`](docs/template/bundle-size.md)                                     | Bundle size check: run it, block merges on it, limits, raise a limit                          |
+| [`docs/template/build-profiles.md`](docs/template/build-profiles.md)                               | Build profiles `bare` / `features`: which build every check runs on                           |
+| [`docs/template/browser-validation.md`](docs/template/browser-validation.md)                       | Special setups: `--attach`, remote URL, SSH tunnel, Storybook                                 |
+| [`docs/template/app-url.md`](docs/template/app-url.md)                                             | URL resolution, ports, `TARGET_URL`, `dev-tools-app-target`                                   |
+| [`docs/template/core.md`](docs/template/core.md)                                                   | Add a feature to `@repo/core`: what may go in it, API, model, queries, mutations, mock, store |
+| [`docs/template/env.md`](docs/template/env.md)                                                     | Add an `APP_REACT_*` env variable; the build validates it; RPC variables: `docs/rpc.md`       |
+| [`docs/template/error-reporting.md`](docs/template/error-reporting.md)                             | Turn on Sentry error reporting: the DSN locally and in CI                                     |
+| [`docs/template/deploy.md`](docs/template/deploy.md)                                               | Deploy to AWS or Netlify, from your machine or from GitHub                                    |
+| [`docs/template/dependency-updates.md`](docs/template/dependency-updates.md)                       | Dependabot PRs: review them, run it now, turn on security updates                             |
+| [`docs/template/component-validation-contract.md`](docs/template/component-validation-contract.md) | `data-testid` naming, scope and registry                                                      |
+| [`docs/template/design-spec-validation.md`](docs/template/design-spec-validation.md)               | Agent design checks: snapshot, screenshot, `browser eval`                                     |
+| [`docs/template/sync.md`](docs/template/sync.md)                                                   | Sync a repo made from the template: steps, the last-sync line                                 |
+| [`docs/template/decisions/`](docs/template/decisions/)                                             | Decision records: why the repo works this way                                                 |
+| [`docs/rpc.md`](docs/rpc.md)                                                                       | Solana RPC variables, the mocked RPC, placeholder addresses, E2E commands                     |
+| [`docs/wallet.md`](docs/wallet.md)                                                                 | The wallet feature: how it differs from core.md, its mock data in tests                       |
+| [`docs/test-ids.md`](docs/test-ids.md)                                                             | Séance's own `data-testid` values                                                             |
+| [`docs/error-reporting.md`](docs/error-reporting.md)                                               | Séance's Sentry release name                                                                  |
+| [`docs/decisions/`](docs/decisions/)                                                               | Séance's own decision records                                                                 |
 
 Pick the **lightest** tool for the question: `pnpm test` (logic) · `pnpm e2e` (CI regression) ·
 Storybook (isolated UI) · browser-validation skill (live dev DOM/text) · browser-capture skill (artifacts).
@@ -142,7 +142,7 @@ The `concision`, `conversation-style`, `documentation`, `git`, `jsdoc`, `securit
 
 ## Starter sync
 
-Last sync from turborepo-react-starter: commit `6d777bb`, 2026-12-06T21:23:01+01:00. Steps: [`docs/template/sync.md`](docs/template/sync.md).
+Last sync from turborepo-react-starter: commit `81147ac`, 2026-12-07T20:16:40+01:00. Steps: [`docs/template/sync.md`](docs/template/sync.md).
 
 ## Gotchas
 

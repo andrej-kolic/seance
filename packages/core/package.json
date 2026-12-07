@@ -22,6 +22,7 @@
     "@solana-program/token": "0.18.0",
     "@solana/kit": "catalog:",
     "@solana/wallet-standard-chains": "1.1.2",
+    "@tanstack/query-core": "catalog:",
     "msw": "catalog:",
     "zod": "catalog:",
     "zustand": "catalog:"

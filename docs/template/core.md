@@ -1,14 +1,14 @@
 # Add a feature to `@repo/core`
 
-[`packages/core`](../../packages/core) holds the logic every client shares: API functions, models, stores and the mocked API. Pages and React hooks stay in [`packages/web`](../../packages/web). [T0019-shared-core-package](decisions/T0019-shared-core-package.md). The todo feature is the example below; copy its files for a new one.
+[`packages/core`](../../packages/core) holds the logic every client shares: API functions, models, queries and mutations, stores and the mocked API. Pages and React hooks stay in [`packages/web`](../../packages/web). [T0019-shared-core-package](decisions/T0019-shared-core-package.md). The todo feature is the example below; copy its files for a new one.
 
 ## What may go in `core`
 
-| Allowed                                      | Not allowed                                    | Caught by         |
-| -------------------------------------------- | ---------------------------------------------- | ----------------- |
-| `fetch`, `Request`, `Response`, Zod, Zustand | `window`, `document`, `process`, `fs`, React   | `pnpm check:type` |
-| Config passed in: base URL, storage          | `self`, `caches`, `postMessage`, `indexedDB`   | `pnpm lint`       |
-| Plain functions on read-only models          | `import.meta.env`, classes, exported DTO types | review            |
+| Allowed                                                              | Not allowed                                    | Caught by         |
+| -------------------------------------------------------------------- | ---------------------------------------------- | ----------------- |
+| `fetch`, `Request`, `Response`, Zod, Zustand, `@tanstack/query-core` | `window`, `document`, `process`, `fs`, React   | `pnpm check:type` |
+| Config passed in: base URL, storage                                  | `self`, `caches`, `postMessage`, `indexedDB`   | `pnpm lint`       |
+| Plain functions on read-only models                                  | `import.meta.env`, classes, exported DTO types | review            |
 
 ## Add an API resource
 
@@ -37,9 +37,22 @@
 
 Make it with `createStore` from `zustand/vanilla`, taking its storage as an argument, typed as Zustand's `StateStorage`. Check saved values with a Zod schema in `persist`'s `merge`, so a wrong type keeps the default. Example: [`settings/store.ts`](../../packages/core/src/settings/store.ts). The app creates it once with its storage, as [`packages/web/src/stores/settings.ts`](../../packages/web/src/stores/settings.ts) does with `localStorage`.
 
+## Add queries and mutations
+
+Queries and mutations are plain objects, each checked with `satisfies` against its `@tanstack/query-core` type, so every client caches the same data and refetches it after the same changes. [T0037-query-definitions-in-core](decisions/T0037-query-definitions-in-core.md).
+
+1. **Queries** in `src/<feature>/queries.ts`: the feature's query keys, each with the base URL in it (`['todos', baseUrl]`), and one function per query that takes the base URL and returns `{ queryKey, queryFn } satisfies QueryExecuteOptions<Data>`. The `queryFn` loads the API functions with `import('./api')`, never an import at the top of the file: a web route file imports the query at startup, and a static import would bring in the API and Zod. Example: `todos/queries.ts`.
+
+2. **Mutations** in `src/<feature>/mutations.ts`: one function per change that takes the base URL and returns `{ mutationFn, onSuccess } satisfies MutationOptions<Data, Error, Variables>`. `onSuccess` returns `client.invalidateQueries(..., { throwOnError: true })`, with `client` from its fourth argument, so the change resolves once the refetched data has arrived and rejects when the refetch fails. It imports `./api` at the top of the file, so a client imports mutations only from code that loads after startup, such as a web page component. Example: `todos/mutations.ts`.
+
+3. **Export** them from [`src/index.ts`](../../packages/core/src/index.ts).
+
+4. **Unit tests** against a new `QueryClient` per test with `retry: false`, keeping the query active with a `QueryObserver` as a page does. Example: `todos/__test__/queries.test.ts`.
+
+A client in Node, such as a CLI or an MCP server, sets `gcTime` in its `QueryClient`: without `window`, query-core keeps unused entries forever. A server for several users makes one `QueryClient` per user.
+
 ## Use it in the web app
 
-1. Pass `apiBaseUrl` from `packages/web/src/config/api.ts` to every API function.
-2. Server data goes through TanStack Query. Put the feature's query options in `features/<feature>/queries.ts`, as `features/todos/queries.ts` does. Its `queryFn` loads `core` with `import('@repo/core')`, never an import at the top of the file. The route file imports these options and is in the main bundle, which every visitor downloads before any page shows; `import()` puts `core` and Zod in a separate file, downloaded only when the page opens.
-3. In the page's route loader (`routes/<page>.tsx`), fill the cache with `context.queryClient.query({ ...options, staleTime: 'static' })`, as `routes/todos.tsx` does.
-4. In the page component, in `packages/web/src/features/<feature>/components/`, read the data with `useSuspenseQuery(options)` and change it with `useMutation`, whose `onSuccess` returns `queryClient.invalidateQueries(..., { throwOnError: true })`, as `TodosPage/hooks.ts` does. Import from `@repo/core` normally there. Adding the page itself: [routing.md](routing.md). [T0026-server-state-with-tanstack-query](decisions/T0026-server-state-with-tanstack-query.md)
+1. Pass `apiBaseUrl` from `packages/web/src/config/api.ts` to every API function, query and mutation.
+2. In the page's route loader (`routes/<page>.tsx`), fill the cache with `context.queryClient.query({ ...todoQueries.list(apiBaseUrl), staleTime: 'static' })`, as `routes/todos.tsx` does.
+3. In the page component, in `packages/web/src/features/<feature>/components/`, read the data with `useSuspenseQuery(todoQueries.list(apiBaseUrl))`, as `TodosPage/index.tsx` does, and change it with `useMutation(todoMutations.add(apiBaseUrl))`, as `TodosPage/hooks.ts` does. Adding the page itself: [routing.md](routing.md). [T0026-server-state-with-tanstack-query](decisions/T0026-server-state-with-tanstack-query.md), [T0037-query-definitions-in-core](decisions/T0037-query-definitions-in-core.md)

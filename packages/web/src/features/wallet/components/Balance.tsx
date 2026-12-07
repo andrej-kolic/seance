@@ -2,7 +2,7 @@ import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Address } from '@solana/kit';
 import { formatSol } from '../amount';
-import { balanceQueryOptions } from '../queries';
+import { walletQueries } from '@repo/core';
 import { useWalletClient } from './WalletClientProvider';
 
 type BalanceProps = { address: Address };
@@ -14,7 +14,7 @@ type BalanceProps = { address: Address };
 export function Balance({ address }: BalanceProps): React.JSX.Element {
   const { network, rpcUrl } = useWalletClient();
   const { data: lamports } = useSuspenseQuery(
-    balanceQueryOptions(network, rpcUrl, address),
+    walletQueries.balance(network, rpcUrl, address),
   );
   return (
     <>

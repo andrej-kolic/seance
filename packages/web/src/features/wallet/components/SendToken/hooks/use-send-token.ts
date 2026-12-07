@@ -1,26 +1,19 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   createsTokenAccount,
   newTokenAccountRent,
   parseTokenTransfer,
   rootErrorMessage,
-  tokenTransferInstructionPlan,
   tokenTransferUnchecked,
+  walletMutations,
+  walletQueries,
   type TokenHolding,
-  type TokenTransfer,
 } from '@repo/core';
 import {
   accountAddress,
   canSignTransactions,
   type UiWalletAccount,
 } from '../../../client';
-import {
-  balanceQueryOptions,
-  recentTransactionsQueryOptions,
-  rentExemptMinimumQueryOptions,
-  tokenAccountRentQueryOptions,
-  tokensQueryOptions,
-} from '../../../queries';
 import { tokenTransferProblem } from '../../../transfer';
 import { useWalletClient } from '../../WalletClientProvider';
 import { useTokenRecipient } from './use-token-recipient';
@@ -49,7 +42,7 @@ import { useTokenTransferFee } from './use-token-transfer-fee';
  * - `signature`, `error`: the confirmed send's signature, or why it failed.
  * - `clearResult`: hides `signature` and `error`, unless a send is running.
  * After every send, successful or not, the balance, tokens, recent
- * transactions and recipient answers reload.
+ * transactions and recipient answers reload (`walletMutations.sendToken`).
  */
 export function useSendToken(
   account: UiWalletAccount,
@@ -59,50 +52,24 @@ export function useSendToken(
   onSent: () => void,
 ) {
   const walletClient = useWalletClient();
-  const queryClient = useQueryClient();
   const { network, rpcUrl } = walletClient;
   const owner = accountAddress(account);
   const fee = useTokenTransferFee(owner, holding, recipient, amountText);
   const { recipient: recipientFacts, failed: recipientFailed } =
     useTokenRecipient(recipient, holding.mint);
   const { data: balance } = useQuery(
-    balanceQueryOptions(network, rpcUrl, owner),
+    walletQueries.balance(network, rpcUrl, owner),
   );
   const { data: rentExemptMinimum } = useQuery(
-    rentExemptMinimumQueryOptions(network, rpcUrl),
+    walletQueries.rentExemptMinimum(network, rpcUrl),
   );
   const { data: tokenAccountRent, isError: rentQueryFailed } = useQuery(
-    tokenAccountRentQueryOptions(network, rpcUrl),
+    walletQueries.tokenAccountRent(network, rpcUrl),
   );
 
-  const mutation = useMutation({
-    mutationFn: async (transfer: TokenTransfer) => {
-      const result = await walletClient.sendTransaction(
-        await tokenTransferInstructionPlan(
-          walletClient.payer,
-          holding,
-          transfer,
-        ),
-      );
-      return result.context.signature;
-    },
-    // Also after a failure: a send that timed out may still have landed.
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries(
-          balanceQueryOptions(network, rpcUrl, owner),
-        ),
-        queryClient.invalidateQueries(
-          tokensQueryOptions(network, rpcUrl, owner),
-        ),
-        queryClient.invalidateQueries(
-          recentTransactionsQueryOptions(network, rpcUrl, owner),
-        ),
-        queryClient.invalidateQueries({
-          queryKey: ['token-recipient', network],
-        }),
-      ]),
-  });
+  const mutation = useMutation(
+    walletMutations.sendToken(walletClient, owner, holding),
+  );
 
   const transfer = parseTokenTransfer(recipient, amountText, holding.decimals);
   const facts = {

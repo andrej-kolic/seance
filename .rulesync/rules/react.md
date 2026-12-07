@@ -18,7 +18,9 @@ cursor:
 - Place code as close as possible to where it's relevant (colocation):
   - code about one component: its folder (`<Component>/hooks/use-<name>.ts`)
   - code about a feature, even if one component uses it: the feature
-    (`features/<feature>/queries.ts`)
+    (`features/<feature>/`)
+  - logic every client shares, a feature's queries and mutations included:
+    `@repo/core` (`src/<feature>/queries.ts`)
   - app-wide code: `src/` (`stores/settings.ts`)
   - generic web components with no business logic: `@repo/ui` (`Card`)
 - A feature's components go in its `components/` folder.
@@ -29,7 +31,7 @@ cursor:
 - Props type directly above the component.
 - `ref` as a prop (React 19), not `forwardRef`; `use(MyContext)`, not `useContext`.
 - A component holds JSX and trivial hook calls: built-in hooks (`useState`,
-  `useTransition`) and existing ones (`useSuspenseQuery(<feature>QueryOptions)`, a
+  `useTransition`) and existing ones (`useSuspenseQuery(<feature>Queries.<query>(apiBaseUrl))`, a
   store selector). Non-trivial hook logic goes in a hook.
 - One exported component per file.
 - A component with its own files (styles, tests, hooks, sub-components) gets a

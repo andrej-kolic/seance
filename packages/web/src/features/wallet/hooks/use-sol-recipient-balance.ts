@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { isAddress, type Lamports } from '@solana/kit';
 import { useDebouncedValue } from '../../../hooks/use-debounced-value';
-import { typedAddressBalanceQueryOptions } from '../queries';
 import { TYPING_PAUSE_MS } from '../transfer';
+import { walletQueries } from '@repo/core';
 import { useWalletClient } from '../components/WalletClientProvider';
 
 /**
@@ -20,7 +20,7 @@ export function useSolRecipientBalance(recipient: string): {
   const current = recipient.trim();
   const settled = useDebouncedValue(current, TYPING_PAUSE_MS);
   const { data, isError } = useQuery(
-    typedAddressBalanceQueryOptions(
+    walletQueries.typedAddressBalance(
       network,
       rpcUrl,
       isAddress(settled) ? settled : null,
