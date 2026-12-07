@@ -106,6 +106,20 @@ describe('walletQueries', () => {
     );
   });
 
+  it('keeps the same transactions when a reload finds no change', async () => {
+    const options = walletQueries.recentTransactions(
+      'devnet',
+      RPC_URL,
+      RECIPIENT,
+    );
+    const loaded = await client.query(options);
+
+    await client.refetchQueries({ queryKey: options.queryKey });
+
+    expect(loaded.length).toBeGreaterThan(0);
+    expect(client.getQueryData(options.queryKey)).toBe(loaded);
+  });
+
   it('sends no request for a typed address that is not an address yet', () => {
     const observer = new QueryObserver(
       client,

@@ -141,7 +141,7 @@ describe('getRecentTransactions', () => {
     expect(listed).toEqual([
       {
         signature: SIGNATURE,
-        time: new Date('2025-12-03T10:00:00Z'),
+        time: Date.parse('2025-12-03T10:00:00Z'),
         failed: false,
       },
       { signature: SIGNATURE, time: null, failed: true },
@@ -166,7 +166,7 @@ describe('getRecentTransactions', () => {
     const listed = await getRecentTransactions(RPC_URL, ACCOUNT);
 
     expect(listed).toHaveLength(10);
-    expect(listed[0]?.time).toEqual(new Date('2025-12-03T10:00:00Z'));
+    expect(listed[0]?.time).toBe(Date.parse('2025-12-03T10:00:00Z'));
   });
 
   it('throws when the RPC replies with an HTTP error', async () => {

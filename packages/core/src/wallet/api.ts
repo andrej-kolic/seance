@@ -64,14 +64,16 @@ export async function getBalance(
  * ```ts
  * {
  *   signature: '5VER…kQUW',
- *   time: new Date('2025-12-03T10:00:00Z'), // null if the RPC doesn't know
+ *   // 2025-12-03T10:00:00Z in milliseconds since 1970, null if the RPC
+ *   // doesn't know
+ *   time: 1_764_756_000_000,
  *   failed: true,
  * }
  * ```
  */
 export type RecentTransaction = Readonly<{
   signature: Signature;
-  time: Date | null;
+  time: number | null;
   failed: boolean;
 }>;
 
@@ -92,7 +94,7 @@ export async function getRecentTransactions(
   return rows.map(({ signature, blockTime, err }) => ({
     signature,
     // The RPC gives the time in seconds since 1970.
-    time: blockTime === null ? null : new Date(Number(blockTime) * 1000),
+    time: blockTime === null ? null : Number(blockTime) * 1000,
     failed: err !== null,
   }));
 }
