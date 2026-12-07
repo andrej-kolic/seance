@@ -4,21 +4,23 @@
 
 ## What may go in `core`
 
-| Allowed                                                              | Not allowed                                    | Caught by         |
-| -------------------------------------------------------------------- | ---------------------------------------------- | ----------------- |
-| `fetch`, `Request`, `Response`, Zod, Zustand, `@tanstack/query-core` | `window`, `document`, `process`, `fs`, React   | `pnpm check:type` |
-| Config passed in: base URL, storage                                  | `self`, `caches`, `postMessage`, `indexedDB`   | `pnpm lint`       |
-| Plain functions on read-only models                                  | `import.meta.env`, classes, exported DTO types | review            |
+| Allowed                                                              | Not allowed                                                                       | Caught by         |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------- |
+| `fetch`, `Request`, `Response`, Zod, Zustand, `@tanstack/query-core` | `window`, `document`, `process`, `fs`, React                                      | `pnpm check:type` |
+| Config passed in: base URL, storage                                  | `self`, `caches`, `postMessage`, `indexedDB`                                      | `pnpm lint`       |
+| Plain functions on read-only models                                  | `import.meta.env`, classes, exported DTO types, `Date`, `Map` or `Set` in a model | review            |
 
 ## Add an API resource
 
 1. **DTO schema** in `src/<feature>/dto.ts`: the API's JSON as a Zod object, no `.transform`, plus request-body schemas picked from it. Example: `todos/dto.ts`.
 
-2. **Model** in `src/<feature>/<name>.ts`: a Zod schema ending in `.readonly()`, its type, a `to…()` function from the DTO, and plain functions that return a changed copy. Dates use `z.coerce.date()`. Example: `todos/todo.ts`.
+2. **Model** in `src/<feature>/<name>.ts`: a Zod schema ending in `.readonly()`, its type, a `to…()` function from the DTO, and plain functions that return a changed copy. Example: `todos/todo.ts`.
+
+   A model holds only plain data: primitives, `bigint` included, and plain objects and arrays of them. No `Date`, `Map`, `Set`, class instance or function field. A time is milliseconds since 1970: `z.number()`, filled by `Date.parse` in `to…()`. Why: [T0038-core-models-hold-plain-data](decisions/T0038-core-models-hold-plain-data.md).
 
    ```
    { id: "1", title: "Buy milk", is_done: true, created_at: "2026-11-20T10:00:00.000Z" }
-   → { id: "1", title: "Buy milk", done: true, createdAt: Date }
+   → { id: "1", title: "Buy milk", done: true, createdAt: 1795168800000 }
    ```
 
 3. **API functions** in `src/<feature>/api.ts`: one per endpoint, base URL first, each response parsed with the DTO schema and turned into the model. Example: `todos/api.ts`.

@@ -10,10 +10,15 @@ const timeFormat = new Intl.DateTimeFormat(undefined, {
   timeStyle: 'short',
 });
 
-type TransactionTimeProps = { time: Date };
+// Milliseconds since 1970.
+type TransactionTimeProps = { time: number };
 
 function TransactionTime({ time }: TransactionTimeProps): React.JSX.Element {
-  return <time dateTime={time.toISOString()}>{timeFormat.format(time)}</time>;
+  return (
+    <time dateTime={new Date(time).toISOString()}>
+      {timeFormat.format(time)}
+    </time>
+  );
 }
 
 type RecentTransactionsProps = { address: Address };
