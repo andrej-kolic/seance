@@ -4,6 +4,8 @@ import type { SolanaNetwork } from './networks';
 /**
  * What a client shows for a token in place of its mint address. The RPC
  * gives a token no name, so this comes from a list built into the app.
+ * Why a built-in list:
+ * docs/decisions/0008-token-names-from-built-in-list-in-core.md
  * @example
  * { name: 'USD Coin', symbol: 'USDC', logo: 'usdc' }
  */
