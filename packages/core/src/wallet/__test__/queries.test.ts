@@ -114,9 +114,13 @@ describe('walletQueries', () => {
     );
     const loaded = await client.query(options);
 
-    await client.refetchQueries({ queryKey: options.queryKey });
+    await client.refetchQueries(
+      { queryKey: options.queryKey },
+      { throwOnError: true },
+    );
 
     expect(loaded.length).toBeGreaterThan(0);
+    expect(client.getQueryState(options.queryKey)?.dataUpdateCount).toBe(2);
     expect(client.getQueryData(options.queryKey)).toBe(loaded);
   });
 
