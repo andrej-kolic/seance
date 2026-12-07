@@ -865,8 +865,8 @@ importers:
         specifier: workspace:*
         version: link:../typescript-config
       '@tanstack/router-cli':
-        specifier: 1.168.0
-        version: 1.168.0(supports-color@7.2.0)
+        specifier: 1.168.1
+        version: 1.168.1(supports-color@7.2.0)
       '@testing-library/dom':
         specifier: 'catalog:'
         version: 10.4.2
@@ -3272,8 +3272,8 @@ packages:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  '@tanstack/router-cli@1.168.0':
-    resolution: {integrity: sha512-bjonksrARN9TUQYZo0bZO41fQq8EfFNfh/WAuax0NmZJHghHcp+FQegSdUjjTsTwp9SlokLju1Gbwzyp7dmvCw==}
+  '@tanstack/router-cli@1.168.1':
+    resolution: {integrity: sha512-Didk48vG0Rj93F5vAiWKXRnYVIUEX/BR6YaMsfQKSPRDmdWXILD4qfriBVqOuSitUESrmPf+kKQpiEe9bH6YLA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -3281,8 +3281,8 @@ packages:
     resolution: {integrity: sha512-qUhoJ0meuSUqGYQbHbcJYdASr06YtK+bulbj6vtrhKYFkLgkSsZ6tXmMyym7sFxiSJSPYgasgozrL01LyyR/6A==}
     engines: {node: '>=20.19'}
 
-  '@tanstack/router-generator@1.168.0':
-    resolution: {integrity: sha512-Ty3y1g96Nq4yMojTH+OTgRFp0oa14LBKhiDW8+SrsdgW2mCpPRzZ8Ix7jjztxmkS8O+AKc2WaLkSskGUe3oEDQ==}
+  '@tanstack/router-generator@1.169.0':
+    resolution: {integrity: sha512-M/ihGpncR+lngaePkk3LNA4fJFPWyfOaz/apRC7Um9QoE6rTgVBq4Tnj0q1ePBzXLUQ53gvvU5rgeDd9R32e0w==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@tanstack/router-utils@1.163.0':
@@ -3809,10 +3809,6 @@ packages:
   bytes@3.1.2:
     resolution: {integrity: sha512-/Nf7TyzTx6S3yRJObOAV7956r8cr2+Oj8AC5dt8wSP3BQAoeX58NoHyCU8P8zGkNXStjTSi6fzO6F0pBdcYbEg==}
     engines: {node: '>= 0.8'}
-
-  cac@7.1.0:
-    resolution: {integrity: sha512-LMDU/U2yA4IPIY8KT0NsNPWEYZvAMkbgyspxJ6btJaYV+WMDOHAZCmB0lsTObiHaRS1V/ztKAl7+TSkTqXyeoA==}
-    engines: {node: '>=20.19.0'}
 
   cac@7.1.1:
     resolution: {integrity: sha512-8zc+h51HxpodKsA7L4PpBNd+9qlrfuUcyUDE5a793BJfN4NZgwk7v9NmrY3ptZ+Sk0+ToigxSzkb47AsEgyizw==}
@@ -7961,10 +7957,10 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       use-sync-external-store: 1.7.0(react@19.3.1)
 
-  '@tanstack/router-cli@1.168.0(supports-color@7.2.0)':
+  '@tanstack/router-cli@1.168.1(supports-color@7.2.0)':
     dependencies:
-      '@tanstack/router-generator': 1.168.0(supports-color@7.2.0)
-      cac: 7.1.0
+      '@tanstack/router-generator': 1.169.0(supports-color@7.2.0)
+      cac: 7.1.1
       chokidar: 5.0.0
     transitivePeerDependencies:
       - supports-color
@@ -7976,7 +7972,7 @@ snapshots:
       seroval: 1.8.2
       seroval-plugins: 1.8.0(seroval@1.8.2)
 
-  '@tanstack/router-generator@1.168.0(supports-color@7.2.0)':
+  '@tanstack/router-generator@1.169.0(supports-color@7.2.0)':
     dependencies:
       '@babel/types': 7.29.14
       '@tanstack/router-core': 1.171.39
@@ -8441,8 +8437,6 @@ snapshots:
   bytes@3.0.0: {}
 
   bytes@3.1.2: {}
-
-  cac@7.1.0: {}
 
   cac@7.1.1: {}
 
