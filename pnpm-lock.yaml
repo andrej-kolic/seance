@@ -189,9 +189,6 @@ catalogs:
     '@size-limit/file':
       specifier: 14.3.0
       version: 14.3.0
-    '@solana-program/system':
-      specifier: 0.16.0
-      version: 0.16.0
     '@solana/kit':
       specifier: 8.6.0
       version: 8.6.0
@@ -642,7 +639,7 @@ importers:
   packages/core:
     dependencies:
       '@solana-program/system':
-        specifier: 'catalog:'
+        specifier: 0.16.0
         version: 0.16.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana-program/token':
         specifier: 0.18.0
@@ -821,9 +818,6 @@ importers:
       '@sentry/react':
         specifier: 11.23.0
         version: 11.23.0(react@19.3.1)
-      '@solana-program/system':
-        specifier: 'catalog:'
-        version: 0.16.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana/kit':
         specifier: 'catalog:'
         version: 8.6.0(typescript@7.0.2)

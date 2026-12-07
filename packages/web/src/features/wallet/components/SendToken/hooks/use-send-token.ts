@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  createsTokenAccount,
   newTokenAccountRent,
   parseTokenTransfer,
   rootErrorMessage,
@@ -39,7 +40,7 @@ import { useTokenTransferFee } from './use-token-transfer-fee';
  *   failed (see `tokenTransferUnchecked`).
  * - `recipientFailed`: true when the recipient check failed to load.
  * - `rentFailed`: true when the rent of the token account the send creates
- *   failed to load.
+ *   failed to load (see `createsTokenAccount`).
  * - `isRecipientUnused`: true when the recipient holds no SOL and has no
  *   transactions, as a mistyped address does (see `TokenRecipient`).
  * - `canSend`: whether the connected wallet can sign the send.
@@ -121,8 +122,7 @@ export function useSendToken(
     rentFailed:
       transfer !== null &&
       rentQueryFailed &&
-      recipientFacts?.isWallet === true &&
-      !recipientFacts.hasTokenAccount,
+      createsTokenAccount(recipientFacts) === true,
     isRecipientUnused: transfer !== null && recipientFacts?.isUnused === true,
     canSend: canSignTransactions(account),
     sendAction: () => {

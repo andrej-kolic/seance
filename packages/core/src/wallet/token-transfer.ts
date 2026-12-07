@@ -180,9 +180,12 @@ export type TokenTransferRefusal =
       minimum: Lamports;
     }>;
 
-// Whether the send creates the recipient's token account: the recipient is a
-// wallet with none for the mint. Undefined while the recipient loads.
-function createsTokenAccount(
+/**
+ * Whether a token send to `recipient` creates the recipient's token account:
+ * true for a wallet with none for the mint, false for a wallet that has one
+ * or an address that is not a wallet, and undefined while `recipient` loads.
+ */
+export function createsTokenAccount(
   recipient: TokenRecipient | undefined,
 ): boolean | undefined {
   return recipient && recipient.isWallet && !recipient.hasTokenAccount;

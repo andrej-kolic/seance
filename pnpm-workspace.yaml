@@ -43,7 +43,6 @@ catalog:
   # @solana/react: only web uses it, but it releases with @solana/kit and must
   # match its version.
   '@solana/react': 8.6.0
-  '@solana-program/system': 0.16.0
 
   # Browser capture
   playwright-core: 1.65.2

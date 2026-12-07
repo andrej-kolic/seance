@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { address, lamports } from '@solana/kit';
 import {
+  createsTokenAccount,
   hasTokensToSend,
   newTokenAccountRent,
   parseTokenAmount,
@@ -194,6 +195,21 @@ describe('tokenTransferRefusal', () => {
         fee: FEE,
       }),
     ).toBeNull();
+  });
+});
+
+describe('createsTokenAccount', () => {
+  it('returnsTrue_whenTheRecipientIsAWalletWithoutATokenAccount', () => {
+    expect(createsTokenAccount(WALLET_WITHOUT_ACCOUNT)).toBe(true);
+  });
+
+  it('returnsFalse_whenTheRecipientHasItsTokenAccountOrIsNotAWallet', () => {
+    expect(createsTokenAccount(WALLET_WITH_ACCOUNT)).toBe(false);
+    expect(createsTokenAccount(NOT_A_WALLET)).toBe(false);
+  });
+
+  it('returnsUndefined_whileTheRecipientLoads', () => {
+    expect(createsTokenAccount(undefined)).toBeUndefined();
   });
 });
 

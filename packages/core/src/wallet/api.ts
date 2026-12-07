@@ -14,7 +14,6 @@ import {
   getBase64Decoder,
   getCompiledTransactionMessageEncoder,
   pipe,
-  sequentialInstructionPlan,
   setTransactionMessageFeePayer,
   setTransactionMessageLifetimeUsingBlockhash,
   type Address,
@@ -23,14 +22,12 @@ import {
   type Signature,
   type TransactionMessageBytesBase64,
 } from '@solana/kit';
-import {
-  getTransferSolInstruction,
-  SYSTEM_PROGRAM_ADDRESS,
-} from '@solana-program/system';
+import { SYSTEM_PROGRAM_ADDRESS } from '@solana-program/system';
 import {
   findAssociatedTokenPda,
   TOKEN_PROGRAM_ADDRESS,
 } from '@solana-program/token';
+import { solTransferInstructionPlan } from './sol-transfer';
 import {
   tokenTransferInstructionPlan,
   type TokenHolding,
@@ -170,13 +167,10 @@ export async function getSolTransferFee(
   return getMessageFee(
     rpcUrl,
     from,
-    sequentialInstructionPlan([
-      getTransferSolInstruction({
-        source: createNoopSigner(from),
-        destination: to,
-        amount,
-      }),
-    ]),
+    solTransferInstructionPlan(createNoopSigner(from), {
+      destination: to,
+      amount,
+    }),
   );
 }
 

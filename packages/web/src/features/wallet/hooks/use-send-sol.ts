@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getTransferSolInstruction } from '@solana-program/system';
 import {
   accountAddress,
   canSignTransactions,
@@ -13,6 +12,7 @@ import {
 import {
   parseSolTransfer,
   solRecipientUnchecked,
+  solTransferInstructionPlan,
   rootErrorMessage,
   type SolTransfer,
 } from '@repo/core';
@@ -60,14 +60,10 @@ export function useSendSol(
   );
 
   const mutation = useMutation({
-    mutationFn: async ({ destination, amount }: SolTransfer) => {
-      const result = await walletClient.sendTransaction([
-        getTransferSolInstruction({
-          source: walletClient.payer,
-          destination,
-          amount,
-        }),
-      ]);
+    mutationFn: async (transfer: SolTransfer) => {
+      const result = await walletClient.sendTransaction(
+        solTransferInstructionPlan(walletClient.payer, transfer),
+      );
       return result.context.signature;
     },
     // Also after a failure: a send that timed out may still have landed.

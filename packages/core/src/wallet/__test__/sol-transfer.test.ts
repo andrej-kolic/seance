@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { address, lamports } from '@solana/kit';
+import {
+  address,
+  createNoopSigner,
+  lamports,
+  singleInstructionPlan,
+} from '@solana/kit';
+import { getTransferSolInstruction } from '@solana-program/system';
 import {
   parseSolTransfer,
   solRecipientUnchecked,
+  solTransferInstructionPlan,
   solTransferRefusal,
   type SolTransfer,
 } from '../sol-transfer';
@@ -26,6 +33,23 @@ describe('parseSolTransfer', () => {
   it('returnsNull_whenAddressOrAmountIsInvalid', () => {
     expect(parseSolTransfer('not an address', '1.5')).toBeNull();
     expect(parseSolTransfer(RECIPIENT, '0')).toBeNull();
+  });
+});
+
+describe('solTransferInstructionPlan', () => {
+  it('returnsTheSystemProgramTransferOfTheAmount_signedByTheOwner', () => {
+    const owner = createNoopSigner(SENDER);
+    expect(
+      solTransferInstructionPlan(owner, transferOf(1_500_000_000n)),
+    ).toEqual(
+      singleInstructionPlan(
+        getTransferSolInstruction({
+          source: owner,
+          destination: RECIPIENT,
+          amount: 1_500_000_000n,
+        }),
+      ),
+    );
   });
 });
 

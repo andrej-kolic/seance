@@ -27,12 +27,14 @@ export {
   FEE_PER_SIGNATURE,
   parseSolTransfer,
   solRecipientUnchecked,
+  solTransferInstructionPlan,
   solTransferRefusal,
   type SolTransfer,
   type SolTransferFacts,
   type SolTransferRefusal,
 } from './wallet/sol-transfer';
 export {
+  createsTokenAccount,
   hasTokensToSend,
   newTokenAccountRent,
   parseTokenTransfer,
