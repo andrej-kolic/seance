@@ -63,6 +63,43 @@ describe('/wallet', () => {
     expect(await screen.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
   });
 
+  it('linksToTheFaucetForThePickedNetwork_withTheAddressFilledIn', async () => {
+    addFakeWallet();
+    renderAt('/wallet');
+    await connect();
+    const { address } = walletKey();
+
+    expect(
+      await screen.findByRole('link', { name: 'Get devnet SOL' }),
+    ).toHaveAttribute(
+      'href',
+      `https://faucet.solana.com/?walletAddress=${address}&cluster=devnet`,
+    );
+
+    await pickNetwork('testnet');
+
+    expect(
+      await screen.findByRole('link', { name: 'Get testnet SOL' }),
+    ).toHaveAttribute(
+      'href',
+      `https://faucet.solana.com/?walletAddress=${address}&cluster=testnet`,
+    );
+  });
+
+  it('keepsTheFaucetLink_whenTheBalanceFailsToLoad', async () => {
+    server.use(failRpcMethod(rpcUrls.devnet, 'getBalance'));
+    addFakeWallet();
+    renderAt('/wallet');
+    await connect();
+
+    expect(
+      await screen.findByText(/Could not load the balance/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Get devnet SOL' }),
+    ).toBeInTheDocument();
+  });
+
   it('showsConnectButtonAgain_whenDisconnected', async () => {
     addFakeWallet();
     renderAt('/wallet');

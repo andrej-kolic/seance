@@ -54,6 +54,7 @@ export { walletKeys, walletQueries } from './wallet/queries';
 export { walletMutations, type SendClient } from './wallet/mutations';
 export { parseSolAmount } from './wallet/amount';
 export { explorerAddressUrl, explorerTransactionUrl } from './wallet/explorer';
+export { faucetUrl } from './wallet/faucet';
 export { isSignedBy } from './wallet/signing';
 export { rootErrorMessage } from './wallet/errors';
 export {

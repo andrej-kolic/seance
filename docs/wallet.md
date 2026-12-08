@@ -47,6 +47,12 @@ The mocked RPC creates token accounts and charges their deposit as a real networ
 
 The wallet functions read Kit's replies unchecked, so a field the real RPC renames passes these tests and breaks `getTokenHoldings` or `getRecentTransactions` on a real network, for every client.
 
+## Get devnet or testnet SOL
+
+The public devnet and testnet RPC servers refuse `requestAirdrop` (HTTP 410), so the page doesn't airdrop SOL. On devnet and testnet it shows a "Get <network> SOL" link instead, such as "Get devnet SOL", which opens <https://faucet.solana.com> with the address and network filled in; click "Confirm Airdrop" there. The faucet reads these from the link (`walletAddress`, `cluster`) without documenting them, so if they stop working, paste the address by hand.
+
+The faucet sends SOL on the real network, so a build that mocks the RPC, such as the development site, shows the link but its balance doesn't change.
+
 ## Get a test token on devnet
 
 To see the token list with a real wallet, get devnet USDC from Circle's faucet at <https://faucet.circle.com>: pick USDC and Solana Devnet, then paste the wallet's address. Its mint is `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`. The mint has no name or logo on devnet, so some wallets, such as Phantom, show it as "Unknown Token"; the page shows it as USD Coin from its built-in list.

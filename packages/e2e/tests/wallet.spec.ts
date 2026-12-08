@@ -173,6 +173,26 @@ test.describe('wallet', () => {
     await expect(wallet.balance('0.75 SOL (testnet)')).toBeVisible();
   });
 
+  test('links to the faucet for the picked network with the address filled in', async ({
+    page,
+  }) => {
+    const wallet = new WalletPage(page);
+    const { address } = await wallet.addFakeWallet();
+    await wallet.goto();
+    await wallet.connect();
+
+    await expect(wallet.faucetLink('devnet')).toHaveAttribute(
+      'href',
+      `https://faucet.solana.com/?walletAddress=${address}&cluster=devnet`,
+    );
+
+    await wallet.pickNetwork('testnet');
+    await expect(wallet.faucetLink('testnet')).toHaveAttribute(
+      'href',
+      `https://faucet.solana.com/?walletAddress=${address}&cluster=testnet`,
+    );
+  });
+
   test('signs a message and shows the signature as verified', async ({
     page,
   }) => {
