@@ -1,6 +1,9 @@
+import { getLogger } from '@repo/commons';
 import type { RootOptions } from 'react-dom/client';
 import { mockedRpcUrls } from '../config/rpc';
 import { errorReportingHandlers } from '../error-reporting';
+
+const log = getLogger('web:app:optional-features');
 
 /**
  * `createRoot` options that report React's caught, uncaught and recoverable
@@ -35,6 +38,6 @@ if (
   } catch (error) {
     // An error here would stop the apps from rendering; caught, only the pages
     // that call the RPC fail.
-    console.error('The mocked RPC did not start:', error);
+    log.error('The mocked RPC did not start:', error);
   }
 }

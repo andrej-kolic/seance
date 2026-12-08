@@ -1,11 +1,15 @@
 import React from 'react';
+import { getLogger } from '@repo/commons';
 import LogoIcon from './assets/idea.svg'; // TODO: report for bad path
 import './styles.css';
 import { getEnvironmentVariables } from '../../config/environment';
 
+const log = getLogger('web:components:header');
+
 export function Header({ title }: { title: string }): React.ReactNode {
   const handleClick: React.MouseEventHandler<HTMLHeadingElement> = (event) => {
-    console.log('* Header click:', event);
+    // demo: a click handler on the header title
+    log.debug('title clicked', event);
   };
 
   const { APP_REACT_VERSION, BUILD_ENVIRONMENT } = getEnvironmentVariables();

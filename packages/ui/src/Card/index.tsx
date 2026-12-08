@@ -1,7 +1,9 @@
 import React from 'react';
-import { toUppercase } from '@repo/commons';
+import { getLogger, toUppercase } from '@repo/commons';
 import ImageIcon from '../assets/picture.svg'; // TODO: named import?
 import './styles.css';
+
+const log = getLogger('ui:card');
 
 export type CardProps = {
   className?: string;
@@ -22,7 +24,8 @@ export function Card({
   children,
 }: CardProps): React.JSX.Element {
   const handleClick: React.MouseEventHandler<HTMLHeadingElement> = (event) => {
-    console.log('* Card click:', event);
+    // demo: a click handler on the card title
+    log.debug('title clicked', event);
   };
 
   return (

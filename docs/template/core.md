@@ -53,6 +53,16 @@ Queries and mutations are plain objects, each checked with `satisfies` against i
 
 A client in Node, such as a CLI or an MCP server, sets `gcTime` in its `QueryClient`: without `window`, query-core keeps unused entries forever. A server for several users makes one `QueryClient` per user.
 
+## Log from `core`
+
+Log with a logger from `@repo/commons`, never `console`, one per file, named `core:<feature>:<file>`: `getLogger('core:<feature>:<file>').debug('saving', id)` prints `[debug] [core:<feature>:<file>] saving 42`; in Chrome, tick "Verbose" in the console's level filter to see `debug` lines. Example: `todos/api.ts`. Why: [T0039-logger-in-commons](decisions/T0039-logger-in-commons.md).
+
+The web app sets levels in code, in `DEV_LEVELS` of [`app/logging.ts`](../../packages/web/src/app/logging.ts): every logger logs `debug` in dev and `warn` in production. To trace a flow on any build without a code change, run this in the browser console and reload; the longest matching name wins:
+
+```js
+localStorage.logLevels = 'core:<feature>=debug,core=info';
+```
+
 ## Use it in the web app
 
 1. Pass `apiBaseUrl` from `packages/web/src/config/api.ts` to every API function, query and mutation.

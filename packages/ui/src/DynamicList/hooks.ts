@@ -1,4 +1,7 @@
+import { getLogger } from '@repo/commons';
 import { useEffect, useEffectEvent, useRef } from 'react';
+
+const log = getLogger('ui:dynamic-list:hooks');
 
 export type ListStatus = 'idle' | 'loading' | 'aborted' | 'error' | 'done';
 
@@ -42,7 +45,7 @@ export function useListObserver({
         const element = entry.target as HTMLElement;
         if (entry.isIntersecting) {
           if (element.classList.contains('DynamicList__trigger')) {
-            console.log('Trigger is visible, load more items...');
+            log.debug('trigger is visible, loading more items');
             void doFetch();
           } else {
             element.classList.add('DynamicList__item--visible');

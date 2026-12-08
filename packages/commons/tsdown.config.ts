@@ -17,6 +17,11 @@ export default defineConfig({
   clean: false,
 
   sourcemap: true,
+  outputOptions: {
+    // Marks the logger as library code in the source map, so Chrome's console
+    // links each message to the line that logged it, not to logger.ts.
+    sourcemapIgnoreList: (source: string) => source.endsWith('src/logger.ts'),
+  },
   dts: {
     // Declaration maps let go-to-definition open src/ instead of dist/.
     sourcemap: true,

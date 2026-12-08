@@ -19,9 +19,11 @@
     "test:watch": "vitest",
     "check:type": "tsc --noEmit"
   },
+  "dependencies": {
+    "@repo/commons": "workspace:*"
+  },
   "devDependencies": {
     "@repo/client-types": "workspace:*",
-    "@repo/commons": "workspace:*",
     "@repo/oxlint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@testing-library/dom": "catalog:",

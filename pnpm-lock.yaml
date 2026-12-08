@@ -332,6 +332,9 @@ importers:
 
   apps/ui-storybook:
     dependencies:
+      '@repo/commons':
+        specifier: workspace:*
+        version: link:../../packages/commons
       '@repo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -644,6 +647,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@repo/commons':
+        specifier: workspace:*
+        version: link:../commons
       '@solana-program/system':
         specifier: 0.16.0
         version: 0.16.0(@solana/kit@8.6.0(typescript@7.0.2))
@@ -772,13 +778,14 @@ importers:
   packages/typescript-config: {}
 
   packages/ui:
+    dependencies:
+      '@repo/commons':
+        specifier: workspace:*
+        version: link:../commons
     devDependencies:
       '@repo/client-types':
         specifier: workspace:*
         version: link:../client-types
-      '@repo/commons':
-        specifier: workspace:*
-        version: link:../commons
       '@repo/oxlint-config':
         specifier: workspace:*
         version: link:../oxlint-config

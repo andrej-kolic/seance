@@ -1,7 +1,22 @@
+import { configureLogging, parseLevels } from '@repo/commons';
 import type { Preview } from '@storybook/react-vite';
 import { themes } from 'storybook/theming';
 
 import '@repo/ui/theme.css';
+
+// The same localStorage entry as the web app, so one way of setting levels
+// works in both: localStorage.logLevels = 'ui:dynamic-list=info', then reload.
+function storedLevels(): string {
+  try {
+    return localStorage.getItem('logLevels') ?? '';
+  } catch {
+    // A sandboxed iframe or blocked storage throws; Storybook must still start.
+    return '';
+  }
+}
+
+// Storybook is a dev tool, so every logger logs debug, built Storybook too.
+configureLogging({ level: 'debug', levels: parseLevels(storedLevels()) });
 
 const preview: Preview = {
   parameters: {
