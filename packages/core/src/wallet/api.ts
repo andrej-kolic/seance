@@ -3,8 +3,13 @@
  * `/api` works only in the browser.
  * Why `@solana/kit`:
  * docs/decisions/0004-wallets-connect-through-kit-plugin-wallet.md
+ *
+ * Each function logs its start and end as `debug` to the `core:wallet:api`
+ * logger (`loading balance`, `loaded balance`), and every failed RPC request
+ * as `error` (`getBalance failed SolanaError #8100002`) before throwing it.
  */
 
+import { getLogger } from '@repo/commons';
 import {
   appendTransactionMessageInstructionPlan,
   compileTransactionMessage,
@@ -19,6 +24,7 @@ import {
   type Address,
   type InstructionPlan,
   type Lamports,
+  type PendingRpcRequest,
   type Signature,
   type TransactionMessageBytesBase64,
 } from '@solana/kit';
@@ -27,6 +33,7 @@ import {
   findAssociatedTokenPda,
   TOKEN_PROGRAM_ADDRESS,
 } from '@solana-program/token';
+import { errorForLog } from './errors';
 import type { SolanaNetwork } from './networks';
 import { solTransferInstructionPlan } from './sol-transfer';
 import { getTokenInfo } from './token-info';
@@ -37,10 +44,28 @@ import {
   type TokenTransfer,
 } from './token-transfer';
 
+const log = getLogger('core:wallet:api');
+
 const RECENT_TRANSACTIONS_LIMIT = 10;
 
 // The size, in bytes, of a Token program token account.
 const TOKEN_ACCOUNT_SIZE = 165n;
+
+// Sends `request`, and logs it as `error` when it fails. `label` names the
+// RPC method, such as `getBalance`: Kit's request doesn't expose it. No
+// address, amount or RPC URL goes in a log: an address ties the user to their
+// wallet, and an RPC URL can carry an API key.
+async function send<T>(
+  label: string,
+  request: PendingRpcRequest<T>,
+): Promise<T> {
+  try {
+    return await request.send();
+  } catch (error) {
+    log.error(`${label} failed`, errorForLog(error));
+    throw error;
+  }
+}
 
 /**
  * The balance of the account at `accountAddress`, in lamports (a billionth of a
@@ -52,9 +77,12 @@ export async function getBalance(
   rpcUrl: string,
   accountAddress: Address,
 ): Promise<Lamports> {
-  const { value } = await createSolanaRpc(rpcUrl)
-    .getBalance(accountAddress)
-    .send();
+  log.debug('loading balance');
+  const { value } = await send(
+    'getBalance',
+    createSolanaRpc(rpcUrl).getBalance(accountAddress),
+  );
+  log.debug('loaded balance');
   return value;
 }
 
@@ -86,11 +114,14 @@ export async function getRecentTransactions(
   rpcUrl: string,
   accountAddress: Address,
 ): Promise<RecentTransaction[]> {
-  const rows = await createSolanaRpc(rpcUrl)
-    .getSignaturesForAddress(accountAddress, {
+  log.debug('loading recent transactions');
+  const rows = await send(
+    'getSignaturesForAddress',
+    createSolanaRpc(rpcUrl).getSignaturesForAddress(accountAddress, {
       limit: RECENT_TRANSACTIONS_LIMIT,
-    })
-    .send();
+    }),
+  );
+  log.debug('loaded recent transactions', rows.length);
   return rows.map(({ signature, blockTime, err }) => ({
     signature,
     // The RPC gives the time in seconds since 1970.
@@ -126,13 +157,16 @@ export async function getTokenHoldings(
   network: SolanaNetwork,
   accountAddress: Address,
 ): Promise<TokenHolding[]> {
-  const { value } = await createSolanaRpc(rpcUrl)
-    .getTokenAccountsByOwner(
+  log.debug('loading token holdings');
+  const { value } = await send(
+    'getTokenAccountsByOwner',
+    createSolanaRpc(rpcUrl).getTokenAccountsByOwner(
       accountAddress,
       { programId: TOKEN_PROGRAM_ADDRESS },
       { encoding: 'jsonParsed' },
-    )
-    .send();
+    ),
+  );
+  log.debug('loaded token holdings', value.length);
   return (
     value
       .map(({ pubkey, account }) => {
@@ -173,7 +207,8 @@ export async function getSolTransferFee(
   to: Address,
   amount: Lamports,
 ): Promise<Lamports> {
-  return getMessageFee(
+  log.debug('pricing SOL transfer');
+  const fee = await getMessageFee(
     rpcUrl,
     from,
     solTransferInstructionPlan(createNoopSigner(from), {
@@ -181,6 +216,8 @@ export async function getSolTransferFee(
       amount,
     }),
   );
+  log.debug('priced SOL transfer');
+  return fee;
 }
 
 /**
@@ -197,12 +234,15 @@ export async function getTokenTransferFee(
   holding: TokenHolding,
   transfer: TokenTransfer,
 ): Promise<Lamports> {
+  log.debug('pricing token transfer');
   const plan = await tokenTransferInstructionPlan(
     createNoopSigner(from),
     holding,
     transfer,
   );
-  return getMessageFee(rpcUrl, from, plan);
+  const fee = await getMessageFee(rpcUrl, from, plan);
+  log.debug('priced token transfer');
+  return fee;
 }
 
 // Asks the RPC for the fee of one transaction that `feePayer` pays for and
@@ -213,7 +253,10 @@ async function getMessageFee(
   plan: InstructionPlan,
 ): Promise<Lamports> {
   const rpc = createSolanaRpc(rpcUrl);
-  const { value: latestBlockhash } = await rpc.getLatestBlockhash().send();
+  const { value: latestBlockhash } = await send(
+    'getLatestBlockhash',
+    rpc.getLatestBlockhash(),
+  );
   const message = pipe(
     createTransactionMessage({ version: 0 }),
     (draft) => setTransactionMessageFeePayer(feePayer, draft),
@@ -224,14 +267,18 @@ async function getMessageFee(
   const bytes = getCompiledTransactionMessageEncoder().encode(
     compileTransactionMessage(message),
   );
-  const { value: fee } = await rpc
-    .getFeeForMessage(
+  const { value: fee } = await send(
+    'getFeeForMessage',
+    rpc.getFeeForMessage(
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the base64 of compiled message bytes is what the type names
       getBase64Decoder().decode(bytes) as TransactionMessageBytesBase64,
-    )
-    .send();
+    ),
+  );
   // Null when the blockhash expired between the two calls.
-  if (fee === null) throw new Error('The RPC could not price the transfer.');
+  if (fee === null) {
+    log.error('getFeeForMessage returned no fee');
+    throw new Error('The RPC could not price the transfer.');
+  }
   return fee;
 }
 
@@ -254,6 +301,7 @@ export async function getTokenRecipient(
   recipient: Address,
   mint: Address,
 ): Promise<TokenRecipient> {
+  log.debug('checking token recipient');
   const rpc = createSolanaRpc(rpcUrl);
   const [tokenAccount] = await findAssociatedTokenPda({
     owner: recipient,
@@ -263,19 +311,29 @@ export async function getTokenRecipient(
   const [{ value: info }, { value: held }, signatures] = await Promise.all([
     // Only the owner and the data's size are needed, so the reply leaves out
     // the data.
-    rpc
-      .getAccountInfo(recipient, {
+    send(
+      'getAccountInfo',
+      rpc.getAccountInfo(recipient, {
         encoding: 'base64',
         dataSlice: { offset: 0, length: 0 },
-      })
-      .send(),
+      }),
+    ),
     // Not getAccountInfo on `tokenAccount`: a fake RPC can't tell whose
     // account an address is, but it can list an owner's accounts.
-    rpc
-      .getTokenAccountsByOwner(recipient, { mint }, { encoding: 'jsonParsed' })
-      .send(),
-    rpc.getSignaturesForAddress(recipient, { limit: 1 }).send(),
+    send(
+      'getTokenAccountsByOwner',
+      rpc.getTokenAccountsByOwner(
+        recipient,
+        { mint },
+        { encoding: 'jsonParsed' },
+      ),
+    ),
+    send(
+      'getSignaturesForAddress',
+      rpc.getSignaturesForAddress(recipient, { limit: 1 }),
+    ),
   ]);
+  log.debug('checked token recipient');
   return {
     tokenAccount,
     // A wallet is an account of the System program that stores no data. A
@@ -297,8 +355,14 @@ export async function getTokenRecipient(
  * @throws when the request fails or the RPC replies with an error
  */
 export async function getRentExemptMinimum(rpcUrl: string): Promise<Lamports> {
+  log.debug('loading rent-exempt minimum');
   // A wallet account stores no data, so its size is 0.
-  return createSolanaRpc(rpcUrl).getMinimumBalanceForRentExemption(0n).send();
+  const minimum = await send(
+    'getMinimumBalanceForRentExemption (wallet)',
+    createSolanaRpc(rpcUrl).getMinimumBalanceForRentExemption(0n),
+  );
+  log.debug('loaded rent-exempt minimum');
+  return minimum;
 }
 
 /**
@@ -310,7 +374,13 @@ export async function getRentExemptMinimum(rpcUrl: string): Promise<Lamports> {
  * @throws when the request fails or the RPC replies with an error
  */
 export async function getTokenAccountRent(rpcUrl: string): Promise<Lamports> {
-  return createSolanaRpc(rpcUrl)
-    .getMinimumBalanceForRentExemption(TOKEN_ACCOUNT_SIZE)
-    .send();
+  log.debug('loading token account rent');
+  const rent = await send(
+    'getMinimumBalanceForRentExemption (token account)',
+    createSolanaRpc(rpcUrl).getMinimumBalanceForRentExemption(
+      TOKEN_ACCOUNT_SIZE,
+    ),
+  );
+  log.debug('loaded token account rent');
+  return rent;
 }

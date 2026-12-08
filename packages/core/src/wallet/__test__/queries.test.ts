@@ -1,3 +1,4 @@
+import { configureLogging, type LogRecord } from '@repo/commons';
 import {
   address,
   createTransactionMessage,
@@ -232,5 +233,91 @@ describe('walletMutations.sendToken', () => {
       ).mutate({ recipient: RECIPIENT, amount: 1n }),
     ).rejects.toThrow('confirmation timed out');
     expect(tokens.getCurrentResult().data).toEqual([]);
+  });
+});
+
+describe('walletMutations logging', () => {
+  let records: LogRecord[];
+  beforeEach(() => {
+    records = [];
+    configureLogging({
+      level: 'silent',
+      levels: { 'core:wallet:mutations': 'debug' },
+      appenders: [(record) => records.push(record)],
+    });
+  });
+  // Back to vitest.setup.ts's level, even when a test fails before resetting.
+  afterEach(() => configureLogging({ level: 'silent' }));
+
+  const lines = () =>
+    records.map(({ level, name, args }) => [level, name, ...args]);
+
+  it('logs the start and end of a send as debug, without address or signature', async () => {
+    const wallet = await sendClient();
+
+    await new MutationObserver(
+      client,
+      walletMutations.sendSol(wallet, wallet.payer.address),
+    ).mutate({ destination: RECIPIENT, amount: lamports(1n) });
+
+    expect(lines()).toEqual([
+      ['debug', 'core:wallet:mutations', 'sending SOL'],
+      ['debug', 'core:wallet:mutations', 'sent SOL'],
+    ]);
+  });
+
+  it('logs a failed SOL send as an error, with the innermost cause', async () => {
+    const wallet = await sendClient(() =>
+      Promise.reject(new Error('confirmation timed out')),
+    );
+
+    await new MutationObserver(
+      client,
+      walletMutations.sendSol(wallet, wallet.payer.address),
+    )
+      .mutate({ destination: RECIPIENT, amount: lamports(1n) })
+      .catch(() => {});
+
+    expect(lines()).toEqual([
+      ['debug', 'core:wallet:mutations', 'sending SOL'],
+      [
+        'error',
+        'core:wallet:mutations',
+        'SOL send failed',
+        'Error: confirmation timed out',
+      ],
+    ]);
+  });
+
+  it('logs a failed token send as an error, with the innermost cause', async () => {
+    const wallet = await sendClient(() =>
+      Promise.reject(
+        new Error('Send failed', {
+          cause: new Error('User rejected the request.'),
+        }),
+      ),
+    );
+    const tokens = await client.query(
+      walletQueries.tokens('devnet', RPC_URL, wallet.payer.address),
+    );
+    const holding = tokens[0];
+    if (!holding) throw new Error('the sample tokens are missing');
+
+    await new MutationObserver(
+      client,
+      walletMutations.sendToken(wallet, wallet.payer.address, holding),
+    )
+      .mutate({ recipient: RECIPIENT, amount: 1n })
+      .catch(() => {});
+
+    expect(lines()).toEqual([
+      ['debug', 'core:wallet:mutations', 'sending token'],
+      [
+        'error',
+        'core:wallet:mutations',
+        'token send failed',
+        'Error: User rejected the request.',
+      ],
+    ]);
   });
 });

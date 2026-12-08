@@ -1,5 +1,10 @@
 import '@testing-library/jest-dom/vitest';
+import { configureLogging } from '@repo/commons';
 import { configure } from '@testing-library/react';
+
+// Tests that make an RPC request fail on purpose would otherwise print core's
+// [error] lines among the test results.
+configureLogging({ level: 'silent' });
 
 // Browsers treat http://localhost, jsdom's address, as a secure context; jsdom
 // doesn't, so Kit's browser build would refuse to sign or verify.

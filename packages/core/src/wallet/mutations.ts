@@ -5,8 +5,14 @@
  * the Kit client that signs and sends, so each client signs its own way: a
  * browser wallet in web, a stored key in a CLI. Why:
  * docs/decisions/0009-wallet-sends-take-the-kit-client.md
+ *
+ * Each send logs its start and end as `debug` to the `core:wallet:mutations`
+ * logger (`sending SOL`, `sent SOL`), and a failure as `error`
+ * (`SOL send failed Error: User rejected the request.`) before throwing it.
+ * Like `api.ts`, it logs no address, amount or signature.
  */
 
+import { getLogger } from '@repo/commons';
 import type {
   ClientWithPayer,
   ClientWithTransactionSending,
@@ -14,6 +20,7 @@ import type {
   Signature,
 } from '@solana/kit';
 import type { MutationOptions, QueryClient } from '@tanstack/query-core';
+import { errorForLog } from './errors';
 import type { SolanaNetwork } from './networks';
 import { solTransferInstructionPlan, type SolTransfer } from './sol-transfer';
 import {
@@ -22,6 +29,8 @@ import {
   type TokenTransfer,
 } from './token-transfer';
 import { walletKeys } from './queries';
+
+const log = getLogger('core:wallet:mutations');
 
 /**
  * A Kit client that signs with `payer` and sends through the RPC of
@@ -58,10 +67,17 @@ export const walletMutations = {
   sendSol: (client: SendClient, owner: Address) =>
     ({
       mutationFn: async (transfer: SolTransfer) => {
-        const result = await client.sendTransaction(
-          solTransferInstructionPlan(client.payer, transfer),
-        );
-        return result.context.signature;
+        log.debug('sending SOL');
+        try {
+          const result = await client.sendTransaction(
+            solTransferInstructionPlan(client.payer, transfer),
+          );
+          log.debug('sent SOL');
+          return result.context.signature;
+        } catch (error) {
+          log.error('SOL send failed', errorForLog(error));
+          throw error;
+        }
       },
       // Also after a failure: a send that timed out may still have landed.
       // Without throwOnError, so a failed reload never fails a confirmed send.
@@ -89,10 +105,17 @@ export const walletMutations = {
   sendToken: (client: SendClient, owner: Address, holding: TokenHolding) =>
     ({
       mutationFn: async (transfer: TokenTransfer) => {
-        const result = await client.sendTransaction(
-          await tokenTransferInstructionPlan(client.payer, holding, transfer),
-        );
-        return result.context.signature;
+        log.debug('sending token');
+        try {
+          const result = await client.sendTransaction(
+            await tokenTransferInstructionPlan(client.payer, holding, transfer),
+          );
+          log.debug('sent token');
+          return result.context.signature;
+        } catch (error) {
+          log.error('token send failed', errorForLog(error));
+          throw error;
+        }
       },
       // Also after a failure: a send that timed out may still have landed.
       // Without throwOnError, so a failed reload never fails a confirmed send.
