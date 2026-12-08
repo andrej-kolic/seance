@@ -91,8 +91,8 @@ const rspackConfig = (
 
     // Production: .map files without a sourceMappingURL comment; the deploy
     // uploads them to Sentry and deletes them.
-    // Development keeps Rspack's default.
-    ...(options.mode === 'production' && { devtool: 'hidden-source-map' }),
+    // Development: the plugin below writes the maps instead.
+    devtool: options.mode === 'production' ? 'hidden-source-map' : false,
 
     resolve: {
       extensions: ['.ts', '.tsx', '.js', '.jsx'],
@@ -141,6 +141,22 @@ const rspackConfig = (
           mode: process.env.BUILD_ENVIRONMENT,
         },
       }),
+
+      // tsdown lists logger.ts in the ignoreList of @repo/commons' source map,
+      // but Rspack leaves that list out of the map it writes. Without it,
+      // Chrome's console links each log message to logger.ts instead of the
+      // line that logged it, so this plugin lists logger.ts again.
+      // Why: docs/template/decisions/T0039-logger-in-commons.md
+      ...(options.mode === 'development'
+        ? [
+            new rspack.SourceMapDevToolPlugin({
+              filename: '[file].map',
+              module: true,
+              columns: false,
+              ignoreList: /packages[\\/]commons[\\/]src[\\/]logger\.ts$/,
+            }),
+          ]
+        : []),
 
       new rspack.CopyRspackPlugin({
         patterns: [

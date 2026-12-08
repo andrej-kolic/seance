@@ -1,7 +1,10 @@
+import { getLogger } from '@repo/commons';
 import type { ErrorInfo } from 'react';
 import type { RootOptions } from 'react-dom/client';
 
 type SentryModule = typeof import('./sentry');
+
+const log = getLogger('web:error-reporting');
 
 /**
  * `createRoot` error handlers that log each error and report it once `sentry`
@@ -19,11 +22,10 @@ export function errorReportingHandlers(
   // were replaced; the app then runs without Sentry.
   const loaded = sentryModule.catch(() => undefined);
 
-  // Replacing React's handlers also replaces its console log, so log here as
-  // React does.
+  // Replacing React's handlers also replaces its console log, so log the error
+  // here.
   const report = (error: unknown, errorInfo: ErrorInfo) => {
-    // oxlint-disable-next-line no-console -- stands in for React's own log
-    console.error(error);
+    log.error(error);
     void loaded.then((module) => module?.reportError(error, errorInfo));
   };
 

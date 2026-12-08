@@ -11,6 +11,10 @@ import { MainNav } from '../components/MainNav';
 import { NotFound } from '../components/NotFound';
 import { debugLog } from '../utils/debug';
 
+// Here, not in RootLayout: a component logs on every render, and twice per
+// render in StrictMode.
+debugLog();
+
 type RouterContext = {
   title: string;
   // Loaders fill its cache before a page renders.
@@ -24,7 +28,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 function RootLayout(): React.JSX.Element {
   const { title } = Route.useRouteContext();
-  debugLog();
 
   return (
     <main className="WebApp">

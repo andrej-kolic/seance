@@ -1,4 +1,5 @@
 import type { ErrorInfo } from 'react';
+import type { LogRecord } from '@repo/commons';
 import * as Sentry from '@sentry/react';
 import type { MockUrls } from '@repo/core/mocks/handlers';
 
@@ -15,20 +16,24 @@ vi.mock('@sentry/react', () => ({
 
 const DSN = 'https://public@example.ingest.sentry.io/1';
 
+// Call after vi.resetModules: the module under test then gets a new copy of
+// @repo/commons, and this configures that copy, not the one loaded before.
+async function captureLogs(): Promise<LogRecord[]> {
+  const records: LogRecord[] = [];
+  const { configureLogging } = await import('@repo/commons');
+  configureLogging({ appenders: [(record) => records.push(record)] });
+  return records;
+}
+
 async function loadRootOptions() {
   vi.resetModules();
+  const records = await captureLogs();
   const { rootOptions } = await import('../optional-features');
-  return rootOptions;
+  return { rootOptions, records };
 }
 
 describe('rootOptions', () => {
-  let consoleError: ReturnType<typeof vi.spyOn>;
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    // The handlers log every error, as React does; keep the test output clean.
-    consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
+  beforeEach(() => vi.clearAllMocks());
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -40,7 +45,7 @@ describe('rootOptions', () => {
     vi.stubEnv('PROD', true);
     vi.stubEnv('APP_REACT_SENTRY_DSN', undefined);
 
-    expect(await loadRootOptions()).toEqual({});
+    expect((await loadRootOptions()).rootOptions).toEqual({});
     expect(Sentry.init).not.toHaveBeenCalled();
   });
 
@@ -48,7 +53,7 @@ describe('rootOptions', () => {
     vi.stubEnv('PROD', false);
     vi.stubEnv('APP_REACT_SENTRY_DSN', DSN);
 
-    expect(await loadRootOptions()).toEqual({});
+    expect((await loadRootOptions()).rootOptions).toEqual({});
     expect(Sentry.init).not.toHaveBeenCalled();
   });
 
@@ -108,11 +113,15 @@ describe('rootOptions', () => {
       const error = new Error('render failed');
       const errorInfo = { componentStack: '\n    at Broken' };
 
-      const rootOptions = await loadRootOptions();
+      const { rootOptions, records } = await loadRootOptions();
       rootOptions[handler]?.(error, errorInfo);
       await vi.dynamicImportSettled();
 
-      expect(consoleError).toHaveBeenCalledWith(error);
+      expect(records).toContainEqual({
+        level: 'error',
+        name: 'web:error-reporting',
+        args: [error],
+      });
       expect(reportError).toHaveBeenCalledWith(error, errorInfo);
     },
   );
@@ -127,11 +136,15 @@ describe('rootOptions', () => {
     });
     const error = new Error('render failed');
 
-    const rootOptions = await loadRootOptions();
+    const { rootOptions, records } = await loadRootOptions();
     rootOptions.onUncaughtError?.(error, { componentStack: '' });
     await vi.dynamicImportSettled();
 
-    expect(consoleError).toHaveBeenCalledWith(error);
+    expect(records).toContainEqual({
+      level: 'error',
+      name: 'web:error-reporting',
+      args: [error],
+    });
     expect(reportError).not.toHaveBeenCalled();
   });
 });
@@ -144,12 +157,14 @@ describe('mocked API', () => {
     () => ({ start }),
   );
 
-  function loadOptionalFeatures() {
+  async function loadOptionalFeatures() {
     vi.resetModules();
+    const records = await captureLogs();
     // The service worker needs a real browser; replace MSW's browser setup at
     // that boundary.
     vi.doMock('@repo/core/mocks/browser', () => ({ createWorker }));
-    return import('../optional-features');
+    const { rootOptions } = await import('../optional-features');
+    return { rootOptions, records };
   }
 
   beforeEach(() => vi.clearAllMocks());
@@ -180,15 +195,15 @@ describe('mocked API', () => {
     vi.stubEnv('APP_REACT_RPC_URL_DEVNET', 'mock');
     const error = new Error('no service worker');
     start.mockRejectedValueOnce(error);
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
 
-    const { rootOptions } = await loadOptionalFeatures();
+    const { rootOptions, records } = await loadOptionalFeatures();
 
     expect(rootOptions).toBeDefined();
-    expect(consoleError).toHaveBeenCalledWith(expect.any(String), error);
-    consoleError.mockRestore();
+    expect(records).toContainEqual({
+      level: 'error',
+      name: 'web:app:optional-features',
+      args: ['The mocked RPC did not start:', error],
+    });
   });
 
   it('finishesLoadingOnlyOnceTheWorkerAnswers_whenDevnetIsMock', async () => {

@@ -1,6 +1,10 @@
 {
   "extends": "@repo/typescript-config/library.json",
   "compilerOptions": {
+    // core's platform limits: commons runs in every client core serves, so a
+    // browser or Node API used here fails check:type.
+    "lib": ["es2022", "webworker"],
+    "types": [],
     "rootDir": "src",
     "outDir": "dist"
   },

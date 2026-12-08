@@ -1,20 +1,34 @@
+// First, so modules that log while loading already use the configured levels.
+import './app/logging';
 import React from 'react';
 import { add } from '@repo/ui/utils';
-import type { CustomType } from '@repo/commons';
+import { getLogger, type CustomType } from '@repo/commons';
 import { RouterProvider } from '@tanstack/react-router';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { router } from './app/router';
+import { getEnvironmentVariables } from './config/environment';
 
 import '@repo/ui/theme.css';
 import './styles.css';
 import './app/env-guards';
 
+const { BUILD_ENVIRONMENT, BUNDLER, APP_REACT_VERSION } =
+  getEnvironmentVariables();
+
+const log = getLogger('web:app');
+
+log.info('starting', {
+  version: APP_REACT_VERSION,
+  environment: BUILD_ENVIRONMENT,
+  bundler: BUNDLER,
+});
+
 // demo: keeps a type import from @repo/commons
 const ct: CustomType = { _type: 'test' };
-console.log('* custom type:', ct);
+log.debug('custom type', ct);
 
 // demo: keeps a runtime import from @repo/ui
-console.log('* 1 + 2:', add(1, 2));
+log.debug('1 + 2 =', add(1, 2));
 
 // demo: triggers the no-underscore-dangle lint warning
 const _orphan = 1;
