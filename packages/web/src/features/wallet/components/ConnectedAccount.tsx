@@ -1,6 +1,7 @@
 import React, { Suspense, useId } from 'react';
 import { accountAddress, type UiWallet, type UiWalletAccount } from '../client';
 import { Balance } from './Balance';
+import { FaucetLink } from './FaucetLink';
 import { LoadBoundary } from './LoadBoundary';
 import { RecentTransactions } from './RecentTransactions';
 import { SendSol } from './SendSol';
@@ -44,6 +45,7 @@ export function ConnectedAccount({
             </Suspense>
           </LoadBoundary>
         </dd>
+        <FaucetLink address={owner} />
       </dl>
 
       <section aria-labelledby={tokensHeading}>

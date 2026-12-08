@@ -133,6 +133,11 @@ export class WalletPage {
     return form;
   }
 
+  /** The link to the web faucet, such as `Get devnet SOL`. */
+  faucetLink(network: string): Locator {
+    return this.walletPage.getByRole('link', { name: `Get ${network} SOL` });
+  }
+
   /** The balance as the page shows it, such as `1.5 SOL (devnet)`. */
   balance(text: string): Locator {
     return this.walletPage.getByText(text);
