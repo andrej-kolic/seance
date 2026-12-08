@@ -14,6 +14,7 @@ import {
   setTransactionMessageLifetimeUsingBlockhash,
   signTransactionMessageWithSigners,
   SOLANA_ERROR__JSON_RPC__INVALID_REQUEST,
+  SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR,
   SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
   SOLANA_ERROR__JSON_RPC__METHOD_NOT_FOUND,
   SOLANA_ERROR__JSON_RPC__SERVER_ERROR_SEND_TRANSACTION_PREFLIGHT_FAILURE,
@@ -26,6 +27,7 @@ import {
   type Base64EncodedWireTransaction,
   type KeyPairSigner,
 } from '@solana/kit';
+import { configureLogging, type LogRecord } from '@repo/commons';
 import { getTransferSolInstruction } from '@solana-program/system';
 import { http, HttpResponse } from 'msw';
 import {
@@ -777,5 +779,72 @@ describe('the mocked RPC on a token send', () => {
       SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
     );
     expect(await usdcOf(RECIPIENT)).toBeUndefined();
+  });
+});
+
+describe('logging', () => {
+  let records: LogRecord[];
+  beforeEach(() => {
+    records = [];
+    configureLogging({
+      level: 'silent',
+      levels: { 'core:wallet:api': 'debug' },
+      appenders: [(record) => records.push(record)],
+    });
+  });
+  // Back to vitest.setup.ts's level, even when a test fails before resetting.
+  afterEach(() => configureLogging({ level: 'silent' }));
+
+  const lines = () =>
+    records.map(({ level, name, args }) => [level, name, ...args]);
+
+  it('logs the start and end of a balance load as debug, without the address', async () => {
+    await getBalance(RPC_URL, ACCOUNT);
+
+    expect(lines()).toEqual([
+      ['debug', 'core:wallet:api', 'loading balance'],
+      ['debug', 'core:wallet:api', 'loaded balance'],
+    ]);
+  });
+
+  it('logs how many transactions loaded, without their signatures', async () => {
+    await getRecentTransactions(RPC_URL, ACCOUNT);
+
+    expect(lines()).toEqual([
+      ['debug', 'core:wallet:api', 'loading recent transactions'],
+      ['debug', 'core:wallet:api', 'loaded recent transactions', 3],
+    ]);
+  });
+
+  it('logs a failed request as an error with the RPC method and only Kit error code', async () => {
+    server.use(failRpcMethod(RPC_URL, 'getBalance'));
+
+    await getBalance(RPC_URL, ACCOUNT).catch(() => {});
+
+    expect(lines()).toEqual([
+      ['debug', 'core:wallet:api', 'loading balance'],
+      [
+        'error',
+        'core:wallet:api',
+        'getBalance failed',
+        `SolanaError #${SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR}`,
+      ],
+    ]);
+  });
+
+  it('tells the two rent checks apart when they fail', async () => {
+    server.use(failRpcMethod(RPC_URL, 'getMinimumBalanceForRentExemption'));
+
+    await getRentExemptMinimum(RPC_URL).catch(() => {});
+    await getTokenAccountRent(RPC_URL).catch(() => {});
+
+    expect(
+      records
+        .filter(({ level }) => level === 'error')
+        .map(({ args }) => args[0]),
+    ).toEqual([
+      'getMinimumBalanceForRentExemption (wallet) failed',
+      'getMinimumBalanceForRentExemption (token account) failed',
+    ]);
   });
 });
