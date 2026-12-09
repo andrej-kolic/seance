@@ -14,13 +14,15 @@ import { address, createClient, extendClient, type Address } from '@solana/kit';
 import { solanaRpc } from '@solana/kit-plugin-rpc';
 import { walletSigner, type WalletState } from '@solana/kit-plugin-wallet';
 import { SOLANA_CHAINS, type SolanaNetwork } from '@repo/core';
+import { rpcSubscriptionsUrls } from '../../config/rpc';
 
 /**
  * A wallet client for `network`, carrying the network and its RPC address:
  * code that calls the RPC reads them from the client in use, never from the
  * setting, which changes one render before the new client is published.
  * `client.sendTransaction` needs a connected wallet that signs transactions;
- * `rpcUrl` must be absolute, since its WebSocket confirms each send.
+ * `rpcUrl` must be absolute: unless the network has its own WebSocket address
+ * (`rpcSubscriptionsUrls`), its own with `ws` for `http` confirms each send.
  */
 export function createWalletClient(network: SolanaNetwork, rpcUrl: string) {
   return (
@@ -29,7 +31,13 @@ export function createWalletClient(network: SolanaNetwork, rpcUrl: string) {
       // Version 0, not the plugin's default 1: not every wallet signs version
       // 1, and a transfer doesn't need its larger size. Why:
       // docs/decisions/0007-send-version-0-transactions.md
-      .use(solanaRpc({ rpcUrl, transactionConfig: { version: 0 } }))
+      .use(
+        solanaRpc({
+          rpcUrl,
+          rpcSubscriptionsUrl: rpcSubscriptionsUrls[network],
+          transactionConfig: { version: 0 },
+        }),
+      )
       .use((client) => extendClient(client, { network, rpcUrl }))
   );
 }

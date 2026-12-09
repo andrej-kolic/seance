@@ -7,6 +7,7 @@ import {
 } from '../../../__test__/wallet-page-setup';
 import { server } from '../../../../../../test/rpc-server';
 import { act, fireEvent, screen, within } from '@testing-library/react';
+import { ws } from 'msw';
 import { failRpcMethod, resetBalances } from '@repo/core/mocks/handlers';
 import { renderAt } from '../../../../../app/__test__/render-at';
 import { rpcUrls } from '../../../../../config/rpc';
@@ -58,6 +59,23 @@ describe('/wallet send SOL', () => {
     expect(
       await within(transactions).findByTitle(signature),
     ).toBeInTheDocument();
+  });
+
+  it('hidesTheSentLink_whenTheNetworkChanges', async () => {
+    addFakeWallet();
+    renderAt('/wallet');
+    await connect();
+    await screen.findByText('1.5 SOL (devnet)');
+    await fillTransfer(RECIPIENT, '0.25');
+    fireEvent.click(within(sendRegion()).getByRole('button', { name: 'Send' }));
+    expect(await within(sendRegion()).findByRole('link')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Network' }), {
+      target: { value: 'testnet' },
+    });
+
+    await screen.findByText('1.5 SOL (testnet)');
+    expect(within(sendRegion()).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('clearsAmountAndDisablesSend_afterSendSucceeds', async () => {
@@ -275,6 +293,38 @@ describe('/wallet send SOL', () => {
       'Could not send: HTTP error (500): Internal Server Error',
     );
     expect(screen.getByText('1.5 SOL (devnet)')).toBeInTheDocument();
+  });
+
+  it('linksTransferThatLanded_whenItsConfirmationConnectionDrops', async () => {
+    server.use(
+      ws
+        .link(rpcUrls.devnet.replace(/^http/, 'ws'))
+        .addEventListener('connection', ({ client }) => {
+          client.addEventListener('message', () => {
+            client.close(1011, 'Service unavailable');
+          });
+        }),
+    );
+    addFakeWallet();
+    renderAt('/wallet');
+    await connect();
+    await screen.findByText('1.5 SOL (devnet)');
+
+    await fillTransfer(RECIPIENT, '0.25');
+    fireEvent.click(within(sendRegion()).getByRole('button', { name: 'Send' }));
+
+    const alert = await within(sendRegion()).findByRole('alert');
+    expect(alert).toHaveTextContent(
+      /^Could not confirm the transfer \(.+\)\. It may still land: check .+ before sending again\.$/,
+    );
+    const link = within(alert).getByRole('link');
+    expect(link).toHaveAttribute(
+      'href',
+      `https://explorer.solana.com/tx/${link.getAttribute('title') ?? ''}?cluster=devnet`,
+    );
+    expect(
+      await screen.findByText('1.249995 SOL (devnet)'),
+    ).toBeInTheDocument();
   });
 
   it('saysFeeIsUnknown_whenFeeFailsToLoad', async () => {

@@ -4,6 +4,7 @@ import {
   newTokenAccountRent,
   parseTokenTransfer,
   rootErrorMessage,
+  unconfirmedSignature,
   tokenTransferUnchecked,
   walletMutations,
   walletQueries,
@@ -40,6 +41,8 @@ import { useTokenTransferFee } from './use-token-transfer-fee';
  * - `sendAction`: sends it from `account` once the wallet approves, then
  *   calls `onSent`.
  * - `signature`, `error`: the confirmed send's signature, or why it failed.
+ * - `unconfirmed`: the failed send's signature when it may still have landed
+ *   (see `unconfirmedSignature`).
  * - `clearResult`: hides `signature` and `error`, unless a send is running.
  * After every send, successful or not, the balance, tokens, recent
  * transactions and recipient answers reload (`walletMutations.sendToken`).
@@ -101,5 +104,8 @@ export function useSendToken(
     isSending: mutation.isPending,
     signature: mutation.data,
     error: mutation.error ? rootErrorMessage(mutation.error) : undefined,
+    unconfirmed: mutation.error
+      ? unconfirmedSignature(mutation.error)
+      : undefined,
   };
 }

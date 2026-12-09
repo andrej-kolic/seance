@@ -8,6 +8,7 @@ import {
   parseSolTransfer,
   solRecipientUnchecked,
   rootErrorMessage,
+  unconfirmedSignature,
   walletMutations,
   walletQueries,
 } from '@repo/core';
@@ -29,6 +30,8 @@ import { useSolTransferFee } from './use-sol-transfer-fee';
  * - `sendAction`: sends it from `account` once the wallet approves, then
  *   calls `onSent`.
  * - `signature`, `error`: the confirmed send's signature, or why it failed.
+ * - `unconfirmed`: the failed send's signature when it may still have landed
+ *   (see `unconfirmedSignature`).
  * - `clearResult`: hides `signature` and `error`, unless a send is running.
  * After every send, successful or not, the balance and recent transactions
  * reload (`walletMutations.sendSol`).
@@ -77,5 +80,8 @@ export function useSendSol(
     isSending: mutation.isPending,
     signature: mutation.data,
     error: mutation.error ? rootErrorMessage(mutation.error) : undefined,
+    unconfirmed: mutation.error
+      ? unconfirmedSignature(mutation.error)
+      : undefined,
   };
 }

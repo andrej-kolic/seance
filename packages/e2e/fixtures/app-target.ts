@@ -40,7 +40,7 @@ async function rpcMethod(request: Request): Promise<string> {
 }
 
 // Every address the app calls that isn't the mock inside it: in the in-app mock
-// run, mainnet's on a features build, or a network left as a URL.
+// run, mainnet's placeholder on a features build, or a network left as a URL.
 const answeredRpcUrls = Object.fromEntries(
   Object.entries(RPC_URLS).filter(([, rpcUrl]) => rpcUrl !== 'mock'),
 );

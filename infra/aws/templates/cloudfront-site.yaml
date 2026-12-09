@@ -189,9 +189,11 @@ Resources:
           ContentSecurityPolicy:
             # connect-src: 'self' for the mocked RPC at /api (docs/rpc.md), Solana's public devnet and
             # testnet RPCs (packages/web/.env.staging, .env.production) over HTTPS and, to confirm a send, over
-            # WebSocket (wss), Sentry for error reporting (docs/template/error-reporting.md). Add each other
-            # APP_REACT_RPC_URL_* origin a build sets, in both forms.
-            ContentSecurityPolicy: "default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self'; connect-src 'self' https://api.devnet.solana.com wss://api.devnet.solana.com https://api.testnet.solana.com wss://api.testnet.solana.com https://*.sentry.io; object-src 'none'"
+            # WebSocket (wss), mainnet's seance-api proxies over HTTPS and its PublicNode WebSocket
+            # (APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET), Sentry for error reporting
+            # (docs/template/error-reporting.md). Add each other APP_REACT_RPC_URL_* origin a build sets, in
+            # both forms unless the network has its own WebSocket address.
+            ContentSecurityPolicy: "default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self'; connect-src 'self' https://api.devnet.solana.com wss://api.devnet.solana.com https://api.testnet.solana.com wss://api.testnet.solana.com https://seance-api-staging.andrejkolic.com https://seance-api.andrejkolic.com wss://solana-rpc.publicnode.com https://*.sentry.io; object-src 'none'"
             Override: true
           ContentTypeOptions:
             Override: true

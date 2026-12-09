@@ -28,6 +28,20 @@ export const rpcUrls: Readonly<{
   }),
 };
 
+/**
+ * The WebSocket address of each network whose sends are confirmed somewhere
+ * other than its RPC address with `ws` for `http`. Only mainnet can have one.
+ * Why mainnet's goes elsewhere:
+ * docs/decisions/0010-mainnet-rpc-via-seance-api-and-publicnode.md
+ */
+export const rpcSubscriptionsUrls: Readonly<
+  Partial<Record<SolanaNetwork, string>>
+> = {
+  ...(import.meta.env.APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET && {
+    mainnet: import.meta.env.APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET,
+  }),
+};
+
 // Each import.meta.env read is written out in full: the bundlers replace only
 // those, not a destructured one.
 

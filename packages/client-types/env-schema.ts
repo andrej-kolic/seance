@@ -59,6 +59,16 @@ export const environmentSchema = z.strictObject({
     .union([z.url(), z.literal('')])
     .transform((value) => value || undefined)
     .optional(),
+  // Mainnet's WebSocket, which confirms each send, when it isn't the
+  // APP_REACT_RPC_URL_MAINNET address with `wss` for `https`: the seance-api
+  // proxy answers only HTTP. Unset or empty keeps that address.
+  APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET: z
+    .union([
+      z.url({ protocol: /^wss?$/, error: 'must be a ws:// or wss:// URL' }),
+      z.literal(''),
+    ])
+    .transform((value) => value || undefined)
+    .optional(),
 
   // Unset turns error reporting off; see docs/template/error-reporting.md.
   // An empty value counts as unset: CI passes an empty string when the repo

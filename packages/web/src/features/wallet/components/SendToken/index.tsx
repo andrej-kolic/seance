@@ -4,6 +4,7 @@ import type { UiWalletAccount } from '../../client';
 import { formatSol } from '../../amount';
 import { shortenBase58 } from '../../base58';
 import { TransferFee } from '../TransferFee';
+import { SendFailure } from '../SendFailure';
 import { useWalletClient } from '../WalletClientProvider';
 import { useSendToken } from './hooks/use-send-token';
 
@@ -22,7 +23,8 @@ type SendTokenProps = {
  * recipient check or the cost of the recipient's new token account loads.
  * When the recipient address was never used, Send also waits until the user
  * ticks that they checked it. Once the send is confirmed, the form links to it
- * on Solana Explorer, and a successful send clears the amount.
+ * on Solana Explorer, as its alert does when only the wait for that
+ * confirmation fails, and a successful send clears the amount.
  */
 export function SendToken({
   account,
@@ -50,6 +52,7 @@ export function SendToken({
     isSending,
     signature,
     error,
+    unconfirmed,
   } = useSendToken(account, holding, recipient, amountText, () =>
     setAmountText(''),
   );
@@ -133,7 +136,9 @@ export function SendToken({
         {canSend ? 'Send' : 'Wallet cannot send transactions'}
       </button>
 
-      {error !== undefined && <p role="alert">Could not send: {error}</p>}
+      {error !== undefined && (
+        <SendFailure error={error} unconfirmed={unconfirmed} />
+      )}
 
       {/* Kept even when empty: screen readers announce changes only to a
           status element that is already on the page. */}

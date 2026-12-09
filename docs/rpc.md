@@ -30,14 +30,29 @@ The apps import that file, so the `await` makes them render only once the mock a
 
 Mainnet's address must be a proxy that holds an RPC provider's key: Solana's public mainnet address is "not intended for production" ([Solana docs](https://solana.com/docs/references/clusters)), and a key in the page is public.
 
-On AWS, the site's `Content-Security-Policy` header lets the page call only its own address, Solana's public devnet and testnet RPCs, and Sentry. With another RPC URL, add its origin to `connect-src` in [`cloudfront-site.yaml`](../infra/aws/templates/cloudfront-site.yaml) twice, as `https://` and as `wss://`, and deploy the AWS infrastructure (`Deploy: AWS: Infrastructure`). Without the first the browser blocks every RPC request; without the second, the WebSocket that confirms a send.
+## Mainnet
+
+Mainnet's HTTP calls go through the [seance-api](https://github.com/andrej-kolic/seance-api) proxy, and the WebSocket that confirms a send goes to PublicNode, because the proxy answers only HTTP. [0010-mainnet-rpc-via-seance-api-and-publicnode](decisions/0010-mainnet-rpc-via-seance-api-and-publicnode.md).
+
+| Stage file                                           | `APP_REACT_RPC_URL_MAINNET`                  | `APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET` |
+| ---------------------------------------------------- | -------------------------------------------- | ----------------------------------------- |
+| [`.env.staging`](../packages/web/.env.staging)       | `https://seance-api-staging.andrejkolic.com` | `wss://solana-rpc.publicnode.com`         |
+| [`.env.production`](../packages/web/.env.production) | `https://seance-api.andrejkolic.com`         | `wss://solana-rpc.publicnode.com`         |
+
+`.env.development` sets neither: the development stage (the dev server, and CI's builds of a pull request) runs on the mocked RPC, which has no mainnet, so its page doesn't list mainnet. To try mainnet there, set both in `.env.development.local`.
+
+`APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET` is a `ws://` or `wss://` URL, or unset: then the WebSocket is mainnet's address with `wss` for `https`. A GitHub variable `APP_REACT_RPC_URL_MAINNET` replaces only the HTTP address; the stage's file still sets the WebSocket.
+
+When a send is signed and sent but the WebSocket that confirms it fails, for example because PublicNode is down, the form says it could not confirm the transfer, with the reason, and links it on Solana Explorer, instead of saying it failed: the transfer may have landed. Any other failure, such as an HTTP error on the send itself, still says "Could not send".
+
+On AWS, the site's `Content-Security-Policy` header lets the page call only its own address, Solana's public devnet and testnet RPCs, mainnet's two seance-api addresses and PublicNode's WebSocket, and Sentry. With another RPC URL, add its origin to `connect-src` in [`cloudfront-site.yaml`](../infra/aws/templates/cloudfront-site.yaml) twice, as `https://` and as `wss://`, and deploy the AWS infrastructure (`Deploy: AWS: Infrastructure`). Without the first the browser blocks every RPC request; without the second, the WebSocket that confirms a send. A network with its own WebSocket address needs that one instead of the `wss://` form.
 
 ## Checks build with placeholder addresses
 
-`pnpm e2e`, `pnpm check:size`, `pnpm check:env-guards` and `pnpm check:page-split` build with placeholder RPC addresses, one per network, so without the mocked RPC, as production ships, unless the shell sets `APP_REACT_RPC_URL_DEVNET` or `_TESTNET`. The placeholders are in [`packages/e2e/lib/rpc-urls.ts`](../packages/e2e/lib/rpc-urls.ts), `verify-build.yml` and the root `package.json` check scripts. [T0032-ci-checks-the-build-without-the-mock](template/decisions/T0032-ci-checks-the-build-without-the-mock.md).
+`pnpm e2e`, `pnpm check:size`, `pnpm check:env-guards` and `pnpm check:page-split` build with placeholder RPC addresses, one per network and one for mainnet's WebSocket, so without the mocked RPC, as production ships, and never with the stage's real addresses, unless the shell sets `APP_REACT_RPC_URL_DEVNET`, `_TESTNET`, `_MAINNET` or `APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET`. The placeholders are in [`packages/e2e/lib/rpc-urls.ts`](../packages/e2e/lib/rpc-urls.ts), `verify-build.yml` and the root `package.json` check scripts. [T0032-ci-checks-the-build-without-the-mock](template/decisions/T0032-ci-checks-the-build-without-the-mock.md).
 
 - Setting both to `mock` puts the mock in. `pnpm check:size` then counts MSW's code as the app's and fails the JavaScript limit.
-- Other builds on a profile, such as `BUILD_PROFILE=bare pnpm build:app`, ship the mock while `packages/web/.env` sets both to `"mock"` and the stage's file keeps it; `.env.staging` and `.env.production` replace both with Solana's public addresses. Only `features` sets `APP_REACT_RPC_URL_MAINNET`, so only its page lists mainnet.
+- Other builds on a profile, such as `BUILD_PROFILE=bare pnpm build:app`, ship the mock while `packages/web/.env` sets both to `"mock"` and the stage's file keeps it; `.env.staging` and `.env.production` replace both with Solana's public addresses. `.env.staging` and `.env.production` set mainnet's seance-api address, so builds on those stages list mainnet; `.env.features` replaces both mainnet addresses with placeholders.
 - `Verify: Build` and a plain `pnpm check:env-guards` build with the placeholders; `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm check:env-guards` checks the mock's module.
 
 ## E2E commands
