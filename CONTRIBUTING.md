@@ -28,7 +28,7 @@ Guides for common changes: [a route](docs/template/routing.md), [a feature in `@
 
 ## Open a pull request
 
-1. Write commit messages and the PR title as [Conventional Commits](https://www.conventionalcommits.org), with a lowercase subject and a header of at most 72 characters. The `commit-msg` hook and CI check this: [`commitlint.config.js`](commitlint.config.js). They skip Dependabot's `chore(deps): bump …` headers, whose length it decides.
+1. Write commit messages and the PR title as [Conventional Commits](https://www.conventionalcommits.org), with a lowercase subject and a header of at most 72 characters. The `commit-msg` hook and CI check this: [`commitlint.config.js`](commitlint.config.js). They skip Dependabot's `chore(deps): bump …` and `chore(deps-dev): bump …` headers, whose length it decides.
 2. Open the PR against `main`, and link its issue with `Closes #123`.
 3. The required CI checks must pass before it can merge.
 
