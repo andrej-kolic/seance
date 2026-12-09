@@ -15,7 +15,7 @@
     "@repo/typescript-config": "workspace:*",
     "@stylistic/eslint-plugin": "6.0.1",
     "@types/node": "catalog:",
-    "eslint-plugin-turbo": "2.11.13",
+    "eslint-plugin-turbo": "2.11.14",
     "oxlint": "catalog:"
   }
 }
