@@ -1,6 +1,6 @@
 # One folder per feature in `packages/web/src/features/`, demos included
 
-- Status: accepted
+- Status: accepted; shared folder list superseded by [T0041-library-setup-in-lib](T0041-library-setup-in-lib.md), which adds `lib/`
 - Date: 2026-11-28
 
 ## Context
