@@ -75,6 +75,8 @@ const config: OxlintConfig = defineConfig({
         'src/hooks/**',
         'src/utils/**',
         'src/error-reporting/**',
+        // docs/template/decisions/T0041-library-setup-in-lib.md
+        'src/lib/**',
       ],
       rules: {
         'no-restricted-imports': blockImports(

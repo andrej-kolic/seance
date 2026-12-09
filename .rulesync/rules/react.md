@@ -19,6 +19,8 @@ cursor:
   - code about one component: its folder (`<Component>/hooks/use-<name>.ts`)
   - code about a feature, even if one component uses it: the feature
     (`features/<feature>/`)
+  - a library set up for the app, which features share: `src/lib/`
+    (`lib/auth/`)
   - logic every client shares, a feature's queries and mutations included:
     `@repo/core` (`src/<feature>/queries.ts`)
   - app-wide code: `src/` (`stores/settings.ts`)
