@@ -17,6 +17,7 @@
     "@repo/dev-tools": "workspace:*",
     "@repo/oxlint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
+    "@repo/web": "workspace:*",
     "@types/node": "catalog:",
     "msw": "catalog:"
   }

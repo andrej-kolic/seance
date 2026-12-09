@@ -1,6 +1,6 @@
 # Env files load in layers, with one only the dev server reads
 
-- Status: accepted
+- Status: accepted; the profile's layers superseded by [T0040-check-builds-load-env-profile](T0040-check-builds-load-env-profile.md)
 - Date: 2026-11-24
 
 ## Context

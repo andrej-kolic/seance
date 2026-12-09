@@ -4,15 +4,15 @@ Build profiles exist only for checks: `pnpm e2e`, `pnpm check:size`, `pnpm check
 
 `BUILD_PROFILE` names one of two builds: `bare`, with no optional features, as a fork ships it, and `features`, with every optional feature on with fake values. Running a check on both checks every feature off and on.
 
-The four checks build with a placeholder API address, so without the mocked API, as production ships, unless the shell sets `APP_REACT_API_URL`. `APP_REACT_API_URL=mock` puts the mock in, as in `APP_REACT_API_URL=mock pnpm e2e` ([e2e.md](e2e.md#run-locally)). Other builds on a profile, such as `BUILD_PROFILE=bare pnpm build:app`, ship the mock while `packages/web/.env` has `APP_REACT_API_URL="mock"` ([env.md](env.md#the-mocked-api)).
+Every build on a profile, `BUILD_PROFILE=bare pnpm build:app` included, loads [`packages/web/.env.profile`](../../packages/web/.env.profile) after the stage's file. It sets a placeholder API address (`https://api.example.test`), so a check builds without the mocked API, as production ships, unless the shell sets `APP_REACT_API_URL`. `APP_REACT_API_URL=mock` puts the mock in, as in `APP_REACT_API_URL=mock pnpm e2e` ([e2e.md](e2e.md#run-locally)). Why: [T0040-check-builds-load-env-profile](decisions/T0040-check-builds-load-env-profile.md).
 
 The dev server, `pnpm build:app` and deploys take no profile: they load the `.local` files and your real values, and the dev server also loads `.env.dev-server` ([env.md](env.md#which-env-files-load)). A deploy workflow checks env guards and page split on the build it ships, so there they take no profile either.
 
-| Profile    | Env files the build loads                                                          | E2E tests              |
-| ---------- | ---------------------------------------------------------------------------------- | ---------------------- |
-| `bare`     | `.env`, `.env.<BUILD_ENVIRONMENT>`                                                 | all except `@features` |
-| `features` | `.env`, `.env.<BUILD_ENVIRONMENT>`, `.env.features` (fake values)                  | all                    |
-| none       | `.env`, `.env.local`, `.env.<BUILD_ENVIRONMENT>`, `.env.<BUILD_ENVIRONMENT>.local` | none: E2E uses `bare`  |
+| Profile    | Env files the build loads                                                                 | E2E tests              |
+| ---------- | ----------------------------------------------------------------------------------------- | ---------------------- |
+| `bare`     | `.env`, `.env.<BUILD_ENVIRONMENT>`, `.env.profile` (placeholders)                         | all except `@features` |
+| `features` | `.env`, `.env.<BUILD_ENVIRONMENT>`, `.env.profile`, `.env.profile.features` (fake values) | all                    |
+| none       | `.env`, `.env.local`, `.env.<BUILD_ENVIRONMENT>`, `.env.<BUILD_ENVIRONMENT>.local`        | none: E2E uses `bare`  |
 
 The files are in `packages/web/`. A dev server on a profile, as in `verify-dev.yml` on `bare`, also loads `.env.dev-server` after `.env.<BUILD_ENVIRONMENT>`, without its `.local` twin. Shell and CI variables still win over every file.
 
@@ -34,6 +34,10 @@ CI runs each check once per profile: `Verify: Build` has a `Build + E2E (<bundle
 
 ## Add an optional feature
 
-Put its fake values in [`packages/web/.env.features`](../../packages/web/.env.features), so the `features` build turns it on. `pnpm test` fails while an optional key in [`env-schema.ts`](../../packages/client-types/env-schema.ts) is missing from that file. An E2E test that needs the feature gets `{ tag: '@features' }`, as [`tests/web-vitals.spec.ts`](../../packages/e2e/tests/web-vitals.spec.ts) does.
+Put its fake values in [`packages/web/.env.profile.features`](../../packages/web/.env.profile.features), so the `features` build turns it on. `pnpm test` fails while an optional key in [`env-schema.ts`](../../packages/client-types/env-schema.ts) is missing from that file. An E2E test that needs the feature gets `{ tag: '@features' }`, as [`tests/web-vitals.spec.ts`](../../packages/e2e/tests/web-vitals.spec.ts) does.
 
-Values in `.env.features` are committed: use fake ones that send nothing, as the Sentry DSN does (E2E tests answer every request to Sentry in the browser).
+Values in `.env.profile.features` are committed: use fake ones that send nothing, as the Sentry DSN does (E2E tests answer every request to Sentry in the browser).
+
+## Add an address variable
+
+Put a fake value with a `.test` host, which never resolves, in [`packages/web/.env.profile`](../../packages/web/.env.profile), so no check build calls the real address. `pnpm test` fails while `.env`, a stage's file or `.env.dev-server` sets a key to an `http(s)` address that `.env.profile` doesn't set.
