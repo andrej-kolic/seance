@@ -69,6 +69,8 @@ jobs:
       BUILD_PROFILE: ${{ matrix.profile }}
       APP_REACT_RPC_URL_DEVNET: https://rpc.example.test/devnet
       APP_REACT_RPC_URL_TESTNET: https://rpc.example.test/testnet
+      APP_REACT_RPC_URL_MAINNET: https://rpc.example.test/mainnet
+      APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET: wss://rpc.example.test/mainnet
 
     steps:
       - name: Checkout

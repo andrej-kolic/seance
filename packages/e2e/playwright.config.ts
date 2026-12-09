@@ -1,7 +1,11 @@
 import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 import { readBuildProfile } from '@repo/dev-tools/config/environment';
-import { IN_APP_MOCK, RPC_URLS } from './lib/rpc-urls';
+import {
+  IN_APP_MOCK,
+  RPC_SUBSCRIPTIONS_URL_MAINNET,
+  RPC_URLS,
+} from './lib/rpc-urls';
 import { resolvePreviewAppTarget } from './lib/resolve-preview-target';
 
 const target = resolvePreviewAppTarget();
@@ -57,11 +61,11 @@ export default defineConfig({
           BUILD_PROFILE: profile,
           APP_REACT_RPC_URL_DEVNET: RPC_URLS.devnet,
           APP_REACT_RPC_URL_TESTNET: RPC_URLS.testnet,
-          // Only from the shell: otherwise the profile's env files decide
-          // whether the build lists mainnet.
-          ...(process.env.APP_REACT_RPC_URL_MAINNET && {
-            APP_REACT_RPC_URL_MAINNET: RPC_URLS.mainnet,
-          }),
+          // Mainnet too, so no profile's build calls the stage's real
+          // addresses (docs/rpc.md#checks-build-with-placeholder-addresses).
+          APP_REACT_RPC_URL_MAINNET: RPC_URLS.mainnet,
+          APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET:
+            RPC_SUBSCRIPTIONS_URL_MAINNET,
         },
         url: target.url,
         reuseExistingServer: false,

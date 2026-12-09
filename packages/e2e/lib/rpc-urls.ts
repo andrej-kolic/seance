@@ -6,7 +6,7 @@
 import type { SolanaNetwork } from '@repo/core';
 
 // Placeholders that no real server answers: the tests' fake RPC answers them.
-// Mainnet's matches packages/web/.env.features, the only build that sets it.
+// Mainnet's match packages/web/.env.features.
 const PLACEHOLDER = 'https://rpc.example.test';
 
 /**
@@ -20,6 +20,15 @@ export const RPC_URLS: Readonly<Record<SolanaNetwork, string>> = {
   testnet: process.env.APP_REACT_RPC_URL_TESTNET || `${PLACEHOLDER}/testnet`,
   mainnet: process.env.APP_REACT_RPC_URL_MAINNET || `${PLACEHOLDER}/mainnet`,
 };
+
+/**
+ * Mainnet's WebSocket address the tested app was built with; set
+ * `APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET` in the shell to change it. No test
+ * opens it: the placeholder only keeps the build off the real one.
+ */
+export const RPC_SUBSCRIPTIONS_URL_MAINNET =
+  process.env.APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET ||
+  'wss://rpc.example.test/mainnet';
 
 /**
  * True when the app uses the fake RPC built into it: only the `@in-app-mock`

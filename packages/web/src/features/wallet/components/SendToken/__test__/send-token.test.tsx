@@ -7,6 +7,7 @@ import {
 } from '../../../__test__/wallet-page-setup';
 import { server } from '../../../../../../test/rpc-server';
 import { fireEvent, screen, within } from '@testing-library/react';
+import { ws } from 'msw';
 import {
   failRpcMethod,
   resetBalances,
@@ -235,6 +236,33 @@ describe('/wallet send a token', () => {
     expect(
       within(usdcRow()).queryByRole('button', { name: 'Send' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('linksTheTransfer_whenItsConfirmationConnectionDrops', async () => {
+    server.use(
+      ws
+        .link(rpcUrls.devnet.replace(/^http/, 'ws'))
+        .addEventListener('connection', ({ client }) => {
+          client.addEventListener('message', () => {
+            client.close(1011, 'Service unavailable');
+          });
+        }),
+    );
+    const form = await openUsdcForm();
+
+    fillTransfer(form, RECIPIENT, '2.5');
+    const send = within(form).getByRole('button', { name: 'Send' });
+    await vi.waitFor(() => expect(send).toBeEnabled());
+    fireEvent.click(send);
+
+    const alert = await within(form).findByRole('alert');
+    expect(alert).toHaveTextContent(/^Could not confirm the transfer \(.+\)\./);
+    const link = within(alert).getByRole('link');
+    expect(link).toHaveAttribute(
+      'href',
+      `https://explorer.solana.com/tx/${link.getAttribute('title') ?? ''}?cluster=devnet`,
+    );
+    expect(await screen.findByText('10 USDC')).toBeInTheDocument();
   });
 
   it('closesTheForm_whenTheNetworkChanges', async () => {

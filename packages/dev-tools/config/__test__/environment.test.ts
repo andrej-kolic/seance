@@ -143,6 +143,24 @@ describe('loadEnvironmentVariables', () => {
     expect(() => load()).toThrow(/APP_REACT_RPC_URL_MAINNET/);
   });
 
+  it('accepts a wss URL for APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET', () => {
+    process.env.APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET =
+      'wss://solana-rpc.publicnode.com';
+    writeEnvFile(VALID_ENV_FILE);
+
+    expect(load().APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET).toBe(
+      'wss://solana-rpc.publicnode.com',
+    );
+  });
+
+  it('rejects an https URL for APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET', () => {
+    process.env.APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET =
+      'https://solana-rpc.publicnode.com';
+    writeEnvFile(VALID_ENV_FILE);
+
+    expect(() => load()).toThrow(/APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET/);
+  });
+
   it('throws when APP_REACT_SENTRY_DSN is not a URL', () => {
     writeEnvFile(`${VALID_ENV_FILE}\nAPP_REACT_SENTRY_DSN="not-a-url"`);
 
@@ -387,6 +405,7 @@ describe('defineEnvironmentVariables', () => {
       'import.meta.env.APP_REACT_RPC_URL_TESTNET':
         '"https://api.testnet.solana.com"',
       'import.meta.env.APP_REACT_RPC_URL_MAINNET': 'undefined',
+      'import.meta.env.APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET': 'undefined',
       'import.meta.env.APP_REACT_SENTRY_DSN': 'undefined',
       'import.meta.env.APP_REACT_SENTRY_TRACES_SAMPLE_RATE': '0.1',
       'import.meta.env.GIT_COMMIT': 'undefined',

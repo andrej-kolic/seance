@@ -56,7 +56,7 @@ export { parseSolAmount } from './wallet/amount';
 export { explorerAddressUrl, explorerTransactionUrl } from './wallet/explorer';
 export { faucetUrl } from './wallet/faucet';
 export { isSignedBy } from './wallet/signing';
-export { rootErrorMessage } from './wallet/errors';
+export { rootErrorMessage, unconfirmedSignature } from './wallet/errors';
 export {
   createSettingsStore,
   type Settings,

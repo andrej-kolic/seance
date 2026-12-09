@@ -353,8 +353,9 @@ test.describe('wallet', () => {
   });
 
   test(
-    // @features: only the features build has a mainnet address; a unit test
-    // checks that a build without one doesn't list it.
+    // @features: mainnet is optional, so its test runs on the build that turns
+    // every optional feature on; a unit test checks that a build without its
+    // address doesn't list it.
     'lists mainnet and shows its balance, on a build with its address',
     { tag: '@features' },
     async ({ page }) => {

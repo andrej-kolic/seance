@@ -4,6 +4,7 @@ import { explorerTransactionUrl } from '@repo/core';
 import { useSendSol } from '../../hooks/use-send-sol';
 import { shortenBase58 } from '../../base58';
 import { TransferFee } from '../TransferFee';
+import { SendFailure } from '../SendFailure';
 import { useWalletClient } from '../WalletClientProvider';
 
 type SendSolProps = { account: UiWalletAccount };
@@ -13,7 +14,8 @@ type SendSolProps = { account: UiWalletAccount };
  * button. Send is disabled, with the reason shown, when the network would
  * refuse the transfer, and while the recipient's balance it needs to check
  * that is loading. The wallet asks the user to approve the transfer, and
- * once it's confirmed, the form links to it on Solana Explorer. The fields
+ * once it's confirmed, the form links to it on Solana Explorer; when only
+ * the wait for that confirmation fails, the alert links to it. The fields
  * are locked while sending. A successful send clears the amount, so a second
  * click can't repeat it. Editing a field hides the result.
  */
@@ -34,6 +36,7 @@ export function SendSol({ account }: SendSolProps): React.JSX.Element {
     isSending,
     signature,
     error,
+    unconfirmed,
   } = useSendSol(account, recipient, amountText, () => setAmountText(''));
 
   return (
@@ -81,7 +84,9 @@ export function SendSol({ account }: SendSolProps): React.JSX.Element {
         {canSend ? 'Send' : 'Wallet cannot send transactions'}
       </button>
 
-      {error !== undefined && <p role="alert">Could not send: {error}</p>}
+      {error !== undefined && (
+        <SendFailure error={error} unconfirmed={unconfirmed} />
+      )}
 
       {/* Kept even when empty: screen readers announce changes only to a
           status element that is already on the page. */}
