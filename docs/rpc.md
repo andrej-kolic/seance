@@ -49,10 +49,10 @@ On AWS, the site's `Content-Security-Policy` header lets the page call only its 
 
 ## Checks build with placeholder addresses
 
-`pnpm e2e`, `pnpm check:size`, `pnpm check:env-guards` and `pnpm check:page-split` build with placeholder RPC addresses, one per network and one for mainnet's WebSocket, so without the mocked RPC, as production ships, and never with the stage's real addresses, unless the shell sets `APP_REACT_RPC_URL_DEVNET`, `_TESTNET`, `_MAINNET` or `APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET`. The placeholders are in [`packages/e2e/lib/rpc-urls.ts`](../packages/e2e/lib/rpc-urls.ts), `verify-build.yml` and the root `package.json` check scripts. [T0032-ci-checks-the-build-without-the-mock](template/decisions/T0032-ci-checks-the-build-without-the-mock.md).
+`pnpm e2e`, `pnpm check:size`, `pnpm check:env-guards` and `pnpm check:page-split` build with placeholder RPC addresses, one per network and one for mainnet's WebSocket, so without the mocked RPC, as production ships, and never with the stage's real addresses, unless the shell sets `APP_REACT_RPC_URL_DEVNET`, `_TESTNET`, `_MAINNET` or `APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET`. The placeholders are in [`packages/web/.env.profile`](../packages/web/.env.profile), which every build with `BUILD_PROFILE` set loads, and `pnpm test` fails when an address variable lacks one. [T0040-check-builds-load-env-profile](template/decisions/T0040-check-builds-load-env-profile.md).
 
 - Setting both to `mock` puts the mock in. `pnpm check:size` then counts MSW's code as the app's and fails the JavaScript limit.
-- Other builds on a profile, such as `BUILD_PROFILE=bare pnpm build:app`, ship the mock while `packages/web/.env` sets both to `"mock"` and the stage's file keeps it; `.env.staging` and `.env.production` replace both with Solana's public addresses. `.env.staging` and `.env.production` set mainnet's seance-api address, so builds on those stages list mainnet; `.env.features` replaces both mainnet addresses with placeholders.
+- Every build on a profile, `BUILD_PROFILE=bare pnpm build:app` included, gets the placeholders. A build without one ships the mock while `packages/web/.env` sets both to `"mock"` and the stage's file keeps it; `.env.staging` and `.env.production` replace both with Solana's public addresses, and set mainnet's seance-api address, so builds on those stages list mainnet.
 - `Verify: Build` and a plain `pnpm check:env-guards` build with the placeholders; `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm check:env-guards` checks the mock's module.
 
 ## E2E commands
@@ -66,7 +66,7 @@ APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm e2e   # runs o
 Against a preview that is already up:
 
 ```bash
-BUILD_PROFILE=bare APP_REACT_RPC_URL_DEVNET=https://rpc.example.test/devnet APP_REACT_RPC_URL_TESTNET=https://rpc.example.test/testnet pnpm preview:app   # the build the tests expect
+BUILD_PROFILE=bare pnpm preview:app                  # the build the tests expect
 TARGET_URL=http://localhost:<previewPort> pnpm e2e   # in another terminal
 ```
 

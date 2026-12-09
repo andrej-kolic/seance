@@ -22,24 +22,25 @@ The files in [`packages/web`](../../packages/web) load in this order, and a late
 1. `.env`
 2. `.env.<BUILD_ENVIRONMENT>`
 3. `.env.dev-server`, in the dev server only
-4. `.env.features`, on the `features` profile only
+4. `.env.profile`, with any profile: placeholder addresses for check builds
+5. `.env.profile.<BUILD_PROFILE>`, with a profile, when the file exists: only `.env.profile.features` does
 
 Each file is followed by its `.local` twin (`.env.staging.local`, `.env.dev-server.local`), which git ignores; a run with `BUILD_PROFILE` set skips every twin. So the dev server on `staging` loads `.env` → `.env.local` → `.env.staging` → `.env.staging.local` → `.env.dev-server` → `.env.dev-server.local`.
 
-Put each value in one kind of file, so two never set the same key: per-stage values such as addresses in the stage's file, dev-server defaults such as debug flags in `.env.dev-server`. The one exception is `APP_REACT_ENV_FILE`: every file sets it, so its value names the file that won. To change a dev-server default on your machine, use `.env.dev-server.local`: `.env.local` loads before `.env.dev-server` and loses.
+Put each value in one kind of file, so two never set the same key: per-stage values such as addresses in the stage's file, dev-server defaults such as debug flags in `.env.dev-server`. Two exceptions: `APP_REACT_ENV_FILE`, which every file sets, so its value names the file that won, and `.env.profile`, which replaces the stages' addresses on purpose, so no check build calls a real one. To change a dev-server default on your machine, use `.env.dev-server.local`: `.env.local` loads before `.env.dev-server` and loses.
 
-| Run                                                                                                                      |                        `.env`                         | `.env.<stage>` | `.env.dev-server` | `.env.features` | `.local` twins   |
-| ------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------: | :------------: | :---------------: | :-------------: | ---------------- |
-| You develop (`pnpm dev:app`)                                                                                             |                           ✓                           |       ✓        |         ✓         |                 | read             |
-| Local build, deploy from your laptop (`pnpm build:app`, `deploy:aws`, `deploy:netlify`)                                  |                           ✓                           |       ✓        |                   |                 | read             |
-| Preview (`pnpm preview:app`): serves the build before it; only `vite preview` runs the loader again, with a build's list |                           ✓                           |       ✓        |                   |                 | as that build    |
-| Deploy from CI, with env guards and page split on the deploy build                                                       |                           ✓                           |       ✓        |                   |                 | none exist in CI |
-| Check build, `bare` (E2E, size, env guards, page split, perf)                                                            |                           ✓                           |       ✓        |                   |                 | skipped          |
-| Check build, `features` (the same checks)                                                                                |                           ✓                           |       ✓        |                   |        ✓        | skipped          |
-| Dev server boot check (`verify-dev.yml`, `bare`)                                                                         |                           ✓                           |       ✓        |         ✓         |                 | skipped          |
-| Unit tests                                                                                                               | no files: each test sets its values with `vi.stubEnv` |                |                   |                 |                  |
+| Run                                                                                                                      |                        `.env`                         | `.env.<stage>` | `.env.dev-server` | `.env.profile` | `.env.profile.features` | `.local` twins   |
+| ------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------: | :------------: | :---------------: | :------------: | :---------------------: | ---------------- |
+| You develop (`pnpm dev:app`)                                                                                             |                           ✓                           |       ✓        |         ✓         |                |                         | read             |
+| Local build, deploy from your laptop (`pnpm build:app`, `deploy:aws`, `deploy:netlify`)                                  |                           ✓                           |       ✓        |                   |                |                         | read             |
+| Preview (`pnpm preview:app`): serves the build before it; only `vite preview` runs the loader again, with a build's list |                           ✓                           |       ✓        |                   |                |                         | as that build    |
+| Deploy from CI, with env guards and page split on the deploy build                                                       |                           ✓                           |       ✓        |                   |                |                         | none exist in CI |
+| Check build, `bare` (E2E, size, env guards, page split, perf)                                                            |                           ✓                           |       ✓        |                   |       ✓        |                         | skipped          |
+| Check build, `features` (the same checks)                                                                                |                           ✓                           |       ✓        |                   |       ✓        |            ✓            | skipped          |
+| Dev server boot check (`verify-dev.yml`, `bare`)                                                                         |                           ✓                           |       ✓        |         ✓         |       ✓        |                         | skipped          |
+| Unit tests                                                                                                               | no files: each test sets its values with `vi.stubEnv` |                |                   |                |                         |                  |
 
-[T0020-env-file-layers](decisions/T0020-env-file-layers.md).
+[T0020-env-file-layers](decisions/T0020-env-file-layers.md); `.env.profile`: [T0040-check-builds-load-env-profile](decisions/T0040-check-builds-load-env-profile.md).
 
 ## Leave code out of builds without a value
 
@@ -73,7 +74,7 @@ To ship code only in builds that set a value, the way error reporting needs `APP
 
    Why: the bundlers replace only the exact text `import.meta.env.APP_REACT_SENTRY_DSN` with the value, so the right way becomes `if (undefined)`, which the minifier removes. In the wrong ways the minifier would have to follow the value through a variable or a function: esbuild doesn't always, and no bundler follows it through `getEnvironmentVariables()`. This also means the value needs no line in `environment.ts`.
 
-4. Put a fake value in [`packages/web/.env.features`](../../packages/web/.env.features), one that sends nothing, so the `features` [build profile](build-profiles.md) turns the code on and every check runs on it. `pnpm test` fails until you do.
+4. Put a fake value in [`packages/web/.env.profile.features`](../../packages/web/.env.profile.features), one that sends nothing, so the `features` [build profile](build-profiles.md) turns the code on and every check runs on it. `pnpm test` fails until you do.
 
 ## The mocked API
 

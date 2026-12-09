@@ -18,7 +18,7 @@ Solana's public mainnet RPC answers 403 to any request with a browser `Origin`, 
 
 - Solana's public `wss://api.mainnet-beta.solana.com`: it refuses a browser `Origin` too.
 - Other free WebSocket endpoints: PublicNode was the only one tested that accepts a browser `Origin`.
-- PublicNode's address as a constant in code: the `features` build, whose mainnet E2E test answers a placeholder address, would then open the real PublicNode. An env variable lets `.env.features` set a placeholder.
+- PublicNode's address as a constant in code: a check build, whose mainnet E2E test answers a placeholder address, would then open the real PublicNode. An env variable lets `.env.profile` set a placeholder.
 
 ## Consequences
 

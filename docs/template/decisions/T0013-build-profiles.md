@@ -1,6 +1,6 @@
 # Every check runs on two build profiles, bare and features
 
-- Status: accepted; changed on 2026-11-25 (#205): Playwright makes its own builds in CI, [T0021-e2e-mocks-the-api](T0021-e2e-mocks-the-api.md)
+- Status: accepted; changed on 2026-11-25 (#205): Playwright makes its own builds in CI, [T0021-e2e-mocks-the-api](T0021-e2e-mocks-the-api.md); file name `.env.features` superseded by [T0040-check-builds-load-env-profile](T0040-check-builds-load-env-profile.md)
 - Date: 2026-11-17
 
 ## Context

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   defineEnvironmentVariables,
   loadEnvironmentVariables,
+  readEnvFiles,
 } from '../environment';
 
 const VALID_ENV_FILE = [
@@ -262,10 +263,10 @@ describe('loadEnvironmentVariables with BUILD_PROFILE', () => {
     writeEnvFile('APP_REACT_ENV_FILE=".env.local"', '.env.local');
     writeEnvFile('APP_REACT_ENV_FILE=".env.staging"', '.env.staging');
     writeEnvFile('APP_REACT_GUARD_ON="true"', '.env.staging.local');
-    writeEnvFile('APP_REACT_GUARD_OFF="true"', '.env.features');
+    writeEnvFile('APP_REACT_GUARD_OFF="true"', '.env.profile.features');
   });
 
-  it('loads the .local files and not .env.features without a profile', () => {
+  it('loads the .local files and not .env.profile.features without a profile', () => {
     const variables = load();
 
     expect(variables.APP_REACT_ENV_FILE).toBe('.env.staging');
@@ -291,7 +292,7 @@ describe('loadEnvironmentVariables with BUILD_PROFILE', () => {
     expect(variables.APP_REACT_GUARD_OFF).toBeUndefined();
   });
 
-  it('adds .env.features on features, still without the .local files', () => {
+  it('adds .env.profile.features on features, still without the .local files', () => {
     process.env.BUILD_PROFILE = 'features';
 
     const variables = load();
@@ -300,7 +301,17 @@ describe('loadEnvironmentVariables with BUILD_PROFILE', () => {
     expect(variables.APP_REACT_GUARD_ON).toBeUndefined();
   });
 
-  it('lets a shell variable win over .env.features', () => {
+  it('loads .env.profile.bare on bare when a repo adds one', () => {
+    process.env.BUILD_PROFILE = 'bare';
+    writeEnvFile('APP_REACT_ENV_FILE=".env.profile.bare"', '.env.profile.bare');
+
+    const variables = load();
+
+    expect(variables.APP_REACT_ENV_FILE).toBe('.env.profile.bare');
+    expect(variables.APP_REACT_GUARD_OFF).toBeUndefined();
+  });
+
+  it('lets a shell variable win over .env.profile.features', () => {
     process.env.BUILD_PROFILE = 'features';
     process.env.APP_REACT_GUARD_OFF = '';
 
@@ -313,6 +324,111 @@ describe('loadEnvironmentVariables with BUILD_PROFILE', () => {
     expect(() => load()).toThrow(
       /Unknown BUILD_PROFILE "full": use bare or features/,
     );
+  });
+});
+
+describe('loadEnvironmentVariables with .env.profile', () => {
+  const PLACEHOLDER = 'https://rpc.example.test/devnet';
+
+  beforeEach(() => {
+    writeEnvFile(VALID_ENV_FILE);
+    writeEnvFile(`APP_REACT_RPC_URL_DEVNET="${PLACEHOLDER}"`, '.env.profile');
+  });
+
+  it('loads .env.profile on bare', () => {
+    process.env.BUILD_PROFILE = 'bare';
+
+    expect(load().APP_REACT_RPC_URL_DEVNET).toBe(PLACEHOLDER);
+  });
+
+  it('loads .env.profile on features', () => {
+    process.env.BUILD_PROFILE = 'features';
+
+    expect(load().APP_REACT_RPC_URL_DEVNET).toBe(PLACEHOLDER);
+  });
+
+  it('skips .env.profile without a profile', () => {
+    expect(load().APP_REACT_RPC_URL_DEVNET).toBe('mock');
+  });
+
+  it('lets .env.profile.features beat .env.profile', () => {
+    process.env.BUILD_PROFILE = 'features';
+    writeEnvFile('APP_REACT_RPC_URL_DEVNET="mock"', '.env.profile.features');
+
+    expect(load().APP_REACT_RPC_URL_DEVNET).toBe('mock');
+  });
+
+  it('lets a shell variable win over .env.profile', () => {
+    process.env.BUILD_PROFILE = 'bare';
+    process.env.APP_REACT_RPC_URL_DEVNET = 'mock';
+
+    expect(load().APP_REACT_RPC_URL_DEVNET).toBe('mock');
+  });
+
+  it('lets .env.profile beat .env.dev-server on a profile dev server', () => {
+    process.env.BUILD_PROFILE = 'bare';
+    writeEnvFile('APP_REACT_RPC_URL_DEVNET="mock"', '.env.dev-server');
+
+    expect(load({ devServer: true }).APP_REACT_RPC_URL_DEVNET).toBe(
+      PLACEHOLDER,
+    );
+  });
+});
+
+describe('readEnvFiles', () => {
+  beforeEach(() => {
+    writeEnvFile(`${VALID_ENV_FILE}\nOTHER="x"`);
+    writeEnvFile('APP_REACT_ENV_FILE=".env.staging"', '.env.staging');
+    writeEnvFile('APP_REACT_TITLE="Local title"', '.env.staging.local');
+    writeEnvFile(
+      'APP_REACT_RPC_URL_DEVNET="https://rpc.example.test/devnet"',
+      '.env.profile',
+    );
+    writeEnvFile('APP_REACT_GUARD_OFF="true"', '.env.profile.features');
+  });
+
+  function read(profile: 'bare' | 'features' | undefined) {
+    return readEnvFiles({
+      envDir,
+      buildEnvironment: 'staging',
+      devServer: false,
+      profile,
+    });
+  }
+
+  // loadEnvironmentVariables writes the raw file values into process.env, so
+  // after it runs, process.env's APP_REACT_* keys are what readEnvFiles must
+  // return.
+  it.each([undefined, 'bare', 'features'] as const)(
+    'returns the raw values loadEnvironmentVariables loads, on profile %s',
+    (profile) => {
+      if (profile) process.env.BUILD_PROFILE = profile;
+      process.env.APP_REACT_VERSION = '9.9.9';
+
+      const values = read(profile);
+      load();
+
+      expect(values).toEqual(
+        Object.fromEntries(
+          Object.entries(process.env).filter(([key]) =>
+            key.startsWith('APP_REACT'),
+          ),
+        ),
+      );
+      expect(values.APP_REACT_VERSION).toBe('9.9.9');
+    },
+  );
+
+  it('leaves process.env unchanged', () => {
+    const before = { ...process.env };
+
+    read('features');
+
+    expect(process.env).toEqual(before);
+  });
+
+  it('returns only APP_REACT_* keys', () => {
+    expect(read('bare')).not.toHaveProperty('OTHER');
   });
 });
 
@@ -367,11 +483,16 @@ describe('loadEnvironmentVariables for the dev server', () => {
     expect(variables.APP_REACT_GUARD_ON).toBeUndefined();
   });
 
-  it('lets .env.features beat .env.dev-server on the features profile', () => {
+  it('lets .env.profile.features beat .env.dev-server on the features profile', () => {
     process.env.BUILD_PROFILE = 'features';
-    writeEnvFile('APP_REACT_ENV_FILE=".env.features"', '.env.features');
+    writeEnvFile(
+      'APP_REACT_ENV_FILE=".env.profile.features"',
+      '.env.profile.features',
+    );
 
-    expect(load({ devServer: true }).APP_REACT_ENV_FILE).toBe('.env.features');
+    expect(load({ devServer: true }).APP_REACT_ENV_FILE).toBe(
+      '.env.profile.features',
+    );
   });
 });
 

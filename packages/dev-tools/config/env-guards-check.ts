@@ -115,7 +115,7 @@ export function checkEnvGuards({
   }
   if (isFeaturesBuild && sentryFiles.length === 0) {
     errors.push(
-      `Sentry's code is missing from a BUILD_PROFILE=features build: the app's .env.features sets APP_REACT_SENTRY_DSN, so the build should load Sentry. See docs/template/build-profiles.md.`,
+      `Sentry's code is missing from a BUILD_PROFILE=features build: the app's .env.profile.features sets APP_REACT_SENTRY_DSN, so the build should load Sentry. See docs/template/build-profiles.md.`,
     );
   }
   const eagerFiles = readEagerFiles(distDir, files);

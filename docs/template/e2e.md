@@ -31,13 +31,13 @@ BUNDLER=web-rspack pnpm e2e
 ## Run against a preview that is already up
 
 ```bash
-BUILD_PROFILE=bare APP_REACT_API_URL=https://api.example.test pnpm preview:app   # the build the tests expect
-TARGET_URL=http://localhost:<previewPort> pnpm e2e                               # in another terminal
+BUILD_PROFILE=bare pnpm preview:app                  # the build the tests expect
+TARGET_URL=http://localhost:<previewPort> pnpm e2e   # in another terminal
 ```
 
 A plain `pnpm preview:app` has the mock inside, unless your `.env.local` sets an API address, so on that one run `APP_REACT_API_URL=mock pnpm e2e` with the `TARGET_URL`.
 
-With `TARGET_URL`, E2E builds and starts nothing, and tests whatever runs there: for a `features` build, add `BUILD_PROFILE=features`, and for a build with another API address than the placeholder in `packages/e2e/lib/api-url.ts`, add that build's `APP_REACT_API_URL`. `previewPort` is in `apps/<BUNDLER>/package.json`; URL rules are in [`docs/template/app-url.md`](app-url.md).
+With `TARGET_URL`, E2E builds and starts nothing, and tests whatever runs there: for a `features` build, add `BUILD_PROFILE=features`, and for a build with another API address than the placeholder in `packages/web/.env.profile`, add that build's `APP_REACT_API_URL`. `previewPort` is in `apps/<BUNDLER>/package.json`; URL rules are in [`docs/template/app-url.md`](app-url.md).
 
 ## Add a test
 

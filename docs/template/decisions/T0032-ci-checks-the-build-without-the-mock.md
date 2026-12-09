@@ -1,6 +1,6 @@
 # CI checks the build without the mock; the mock gets its own workflow
 
-- Status: accepted, supersedes the CI line of [T0021-e2e-mocks-the-api](T0021-e2e-mocks-the-api.md)
+- Status: accepted, supersedes the CI line of [T0021-e2e-mocks-the-api](T0021-e2e-mocks-the-api.md); placeholder address superseded by [T0040-check-builds-load-env-profile](T0040-check-builds-load-env-profile.md)
 - Date: 2026-12-05
 
 ## Context

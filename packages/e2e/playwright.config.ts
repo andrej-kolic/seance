@@ -1,20 +1,10 @@
 import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
-import { readBuildProfile } from '@repo/dev-tools/config/environment';
-import {
-  IN_APP_MOCK,
-  RPC_SUBSCRIPTIONS_URL_MAINNET,
-  RPC_URLS,
-} from './lib/rpc-urls';
+import { PROFILE } from './lib/build-profile';
+import { IN_APP_MOCK } from './lib/rpc-urls';
 import { resolvePreviewAppTarget } from './lib/resolve-preview-target';
 
 const target = resolvePreviewAppTarget();
-
-// The default is set here, not in the `e2e` script, because `playwright test`
-// run directly skips that script:
-// it would run both profiles' tests on a single build, one made with the
-// developer's `.env.local`.
-const profile = readBuildProfile() ?? 'bare';
 
 // If the app has the fake API built in, run only the tests tagged @in-app-mock.
 // Otherwise run all the others.
@@ -48,7 +38,7 @@ export default defineConfig({
       grepInvert: never,
       use: { ...devices['Desktop Chrome'] },
     },
-  ].filter(({ name }) => name === profile),
+  ].filter(({ name }) => name === PROFILE),
   // Builds the app and starts it. Turbo's `preview` task runs `build` first.
   // Never an already running preview, which may be another profile's build.
   // TARGET_URL means a preview is up.
@@ -57,16 +47,9 @@ export default defineConfig({
     : {
         command: 'pnpm preview:app',
         cwd: resolve(import.meta.dirname, '../..'),
-        env: {
-          BUILD_PROFILE: profile,
-          APP_REACT_RPC_URL_DEVNET: RPC_URLS.devnet,
-          APP_REACT_RPC_URL_TESTNET: RPC_URLS.testnet,
-          // Mainnet too, so no profile's build calls the stage's real
-          // addresses (docs/rpc.md#checks-build-with-placeholder-addresses).
-          APP_REACT_RPC_URL_MAINNET: RPC_URLS.mainnet,
-          APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET:
-            RPC_SUBSCRIPTIONS_URL_MAINNET,
-        },
+        // The build reads its RPC addresses from web's .env.profile; one set
+        // in the shell still reaches it.
+        env: { BUILD_PROFILE: PROFILE },
         url: target.url,
         reuseExistingServer: false,
         timeout: 300_000,

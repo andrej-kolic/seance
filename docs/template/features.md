@@ -10,6 +10,7 @@ What the starter does for you, grouped by job. The README's [Why this starter](.
 - **State management** with Zustand
 - **Validation** with Zod: API replies at runtime, env values when the build starts: [guide](env.md)
 - **Mocked API** with MSW, so the app runs without a backend: [guide](env.md#the-mocked-api)
+- **Logging** with named loggers and levels, set per name prefix; turn on debug logs in any build from localStorage: [T0039-logger-in-commons](decisions/T0039-logger-in-commons.md)
 
 ## Share code across bundlers and clients
 
@@ -30,6 +31,7 @@ What the starter does for you, grouped by job. The README's [Why this starter](.
 - **Unit testing** with Vitest and Testing Library
 - **End-to-end testing** with Playwright, on every bundler's production build: [guide](e2e.md)
 - **Bundle size limits** with size-limit, per bundler: [guide](bundle-size.md)
+- **Checks never call a real service**: every check build takes its placeholder addresses from one file, and `pnpm test` fails when one is missing: [T0040-check-builds-load-env-profile](decisions/T0040-check-builds-load-env-profile.md)
 - **Performance budget**: a weekly check fails when the home page loads slower than 2.5 s on any bundler
 - **CI on every pull request** with GitHub Actions: lint, types, tests, builds and dev servers on every bundler
 

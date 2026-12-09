@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import dotenvFlow from 'dotenv-flow';
 import util from 'util';
 import { z } from 'zod';
@@ -55,7 +57,10 @@ function envFiles({
     '.env',
     `.env.${buildEnvironment}`,
     ...(devServer ? ['.env.dev-server'] : []),
-    ...(profile === 'features' ? ['.env.features'] : []),
+    // Every check build's placeholder values, such as a `.test` RPC address
+    // that never resolves; after `.env.dev-server`, so a check run on a dev
+    // server gets them too.
+    ...(profile ? ['.env.profile', `.env.profile.${profile}`] : []),
   ];
   return profile ? files : files.flatMap((file) => [file, `${file}.local`]);
 }
@@ -79,9 +84,10 @@ function readGitCommit(dir: string) {
 /**
  * Load variables from .env files and process.env. Meant to be used in bundlers.
  * 1. Load .env files from envDir, a later one beating an earlier one: `.env`,
- *    `.env.<buildEnvironment>`, `.env.dev-server` for the dev server,
- *    `.env.features` on the `features` profile. Each is followed by its
- *    `.local` twin, unless `BUILD_PROFILE` is set
+ *    `.env.<buildEnvironment>`, `.env.dev-server` for the dev server, then
+ *    with a profile `.env.profile` and `.env.profile.<profile>`, each if it
+ *    exists. Each is followed by its `.local` twin, unless `BUILD_PROFILE` is
+ *    set
  * 2. Merge with process.env (process.env has precedence)
  * 3. Filter only variables with PREFIX
  * 4. Enhance with BUILD_ENVIRONMENT, GIT_COMMIT (the commit checked out in
@@ -152,6 +158,47 @@ export function loadEnvironmentVariables({
   }
 
   return result.data;
+}
+
+/**
+ * The `APP_REACT_*` values a build with these settings gets from the env files
+ * in `envDir` and from the shell, which wins, as `loadEnvironmentVariables`
+ * loads them: `{ APP_REACT_RPC_URL_DEVNET: 'https://rpc.example.test/devnet',
+ * ... }` on a profile.
+ * Writes nothing to `process.env` and validates nothing: E2E reads the build's
+ * RPC addresses with it, and a value written into `process.env` would change
+ * Turbo's hash of the build, so the preview would not reuse the checked one
+ * (docs/template/decisions/T0040-check-builds-load-env-profile.md).
+ *
+ * @param envDir directory where .env files are located
+ * @param buildEnvironment environment name, e.g. 'staging'
+ * @param devServer true for the dev server, false for a build or a preview of
+ *   one
+ * @param profile the build profile, or undefined for a build without one
+ */
+export function readEnvFiles({
+  envDir,
+  buildEnvironment,
+  devServer,
+  profile,
+}: {
+  envDir: string;
+  buildEnvironment: string;
+  devServer: boolean;
+  profile: BuildProfile | undefined;
+}) {
+  const fromFiles = dotenvFlow.parse(
+    envFiles({ buildEnvironment, devServer, profile })
+      .map((file) => join(envDir, file))
+      // parse() throws on a missing file; config() skips it.
+      .filter((path) => existsSync(path)),
+  );
+  return Object.fromEntries(
+    Object.entries({ ...fromFiles, ...process.env }).filter(
+      (entry): entry is [string, string] =>
+        entry[0].startsWith(PREFIX) && entry[1] !== undefined,
+    ),
+  );
 }
 
 /**
