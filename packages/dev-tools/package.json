@@ -30,7 +30,7 @@
     "@repo/oxlint-config": "workspace:*",
     "@types/node": "catalog:",
     "dotenv-flow": "4.1.0",
-    "sentry": "4.3.0",
+    "sentry": "4.6.0",
     "size-limit": "catalog:",
     "tsx": "catalog:",
     "vitest": "catalog:",

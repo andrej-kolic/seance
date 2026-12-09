@@ -19,10 +19,10 @@ catalog:
   browserslist-to-esbuild: 2.1.1
   tsx: '4.23.15'
   serve: 14.2.8
-  '@turbo/gen': 2.11.13
+  '@turbo/gen': 2.11.14
   # turbo: only the root uses it, but `turbo gen` runs @turbo/gen at turbo's
   # own version, so the installed @turbo/gen types must match it.
-  turbo: 2.11.13
+  turbo: 2.11.14
 
   # Lint
   oxlint: 1.96.0
@@ -36,8 +36,8 @@ catalog:
 
   # Server state (@repo/core, @repo/web): react-query depends on query-core at
   # its own exact version, so the two move together.
-  '@tanstack/query-core': 5.108.5
-  '@tanstack/react-query': 5.108.5
+  '@tanstack/query-core': 5.108.6
+  '@tanstack/react-query': 5.108.6
 
   # State and API mocking (@repo/core, @repo/web)
   zustand: 5.1.0
