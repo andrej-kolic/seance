@@ -6,9 +6,18 @@
  */
 
 import React from 'react';
-import { WalletPanel } from '../../features/wallet/components/WalletPanel';
+import {
+  useConnectedWallet,
+  useWalletStatus,
+} from '@solana/kit-plugin-wallet/react';
+import { useWalletClient } from '../../lib/wallet/hooks/use-wallet-client';
+import { ConnectedAccount } from './ConnectedAccount';
 
 export function WalletPage(): React.JSX.Element {
+  const walletClient = useWalletClient();
+  const status = useWalletStatus(walletClient);
+  const connected = useConnectedWallet(walletClient);
+
   return (
     <section
       className="WalletPage"
@@ -16,7 +25,15 @@ export function WalletPage(): React.JSX.Element {
       data-testid="wallet-page"
     >
       <h1>Phantom wallet</h1>
-      <WalletPanel />
+      {/* The header's wallet menu shows the wait for a saved wallet. */}
+      {status === 'pending' || status === 'reconnecting' ? null : connected ? (
+        <ConnectedAccount
+          account={connected.account}
+          wallet={connected.wallet}
+        />
+      ) : (
+        <p>Connect a wallet with the Connect button at the top of the page.</p>
+      )}
     </section>
   );
 }

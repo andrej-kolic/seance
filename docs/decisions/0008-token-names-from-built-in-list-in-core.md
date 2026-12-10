@@ -13,7 +13,7 @@ Devnet USDC, the token Circle's faucet hands out, has no name on devnet at all. 
 
 `@repo/core` holds a list of known tokens per network in `packages/core/src/wallet/token-info.ts`: devnet and mainnet USDC for now. `getTokenHoldings(rpcUrl, network, accountAddress)` looks each mint up and sets `TokenHolding.info` to its name, symbol and logo name, such as `{ name: 'USD Coin', symbol: 'USDC', logo: 'usdc' }`, and leaves `info` out for a token the list doesn't hold.
 
-The logo is a name, not an image: each client ships its own image files and maps the name to one, as the web app does in `packages/web/src/features/wallet/token-logo.ts`. A client shows the shortened mint for a token with no `info`, and no logo for a name it has no image for.
+The logo is a name, not an image: each client ships its own image files and maps the name to one, as the web app does in `packages/web/src/features/account/token-logo.ts`. A client shows the shortened mint for a token with no `info`, and no logo for a name it has no image for.
 
 ## Rejected
 

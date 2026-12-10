@@ -15,3 +15,15 @@ Object.defineProperty(globalThis, 'isSecureContext', { value: true });
 // It stays under Vitest's 5 s test timeout, so a real hang still names the
 // query that waited.
 configure({ asyncUtilTimeout: 3000 });
+
+// jsdom has <dialog> but neither showModal() nor close(); these open and close
+// it as a browser does, without the modal part. @repo/ui's test setup has the
+// same lines, for its Dialog's own tests.
+HTMLDialogElement.prototype.showModal = function showModal() {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function close() {
+  if (!this.open) return;
+  this.open = false;
+  this.dispatchEvent(new Event('close'));
+};

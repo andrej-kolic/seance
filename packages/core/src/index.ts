@@ -51,7 +51,11 @@ export {
 } from './wallet/token-transfer';
 export type { TokenInfo } from './wallet/token-info';
 export { walletKeys, walletQueries } from './wallet/queries';
-export { walletMutations, type SendClient } from './wallet/mutations';
+export {
+  walletMutationKeys,
+  walletMutations,
+  type SendClient,
+} from './wallet/mutations';
 export { parseSolAmount } from './wallet/amount';
 export { explorerAddressUrl, explorerTransactionUrl } from './wallet/explorer';
 export { faucetUrl } from './wallet/faucet';

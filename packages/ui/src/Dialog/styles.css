@@ -1,0 +1,31 @@
+.Dialog {
+  width: min(40rem, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+/* Only while open: `display` here would override the closed dialog's none. */
+.Dialog[open] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.Dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.Dialog__title {
+  margin: 0;
+}
+
+.Dialog__content {
+  grid-column: 1 / -1;
+}
+
+.Dialog__close {
+  grid-row: 1;
+  grid-column: 2;
+}

@@ -21,7 +21,9 @@ const sizeLimitConfig = [
   {
     name: 'CSS',
     path: 'dist/assets/*.css',
-    limit: '3 kB',
+    // 3.15 kB with the Dialog and the wallet features' styles (web-esbuild
+    // with the features profile, the largest).
+    limit: '3.6 kB',
   },
   {
     name: 'Everything downloaded',

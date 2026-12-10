@@ -58,6 +58,21 @@ function refetchAfterSend(
   ];
 }
 
+/**
+ * Mutation keys, so a client can tell that a send is running outside the
+ * component that started it, such as
+ * `useIsMutating({ mutationKey: walletMutationKeys.sendSol(network, owner) })`
+ * in React.
+ */
+export const walletMutationKeys = {
+  /** A SOL send from `owner`, such as `['send-sol', 'devnet', '7xKX…']`. */
+  sendSol: (network: SolanaNetwork, owner: Address) =>
+    ['send-sol', network, owner] as const,
+  /** A send of the token `mint` from `owner`. */
+  sendToken: (network: SolanaNetwork, owner: Address, mint: Address) =>
+    ['send-token', network, owner, mint] as const,
+};
+
 export const walletMutations = {
   /**
    * Sends a SOL transfer from `owner`, the address `client.payer` signs for,
@@ -66,6 +81,7 @@ export const walletMutations = {
    */
   sendSol: (client: SendClient, owner: Address) =>
     ({
+      mutationKey: walletMutationKeys.sendSol(client.network, owner),
       mutationFn: async (transfer: SolTransfer) => {
         log.debug('sending SOL');
         try {
@@ -104,6 +120,11 @@ export const walletMutations = {
    */
   sendToken: (client: SendClient, owner: Address, holding: TokenHolding) =>
     ({
+      mutationKey: walletMutationKeys.sendToken(
+        client.network,
+        owner,
+        holding.mint,
+      ),
       mutationFn: async (transfer: TokenTransfer) => {
         log.debug('sending token');
         try {

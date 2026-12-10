@@ -1,0 +1,19 @@
+.SignMessage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.SignMessage p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.SignMessage__signature {
+  font-family: monospace;
+}
+
+.SignMessage__failed {
+  color: #d73a4a;
+}

@@ -48,7 +48,7 @@ export class WalletPage {
     this.signing = this.walletPage.getByRole('region', {
       name: 'Sign a message',
     });
-    this.sending = this.walletPage.getByRole('region', { name: 'Send SOL' });
+    this.sending = this.walletPage.getByRole('dialog', { name: 'Send SOL' });
   }
 
   /**
@@ -105,8 +105,17 @@ export class WalletPage {
     await this.signing.getByRole('button', { name: 'Sign' }).click();
   }
 
-  /** Fills in the transfer, `amount` in SOL such as `0.25`, without sending. */
+  /** Opens the Send SOL dialog from the balance row. */
+  async openSendSol(): Promise<void> {
+    await this.walletPage.getByRole('button', { name: 'Send SOL' }).click();
+  }
+
+  /**
+   * Opens the Send SOL dialog and fills in the transfer, `amount` in SOL such
+   * as `0.25`, without sending.
+   */
   async fillTransfer(recipient: string, amount: string): Promise<void> {
+    await this.openSendSol();
     await this.sending
       .getByRole('textbox', { name: 'Recipient address' })
       .fill(recipient);
@@ -128,9 +137,9 @@ export class WalletPage {
   }
 
   /**
-   * Opens the send form of the token labelled `label`, as in `tokenRow`,
+   * Opens the send dialog of the token labelled `label`, as in `tokenRow`,
    * fills in the transfer, `amount` in whole tokens such as `2.5`, and
-   * returns the form, without sending.
+   * returns the dialog, without sending.
    */
   async fillTokenTransfer(
     label: string,
@@ -138,7 +147,9 @@ export class WalletPage {
     amount: string,
   ): Promise<Locator> {
     await this.tokenRow(label).getByRole('button', { name: 'Send' }).click();
-    const form = this.tokens.getByRole('form', { name: `Send ${label}` });
+    const form = this.walletPage.getByRole('dialog', {
+      name: `Send ${label}`,
+    });
     await form
       .getByRole('textbox', { name: 'Recipient address' })
       .fill(recipient);
