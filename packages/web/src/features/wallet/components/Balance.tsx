@@ -3,7 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Address } from '@solana/kit';
 import { formatSol } from '../amount';
 import { walletQueries } from '@repo/core';
-import { useWalletClient } from './WalletClientProvider';
+import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 
 type BalanceProps = { address: Address };
 

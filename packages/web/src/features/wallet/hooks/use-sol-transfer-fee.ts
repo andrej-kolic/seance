@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { Address } from '@solana/kit';
 import { walletQueries, parseSolTransfer } from '@repo/core';
 import { TYPING_PAUSE_MS } from '../transfer';
-import { useWalletClient } from '../components/WalletClientProvider';
+import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 import { useDebouncedValue } from '../../../hooks/use-debounced-value';
 
 /**

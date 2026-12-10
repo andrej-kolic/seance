@@ -4,11 +4,11 @@ import {
   useWallets,
   useWalletStatus,
 } from '@solana/kit-plugin-wallet/react';
-import type { UiWallet } from '../../client';
+import type { UiWallet } from '../../../../lib/wallet/client';
 import { shortenBase58 } from '../../base58';
-import { useDisconnectWallet } from '../../hooks/use-disconnect-wallet';
+import { useDisconnectWallet } from '../../../../lib/wallet/hooks/use-disconnect-wallet';
 import { ConnectButton } from '../ConnectButton';
-import { useWalletClient } from '../WalletClientProvider';
+import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import './styles.css';
 
 // Two wallets may share a name, so a React key comes from the wallet's handle:

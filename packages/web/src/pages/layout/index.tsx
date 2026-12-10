@@ -9,7 +9,7 @@ import { getRouteApi, Outlet } from '@tanstack/react-router';
 import { Header } from '../../components/Header';
 import { MainNav } from '../../components/MainNav';
 import { NetworkPicker } from '../../features/wallet/components/NetworkPicker';
-import { WalletClientProvider } from '../../features/wallet/components/WalletClientProvider';
+import { WalletClientProvider } from '../../lib/wallet/WalletClientProvider';
 import { WalletMenu } from '../../features/wallet/components/WalletMenu';
 
 const rootRoute = getRouteApi('__root__');

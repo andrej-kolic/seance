@@ -3,7 +3,7 @@ import { isAddress, type Address } from '@solana/kit';
 import { walletQueries, type TokenRecipient } from '@repo/core';
 import { useDebouncedValue } from '../../../../../hooks/use-debounced-value';
 import { TYPING_PAUSE_MS } from '../../../transfer';
-import { useWalletClient } from '../../WalletClientProvider';
+import { useWalletClient } from '../../../../../lib/wallet/hooks/use-wallet-client';
 
 /**
  * Loads what the network says about the address in the recipient field as the

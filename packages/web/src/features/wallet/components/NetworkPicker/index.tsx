@@ -1,7 +1,10 @@
 import React from 'react';
 import type { SolanaNetwork } from '@repo/core';
 import { useSettings } from '../../../../stores/settings';
-import { availableNetworks, useSelectedNetwork } from '../../network';
+import {
+  availableNetworks,
+  useSelectedNetwork,
+} from '../../../../lib/wallet/network';
 import './styles.css';
 
 const LABELS = {

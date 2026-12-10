@@ -3,7 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Address } from '@solana/kit';
 import { walletQueries, explorerTransactionUrl } from '@repo/core';
 import { shortenBase58 } from '../base58';
-import { useWalletClient } from './WalletClientProvider';
+import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',

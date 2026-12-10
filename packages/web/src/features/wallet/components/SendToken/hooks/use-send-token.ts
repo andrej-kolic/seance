@@ -14,9 +14,9 @@ import {
   accountAddress,
   canSignTransactions,
   type UiWalletAccount,
-} from '../../../client';
+} from '../../../../../lib/wallet/client';
 import { tokenTransferProblem } from '../../../transfer';
-import { useWalletClient } from '../../WalletClientProvider';
+import { useWalletClient } from '../../../../../lib/wallet/hooks/use-wallet-client';
 import { useTokenRecipient } from './use-token-recipient';
 import { useTokenTransferFee } from './use-token-transfer-fee';
 

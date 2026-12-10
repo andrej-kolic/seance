@@ -2,7 +2,7 @@ import React from 'react';
 import type { Signature } from '@solana/kit';
 import { explorerTransactionUrl } from '@repo/core';
 import { shortenBase58 } from '../base58';
-import { useWalletClient } from './WalletClientProvider';
+import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 
 type SendFailureProps = {
   // Why the send failed, such as `User rejected the request.`.

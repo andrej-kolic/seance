@@ -3,7 +3,7 @@ import {
   useConnectedWallet,
   useWalletStatus,
 } from '@solana/kit-plugin-wallet/react';
-import { useWalletClient } from '../WalletClientProvider';
+import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import { ConnectedAccount } from '../ConnectedAccount';
 import './styles.css';
 

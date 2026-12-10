@@ -7,7 +7,7 @@ import {
 } from '@repo/core';
 import { useDebouncedValue } from '../../../../../hooks/use-debounced-value';
 import { TYPING_PAUSE_MS } from '../../../transfer';
-import { useWalletClient } from '../../WalletClientProvider';
+import { useWalletClient } from '../../../../../lib/wallet/hooks/use-wallet-client';
 
 /**
  * Loads the network fee for sending `holding`'s token from the address

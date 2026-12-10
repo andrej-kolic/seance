@@ -3,7 +3,7 @@ import {
   accountAddress,
   canSignTransactions,
   type UiWalletAccount,
-} from '../client';
+} from '../../../lib/wallet/client';
 import {
   parseSolTransfer,
   solRecipientUnchecked,
@@ -13,7 +13,7 @@ import {
   walletQueries,
 } from '@repo/core';
 import { solTransferProblem } from '../transfer';
-import { useWalletClient } from '../components/WalletClientProvider';
+import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 import { useSolRecipientBalance } from './use-sol-recipient-balance';
 import { useSolTransferFee } from './use-sol-transfer-fee';
 

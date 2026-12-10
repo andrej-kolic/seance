@@ -6,11 +6,14 @@ import {
   hasTokensToSend,
   tokenAmountToString,
 } from '@repo/core';
-import { accountAddress, type UiWalletAccount } from '../client';
+import {
+  accountAddress,
+  type UiWalletAccount,
+} from '../../../lib/wallet/client';
 import { shortenBase58 } from '../base58';
 import { tokenLogoSrc } from '../token-logo';
 import { SendToken } from './SendToken';
-import { useWalletClient } from './WalletClientProvider';
+import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 
 type TokensProps = { account: UiWalletAccount };
 

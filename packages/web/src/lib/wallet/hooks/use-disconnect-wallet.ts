@@ -1,5 +1,5 @@
 import { useActionState } from 'react';
-import { useWalletClient } from '../components/WalletClientProvider';
+import { useWalletClient } from './use-wallet-client';
 
 /**
  * A form action that disconnects the connected wallet. A failure becomes
