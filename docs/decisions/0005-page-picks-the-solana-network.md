@@ -1,6 +1,6 @@
 # The page picks the Solana network, with one RPC address per network in each build
 
-- Status: accepted, supersedes [0004-wallets-connect-through-kit-plugin-wallet](0004-wallets-connect-through-kit-plugin-wallet.md)
+- Status: superseded by [0011-header-picks-network-and-wallet-on-every-page](0011-header-picks-network-and-wallet-on-every-page.md)
 - Date: 2026-12-02
 
 ## Context

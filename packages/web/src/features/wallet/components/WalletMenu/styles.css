@@ -1,0 +1,49 @@
+.WalletMenu {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.WalletMenu__address {
+  font-family: monospace;
+}
+
+/* A popover opens centred in the viewport by default. A browser without
+   anchor positioning shows it at the top right corner instead. */
+.WalletMenu__connect {
+  anchor-name: --wallet-connect;
+}
+
+.WalletMenu__menu {
+  inset: auto;
+  top: 16px;
+  right: 16px;
+  margin: 0;
+  padding: 12px;
+}
+
+@supports (position-area: bottom) {
+  .WalletMenu__menu {
+    top: auto;
+    right: auto;
+    position-anchor: --wallet-connect;
+    position-area: bottom span-left;
+    margin-top: 4px;
+  }
+}
+
+.WalletMenu__wallets {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.WalletMenu__wallets button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -1,7 +1,8 @@
 /**
- * Shared helper for the E2E tests of the wallet page: finds its parts and does
- * what a test needs (add the fake wallet, open the page, connect, disconnect,
- * pick a network, sign a message, send SOL or a token).
+ * Shared helper for the E2E tests of the wallet page and the header's wallet
+ * menu: finds their parts and does what a test needs (add the fake wallet,
+ * open the page, connect, disconnect, pick a network, sign a message, send SOL
+ * or a token).
  */
 
 import type { Locator, Page } from '@playwright/test';
@@ -15,6 +16,8 @@ import {
 export class WalletPage {
   readonly page: Page;
   readonly walletPage: Locator;
+  readonly header: Locator;
+  /** The header's Connect button, which opens the menu of wallets. */
   readonly connectButton: Locator;
   readonly networkPicker: Locator;
   readonly balanceError: Locator;
@@ -27,10 +30,12 @@ export class WalletPage {
   constructor(page: Page) {
     this.page = page;
     this.walletPage = page.getByTestId('wallet-page');
-    this.connectButton = this.walletPage.getByRole('button', {
-      name: `Connect ${FAKE_WALLET_NAME}`,
+    this.header = page.getByTestId('app-header');
+    this.connectButton = this.header.getByRole('button', {
+      name: 'Connect',
+      exact: true,
     });
-    this.networkPicker = this.walletPage.getByRole('combobox', {
+    this.networkPicker = this.header.getByRole('combobox', {
       name: 'Network',
     });
     this.balanceError = this.walletPage
@@ -75,12 +80,20 @@ export class WalletPage {
     await this.page.goto('/wallet');
   }
 
-  async connect(): Promise<void> {
+  /** Opens the header's menu of wallets. */
+  async openWalletMenu(): Promise<void> {
     await this.connectButton.click();
   }
 
+  async connect(): Promise<void> {
+    await this.openWalletMenu();
+    await this.header
+      .getByRole('button', { name: `Connect ${FAKE_WALLET_NAME}` })
+      .click();
+  }
+
   async disconnect(): Promise<void> {
-    await this.walletPage.getByRole('button', { name: 'Disconnect' }).click();
+    await this.header.getByRole('button', { name: 'Disconnect' }).click();
   }
 
   /** Picks `network`, such as `testnet`, in the network dropdown. */

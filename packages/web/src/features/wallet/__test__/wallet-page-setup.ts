@@ -1,6 +1,7 @@
 /**
- * Shared setup for the `/wallet` page's jsdom tests. A test file imports it
- * first: it loads the mocked RPC, which must start before Kit loads.
+ * Shared setup for the jsdom tests of the `/wallet` page and the header's
+ * wallet menu. A test file imports it first: it loads the mocked RPC, which
+ * must start before Kit loads.
  */
 
 import { resetRpcHandlers } from '../../../../test/rpc-server';
@@ -20,6 +21,13 @@ import { settingsStore } from '../../../stores/settings';
 
 /** The name of the fake wallet's Connect button. */
 export const CONNECT = `Connect ${FAKE_WALLET_NAME}`;
+
+/**
+ * Finds the fake wallet's Connect button in the header's menu, as
+ * `findByRole('button', CONNECT_BUTTON)`. jsdom hides a closed popover and
+ * can't open one, so it matches the button while hidden; E2E opens the menu.
+ */
+export const CONNECT_BUTTON = { name: CONNECT, hidden: true } as const;
 
 let unregister: (() => void) | undefined;
 // A new key for each test:
@@ -71,7 +79,11 @@ export function removeFakeWallet(): void {
   unregister = undefined;
 }
 
-/** Clicks the fake wallet's Connect button once it shows. */
+/**
+ * Opens the header's Connect menu, then clicks the fake wallet's Connect
+ * button once it shows.
+ */
 export async function connect(): Promise<void> {
-  fireEvent.click(await screen.findByRole('button', { name: CONNECT }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Connect' }));
+  fireEvent.click(await screen.findByRole('button', CONNECT_BUTTON));
 }

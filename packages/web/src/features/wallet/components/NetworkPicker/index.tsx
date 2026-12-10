@@ -1,7 +1,8 @@
 import React from 'react';
 import type { SolanaNetwork } from '@repo/core';
-import { useSettings } from '../../../stores/settings';
-import { availableNetworks, useSelectedNetwork } from '../network';
+import { useSettings } from '../../../../stores/settings';
+import { availableNetworks, useSelectedNetwork } from '../../network';
+import './styles.css';
 
 const LABELS = {
   devnet: 'Devnet',
@@ -18,7 +19,7 @@ export function NetworkPicker(): React.JSX.Element {
   const setNetwork = useSettings((state) => state.setNetwork);
 
   return (
-    <label className="WalletPage__network">
+    <label className="NetworkPicker">
       Network
       <select
         value={network}
