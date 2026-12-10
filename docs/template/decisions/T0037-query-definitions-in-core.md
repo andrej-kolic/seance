@@ -25,7 +25,7 @@ Everything else stays as in T0026.
 
 ## Consequences
 
-- A client gets caching, the refetch after each change and its error handling from `core`; web's `TodosPage/hooks.ts` only calls `useMutation`.
+- A client gets caching, the refetch after each change and its error handling from `core`; web's `TodoList/hooks.ts` only calls `useMutation`.
 - `core` depends on `@tanstack/query-core`, for its types.
 - A client in Node, such as a CLI or an MCP server, sets `gcTime` in its `QueryClient`: without `window`, query-core keeps unused entries forever. A server for several users makes one `QueryClient` per user.
 - Startup JavaScript grew by at most 0.24 kB, in web-esbuild, and shrank in web-vite and web-rspack (`pnpm check:size`).

@@ -10,7 +10,7 @@
 ## Decision
 
 - The header holds the network dropdown and a Connect button that opens a menu of the installed wallets; once connected, it shows the shortened address and Disconnect. `/wallet` points to that button when no wallet is connected.
-- `WalletClientProvider` wraps every page in `packages/web/src/routes/__root.tsx` and loads with the first page, as in Kit's example app and the RainbowKit and wagmi docs. The JS a visitor downloads before the first page shows grows from 91.4 to 148.0 kB on web-vite and from 98.5 to 170.8 kB on web-esbuild (brotli).
+- `WalletClientProvider` wraps every page in `packages/web/src/pages/layout/index.tsx` and loads with the first page, as in Kit's example app and the RainbowKit and wagmi docs. The JS a visitor downloads before the first page shows grows from 91.4 to 148.0 kB on web-vite and from 98.5 to 170.8 kB on web-esbuild (brotli).
 - The rest is as in 0005.
 
 ## Rejected

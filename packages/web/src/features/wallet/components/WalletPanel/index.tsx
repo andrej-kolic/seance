@@ -3,8 +3,9 @@ import {
   useConnectedWallet,
   useWalletStatus,
 } from '@solana/kit-plugin-wallet/react';
-import { useWalletClient } from './WalletClientProvider';
-import { ConnectedAccount } from './ConnectedAccount';
+import { useWalletClient } from '../WalletClientProvider';
+import { ConnectedAccount } from '../ConnectedAccount';
+import './styles.css';
 
 /**
  * The connected account's details, or, with no wallet connected, a pointer to

@@ -1,6 +1,6 @@
 # One folder per feature in `packages/web/src/features/`, demos included
 
-- Status: accepted; shared folder list superseded by [T0041-library-setup-in-lib](T0041-library-setup-in-lib.md), which adds `lib/`
+- Status: accepted; shared folder list superseded by [T0041-library-setup-in-lib](T0041-library-setup-in-lib.md), which adds `lib/`; page location, route-file rule and lint rule superseded by [T0042-pages-built-from-feature-parts](T0042-pages-built-from-feature-parts.md)
 - Date: 2026-11-28
 
 ## Context

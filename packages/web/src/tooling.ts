@@ -23,22 +23,22 @@ export const envGuardsFile = 'src/app/env-guards.ts';
 export const pages = [
   {
     path: '/',
-    source: 'src/routes/index.lazy.tsx',
+    source: 'src/pages/home/index.tsx',
     testId: 'home-page',
   },
   {
     path: '/wallet',
-    source: 'src/features/wallet/components/WalletPage/index.tsx',
+    source: 'src/pages/wallet/index.tsx',
     testId: 'wallet-page',
   },
   {
     path: '/settings',
-    source: 'src/routes/settings.lazy.tsx',
+    source: 'src/pages/settings/index.tsx',
     testId: 'settings-page',
   },
   {
     path: '/about',
-    source: 'src/routes/about.lazy.tsx',
+    source: 'src/pages/about/index.tsx',
     testId: 'about-page',
   },
 ] as const;

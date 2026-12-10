@@ -1,23 +1,11 @@
 /**
- * About page (`/about`): the second page, which shows navigation and per-page
- * files working.
+ * About page (`/about`): its component is in `pages/about/`, and importing it
+ * only here keeps it in its own file.
  */
 
-import React from 'react';
 import { createLazyFileRoute } from '@tanstack/react-router';
+import { AboutPage } from '../pages/about';
 
 export const Route = createLazyFileRoute('/about')({
   component: AboutPage,
 });
-
-function AboutPage(): React.JSX.Element {
-  return (
-    <section className="AboutPage" aria-label="About" data-testid="about-page">
-      <h1>About</h1>
-      <p>
-        This page loads in its own file: the main bundle has only its route, not
-        this component.
-      </p>
-    </section>
-  );
-}

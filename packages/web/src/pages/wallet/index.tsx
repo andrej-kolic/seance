@@ -6,8 +6,7 @@
  */
 
 import React from 'react';
-import { WalletPanel } from '../WalletPanel';
-import './styles.css';
+import { WalletPanel } from '../../features/wallet/components/WalletPanel';
 
 export function WalletPage(): React.JSX.Element {
   return (
