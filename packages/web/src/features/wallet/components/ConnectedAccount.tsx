@@ -1,5 +1,9 @@
 import React, { Suspense, useId } from 'react';
-import { accountAddress, type UiWallet, type UiWalletAccount } from '../client';
+import {
+  accountAddress,
+  type UiWallet,
+  type UiWalletAccount,
+} from '../../../lib/wallet/client';
 import { Balance } from './Balance';
 import { FaucetLink } from './FaucetLink';
 import { LoadBoundary } from './LoadBoundary';

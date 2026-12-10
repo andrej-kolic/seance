@@ -17,7 +17,7 @@ import {
   resetTokens,
   resetTransactions,
 } from '@repo/core/mocks/handlers';
-import { settingsStore } from '../../../stores/settings';
+import { networkStore } from '../../../lib/wallet/network';
 
 /** The name of the fake wallet's Connect button. */
 export const CONNECT = `Connect ${FAKE_WALLET_NAME}`;
@@ -48,7 +48,7 @@ export function setUpWalletPage(): void {
     resetTokens();
     localStorage.clear();
     // The store outlives localStorage.clear(); a test's pick would stay.
-    settingsStore.getState().setNetwork('devnet');
+    networkStore.getState().setNetwork('devnet');
   });
   afterEach(() => {
     removeFakeWallet();

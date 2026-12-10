@@ -13,7 +13,7 @@ The difference shows when the app sends SOL, which it will. With the plugin, one
 
 ## Decision
 
-- `@repo/web` finds and connects wallets through one Kit client with a `@solana/kit-plugin-wallet` plugin, built in `packages/web/src/features/wallet/client.ts`. Components read it with the plugin's state hooks: `useWallets`, `useConnectedWallet`, `useWalletStatus`.
+- `@repo/web` finds and connects wallets through one Kit client with a `@solana/kit-plugin-wallet` plugin, built in `packages/web/src/lib/wallet/client.ts`. Components read it with the plugin's state hooks: `useWallets`, `useConnectedWallet`, `useWalletStatus`.
 - A change calls a client method from `useMutation` ([T0026-server-state-with-tanstack-query](../template/decisions/T0026-server-state-with-tanstack-query.md)), or from `useActionState` when it changes no server data, as connect and disconnect do. The hooks built on `useAction` (`useConnect`, `useDisconnect`, `useSendTransaction`, `useAirdrop`) are not used: they keep the change's state outside TanStack Query.
 - To send SOL, the client switches to the `walletSigner` plugin and adds `solanaDevnetRpc` from `@solana/kit-plugin-rpc`. Its `airdrop` method is not used.
 - `@repo/core` still calls the Solana RPC with `@solana/kit` for the balance, recent transactions and airdrop, and its mocked API answers them with MSW.

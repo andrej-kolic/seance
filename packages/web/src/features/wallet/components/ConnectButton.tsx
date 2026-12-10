@@ -1,6 +1,6 @@
 import React from 'react';
-import type { UiWallet } from '../client';
-import { useConnectWallet } from '../hooks/use-connect-wallet';
+import type { UiWallet } from '../../../lib/wallet/client';
+import { useConnectWallet } from '../../../lib/wallet/hooks/use-connect-wallet';
 
 type ConnectButtonProps = { wallet: UiWallet; onConnectStart: () => void };
 

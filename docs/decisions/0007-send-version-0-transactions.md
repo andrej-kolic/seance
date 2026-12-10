@@ -20,7 +20,7 @@ Nothing in Kit 8.6.0 or the 0.23.0 plugins reads the wallet's `supportedTransact
 
 ## Decision
 
-`createWalletClient` (`packages/web/src/features/wallet/client.ts`) passes `transactionConfig: { version: 0 }` to `solanaRpc`. Every send builds a version 0 transaction, whichever wallet is connected.
+`createWalletClient` (`packages/web/src/lib/wallet/client.ts`) passes `transactionConfig: { version: 0 }` to `solanaRpc`. Every send builds a version 0 transaction, whichever wallet is connected.
 
 ## Rejected
 

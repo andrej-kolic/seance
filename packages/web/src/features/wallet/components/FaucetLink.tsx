@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Address } from '@solana/kit';
 import { faucetUrl } from '@repo/core';
-import { useWalletClient } from './WalletClientProvider';
+import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 
 type FaucetLinkProps = { address: Address };
 

@@ -1,7 +1,6 @@
 import React from 'react';
-import { ClientProvider, useClient } from '@solana/react';
-import type { WalletClient } from '../../client';
-import { useSelectedNetwork } from '../../network';
+import { ClientProvider } from '@solana/react';
+import { useSelectedNetwork } from '../network';
 import { useNetworkWalletClient } from './hooks/use-network-wallet-client';
 
 /**
@@ -18,9 +17,4 @@ export function WalletClientProvider({
   // Only the render before the layout effect lands here; it is never painted.
   if (!client) return null;
   return <ClientProvider client={client}>{children}</ClientProvider>;
-}
-
-/** The wallet client `WalletClientProvider` publishes. */
-export function useWalletClient(): WalletClient {
-  return useClient<WalletClient>();
 }

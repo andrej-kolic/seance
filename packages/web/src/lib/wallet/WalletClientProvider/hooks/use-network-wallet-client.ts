@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'react';
 import type { SolanaNetwork } from '@repo/core';
-import { createWalletClient, type WalletClient } from '../../../client';
+import { createWalletClient, type WalletClient } from '../../client';
 
 /**
  * The wallet client for `network` at `rpcUrl`, or null before the first one

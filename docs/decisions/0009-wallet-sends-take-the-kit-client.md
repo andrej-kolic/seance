@@ -5,7 +5,7 @@
 
 ## Context
 
-[T0037-query-definitions-in-core](../template/decisions/T0037-query-definitions-in-core.md) puts each feature's queries and mutations in `@repo/core`, built from the API's base URL, with a mutation that refetches on `onSuccess`. That fits a REST API, which needs only an address. A wallet send also needs a signer, and each client signs its own way: web through the browser wallet (`packages/web/src/features/wallet/client.ts`), a CLI with a stored key, a mobile app through a phone wallet.
+[T0037-query-definitions-in-core](../template/decisions/T0037-query-definitions-in-core.md) puts each feature's queries and mutations in `@repo/core`, built from the API's base URL, with a mutation that refetches on `onSuccess`. That fits a REST API, which needs only an address. A wallet send also needs a signer, and each client signs its own way: web through the browser wallet (`packages/web/src/lib/wallet/client.ts`), a CLI with a stored key, a mobile app through a phone wallet.
 
 ## Decision
 

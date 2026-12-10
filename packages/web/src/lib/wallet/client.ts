@@ -19,7 +19,7 @@ import { rpcSubscriptionsUrls } from '../../config/rpc';
 /**
  * A wallet client for `network`, carrying the network and its RPC address:
  * code that calls the RPC reads them from the client in use, never from the
- * setting, which changes one render before the new client is published.
+ * network store, which changes one render before the new client is published.
  * `client.sendTransaction` needs a connected wallet that signs transactions;
  * `rpcUrl` must be absolute: unless the network has its own WebSocket address
  * (`rpcSubscriptionsUrls`), its own with `ws` for `http` confirms each send.
