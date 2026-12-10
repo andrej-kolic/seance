@@ -1,0 +1,27 @@
+.Tokens {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.Tokens li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.Tokens__mint {
+  font-family: monospace;
+}
+
+.Tokens__token {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.Tokens__amount {
+  overflow-wrap: anywhere;
+}

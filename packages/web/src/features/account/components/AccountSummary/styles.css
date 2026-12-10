@@ -1,0 +1,21 @@
+.AccountSummary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+}
+
+.AccountSummary dd {
+  margin: 0;
+}
+
+.AccountSummary__address {
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
+
+.AccountSummary__balance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}

@@ -6,7 +6,7 @@ import {
   removeFakeWallet,
   setUpWalletPage,
   walletKey,
-} from '../../../__test__/wallet-page-setup';
+} from '../../../../../../test/wallet-page-setup';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import {
   FAKE_WALLET_NAME,
@@ -14,7 +14,7 @@ import {
 } from '@repo/core/mocks/fake-wallet';
 import { renderAt } from '../../../../../app/__test__/render-at';
 import { networkStore } from '../../../../../lib/wallet/network';
-import { shortenBase58 } from '../../../base58';
+import { shortenBase58 } from '../../../../../utils/base58';
 
 setUpWalletPage();
 

@@ -5,7 +5,7 @@ import {
   useWalletStatus,
 } from '@solana/kit-plugin-wallet/react';
 import type { UiWallet } from '../../../../lib/wallet/client';
-import { shortenBase58 } from '../../base58';
+import { shortenBase58 } from '../../../../utils/base58';
 import { useDisconnectWallet } from '../../../../lib/wallet/hooks/use-disconnect-wallet';
 import { ConnectButton } from '../ConnectButton';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';

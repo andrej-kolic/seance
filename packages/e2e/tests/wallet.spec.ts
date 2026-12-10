@@ -242,6 +242,21 @@ test.describe('wallet', () => {
     await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
   });
 
+  test('focuses the recipient field when the Send SOL dialog opens', async ({
+    page,
+  }) => {
+    const wallet = new WalletPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
+    await wallet.connect();
+
+    await wallet.openSendSol();
+
+    await expect(
+      wallet.sending.getByRole('textbox', { name: 'Recipient address' }),
+    ).toBeFocused();
+  });
+
   test('sends SOL after showing the fee, then shows the signature, the new balance and the transaction', async ({
     page,
   }) => {

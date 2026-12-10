@@ -4,7 +4,7 @@ import {
   connect,
   setUpWalletPage,
   walletKey,
-} from '../../../features/wallet/__test__/wallet-page-setup';
+} from '../../../../test/wallet-page-setup';
 import { server } from '../../../../test/rpc-server';
 import { fireEvent, screen, within } from '@testing-library/react';
 import {
@@ -16,7 +16,7 @@ import {
 import { renderAt } from '../../../app/__test__/render-at';
 import { rpcUrls } from '../../../config/rpc';
 import { networkStore } from '../../../lib/wallet/network';
-import usdcLogo from '../../../features/wallet/token-logos/usdc.svg';
+import usdcLogo from '../../../features/account/token-logos/usdc.svg';
 
 setUpWalletPage();
 
