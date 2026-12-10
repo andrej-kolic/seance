@@ -6,8 +6,8 @@
  * (`WalletClientProvider`).
  * Why this plugin:
  * docs/decisions/0004-wallets-connect-through-kit-plugin-wallet.md
- * Why the page picks the network:
- * docs/decisions/0005-page-picks-the-solana-network.md
+ * Why the header picks the network:
+ * docs/decisions/0011-header-picks-network-and-wallet-on-every-page.md
  */
 
 import { address, createClient, extendClient, type Address } from '@solana/kit';

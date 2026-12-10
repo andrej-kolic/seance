@@ -31,8 +31,8 @@ type LoadBoundaryProps = {
 
 /**
  * Shows a failed load in place of its part of the page, as `message` and the
- * error, with "Try again", so the rest of the page, the network dropdown
- * included, stays usable: the user can switch away from a network whose RPC
+ * error, with "Try again", so the rest of the page, and the header's network
+ * dropdown, stay usable: the user can switch away from a network whose RPC
  * is down. A network switch clears the error: the new wallet client starts as
  * 'pending', so the panel mounts afresh. An account switch in the wallet keeps
  * the panel, so `resetKeys` clears it.

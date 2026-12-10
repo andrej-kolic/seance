@@ -1,17 +1,3 @@
-.WalletPage__wallets {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.WalletPage__wallets button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .WalletPage__account {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -25,13 +11,6 @@
 .WalletPage__address {
   font-family: monospace;
   overflow-wrap: anywhere;
-}
-
-.WalletPage__network {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
 }
 
 .WalletPage__tokens,

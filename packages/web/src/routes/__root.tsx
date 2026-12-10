@@ -9,6 +9,9 @@ import type { QueryClient } from '@tanstack/react-query';
 import { Header } from '../components/Header';
 import { MainNav } from '../components/MainNav';
 import { NotFound } from '../components/NotFound';
+import { NetworkPicker } from '../features/wallet/components/NetworkPicker';
+import { WalletClientProvider } from '../features/wallet/components/WalletClientProvider';
+import { WalletMenu } from '../features/wallet/components/WalletMenu';
 import { debugLog } from '../utils/debug';
 
 // Here, not in RootLayout: a component logs on every render, and twice per
@@ -30,10 +33,18 @@ function RootLayout(): React.JSX.Element {
   const { title } = Route.useRouteContext();
 
   return (
-    <main className="WebApp">
-      <Header title={title} />
-      <MainNav />
-      <Outlet />
-    </main>
+    // Around every page, so the header and the pages share one wallet
+    // connection on one network:
+    // 0011-header-picks-network-and-wallet-on-every-page.
+    <WalletClientProvider>
+      <main className="WebApp">
+        <Header title={title}>
+          <NetworkPicker />
+          <WalletMenu />
+        </Header>
+        <MainNav />
+        <Outlet />
+      </main>
+    </WalletClientProvider>
   );
 }

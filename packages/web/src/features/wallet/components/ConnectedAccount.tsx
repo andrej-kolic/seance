@@ -11,15 +11,11 @@ import { Tokens } from './Tokens';
 type ConnectedAccountProps = {
   account: UiWalletAccount;
   wallet: UiWallet;
-  disconnectAction: () => void;
-  isDisconnecting: boolean;
 };
 
 export function ConnectedAccount({
   account,
   wallet,
-  disconnectAction,
-  isDisconnecting,
 }: ConnectedAccountProps): React.JSX.Element {
   const tokensHeading = useId();
   const signHeading = useId();
@@ -84,12 +80,6 @@ export function ConnectedAccount({
           </Suspense>
         </LoadBoundary>
       </section>
-
-      <form action={disconnectAction}>
-        <button type="submit" disabled={isDisconnecting}>
-          Disconnect
-        </button>
-      </form>
     </>
   );
 }

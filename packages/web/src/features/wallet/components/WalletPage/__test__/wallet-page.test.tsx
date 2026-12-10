@@ -2,17 +2,11 @@
 import {
   addFakeWallet,
   connect,
-  CONNECT,
-  removeFakeWallet,
   setUpWalletPage,
   walletKey,
 } from '../../../__test__/wallet-page-setup';
 import { server } from '../../../../../../test/rpc-server';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import {
-  FAKE_WALLET_NAME,
-  installFakeWallet,
-} from '@repo/core/mocks/fake-wallet';
+import { fireEvent, screen, within } from '@testing-library/react';
 import {
   failRpcMethod,
   resetBalances,
@@ -41,18 +35,6 @@ async function pickNetwork(network: string) {
 }
 
 describe('/wallet', () => {
-  it('asksToInstallPhantom_whenNoWalletIsInstalled', async () => {
-    renderAt('/wallet');
-
-    expect(
-      await screen.findByText(/No Solana wallet found/),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Phantom' })).toHaveAttribute(
-      'href',
-      'https://phantom.com/download',
-    );
-  });
-
   it('showsAddressAndBalance_whenWalletConnects', async () => {
     addFakeWallet();
     renderAt('/wallet');
@@ -97,120 +79,6 @@ describe('/wallet', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Get devnet SOL' }),
-    ).toBeInTheDocument();
-  });
-
-  it('showsConnectButtonAgain_whenDisconnected', async () => {
-    addFakeWallet();
-    renderAt('/wallet');
-    await connect();
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
-
-    expect(
-      await screen.findByRole('button', { name: CONNECT }),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(walletKey().address)).not.toBeInTheDocument();
-  });
-
-  it('showsWhyAndKeepsConnectButton_whenWalletRefuses', async () => {
-    addFakeWallet({ refuseConnect: true });
-    renderAt('/wallet');
-
-    await connect();
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Could not connect: User rejected the request.',
-    );
-    expect(screen.getByRole('button', { name: CONNECT })).toBeEnabled();
-  });
-
-  it('showsPlainMessage_whenWalletSharesNoAccount', async () => {
-    addFakeWallet({ shareNoAccount: true });
-    renderAt('/wallet');
-
-    await connect();
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Could not connect: The wallet shared no account.',
-    );
-  });
-
-  it('showsLoading_whileWaitingForSavedWalletThatIsNotInstalled', async () => {
-    localStorage.setItem(
-      'kit-wallet',
-      `${FAKE_WALLET_NAME}:${walletKey().address}`,
-    );
-    renderAt('/wallet');
-
-    expect(await screen.findByText('Loading…')).toBeInTheDocument();
-  });
-
-  it('showsWhyAndForgetsAccount_whenDisconnectFails', async () => {
-    addFakeWallet({ refuseDisconnect: true });
-    renderAt('/wallet');
-    await connect();
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Could not disconnect: The wallet is not responding.',
-    );
-    expect(screen.queryByText(walletKey().address)).not.toBeInTheDocument();
-  });
-
-  it('showsOnlyConnectError_whenConnectFailsAfterFailedDisconnect', async () => {
-    addFakeWallet({ refuseDisconnect: true });
-    renderAt('/wallet');
-    await connect();
-    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
-    await screen.findByRole('alert');
-    const removedWalletButton = screen.getByRole('button', { name: CONNECT });
-    removeFakeWallet();
-    addFakeWallet({ refuseConnect: true });
-    await waitFor(() => expect(removedWalletButton).not.toBeInTheDocument());
-
-    await connect();
-
-    await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        'Could not connect: User rejected the request.',
-      ),
-    );
-  });
-
-  it('dropsRefusalWithItsWallet_whenTwoWalletsShareAName', async () => {
-    addFakeWallet({ refuseConnect: true });
-    const unregisterSecond = installFakeWallet({
-      key: walletKey(),
-      name: FAKE_WALLET_NAME,
-    });
-    onTestFinished(unregisterSecond);
-    renderAt('/wallet');
-    const [refusing, other] = await screen.findAllByRole('button', {
-      name: CONNECT,
-    });
-    if (!refusing || !other) throw new Error('Expected two Connect buttons');
-    fireEvent.click(refusing);
-    await screen.findByRole('alert');
-
-    removeFakeWallet();
-
-    await waitFor(() =>
-      expect(screen.getAllByRole('button', { name: CONNECT })).toHaveLength(1),
-    );
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  });
-
-  it('showsConnectButtonAgain_whenWalletWithoutDisconnectIsDisconnected', async () => {
-    addFakeWallet({ canDisconnect: false });
-    renderAt('/wallet');
-    await connect();
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
-
-    expect(
-      await screen.findByRole('button', { name: CONNECT }),
     ).toBeInTheDocument();
   });
 

@@ -19,7 +19,9 @@ test.describe('wallet', () => {
     const wallet = new WalletPage(page);
     await wallet.goto();
 
-    await expect(wallet.walletPage).toContainText('No Solana wallet found');
+    await wallet.openWalletMenu();
+
+    await expect(wallet.header).toContainText('No Solana wallet found');
   });
 
   test('shows the address and balance once the wallet connects, and the connect button after disconnecting', async ({
@@ -170,6 +172,23 @@ test.describe('wallet', () => {
 
     await page.reload();
     await expect(wallet.networkPicker).toHaveValue('testnet');
+    await expect(wallet.balance('0.75 SOL (testnet)')).toBeVisible();
+  });
+
+  test('keeps the wallet and network picked in the header on another page', async ({
+    page,
+  }) => {
+    const wallet = new WalletPage(page);
+    const { address } = await wallet.addFakeWallet();
+    resetBalances({}, { testnet: { [address]: 750_000_000n } });
+    await page.goto('/');
+    await wallet.connect();
+    await wallet.pickNetwork('testnet');
+
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Wallet' })
+      .click();
     await expect(wallet.balance('0.75 SOL (testnet)')).toBeVisible();
   });
 

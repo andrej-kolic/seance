@@ -6,7 +6,13 @@ import { getEnvironmentVariables } from '../../config/environment';
 
 const log = getLogger('web:components:header');
 
-export function Header({ title }: { title: string }): React.ReactNode {
+type HeaderProps = {
+  title: string;
+  /** Shown at the header's right end, such as the network dropdown. */
+  children?: React.ReactNode;
+};
+
+export function Header({ title, children }: HeaderProps): React.ReactNode {
   const handleClick: React.MouseEventHandler<HTMLHeadingElement> = (event) => {
     // demo: a click handler on the header title
     log.debug('title clicked', event);
@@ -24,6 +30,7 @@ export function Header({ title }: { title: string }): React.ReactNode {
           v{APP_REACT_VERSION} - {BUILD_ENVIRONMENT}
         </span>
       </div>
+      <div className="Header__actions">{children}</div>
     </header>
   );
 }

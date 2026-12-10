@@ -1,5 +1,7 @@
 .Header {
   display: flex;
+  /* On a narrow screen the network dropdown and Connect go to a second row. */
+  flex-wrap: wrap;
   gap: 20px;
   align-items: center;
 }
@@ -23,4 +25,12 @@
   font-size: 24px;
   opacity: 0.5;
   padding-left: 1em;
+}
+
+.Header__actions {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
