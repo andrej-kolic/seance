@@ -15,7 +15,7 @@ import {
 } from '@repo/core/mocks/handlers';
 import { renderAt } from '../../../app/__test__/render-at';
 import { rpcUrls } from '../../../config/rpc';
-import { settingsStore } from '../../../stores/settings';
+import { networkStore } from '../../../lib/wallet/network';
 import usdcLogo from '../../../features/wallet/token-logos/usdc.svg';
 
 setUpWalletPage();
@@ -127,7 +127,7 @@ describe('/wallet', () => {
 
     expect(await screen.findByText('0.75 SOL (testnet)')).toBeInTheDocument();
     expect(screen.getByText(walletKey().address)).toBeInTheDocument();
-    expect(settingsStore.getState().network).toBe('testnet');
+    expect(networkStore.getState().network).toBe('testnet');
   });
 
   it('listsRecentTransactionsWithExplorerLinks_whenWalletConnects', async () => {
@@ -297,7 +297,7 @@ describe('/wallet', () => {
   });
 
   it('usesDevnet_whenSavedNetworkHasNoAddressInThisBuild', async () => {
-    settingsStore.getState().setNetwork('mainnet');
+    networkStore.getState().setNetwork('mainnet');
     addFakeWallet();
     renderAt('/wallet');
 

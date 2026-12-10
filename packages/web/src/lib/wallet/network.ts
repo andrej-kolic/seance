@@ -1,10 +1,26 @@
 /**
- * The networks this build lets the user pick, and the one in use.
+ * The network store, saved in `localStorage`, the networks this build lets the
+ * user pick, and the one in use.
  */
 
-import { networkFor, networksWithRpc } from '@repo/core';
+import { useStore } from 'zustand';
+import {
+  createNetworkStore,
+  networkFor,
+  networksWithRpc,
+  type NetworkState,
+} from '@repo/core';
 import { rpcUrls } from '../../config/rpc';
-import { useSettings } from '../../stores/settings';
+
+export const networkStore = createNetworkStore(localStorage);
+
+/**
+ * The part of the network store `selector` picks; the component re-renders
+ * when it changes.
+ */
+export function useNetwork<T>(selector: (state: NetworkState) => T): T {
+  return useStore(networkStore, selector);
+}
 
 /** The networks this build has an RPC address for, in the page's order. */
 export const availableNetworks = networksWithRpc(rpcUrls);
@@ -15,7 +31,7 @@ export const availableNetworks = networksWithRpc(rpcUrls);
  */
 export function useSelectedNetwork() {
   return networkFor(
-    useSettings((state) => state.network),
+    useNetwork((state) => state.network),
     rpcUrls,
   );
 }

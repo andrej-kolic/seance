@@ -57,6 +57,7 @@ export { explorerAddressUrl, explorerTransactionUrl } from './wallet/explorer';
 export { faucetUrl } from './wallet/faucet';
 export { isSignedBy } from './wallet/signing';
 export { rootErrorMessage, unconfirmedSignature } from './wallet/errors';
+export { createNetworkStore, type NetworkState } from './wallet/network-store';
 export {
   createSettingsStore,
   type Settings,

@@ -13,7 +13,7 @@ import {
   installFakeWallet,
 } from '@repo/core/mocks/fake-wallet';
 import { renderAt } from '../../../../../app/__test__/render-at';
-import { settingsStore } from '../../../../../stores/settings';
+import { networkStore } from '../../../../../lib/wallet/network';
 import { shortenBase58 } from '../../../base58';
 
 setUpWalletPage();
@@ -54,7 +54,7 @@ describe('header wallet menu', () => {
       { target: { value: 'testnet' } },
     );
 
-    expect(settingsStore.getState().network).toBe('testnet');
+    expect(networkStore.getState().network).toBe('testnet');
   });
 
   it('pointsToTheHeader_whenTheWalletPageHasNoConnectedWallet', async () => {
