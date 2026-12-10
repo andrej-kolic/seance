@@ -40,7 +40,7 @@ export function SendSol({ account }: SendSolProps): React.JSX.Element {
   } = useSendSol(account, recipient, amountText, () => setAmountText(''));
 
   return (
-    <form action={sendAction} className="WalletPage__send">
+    <form action={sendAction} className="WalletPanel__send">
       <label htmlFor={recipientId}>Recipient address</label>
       <input
         id={recipientId}
@@ -97,7 +97,7 @@ export function SendSol({ account }: SendSolProps): React.JSX.Element {
           <>
             Sent{' '}
             <a
-              className="WalletPage__signature"
+              className="WalletPanel__signature"
               href={explorerTransactionUrl(network, signature)}
               title={signature}
               target="_blank"

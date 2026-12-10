@@ -61,7 +61,7 @@ export function SendToken({
     <form
       action={sendAction}
       aria-label={`Send ${label}`}
-      className="WalletPage__send"
+      className="WalletPanel__send"
     >
       <label htmlFor={recipientId}>Recipient address</label>
       <input
@@ -149,7 +149,7 @@ export function SendToken({
           <>
             Sent{' '}
             <a
-              className="WalletPage__signature"
+              className="WalletPanel__signature"
               href={explorerTransactionUrl(network, signature)}
               title={signature}
               target="_blank"

@@ -1,20 +1,20 @@
-.WalletPage__account {
+.WalletPanel__account {
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: 8px 16px;
 }
 
-.WalletPage__account dd {
+.WalletPanel__account dd {
   margin: 0;
 }
 
-.WalletPage__address {
+.WalletPanel__address {
   font-family: monospace;
   overflow-wrap: anywhere;
 }
 
-.WalletPage__tokens,
-.WalletPage__transactions {
+.WalletPanel__tokens,
+.WalletPanel__transactions {
   padding: 0;
   list-style: none;
   display: flex;
@@ -22,58 +22,58 @@
   gap: 8px;
 }
 
-.WalletPage__tokens li,
-.WalletPage__transactions li {
+.WalletPanel__tokens li,
+.WalletPanel__transactions li {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
 }
 
-.WalletPage__tokens form {
+.WalletPanel__tokens form {
   flex-basis: 100%;
 }
 
-.WalletPage__mint,
-.WalletPage__signature {
+.WalletPanel__mint,
+.WalletPanel__signature {
   font-family: monospace;
 }
 
-.WalletPage__token {
+.WalletPanel__token {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-.WalletPage__amount {
+.WalletPanel__amount {
   overflow-wrap: anywhere;
 }
 
-.WalletPage__failed {
+.WalletPanel__failed {
   color: #d73a4a;
 }
 
-.WalletPage__sign {
+.WalletPanel__sign {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.WalletPage__sign p {
+.WalletPanel__sign p {
   flex-basis: 100%;
   margin: 0;
 }
 
-.WalletPage__send {
+.WalletPanel__send {
   display: grid;
   grid-template-columns: max-content minmax(0, 32rem);
   align-items: center;
   gap: 8px 16px;
 }
 
-.WalletPage__send p,
-.WalletPage__send button,
-.WalletPage__send output {
+.WalletPanel__send p,
+.WalletPanel__send button,
+.WalletPanel__send output {
   grid-column: 1 / -1;
   justify-self: start;
   margin: 0;

@@ -25,11 +25,11 @@ export function ConnectedAccount({
 
   return (
     <>
-      <dl className="WalletPage__account">
+      <dl className="WalletPanel__account">
         <dt>Wallet</dt>
         <dd>{wallet.name}</dd>
         <dt>Address</dt>
-        <dd className="WalletPage__address">{account.address}</dd>
+        <dd className="WalletPanel__address">{account.address}</dd>
         <dt>Balance</dt>
         <dd>
           <LoadBoundary
