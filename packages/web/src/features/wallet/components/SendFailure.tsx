@@ -30,7 +30,7 @@ export function SendFailure({
     <p role="alert">
       Could not confirm the transfer ({error}). It may still land: check{' '}
       <a
-        className="WalletPage__signature"
+        className="WalletPanel__signature"
         href={explorerTransactionUrl(network, unconfirmed)}
         title={unconfirmed}
         target="_blank"

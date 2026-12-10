@@ -22,7 +22,7 @@ export function SignMessage({ account }: SignMessageProps): React.JSX.Element {
   const canSign = account.features.includes('solana:signMessage');
 
   return (
-    <form action={signAction} className="WalletPage__sign">
+    <form action={signAction} className="WalletPanel__sign">
       <label htmlFor={fieldId}>Message</label>
       <input
         id={fieldId}
@@ -41,13 +41,13 @@ export function SignMessage({ account }: SignMessageProps): React.JSX.Element {
 
       {result && 'signature' in result && (
         <p>
-          <span className="WalletPage__signature" title={result.signature}>
+          <span className="WalletPanel__signature" title={result.signature}>
             {shortenBase58(result.signature)}
           </span>{' '}
           {result.verified ? (
             'Verified'
           ) : (
-            <span className="WalletPage__failed">
+            <span className="WalletPanel__failed">
               The signature does not match.
             </span>
           )}

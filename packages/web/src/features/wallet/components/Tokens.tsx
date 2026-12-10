@@ -34,7 +34,7 @@ export function Tokens({ account }: TokensProps): React.JSX.Element {
   if (tokens.length === 0) return <p>No SPL tokens yet.</p>;
 
   return (
-    <ul className="WalletPage__tokens">
+    <ul className="WalletPanel__tokens">
       {tokens.map((holding) => {
         const { source, mint, info } = holding;
         const label = info?.name ?? shortenBase58(mint);
@@ -43,7 +43,7 @@ export function Tokens({ account }: TokensProps): React.JSX.Element {
         return (
           <li key={source}>
             <a
-              className={info ? 'WalletPage__token' : 'WalletPage__mint'}
+              className={info ? 'WalletPanel__token' : 'WalletPanel__mint'}
               href={explorerAddressUrl(network, mint)}
               title={mint}
               target="_blank"
@@ -52,7 +52,7 @@ export function Tokens({ account }: TokensProps): React.JSX.Element {
               {logoSrc && <img src={logoSrc} alt="" width={20} height={20} />}
               {label}
             </a>
-            <span className="WalletPage__amount">
+            <span className="WalletPanel__amount">
               {tokenAmountToString(holding)}
               {info && ` ${info.symbol}`}
             </span>

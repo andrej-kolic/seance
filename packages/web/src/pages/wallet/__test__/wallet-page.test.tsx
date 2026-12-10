@@ -4,8 +4,8 @@ import {
   connect,
   setUpWalletPage,
   walletKey,
-} from '../../../__test__/wallet-page-setup';
-import { server } from '../../../../../../test/rpc-server';
+} from '../../../features/wallet/__test__/wallet-page-setup';
+import { server } from '../../../../test/rpc-server';
 import { fireEvent, screen, within } from '@testing-library/react';
 import {
   failRpcMethod,
@@ -13,10 +13,10 @@ import {
   resetTokens,
   resetTransactions,
 } from '@repo/core/mocks/handlers';
-import { renderAt } from '../../../../../app/__test__/render-at';
-import { rpcUrls } from '../../../../../config/rpc';
-import { settingsStore } from '../../../../../stores/settings';
-import usdcLogo from '../../../token-logos/usdc.svg';
+import { renderAt } from '../../../app/__test__/render-at';
+import { rpcUrls } from '../../../config/rpc';
+import { settingsStore } from '../../../stores/settings';
+import usdcLogo from '../../../features/wallet/token-logos/usdc.svg';
 
 setUpWalletPage();
 

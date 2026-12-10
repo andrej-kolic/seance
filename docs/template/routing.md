@@ -4,7 +4,7 @@ Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`
 
 ## Add a page
 
-1. Create two files in `src/routes/`, and the page component in its feature's `components/` folder, `src/features/<feature>/components/`. [T0023-feature-folders-in-web](decisions/T0023-feature-folders-in-web.md), [T0034-component-architecture-by-agent-rule](decisions/T0034-component-architecture-by-agent-rule.md). The route file name is the path: `contact.tsx` is `/contact`, `showcase/asset-imports.tsx` is `/showcase/asset-imports`, `index.tsx` is `/`.
+1. Create two files in `src/routes/`, and the page component in `src/pages/<page>/index.tsx`. The page builds itself from the parts features export, and holds the parts and tests only it uses; a feature has no pages. A page under `showcase/` gets a flat folder name, `pages/showcase-errors/`, not a nested one. [T0042-pages-built-from-feature-parts](decisions/T0042-pages-built-from-feature-parts.md), [T0034-component-architecture-by-agent-rule](decisions/T0034-component-architecture-by-agent-rule.md). The route file name is the path: `contact.tsx` is `/contact`, `showcase/asset-imports.tsx` is `/showcase/asset-imports`, `index.tsx` is `/`.
 
    ```tsx
    // contact.tsx: in the main bundle; route options only, no component
@@ -16,7 +16,7 @@ Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`
    ```tsx
    // contact.lazy.tsx: loads in its own file when the page opens
    import { createLazyFileRoute } from '@tanstack/react-router';
-   import { ContactPage } from '../features/contact/components/ContactPage';
+   import { ContactPage } from '../pages/contact';
 
    export const Route = createLazyFileRoute('/contact')({
      component: ContactPage,
@@ -24,7 +24,7 @@ Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`
    ```
 
    ```tsx
-   // features/contact/components/ContactPage.tsx: imported only by contact.lazy.tsx
+   // pages/contact/index.tsx: imported only by contact.lazy.tsx
    import React from 'react';
 
    export function ContactPage(): React.JSX.Element {
@@ -52,10 +52,10 @@ Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`
 
 Automatic code splitting needs TanStack's bundler plugin, which this repo doesn't use, so each page is split by hand:
 
-| File               | Holds                                                                                                                  |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `contact.tsx`      | Anything needed before the page renders: `loader`, `beforeLoad`, `validateSearch`                                      |
-| `contact.lazy.tsx` | Everything rendered: `component`, `errorComponent`, `pendingComponent`, `notFoundComponent`, imported from the feature |
+| File               | Holds                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `contact.tsx`      | Anything needed before the page renders: `loader`, `beforeLoad`, `validateSearch`                                   |
+| `contact.lazy.tsx` | Everything rendered: `component`, `errorComponent`, `pendingComponent`, `notFoundComponent`, imported from the page |
 
 Never import from a `.lazy.tsx` file, or import a page component anywhere but its `.lazy.tsx` file: that pulls the page into the main bundle. In the page component, read the route's typed data with `getRouteApi`, not by importing `Route` from `contact.tsx`:
 

@@ -6,7 +6,7 @@ import { createApp } from './build-fixture';
 const PAGES = [
   {
     path: '/about',
-    source: 'src/routes/about.lazy.tsx',
+    source: 'src/pages/about/index.tsx',
     testId: 'about-page',
   },
 ];
@@ -61,7 +61,7 @@ describe('checkPageSplit', () => {
 
   it('fails when no script has the page data-testid', () => {
     expect(check({ 'assets/index.js': 'main' })).toEqual([
-      "app-test: no script has 'about-page', the data-testid of /about in src/routes/about.lazy.tsx: update the page list in pages.ts.",
+      "app-test: no script has 'about-page', the data-testid of /about in src/pages/about/index.tsx: update the page list in pages.ts.",
     ]);
   });
 

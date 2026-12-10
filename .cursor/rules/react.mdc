@@ -10,6 +10,7 @@ globs: **/*.ts,**/*.tsx
 
 - Place code as close as possible to where it's relevant (colocation):
   - code about one component: its folder (`<Component>/hooks/use-<name>.ts`)
+  - a page, and code only it uses: its folder (`pages/<page>/index.tsx`)
   - code about a feature, even if one component uses it: the feature
     (`features/<feature>/`)
   - a library set up for the app, which features share: `src/lib/`
@@ -19,6 +20,9 @@ globs: **/*.ts,**/*.tsx
   - app-wide code: `src/` (`stores/settings.ts`)
   - generic web components with no business logic: `@repo/ui` (`Card`)
 - A feature's components go in its `components/` folder.
+- A page renders features' components; a feature has no pages.
+- Pages don't import each other; a feature imports no page and no other
+  feature. The page passes one feature's component to another as a prop.
 
 ## Components
 

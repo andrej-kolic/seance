@@ -49,9 +49,9 @@ This table lists the template repo's test IDs. A repo made from it lists its own
 | `app-error`     | `AppErrorBoundary` fallback        | `packages/web/src/components/AppErrorBoundary/index.tsx` |
 | `route-error`   | `RouteError` (router error screen) | `packages/web/src/components/RouteError/index.tsx`       |
 | `not-found`     | `NotFound` (no route matches)      | `packages/web/src/components/NotFound/index.tsx`         |
-| `home-page`     | `HomePage` (`/`)                   | `packages/web/src/routes/index.lazy.tsx`                 |
-| `about-page`    | `AboutPage` (`/about`)             | `packages/web/src/routes/about.lazy.tsx`                 |
-| `settings-page` | `SettingsPage` (`/settings`)       | `packages/web/src/routes/settings.lazy.tsx`              |
+| `home-page`     | `HomePage` (`/`)                   | `packages/web/src/pages/home/index.tsx`                  |
+| `about-page`    | `AboutPage` (`/about`)             | `packages/web/src/pages/about/index.tsx`                 |
+| `settings-page` | `SettingsPage` (`/settings`)       | `packages/web/src/pages/settings/index.tsx`              |
 
 `@repo/ui` components with a `data-testid` prop:
 

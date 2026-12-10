@@ -1,6 +1,6 @@
 /**
- * Settings page route (`/settings`). Its component is in `settings.lazy.tsx`,
- * so it loads in its own file.
+ * Settings page route (`/settings`). `settings.lazy.tsx` imports its component
+ * from `src/pages/`, so it loads in its own file.
  */
 
 import { createFileRoute } from '@tanstack/react-router';

@@ -1,6 +1,6 @@
 /**
- * Home page route (`/`). Its component is in `index.lazy.tsx`, so it loads in
- * its own file.
+ * Home page route (`/`). `index.lazy.tsx` imports its component from
+ * `src/pages/`, so it loads in its own file.
  */
 
 import { createFileRoute } from '@tanstack/react-router';

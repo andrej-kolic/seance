@@ -38,3 +38,9 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # oxlint 1.97.0 crashes JS plugin rules on comments inside `declare module`, which fails
+      # lint on packages/web/src/app/router.tsx (oxc-project/oxc#30960). Only that version is
+      # skipped, so later ones still come; remove this once main has a newer oxlint.
+      - dependency-name: oxlint
+        versions: ['1.97.0']

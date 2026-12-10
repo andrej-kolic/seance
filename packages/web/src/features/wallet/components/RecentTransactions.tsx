@@ -39,11 +39,11 @@ export function RecentTransactions({
   if (transactions.length === 0) return <p>No transactions yet.</p>;
 
   return (
-    <ol className="WalletPage__transactions">
+    <ol className="WalletPanel__transactions">
       {transactions.map(({ signature, time, failed }) => (
         <li key={signature}>
           <a
-            className="WalletPage__signature"
+            className="WalletPanel__signature"
             href={explorerTransactionUrl(network, signature)}
             title={signature}
             target="_blank"
@@ -51,7 +51,7 @@ export function RecentTransactions({
           >
             {shortenBase58(signature)}
           </a>
-          {failed && <span className="WalletPage__failed">failed</span>}
+          {failed && <span className="WalletPanel__failed">failed</span>}
           {time === null ? (
             <span>time unknown</span>
           ) : (
