@@ -4,13 +4,13 @@ import { explorerTransactionUrl } from '@repo/core';
 import { shortenBase58 } from '../../../utils/base58';
 import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 
-type SendFailureProps = {
+interface SendFailureProps {
   // Why the send failed, such as `User rejected the request.`.
   error: string;
   // The send's signature when it may still have landed
   // (`unconfirmedSignature`).
   unconfirmed: Signature | undefined;
-};
+}
 
 /**
  * The alert a send form shows when its send fails. When the transfer may

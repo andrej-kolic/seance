@@ -9,7 +9,7 @@ import type { SolanaNetwork } from './networks';
  * @example
  * { name: 'USD Coin', symbol: 'USDC', logo: 'usdc' }
  */
-export type TokenInfo = {
+export interface TokenInfo {
   /** The token's full name, such as `USD Coin`. */
   name: string;
   /** The short name shown after an amount, such as `USDC` in `12.5 USDC`. */
@@ -19,7 +19,7 @@ export type TokenInfo = {
    * image file of its own. Leave it out when the client has no image.
    */
   logo?: string;
-};
+}
 
 // Keyed by network, because the same token has a different mint address on
 // each network. Devnet USDC is the token Circle's faucet hands out

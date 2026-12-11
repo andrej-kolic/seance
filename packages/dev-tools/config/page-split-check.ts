@@ -10,7 +10,11 @@ import { readBuildScripts, readEagerFiles } from './build-output';
  * A page the build must load in its own file: its route path, the file that
  * renders it, and the data-testid that only it renders.
  */
-export type Page = { path: string; source: string; testId: string };
+export interface Page {
+  path: string;
+  source: string;
+  testId: string;
+}
 
 /**
  * Checks the build in `distDir`: no page's component may be in

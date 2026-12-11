@@ -1,11 +1,11 @@
 import React from 'react';
-import { getLogger, toUppercase } from '@repo/commons';
+import { getLogger } from '@repo/commons';
 import ImageIcon from '../assets/picture.svg'; // TODO: named import?
 import './styles.css';
 
 const log = getLogger('ui:card');
 
-export type CardProps = {
+export interface CardProps {
   className?: string;
   /**
    * Shown in the circle at the top. Omit for the default picture icon; `null`
@@ -15,7 +15,7 @@ export type CardProps = {
   title: string;
   children?: React.ReactNode;
   href?: string;
-};
+}
 
 export function Card({
   className,
@@ -36,7 +36,7 @@ export function Card({
 
       {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- demo click handler */}
       <div className="Card__title" onClick={handleClick}>
-        {toUppercase(title)}
+        {title}
       </div>
 
       <div className="Card__content">{children}</div>

@@ -11,11 +11,11 @@ const showErrorMessage =
 // one stable function, so React calls it on mount only, not on every re-render
 const focusOnMount = (node: HTMLElement | null) => node?.focus();
 
-type ErrorScreenProps = Readonly<{
-  error: unknown;
-  onRetry: () => void;
-  'data-testid': string;
-}>;
+interface ErrorScreenProps {
+  readonly error: unknown;
+  readonly onRetry: () => void;
+  readonly 'data-testid': string;
+}
 
 /**
  * The "Something went wrong" screen with a "Try again" button, shared by

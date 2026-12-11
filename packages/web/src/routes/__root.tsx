@@ -13,11 +13,14 @@ import { debugLog } from '../utils/debug';
 // render in StrictMode.
 debugLog();
 
-type RouterContext = {
+// Exported because the route types TypeScript infers in other files name it,
+// such as `Route` in `routes/about.tsx`; an unexported interface fails there
+// with TS4023, where a type alias was copied in.
+export interface RouterContext {
   title: string;
   // Loaders fill its cache before a page renders.
   queryClient: QueryClient;
-};
+}
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootLayout,

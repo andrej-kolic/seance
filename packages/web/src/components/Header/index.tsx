@@ -6,11 +6,11 @@ import { getEnvironmentVariables } from '../../config/environment';
 
 const log = getLogger('web:components:header');
 
-type HeaderProps = {
+interface HeaderProps {
   title: string;
   /** Shown at the header's right end, such as the network dropdown. */
   children?: React.ReactNode;
-};
+}
 
 export function Header({ title, children }: HeaderProps): React.ReactNode {
   const handleClick: React.MouseEventHandler<HTMLHeadingElement> = (event) => {

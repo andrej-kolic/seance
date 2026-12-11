@@ -6,7 +6,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
-export type BuildFile = { file: string; text: string };
+export interface BuildFile {
+  file: string;
+  text: string;
+}
 
 /**
  * The build's JavaScript files, with paths relative to `distDir`.

@@ -3,7 +3,9 @@ import type { Address } from '@solana/kit';
 import { faucetUrl } from '@repo/core';
 import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 
-type FaucetLinkProps = { address: Address };
+interface FaucetLinkProps {
+  address: Address;
+}
 
 // A "Faucet" row for the account's list: a link to the web faucet with the
 // address filled in, such as "Get devnet SOL", because the public RPC servers

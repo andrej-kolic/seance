@@ -1,18 +1,15 @@
 import path from 'node:path';
-import { createRequire } from 'module';
+import pkg from '../package.json' with { type: 'json' };
 import util from 'util';
 import { rspack, type Configuration } from '@rspack/core';
+import { ReactRefreshRspackPlugin } from '@rspack/plugin-react-refresh';
 import {
   defineEnvironmentVariables,
   loadEnvironmentVariables,
+  readBuildEnvironment,
 } from '@repo/dev-tools/config/environment';
 import { packageDir } from '@repo/dev-tools/config/package-dir';
 import * as webTooling from '@repo/web/tooling';
-
-const _require = createRequire(import.meta.url);
-const pkg = _require('../package.json') as {
-  devPort: number;
-};
 
 // web lists its folders relative to its own package folder.
 const webDir = packageDir('@repo/web/tooling', import.meta.url);
@@ -26,11 +23,11 @@ const MSW_ENTRY = /[\\/]core[\\/]src[\\/]mocks[\\/]msw-browser\.ts$/;
 
 const debuglog = util.debuglog('web-rspack');
 
-type RspackConfigOptions = {
+interface RspackConfigOptions {
   mode: 'development' | 'production';
   config: string;
   env: Record<string, string | boolean>;
-};
+}
 
 const rspackConfig = (
   env: Record<string, string | boolean>,
@@ -38,17 +35,11 @@ const rspackConfig = (
 ): Configuration => {
   debuglog('RspackConfigOptions:', options);
 
-  if (!process.env.BUILD_ENVIRONMENT) {
-    const errorMsg =
-      'BUILD_ENVIRONMENT environment variable is not set. ' +
-      'If you are running locally, edit .env file and run task from project root. ' +
-      'IF on CI/CD, set the variable in your pipeline.';
-    throw new Error(errorMsg);
-  }
+  const buildEnvironment = readBuildEnvironment();
 
   const environmentVariables = loadEnvironmentVariables({
     envDir: webEnvDir,
-    buildEnvironment: process.env.BUILD_ENVIRONMENT,
+    buildEnvironment,
     // The Rspack CLI sets RSPACK_SERVE only for `rspack serve`; --mode can be
     // development in a build too.
     devServer: env.RSPACK_SERVE === true,
@@ -56,7 +47,7 @@ const rspackConfig = (
       BUNDLER: 'web-rspack',
       // The build environment, as in Vite (--mode); options.mode is only
       // Rspack's own build mode.
-      MODE: process.env.BUILD_ENVIRONMENT,
+      MODE: buildEnvironment,
       PROD: options.mode === 'production',
     },
   });
@@ -66,6 +57,15 @@ const rspackConfig = (
   // Hashes only in production: in dev they slow rebuilds and nothing caches the
   // files.
   const hash = options.mode === 'production' ? '-[contenthash:8]' : '';
+
+  // Fast Refresh needs the dev server's hot updates, which a build made with
+  // --mode development has none of. The plugin also turns itself off when
+  // NODE_ENV is production; swc must then leave out the refresh calls too, or
+  // every component throws `$RefreshSig$ is not defined`.
+  const fastRefresh =
+    options.mode === 'development' &&
+    env.RSPACK_SERVE === true &&
+    process.env.NODE_ENV !== 'production';
 
   return {
     entry: './src/index.tsx',
@@ -138,7 +138,7 @@ const rspackConfig = (
         template: `./src/index.html`,
         templateParameters: {
           title: process.env.APP_REACT_TITLE ?? '',
-          mode: process.env.BUILD_ENVIRONMENT,
+          mode: buildEnvironment,
         },
       }),
 
@@ -157,6 +157,8 @@ const rspackConfig = (
             }),
           ]
         : []),
+
+      ...(fastRefresh ? [new ReactRefreshRspackPlugin()] : []),
 
       new rspack.CopyRspackPlugin({
         patterns: [
@@ -181,6 +183,7 @@ const rspackConfig = (
                 react: {
                   runtime: 'automatic',
                   development: options.mode === 'development',
+                  refresh: fastRefresh,
                 },
               },
             },

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   defineEnvironmentVariables,
   loadEnvironmentVariables,
+  readBuildEnvironment,
   readEnvFiles,
 } from '../environment';
 
@@ -54,6 +55,28 @@ beforeEach(() => {
 afterEach(() => {
   process.env = originalEnv;
   rmSync(envDir, { recursive: true, force: true });
+});
+
+describe('readBuildEnvironment', () => {
+  it('returns BUILD_ENVIRONMENT when it is set', () => {
+    process.env.BUILD_ENVIRONMENT = 'staging';
+
+    expect(readBuildEnvironment()).toBe('staging');
+  });
+
+  it('throws saying where to set it when BUILD_ENVIRONMENT is unset', () => {
+    delete process.env.BUILD_ENVIRONMENT;
+
+    expect(() => readBuildEnvironment()).toThrow(
+      /BUILD_ENVIRONMENT environment variable is not set\. If you are running locally, edit \.env/,
+    );
+  });
+
+  it('throws when BUILD_ENVIRONMENT is empty', () => {
+    process.env.BUILD_ENVIRONMENT = '';
+
+    expect(() => readBuildEnvironment()).toThrow(/BUILD_ENVIRONMENT/);
+  });
 });
 
 describe('loadEnvironmentVariables', () => {

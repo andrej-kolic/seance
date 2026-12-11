@@ -12,7 +12,9 @@ const timeFormat = new Intl.DateTimeFormat(undefined, {
 });
 
 // Milliseconds since 1970.
-type TransactionTimeProps = { time: number };
+interface TransactionTimeProps {
+  time: number;
+}
 
 function TransactionTime({ time }: TransactionTimeProps): React.JSX.Element {
   return (
@@ -22,7 +24,9 @@ function TransactionTime({ time }: TransactionTimeProps): React.JSX.Element {
   );
 }
 
-type RecentTransactionsProps = { address: Address };
+interface RecentTransactionsProps {
+  address: Address;
+}
 
 // Shows the account's newest transactions, one row each: its signature,
 // linked to Explorer, a "failed" mark when it failed, and its time, such as

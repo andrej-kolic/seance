@@ -171,7 +171,10 @@ let networkTokens: Readonly<Partial<Record<SolanaNetwork, Tokens>>> = {};
 
 // How much of a token one owner's sends changed, in the token's smallest
 // unit, such as { change: -250_000n, decimals: 6 } for 0.25 USDC sent.
-type TokenChange = { change: bigint; decimals: number };
+interface TokenChange {
+  change: bigint;
+  decimals: number;
+}
 
 // The token changes of the sends since the last reset, per network, owner and
 // mint: { devnet: { [owner]: { [mint]: TokenChange } } }.
@@ -329,11 +332,11 @@ const INSUFFICIENT_FUNDS = 1;
 // - `tokenChanges`: each owner's change of each token, by mint.
 // - `tokenAccounts`: the owner and mint of each token account that its
 //   account creations name, by address, whether the account is new or not.
-type Plan = {
+interface Plan {
   changes: Record<string, bigint>;
   tokenChanges: Record<string, Record<string, TokenChange>>;
   tokenAccounts: Record<string, Readonly<{ owner: string; mint: string }>>;
-};
+}
 
 // Works out what the transaction would change if it ran, or why a real
 // network would refuse it. It doesn't change the fake chain. It derives no

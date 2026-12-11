@@ -9,7 +9,9 @@ import {
 import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 import { SendSol } from './SendSol';
 
-type SendSolButtonProps = { account: UiWalletAccount };
+interface SendSolButtonProps {
+  account: UiWalletAccount;
+}
 
 /**
  * A "Send SOL" button that opens the SOL send form in a dialog. Each opening

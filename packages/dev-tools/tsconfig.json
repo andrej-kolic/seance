@@ -8,8 +8,6 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
 
-    "strictNullChecks": true,
-
     "allowJs": true,
     "checkJs": true
   },

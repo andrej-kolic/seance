@@ -6,7 +6,15 @@ Shared [oxlint](https://oxc.rs/docs/guide/usage/linter.html) configs. Each packa
 - `@repo/oxlint-config/react`: React packages.
 - `@repo/oxlint-config/cli`: Node CLI packages in plain JS: `base` with console output allowed and `turbo/no-undeclared-env-vars` off, for env vars read at run time rather than build time.
 
-Type-aware rules run through the `--type-aware` flag in each package's `lint` script: oxlint rejects the `typeAware` option in a package config when it runs from the repo root, as lint-staged does.
+Every rule is `error` or `off`, never `warn`: [T0043-lint-rules-are-errors-or-off](../../docs/template/decisions/T0043-lint-rules-are-errors-or-off.md).
+
+`base` turns on 16 rules from typescript-eslint's `strict` and `stylistic` sets, not all of them; `prefer-nullish-coalescing` skips strings: [T0044-strict-typescript-setup](../../docs/template/decisions/T0044-strict-typescript-setup.md).
+
+Type-aware rules run through the `--type-aware` flag in each package's `lint` script: oxlint rejects the `typeAware` option in a package config when it runs from the repo root, as lint-staged does. The editor gets them from `"oxc.typeAware": true` in `.vscode/settings.json` and `seance.code-workspace`.
+
+## Editor
+
+The oxc extension lints only open files, through a language server that finds a `jsPlugins` entry from the repo root, not from the config's package. pnpm installs the plugins only in the packages that depend on them, so a plugin given by name fails in the editor with `Cannot find module '@stylistic/eslint-plugin'`, while `pnpm lint` passes. Each config gives its plugins as full paths instead, from `require.resolve('<plugin>')`. A plugin added to a package's own config needs the same.
 
 ## Comment line length
 

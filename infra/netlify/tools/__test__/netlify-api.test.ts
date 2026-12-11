@@ -19,7 +19,11 @@ function write(path: string, content: string) {
   writeFileSync(join(distDir, path), content);
 }
 
-type Call = { method: string; path: string; body: unknown };
+interface Call {
+  method: string;
+  path: string;
+  body: unknown;
+}
 
 function isDraftBody(body: unknown): body is { draft: boolean } {
   return typeof body === 'object' && body !== null && 'draft' in body;

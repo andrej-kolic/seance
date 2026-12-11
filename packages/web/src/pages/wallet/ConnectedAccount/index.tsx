@@ -12,10 +12,10 @@ import { SignMessage } from '../../../features/sign/components/SignMessage';
 import { SendSolButton } from '../../../features/transfer/components/SendSolButton';
 import { SendTokenButton } from '../../../features/transfer/components/SendTokenButton';
 
-type ConnectedAccountProps = {
+interface ConnectedAccountProps {
   account: UiWalletAccount;
   wallet: UiWallet;
-};
+}
 
 // Each part that holds state is keyed by the address, so another account
 // starts with every dialog closed and without the last signature.

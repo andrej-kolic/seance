@@ -18,9 +18,9 @@ const settingsSchema = z.object({
 
 export type Settings = z.infer<typeof settingsSchema>;
 
-export type SettingsState = Settings & {
+export interface SettingsState extends Settings {
   setUsername: (username: string) => void;
-};
+}
 
 /**
  * A settings store saved to `storage` under the key `settings`: `localStorage`

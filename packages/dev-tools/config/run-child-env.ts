@@ -1,8 +1,8 @@
 import { resolveAppUrl, warnIfStaleLocalTargetUrlOverride } from './app-port';
 
-export type RunChildEnvOptions = {
+export interface RunChildEnvOptions {
   warn?: (message: string) => void;
-};
+}
 
 /**
  * Build child process env for `dev-tools-app-target run`.

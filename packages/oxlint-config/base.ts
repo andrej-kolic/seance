@@ -1,12 +1,20 @@
+import { createRequire } from 'node:module';
 import { defineConfig } from 'oxlint';
+
+const require = createRequire(import.meta.url);
 
 /** Shared oxlint config for TypeScript packages without React. */
 export default defineConfig({
   plugins: ['typescript', 'unicorn', 'oxc', 'import'],
-  jsPlugins: ['eslint-plugin-turbo', '@stylistic/eslint-plugin'],
+  // Absolute paths: the editor LSP resolves plugins from the workspace
+  // folder, not from this package.
+  jsPlugins: [
+    require.resolve('eslint-plugin-turbo'),
+    require.resolve('@stylistic/eslint-plugin'),
+  ],
   categories: {
     correctness: 'error',
-    suspicious: 'warn',
+    suspicious: 'error',
   },
   ignorePatterns: ['turbo/'],
   rules: {
@@ -24,12 +32,43 @@ export default defineConfig({
       'error',
       { allowNumber: true },
     ],
-    'typescript/consistent-type-definitions': ['warn', 'type'],
+    // docs/template/decisions/T0045-interface-for-object-types.md
+    'typescript/consistent-type-definitions': ['error', 'interface'],
+    // From typescript-eslint's strict and stylistic sets: the rules that found
+    // nothing here, plus no-non-null-assertion and prefer-nullish-coalescing.
+    // docs/template/decisions/T0044-strict-typescript-setup.md
+    'typescript/no-explicit-any': 'error',
+    'typescript/ban-ts-comment': 'error',
+    'typescript/no-non-null-assertion': 'error',
+    'typescript/no-unnecessary-type-assertion': 'error',
+    'typescript/no-unnecessary-type-arguments': 'error',
+    'typescript/no-unnecessary-template-expression': 'error',
+    'typescript/no-unsafe-function-type': 'error',
+    'typescript/no-dynamic-delete': 'error',
+    'typescript/no-extraneous-class': 'error',
+    'typescript/no-namespace': 'error',
+    'typescript/array-type': 'error',
+    'typescript/prefer-optional-chain': 'error',
+    'typescript/prefer-includes': 'error',
+    'typescript/prefer-for-of': 'error',
+    'typescript/dot-notation': 'error',
+    // Strings skipped: `Number(process.env.CHROME_DEBUG_PORT || 9222)` must
+    // treat an empty variable as unset, and `??` would give Number('') = 0.
+    'typescript/prefer-nullish-coalescing': [
+      'error',
+      { ignorePrimitives: { string: true } },
+    ],
     'no-unused-vars': [
-      'warn',
+      'error',
       { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
     ],
-    'no-console': 'warn',
+    'no-console': 'error',
+    // Suspicious rules that mostly flag correct code here: `_require` and
+    // the `_` prefix for unused names, a function that ends in
+    // `process.exit()`, and React handlers that capture nothing.
+    'no-underscore-dangle': 'off',
+    'typescript/consistent-return': 'off',
+    'unicorn/consistent-function-scoping': 'off',
     'import/no-cycle': 'error',
     'import/no-unassigned-import': 'off',
     // Comment lines wrap at 80, like code. oxlint has no line-length rule:
@@ -46,18 +85,16 @@ export default defineConfig({
     ],
     // MODE and PROD are bundler constants, not shell variables, so they stay
     // out of turbo.json globalEnv.
-    'turbo/no-undeclared-env-vars': ['warn', { allowList: ['^(MODE|PROD)$'] }],
+    'turbo/no-undeclared-env-vars': ['error', { allowList: ['^(MODE|PROD)$'] }],
   },
   overrides: [
     {
       files: ['**/*.{test,spec}.{ts,tsx}'],
       plugins: ['vitest'],
-    },
-    {
-      // Global type files extend existing interfaces (ImportMetaEnv,
-      // ViteTypeOptions); only an interface can do that.
-      files: ['**/*.d.ts'],
-      rules: { 'typescript/consistent-type-definitions': 'off' },
+      rules: {
+        // Partial test doubles stand in for large library types.
+        'typescript/no-unsafe-type-assertion': 'off',
+      },
     },
   ],
 });

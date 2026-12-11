@@ -2,7 +2,10 @@ import React from 'react';
 import type { Lamports } from '@solana/kit';
 import { formatSol } from '../../../utils/amount';
 
-type TransferFeeProps = { fee: Lamports | undefined; isError: boolean };
+interface TransferFeeProps {
+  fee: Lamports | undefined;
+  isError: boolean;
+}
 
 export function TransferFee({
   fee,

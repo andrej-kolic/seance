@@ -15,7 +15,7 @@ export default defineConfig({
     ...base.rules,
     'react/react-in-jsx-scope': 'off',
     'react/rules-of-hooks': 'error',
-    'react/only-export-components': ['warn', { allowConstantExport: true }],
+    'react/only-export-components': ['error', { allowConstantExport: true }],
     'no-restricted-imports': [
       'error',
       {

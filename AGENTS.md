@@ -142,10 +142,9 @@ The `concision`, `conversation-style`, `documentation`, `git`, `jsdoc`, `securit
 
 ## Starter sync
 
-Last sync from turborepo-react-starter: commit `9edf5c3`, 2026-12-10T08:40:32-03:00. Steps: [`docs/template/sync.md`](docs/template/sync.md).
+Last sync from turborepo-react-starter: commit `9f44e8c`, 2026-12-11T07:01:26-03:00. Steps: [`docs/template/sync.md`](docs/template/sync.md).
 
 ## Gotchas
 
-- **Lint** may report `no-console` warnings in web/ui; they are warnings, not errors.
 - **Chrome capture** (`pnpm chrome:debug`, port 9222) and `packages/browser-capture` are optional; not required for SPA dev.
 - **Deploy** only when asked: it changes a live site. Commands, credentials and the GitHub workflows: [`docs/template/deploy.md`](docs/template/deploy.md).

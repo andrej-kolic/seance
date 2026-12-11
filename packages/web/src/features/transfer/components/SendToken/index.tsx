@@ -9,10 +9,10 @@ import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client'
 import { useSendToken } from './hooks/use-send-token';
 import '../../send-form.css';
 
-type SendTokenProps = {
+interface SendTokenProps {
   account: UiWalletAccount;
   holding: TokenHolding;
-};
+}
 
 /**
  * The form that sends `holding`'s token: recipient and amount fields, the

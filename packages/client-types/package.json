@@ -15,13 +15,14 @@
   },
   "scripts": {
     "lint": "oxlint --type-aware",
-    "check:type": "tsc --noEmit"
+    "check:type": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json"
   },
   "dependencies": {
     "zod": "catalog:"
   },
   "devDependencies": {
     "@repo/oxlint-config": "workspace:*",
-    "@repo/typescript-config": "workspace:*"
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "catalog:"
   }
 }

@@ -36,6 +36,7 @@
   font-weight: bold;
   cursor: pointer;
   color: var(--color-accent);
+  text-transform: uppercase;
 }
 
 .Card__content {

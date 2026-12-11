@@ -2,7 +2,7 @@
 // `import('../types.js')`.
 
 /** The element an interaction targeted, as read by the in-page recorder. */
-export type RecordedElement = {
+export interface RecordedElement {
   tag?: string | null;
   id?: string | null;
   testId?: string | null;
@@ -11,32 +11,32 @@ export type RecordedElement = {
   text?: string | null;
   inputType?: string | null;
   name?: string | null;
-};
+}
 
 /**
  * React component source for an interaction target, when the page exposes it.
  */
-export type ReactInfo = {
+export interface ReactInfo {
   componentName: string | null;
   fileName?: string;
   scriptUrl?: string;
   lineNumber?: number;
   columnNumber?: number;
   originalSource?: { source: string; line: number; column: number };
-};
+}
 
 /** One recorded user interaction. */
-export type Interaction = {
+export interface Interaction {
   type: 'click' | 'fill' | 'check' | 'uncheck' | 'selectOption' | 'navigate';
   element?: RecordedElement | null;
   value?: string;
   url?: string;
   react?: ReactInfo | null;
   timestamp?: number;
-};
+}
 
 /** Web Vitals state the performance observer keeps on `window`. */
-export type PerfObserverState = {
+export interface PerfObserverState {
   navigationStart: number | null;
   lcpEntries: {
     entryType: string;
@@ -63,10 +63,10 @@ export type PerfObserverState = {
     interactionId: number;
   }[];
   observerErrors: { type: string; message: string }[];
-};
+}
 
 /** Per-capture fields a capture mode adds to `metadata.json`. */
-export type CaptureDetails = {
+export interface CaptureDetails {
   url?: string | null;
   title?: string | null;
   durationMs?: number;
@@ -77,10 +77,10 @@ export type CaptureDetails = {
   interactionCount?: number;
   traceFormat?: string;
   traceScope?: string;
-};
+}
 
 /** Contents of `metadata.json`. */
-export type CaptureMetadata = CaptureDetails & {
+export interface CaptureMetadata extends CaptureDetails {
   mode: string;
   capturedAt: string;
   artifactDirectory: string;
@@ -94,12 +94,16 @@ export type CaptureMetadata = CaptureDetails & {
     userAgent: string | null;
   };
   devtoolsEndpoint: string;
-};
+}
 
-type WebVitals = { lcp: number | null; cls: number; inp: number | null };
+interface WebVitals {
+  lcp: number | null;
+  cls: number;
+  inp: number | null;
+}
 
 /** Contents of `performance.json`. */
-export type PerformancePayload = {
+export interface PerformancePayload {
   browserMetrics: { name: string; value: number }[];
   metricMap: Record<string, number>;
   webVitals: WebVitals;
@@ -107,39 +111,47 @@ export type PerformancePayload = {
     navigation: Record<string, string | number>[];
     paints: { name: string; startTime: number }[];
   };
-};
+}
 
-export type CaptureResult = { artifactsDir: string; metadata: CaptureMetadata };
+export interface CaptureResult {
+  artifactsDir: string;
+  metadata: CaptureMetadata;
+}
 
-export type ConsoleResult = CaptureResult & { consoleMessageCount: number };
+export interface ConsoleResult extends CaptureResult {
+  consoleMessageCount: number;
+}
 
-export type TraceResult = CaptureResult & {
+export interface TraceResult extends CaptureResult {
   webVitals: WebVitals;
   requestCount: number;
   consoleMessageCount: number;
-};
+}
 
-export type PerformanceResult = CaptureResult & {
+export interface PerformanceResult extends CaptureResult {
   webVitals: WebVitals;
   browserMetricsCount: number;
-};
+}
 
-export type InteractionsResult = CaptureResult & {
+export interface InteractionsResult extends CaptureResult {
   interactionCount: number;
   testFile: string;
-};
+}
 
-type NameValue = { name: string; value: string };
+interface NameValue {
+  name: string;
+  value: string;
+}
 
 /**
  * Artifact files as the sanitizers read them. Every field is optional: the
  * `sanitize_artifacts` MCP tool accepts any directory.
  */
-export type ConsoleArtifact = {
+export interface ConsoleArtifact {
   entries?: { text?: string; stack?: unknown }[];
-};
+}
 
-export type HarArtifact = {
+export interface HarArtifact {
   log?: {
     entries?: {
       request?: {
@@ -150,12 +162,12 @@ export type HarArtifact = {
       response?: { headers?: NameValue[] } | null;
     }[];
   };
-};
+}
 
-export type InteractionsArtifact = {
+export interface InteractionsArtifact {
   interactions?: (Omit<Interaction, 'value'> & {
     value?: string | number | boolean | null;
   })[];
-};
+}
 
 export type MetadataArtifact = Record<string, unknown>;

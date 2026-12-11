@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import './styles.css';
 
-type DialogProps = {
+interface DialogProps {
   /** The heading at the top, which names the dialog, such as `Send SOL`. */
   title: string;
   /** Called on Close or Escape; the caller then stops rendering the dialog. */
@@ -12,7 +12,7 @@ type DialogProps = {
    */
   canClose?: boolean;
   children: React.ReactNode;
-};
+}
 
 /**
  * A modal dialog with a title and a Close button. It is open while it is

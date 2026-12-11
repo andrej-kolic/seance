@@ -15,9 +15,9 @@ function AppErrorFallback({
   );
 }
 
-type AppErrorBoundaryProps = Readonly<{
-  children: React.ReactNode;
-}>;
+interface AppErrorBoundaryProps {
+  readonly children: React.ReactNode;
+}
 
 /**
  * Catches render errors anywhere below it and shows a fallback with a "Try

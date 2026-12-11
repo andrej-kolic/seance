@@ -2,8 +2,12 @@ import { type SpawnSyncOptions, spawnSync } from 'node:child_process';
 import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { getPath } from 'sentry';
+import { z } from 'zod';
 
-type ConfigStatus = { auth: { type: string | null } };
+// The part of `sentry-cli info --config-status-json` this file reads.
+const configStatusSchema = z.object({
+  auth: z.object({ type: z.string().nullable() }),
+});
 
 function findSourceMaps(distDir: string) {
   return readdirSync(distDir, { recursive: true, encoding: 'utf8' }).filter(
@@ -57,7 +61,7 @@ function hasToken(sentryCli: string) {
       `sentry info failed (exit ${result.status}): ${result.stderr}`,
     );
   }
-  const { auth } = JSON.parse(result.stdout) as ConfigStatus;
+  const { auth } = configStatusSchema.parse(JSON.parse(result.stdout));
   return auth.type !== null;
 }
 

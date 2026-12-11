@@ -1,12 +1,3 @@
-// demo: consistent-type-definitions warning example
-export type CustomType = {
-  _type: 'test';
-};
-
-export function toUppercase(text = ''): string {
-  return text.toUpperCase();
-}
-
 export {
   configureLogging,
   consoleAppender,

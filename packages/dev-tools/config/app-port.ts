@@ -21,18 +21,18 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { workspaceRoot } from './paths';
 
-export type AppEndpoints = {
+export interface AppEndpoints {
   devPort: number;
   previewPort: number;
   devUrl: string;
   previewUrl: string;
-};
+}
 
-export type AppTargetsFromEnv = {
+export interface AppTargetsFromEnv {
   url: string;
   port: string;
   source: 'TARGET_URL' | 'BUNDLER';
-};
+}
 
 export type AppTargets = AppTargetsFromEnv & Partial<AppEndpoints>;
 
@@ -44,8 +44,11 @@ export type AppTargetMode = 'dev' | 'preview';
 
 type AppPortField = 'devPort' | 'previewPort';
 
-function readPort(pkg: Record<string, unknown>, field: AppPortField): number {
-  const port: unknown = pkg[field];
+function readPort(pkg: unknown, field: AppPortField): number {
+  const port: unknown =
+    typeof pkg === 'object' && pkg !== null
+      ? Reflect.get(pkg, field)
+      : undefined;
   if (typeof port !== 'number' || !Number.isInteger(port) || port <= 0) {
     throw new Error(`package.json has no valid ${field}`);
   }
@@ -85,9 +88,9 @@ export function loadAppEndpoints(
   root = workspaceRoot,
 ): AppEndpoints {
   const pkgPath = resolve(root, 'apps', appDirName, 'package.json');
-  let pkg: Record<string, unknown>;
+  let pkg: unknown;
   try {
-    pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as Record<string, unknown>;
+    pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
   } catch {
     throw new Error(`could not read apps/${appDirName}/package.json`);
   }

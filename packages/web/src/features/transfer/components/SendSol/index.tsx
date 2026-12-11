@@ -8,7 +8,9 @@ import { SendFailure } from '../SendFailure';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import '../../send-form.css';
 
-type SendSolProps = { account: UiWalletAccount };
+interface SendSolProps {
+  account: UiWalletAccount;
+}
 
 /**
  * The send form: recipient and amount fields, the network fee and a Send

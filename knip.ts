@@ -25,9 +25,5 @@ export default {
       // bin/app-target.js loads it by file name through run-ts.js.
       entry: ['bin/*.ts'],
     },
-    'packages/oxlint-config': {
-      // Loaded by name through `jsPlugins` in base.ts.
-      ignoreDependencies: ['eslint-plugin-turbo', '@stylistic/eslint-plugin'],
-    },
   },
 } satisfies KnipConfig;
