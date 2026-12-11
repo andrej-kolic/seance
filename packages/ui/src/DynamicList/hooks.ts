@@ -5,11 +5,11 @@ const log = getLogger('ui:dynamic-list:hooks');
 
 export type ListStatus = 'idle' | 'loading' | 'aborted' | 'error' | 'done';
 
-type ListObserverOptions = {
+interface ListObserverOptions {
   listStatus: ListStatus;
   fetchNext: () => Promise<void>;
   abortFetch: () => void;
-};
+}
 
 /**
  * Watches the list container with an IntersectionObserver: shows items as they
@@ -42,7 +42,7 @@ export function useListObserver({
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        const element = entry.target as HTMLElement;
+        const element = entry.target;
         if (entry.isIntersecting) {
           if (element.classList.contains('DynamicList__trigger')) {
             log.debug('trigger is visible, loading more items');

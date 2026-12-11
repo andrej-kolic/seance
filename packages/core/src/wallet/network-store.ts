@@ -21,9 +21,11 @@ const savedNetworkSchema = z.object({
   network: z.enum(SOLANA_NETWORKS),
 });
 
-export type NetworkState = z.infer<typeof savedNetworkSchema> & {
+type SavedNetwork = z.infer<typeof savedNetworkSchema>;
+
+export interface NetworkState extends SavedNetwork {
   setNetwork: (network: SolanaNetwork) => void;
-};
+}
 
 /**
  * A network store saved to `storage` under the key `network`, devnet until the

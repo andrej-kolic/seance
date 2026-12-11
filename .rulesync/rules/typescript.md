@@ -14,10 +14,13 @@ cursor:
 # TypeScript
 
 - Infer types — annotate only what TS cannot infer.
+- `interface` for object shapes, and `interface B extends A` over `type B = A & { … }`; `type` for everything else (unions, tuples, functions, mapped types). Why: [T0045-interface-for-object-types](../../docs/template/decisions/T0045-interface-for-object-types.md).
 - `as const` over enums.
 - Derive a union type from its `as const` constant (`keyof typeof RANKS`, `(typeof LEVELS)[number]`), never list the names twice; `satisfies Record<T, …>` only when `T` comes from elsewhere.
 - `satisfies` over `as` when narrowing config or literal objects — keeps the type narrow without widening.
-- Avoid non-null assertions (`!`). If unavoidable, add a `// NOTE:` comment explaining why.
+- Avoid non-null assertions (`!`). Where one can't be avoided, put `// oxlint-disable-next-line typescript/no-non-null-assertion -- <why it can't be null>` above it.
+- Treat data from outside the program (`JSON.parse(…)`, `await response.json()`, `localStorage`) as `unknown`: narrow it with checks or parse it with a zod schema, never cast it with `as X`.
+- Leave return types inferred. To describe the fields of a returned object, put a `/** */` comment on each field inside `return { … }`; callers see it on hover. Name the return type only when callers must write it themselves, such as for a prop that receives the returned value.
 - Mark params and data structures `readonly` when mutation is not intended.
 
 ```typescript
@@ -26,7 +29,10 @@ const Status = { Active: 'active', Inactive: 'inactive' } as const;
 const RANKS = { debug: 0, info: 1 } as const;
 type Level = keyof typeof RANKS;
 
-type Config = { timeout: number; retries: number };
+interface Config {
+  timeout: number;
+  retries: number;
+}
 const defaults = { timeout: 5000, retries: 3 } satisfies Config;
 
 // ❌

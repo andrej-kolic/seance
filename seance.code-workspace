@@ -75,6 +75,39 @@
 	],
 	"settings": {
 		"js/ts.tsdk.path": "✨ seance/node_modules/typescript/lib",
+		"oxc.typeAware": true,
+		// One language per block. A combined key loses to a single-language user setting.
+		// Folder settings in .vscode/settings.json do not apply to these nested roots.
+		"[javascript]": {
+			"editor.defaultFormatter": "oxc.oxc-vscode"
+		},
+		"[javascriptreact]": {
+			"editor.defaultFormatter": "oxc.oxc-vscode"
+		},
+		"[typescript]": {
+			"editor.defaultFormatter": "oxc.oxc-vscode"
+		},
+		"[typescriptreact]": {
+			"editor.defaultFormatter": "oxc.oxc-vscode"
+		},
+		"[json]": {
+			"editor.defaultFormatter": "oxc.oxc-vscode"
+		},
+		"[jsonc]": {
+			"editor.defaultFormatter": "oxc.oxc-vscode"
+		},
+		"[css]": {
+			"editor.defaultFormatter": "oxc.oxc-vscode"
+		},
+		"[markdown]": {
+			"editor.defaultFormatter": "oxc.oxc-vscode"
+		},
+		"[mdx]": {
+			"editor.defaultFormatter": "oxc.oxc-vscode"
+		},
+		"[yaml]": {
+			"editor.defaultFormatter": "oxc.oxc-vscode"
+		},
 		"workbench.colorCustomizations": {
 			"activityBar.activeBackground": "#1f6fd0",
 			"activityBar.activeBorder": "#e7e7e7",

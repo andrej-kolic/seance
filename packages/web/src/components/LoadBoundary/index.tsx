@@ -6,7 +6,9 @@ import {
   useErrorBoundary,
 } from 'react-error-boundary';
 
-type LoadErrorProps = { message: string };
+interface LoadErrorProps {
+  message: string;
+}
 
 // "Try again" resets the boundary, which also runs its `onReset`.
 function LoadError({ message }: LoadErrorProps): React.JSX.Element {
@@ -21,13 +23,13 @@ function LoadError({ message }: LoadErrorProps): React.JSX.Element {
   );
 }
 
-type LoadBoundaryProps = {
+interface LoadBoundaryProps {
   /** What failed, such as `Could not load the balance`. */
   message: string;
   /** Clears the error when any of these changes, such as the address. */
   resetKeys: readonly unknown[];
   children: React.ReactNode;
-};
+}
 
 /**
  * Shows a failed load in place of its part of the page, as `message` and the

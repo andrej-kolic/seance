@@ -26,16 +26,16 @@ export type Level = keyof typeof RANKS;
  * One log call, such as
  * `{ level: 'debug', name: 'core:todos:api', args: ['saving todo', '42'] }`.
  */
-export type LogRecord = {
+export interface LogRecord {
   level: Exclude<Level, 'silent'>;
   name: string;
   args: readonly unknown[];
-};
+}
 
 /** Writes a log record somewhere, such as the console. */
 export type Appender = (record: LogRecord) => void;
 
-type LoggingOptions = {
+interface LoggingOptions {
   /** The level of a logger that `levels` doesn't name. */
   level: Level;
   /**
@@ -45,7 +45,7 @@ type LoggingOptions = {
    */
   levels: Readonly<Record<string, Level>>;
   appenders: readonly Appender[];
-};
+}
 
 type Logger = Record<LogRecord['level'], (...args: unknown[]) => void>;
 

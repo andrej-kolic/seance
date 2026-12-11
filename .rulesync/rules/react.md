@@ -34,7 +34,7 @@ cursor:
 ## Components
 
 - Named exports only; no default exports.
-- Props type directly above the component.
+- Props interface directly above the component.
 - `ref` as a prop (React 19), not `forwardRef`; `use(MyContext)`, not `useContext`.
 - A component holds JSX and trivial hook calls: built-in hooks (`useState`,
   `useTransition`) and existing ones (`useSuspenseQuery(<feature>Queries.<query>(apiBaseUrl))`, a

@@ -67,7 +67,7 @@ export async function resolveSourceLocation(
     ) {
       const t = (scriptLines[i] ?? '').trim();
       const m =
-        t.match(/\/\/[#@]\s*sourceMappingURL=(.+)/) ||
+        t.match(/\/\/[#@]\s*sourceMappingURL=(.+)/) ??
         t.match(/\/\*[#@]\s*sourceMappingURL=(.+?)\s*\*\//);
       if (m?.[1]) {
         sourceMapRef = m[1].trim();

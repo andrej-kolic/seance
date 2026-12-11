@@ -14,7 +14,7 @@ const DEPLOY_TIMEOUT_MS = 20 * 60_000;
 // netlify-cli's default number of uploads at once.
 const UPLOAD_CONCURRENCY = 5;
 
-type Deploy = {
+interface Deploy {
   id: string;
   site_id?: string;
   name?: string;
@@ -26,14 +26,14 @@ type Deploy = {
   deploy_ssl_url?: string;
   url?: string;
   ssl_url?: string;
-};
+}
 
 /**
  * The fields `deploy_output.json` has always had from `netlify deploy --json`.
  * `url`, the site's main address, is there only for a production deploy, as
  * netlify-cli did: a draft doesn't change that address.
  */
-export type DeployOutput = {
+export interface DeployOutput {
   site_id: string;
   site_name: string;
   deploy_id: string;
@@ -42,7 +42,7 @@ export type DeployOutput = {
   function_logs: string;
   edge_function_logs: string;
   url?: string;
-};
+}
 
 /**
  * Every file Netlify should serve, keyed by its URL path, with its SHA-1:

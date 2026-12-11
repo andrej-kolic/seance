@@ -3,6 +3,7 @@
   "display": "Node",
   "extends": "./base.json",
   "compilerOptions": {
+    "lib": ["es2023", "DOM"],
     "types": ["node"]
   }
 }

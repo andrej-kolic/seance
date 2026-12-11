@@ -2,18 +2,14 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import browserslistToEsbuild from 'browserslist-to-esbuild';
 import util from 'util';
-import { createRequire } from 'module';
+import pkg from './package.json' with { type: 'json' };
 
 const debuglog = util.debuglog('web-vite');
-const _require = createRequire(import.meta.url);
-const pkg = _require('./package.json') as {
-  devPort: number;
-  previewPort: number;
-};
 
 import {
   defineEnvironmentVariables,
   loadEnvironmentVariables,
+  readBuildEnvironment,
 } from '@repo/dev-tools/config/environment';
 import path from 'node:path';
 import { packageDir } from '@repo/dev-tools/config/package-dir';
@@ -26,16 +22,7 @@ const webPublic = path.join(webDir, webTooling.publicDir);
 
 // NOTE on environments: Vite's mode should be set to the same as
 // BUILD_ENVIRONMENT
-
-if (!process.env.BUILD_ENVIRONMENT) {
-  const errorMsg =
-    'BUILD_ENVIRONMENT environment variable is not set. ' +
-    'If you are running locally, edit .env file and run task from project root. ' +
-    'IF on CI/CD, set the variable in your pipeline.';
-  throw new Error(errorMsg);
-}
-
-const buildEnvironment = process.env.BUILD_ENVIRONMENT;
+const buildEnvironment = readBuildEnvironment();
 
 export default defineConfig((configEnv) => {
   // Vite's configEnv.mode should be set to the same as BUILD_ENVIRONMENT
@@ -108,12 +95,6 @@ export default defineConfig((configEnv) => {
       // .map files without a sourceMappingURL comment: the deploy uploads them
       // to Sentry and deletes them.
       sourcemap: 'hidden',
-      // TODO: remove, added for readable output
-      // minify: false,
-      // rollupOptions: {
-      //   // external: ["react", "react-dom", "react/jsx-runtime"],
-      //   treeshake: false,
-      // },
     },
   };
 });

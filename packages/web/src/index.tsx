@@ -1,8 +1,7 @@
 // First, so modules that log while loading already use the configured levels.
 import './app/logging';
 import React from 'react';
-import { add } from '@repo/ui/utils';
-import { getLogger, type CustomType } from '@repo/commons';
+import { getLogger } from '@repo/commons';
 import { RouterProvider } from '@tanstack/react-router';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { router } from './app/router';
@@ -23,22 +22,12 @@ log.info('starting', {
   bundler: BUNDLER,
 });
 
-// demo: keeps a type import from @repo/commons
-const ct: CustomType = { _type: 'test' };
-log.debug('custom type', ct);
-
-// demo: keeps a runtime import from @repo/ui
-log.debug('1 + 2 =', add(1, 2));
-
-// demo: triggers the no-underscore-dangle lint warning
-const _orphan = 1;
-
-type WebAppProps = {
+interface WebAppProps {
   className?: string;
   title: string;
   children: React.ReactNode;
   href: string;
-};
+}
 
 export function WebApp(props: WebAppProps): React.JSX.Element {
   return (
@@ -47,8 +36,3 @@ export function WebApp(props: WebAppProps): React.JSX.Element {
     </AppErrorBoundary>
   );
 }
-
-// demo: triggers the react/only-export-components lint warning
-export const foo = () => {
-  //
-};

@@ -19,13 +19,13 @@ export const FAKE_WALLET_NAME = 'Fake Phantom';
  * The fake wallet's account key, as numbers: `page.addInitScript` can't pass a
  * `Uint8Array`.
  */
-export type FakeWalletKey = {
+export interface FakeWalletKey {
   address: string;
   /** The address's 32 bytes; wallets give both. */
   publicKey: readonly number[];
   /** The secret key in PKCS #8 form, which `crypto.subtle` imports. */
   secretKey: readonly number[];
-};
+}
 
 /**
  * A new Ed25519 key for the fake wallet. Runs in Node and in a secure page
@@ -73,7 +73,7 @@ import type {
   StandardEventsListeners,
 } from '@wallet-standard/features';
 
-type FakeWalletOptions = {
+interface FakeWalletOptions {
   key: FakeWalletKey;
   name: string;
   /** Refuse every connect, as when the user clicks Cancel in Phantom. */
@@ -93,7 +93,7 @@ type FakeWalletOptions = {
   canSignMessages?: boolean;
   /** Leave out `solana:signTransaction`, as a read-only wallet does. */
   canSignTransactions?: boolean;
-};
+}
 
 /**
  * Announces the wallet to the page the way Phantom does. It starts with no

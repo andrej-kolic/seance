@@ -6,7 +6,6 @@
   "types": "./src/index.tsx",
   "exports": {
     ".": "./src/index.tsx",
-    "./utils": "./src/utils.ts",
     "./package.json": "./package.json",
     "./*": "./src/*"
   },

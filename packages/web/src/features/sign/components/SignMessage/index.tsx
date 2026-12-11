@@ -6,7 +6,9 @@ import './styles.css';
 
 const DEFAULT_MESSAGE = 'Hello from Seance';
 
-type SignMessageProps = { account: UiWalletAccount };
+interface SignMessageProps {
+  account: UiWalletAccount;
+}
 
 /**
  * A message field and a Sign button: the wallet shows the text in its approval

@@ -23,10 +23,10 @@ export const SENTRY_REPLY = { status: 200, body: '{}' };
 type SpanAttributes = Record<string, { value: unknown } | undefined>;
 
 /** A span as Sentry's browser SDK sends it, reduced to what tests read. */
-export type SentrySpan = {
+export interface SentrySpan {
   name: string;
   attributes: SpanAttributes;
-};
+}
 
 /**
  * Answers every request to Sentry with HTTP 200 instead of sending it, and

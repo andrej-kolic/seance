@@ -31,10 +31,12 @@
     "@rspack/cli": "2.3.6",
     "@rspack/core": "2.3.6",
     "@rspack/dev-server": "2.2.3",
+    "@rspack/plugin-react-refresh": "2.0.4",
     "@size-limit/file": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "react-refresh": "0.19.0",
     "serve": "catalog:",
     "size-limit": "catalog:",
     "tsx": "catalog:"

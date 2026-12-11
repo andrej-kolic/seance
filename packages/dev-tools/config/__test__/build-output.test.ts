@@ -12,7 +12,7 @@ function dist(files: Record<string, string>, entry?: string) {
 }
 
 function eagerFiles(distDir: string) {
-  return [...readEagerFiles(distDir, readBuildScripts(distDir))].sort();
+  return [...readEagerFiles(distDir, readBuildScripts(distDir))].toSorted();
 }
 
 afterEach(() => {
@@ -29,7 +29,9 @@ describe('readBuildScripts', () => {
     });
 
     expect(
-      readBuildScripts(distDir).sort((a, b) => a.file.localeCompare(b.file)),
+      readBuildScripts(distDir).toSorted((a, b) =>
+        a.file.localeCompare(b.file),
+      ),
     ).toEqual([
       { file: 'assets/chunk.mjs', text: 'chunk' },
       { file: 'assets/index.js', text: 'main' },

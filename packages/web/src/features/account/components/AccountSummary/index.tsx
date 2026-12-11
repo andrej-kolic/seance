@@ -9,12 +9,12 @@ import { Balance } from '../Balance';
 import { FaucetLink } from '../FaucetLink';
 import './styles.css';
 
-type AccountSummaryProps = {
+interface AccountSummaryProps {
   account: UiWalletAccount;
   wallet: UiWallet;
   /** Shown next to the balance, such as a Send SOL button. */
   sendButton: React.ReactNode;
-};
+}
 
 /**
  * The connected account's wallet name, address, balance with `sendButton`

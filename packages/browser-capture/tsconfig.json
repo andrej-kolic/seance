@@ -1,7 +1,6 @@
 {
   "extends": "@repo/typescript-config/node.json",
   "compilerOptions": {
-    "lib": ["es2023", "DOM"],
     "allowJs": true,
     "checkJs": true,
     "noEmit": true

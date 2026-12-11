@@ -3,20 +3,20 @@ import { useListObserver, type ListStatus } from './hooks';
 
 import './styles.css';
 
-export type ListItem = {
+export interface ListItem {
   id: string;
   content: ReactNode;
-};
+}
 
 export type { ListStatus };
 
-type DynamicListProps = {
+interface DynamicListProps {
   items: ListItem[];
   listStatus: ListStatus;
   fetchNext: () => Promise<void>;
   abortFetch: () => void;
   'data-testid'?: string;
-};
+}
 
 /**
  * Infinite-scroll list driven by IntersectionObserver: auto-calls fetchNext

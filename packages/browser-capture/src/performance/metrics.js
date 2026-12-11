@@ -36,7 +36,7 @@ export async function getPerformanceMetrics(page, cdpSession) {
           window
         );
       /** @type {import('../types.js').PerfObserverState} */
-      const state = perfWindow.__BROWSER_CAPTURE_PERF__ || {
+      const state = perfWindow.__BROWSER_CAPTURE_PERF__ ?? {
         navigationStart: performance.timeOrigin,
         lcpEntries: [],
         clsEntries: [],

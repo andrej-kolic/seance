@@ -22,10 +22,10 @@ export {
 } from '../wallet/fake-ledger';
 
 /** Where each fake API answers: the addresses the API functions are given. */
-export type MockUrls = {
+export interface MockUrls {
   /** A fake Solana RPC at each network's address. */
   rpcUrls: RpcUrls;
-};
+}
 
 /** Creates every fake API at its address in `urls`. */
 export function createHandlers({ rpcUrls }: MockUrls) {

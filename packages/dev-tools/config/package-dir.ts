@@ -35,10 +35,12 @@ export function packageDir(specifier: string, from: string) {
 
 function readName(dir: string) {
   try {
-    const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
-      name?: unknown;
-    };
-    return pkg.name;
+    const pkg: unknown = JSON.parse(
+      readFileSync(join(dir, 'package.json'), 'utf8'),
+    );
+    return typeof pkg === 'object' && pkg !== null && 'name' in pkg
+      ? pkg.name
+      : undefined;
   } catch {
     return undefined;
   }

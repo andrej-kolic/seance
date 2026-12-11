@@ -39,6 +39,24 @@ export function readBuildProfile(): BuildProfile | undefined {
 }
 
 /**
+ * `BUILD_ENVIRONMENT`, which names the env files a build loads: `staging`
+ * loads `.env.staging`.
+ *
+ * @throws Error saying where to set it when it is unset or empty
+ */
+export function readBuildEnvironment() {
+  const value = process.env.BUILD_ENVIRONMENT;
+  if (!value) {
+    throw new Error(
+      'BUILD_ENVIRONMENT environment variable is not set. ' +
+        'If you are running locally, edit .env file and run task from project root. ' +
+        'IF on CI/CD, set the variable in your pipeline.',
+    );
+  }
+  return value;
+}
+
+/**
  * The env files to load, in order: a later file beats an earlier one
  * (docs/template/env.md).
  * Each file is followed by its `.local` twin, except with a profile: a check

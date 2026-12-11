@@ -193,7 +193,7 @@ export async function start({
 
   if (process.env.CHROME_EXTRA_ARGS) {
     const extra =
-      process.env.CHROME_EXTRA_ARGS.match(/(?:[^\s"]+|"[^"]*")+/g) || [];
+      process.env.CHROME_EXTRA_ARGS.match(/(?:[^\s"]+|"[^"]*")+/g) ?? [];
     extra.forEach((a) => args.push(a.replace(/^"(.*)"$/, '$1')));
   }
 

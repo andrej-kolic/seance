@@ -5,7 +5,9 @@ import { formatSol } from '../../../utils/amount';
 import { walletQueries } from '@repo/core';
 import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 
-type BalanceProps = { address: Address };
+interface BalanceProps {
+  address: Address;
+}
 
 // Shows the account's balance in SOL and the network it is on, such as
 // "1.5 SOL (devnet)". While the balance loads, the component suspends, and

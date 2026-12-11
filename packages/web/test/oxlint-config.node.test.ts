@@ -27,7 +27,10 @@ const targets = [
   'src/stores/beta.ts',
 ];
 
-type Case = { file: string; from: string };
+interface Case {
+  file: string;
+  from: string;
+}
 
 const banned: Case[] = [
   { file: 'src/pages/alpha/page.tsx', from: '../beta' },

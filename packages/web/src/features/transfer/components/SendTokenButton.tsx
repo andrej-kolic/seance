@@ -13,12 +13,12 @@ import {
 import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 import { SendToken } from './SendToken';
 
-type SendTokenButtonProps = {
+interface SendTokenButtonProps {
   account: UiWalletAccount;
   holding: TokenHolding;
   // The token's name as its row shows it, such as `USD Coin` or `Es9v…wNYB`.
   label: string;
-};
+}
 
 /**
  * A Send button that opens the send form of `holding`'s token in a dialog

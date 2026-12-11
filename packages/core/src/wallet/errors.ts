@@ -31,7 +31,6 @@ export function errorForLog(error: unknown): string {
     current = current.cause;
   }
   if (isSolanaError(current)) {
-    // oxlint-disable-next-line no-underscore-dangle -- Kit's name for the code
     return `SolanaError #${current.context.__code}`;
   }
   if (current instanceof Error) return `${current.name}: ${current.message}`;
@@ -46,7 +45,6 @@ const SUBSCRIPTION_ERROR_CODES = { first: 8_190_000, last: 8_190_999 };
 
 function isSubscriptionError(error: unknown): boolean {
   if (!isSolanaError(error)) return false;
-  // oxlint-disable-next-line no-underscore-dangle -- Kit's name for the code
   const code = error.context.__code;
   return (
     code >= SUBSCRIPTION_ERROR_CODES.first &&

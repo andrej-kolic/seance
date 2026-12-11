@@ -15,7 +15,7 @@ import { tokenLogoSrc } from '../../token-logo';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import './styles.css';
 
-type TokensProps = {
+interface TokensProps {
   account: UiWalletAccount;
   /**
    * Ends each row, such as with a Send button; `label` is the token's name as
@@ -23,7 +23,7 @@ type TokensProps = {
    * passes it has no tokens to build one button per row from.
    */
   renderSendButton: (holding: TokenHolding, label: string) => React.ReactNode;
-};
+}
 
 // Shows one row per token that the account holds: its logo and name, linked
 // to Explorer, its amount in whole tokens with its symbol, such as

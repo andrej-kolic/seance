@@ -47,7 +47,7 @@ const answeredRpcUrls = Object.fromEntries(
   ),
 );
 
-type AppTargetFixtures = {
+interface AppTargetFixtures {
   /**
    * The preview under test: its URL and port, from `TARGET_URL` or the
    * `BUNDLER` app's `previewPort`.
@@ -73,7 +73,7 @@ type AppTargetFixtures = {
    * method, call `network.use(failRpcMethod(url, method))`.
    */
   network: NetworkFixture;
-};
+}
 
 /**
  * Playwright's `test` plus `appTarget`, `blockSentry` and `network`. Import
