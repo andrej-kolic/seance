@@ -47,6 +47,11 @@ const answeredRpcUrls = Object.fromEntries(
   ),
 );
 
+// Built once per worker, not per test: msw's `ws.link` adds a listener to one
+// BroadcastChannel the whole process shares and never removes it, so building
+// them in every test piles up listeners and Node warns at 11.
+const mockHandlers = createHandlers({ rpcUrls: answeredRpcUrls });
+
 interface AppTargetFixtures {
   /**
    * The preview under test: its URL and port, from `TARGET_URL` or the
@@ -123,7 +128,7 @@ export const test = base.extend<AppTargetFixtures>({
                 unknownRequests.push(`RPC ${method}`);
             }),
           ),
-          ...createHandlers({ rpcUrls: answeredRpcUrls }),
+          ...mockHandlers,
           // We don't use the library's `onUnhandledFrame: 'error'` because it
           // also blocks the app's own page and files.
           ...Object.values(answeredRpcUrls).map((rpcUrl) =>
