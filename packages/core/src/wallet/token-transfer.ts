@@ -37,13 +37,13 @@ import type { TokenInfo } from './token-info';
  * `info` is left out for a token the app doesn't know; a client then shows
  * its mint address.
  */
-export type TokenHolding = Readonly<{
-  source: Address;
-  mint: Address;
-  decimals: number;
-  amount: bigint;
-  info?: TokenInfo;
-}>;
+export interface TokenHolding {
+  readonly source: Address;
+  readonly mint: Address;
+  readonly decimals: number;
+  readonly amount: bigint;
+  readonly info?: TokenInfo;
+}
 
 /**
  * Whether the account has any of `holding`'s token to send. An emptied token
@@ -67,7 +67,10 @@ export function tokenAmountToString(holding: TokenHolding): string {
  * A token transfer: the recipient's wallet address and the amount in the
  * token's smallest unit, such as `250_000n` for 0.25 USDC.
  */
-export type TokenTransfer = Readonly<{ recipient: Address; amount: bigint }>;
+export interface TokenTransfer {
+  readonly recipient: Address;
+  readonly amount: bigint;
+}
 
 /**
  * Reads `text` as an amount of a token with `decimals` decimals, in the
@@ -139,12 +142,12 @@ export function tokenTransferInstructionPlan(
  *   tokens, so a client asks the user to check the address first, as Phantom
  *   does.
  */
-export type TokenRecipient = Readonly<{
-  isWallet: boolean;
-  tokenAccount: Address;
-  hasTokenAccount: boolean;
-  isUnused: boolean;
-}>;
+export interface TokenRecipient {
+  readonly isWallet: boolean;
+  readonly tokenAccount: Address;
+  readonly hasTokenAccount: boolean;
+  readonly isUnused: boolean;
+}
 
 /**
  * What a client knows from the network when it checks a token transfer. A
@@ -152,13 +155,13 @@ export type TokenRecipient = Readonly<{
  * - `balance`: the sender's SOL balance, which pays the fee and the rent.
  * - `tokenAccountRent`: what creating a token account costs, in lamports.
  */
-export type TokenTransferFacts = Readonly<{
-  balance?: Lamports;
-  fee?: Lamports;
-  rentExemptMinimum?: Lamports;
-  recipient?: TokenRecipient;
-  tokenAccountRent?: Lamports;
-}>;
+export interface TokenTransferFacts {
+  readonly balance?: Lamports;
+  readonly fee?: Lamports;
+  readonly rentExemptMinimum?: Lamports;
+  readonly recipient?: TokenRecipient;
+  readonly tokenAccountRent?: Lamports;
+}
 
 /**
  * Why a token transfer would be refused, or would lose the tokens:

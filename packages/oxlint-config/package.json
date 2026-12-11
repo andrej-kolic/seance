@@ -9,13 +9,16 @@
     "./react": "./react.ts"
   },
   "scripts": {
-    "check:type": "tsc --noEmit"
+    "lint": "oxlint --type-aware",
+    "check:type": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@stylistic/eslint-plugin": "6.1.0",
     "@types/node": "catalog:",
     "eslint-plugin-turbo": "2.11.14",
-    "oxlint": "catalog:"
+    "oxlint": "catalog:",
+    "vitest": "catalog:"
   }
 }

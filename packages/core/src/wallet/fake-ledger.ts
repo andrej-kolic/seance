@@ -44,12 +44,12 @@ const SAMPLE_LAMPORTS = 1_500_000_000n;
 export const CONTEXT = { slot: 1 } as const;
 
 /** A transaction the fake RPC lists for an account, newest first. */
-export type FakeTransaction = Readonly<{
-  signature: string;
+export interface FakeTransaction {
+  readonly signature: string;
   /** Seconds since 1970, or null for a transaction with no block time. */
-  blockTime: number | null;
-  failed?: boolean;
-}>;
+  readonly blockTime: number | null;
+  readonly failed?: boolean;
+}
 
 // A valid signature: 64 bytes, all `byte`, in base58.
 function sampleSignature(byte: number): string {
@@ -142,11 +142,11 @@ export function transactionsOf(
  * }
  * ```
  */
-export type FakeToken = Readonly<{
-  mint: string;
-  amount: bigint;
-  decimals: number;
-}>;
+export interface FakeToken {
+  readonly mint: string;
+  readonly amount: bigint;
+  readonly decimals: number;
+}
 
 // This is Circle's USDC on devnet, the token that testers get from Circle's
 // faucet.

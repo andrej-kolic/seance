@@ -10,8 +10,9 @@ echo "Deploying to Netlify..."
 
 set -e
 
-# Prints the unset variables among the given names and where to set them, for example
-# "Missing NETLIFY_AUTH_TOKEN: set in infra/netlify/.env, …", and returns 1 if any is unset.
+# Prints the unset variables among the given names and where to set them,
+# for example "Missing NETLIFY_AUTH_TOKEN: set in infra/netlify/.env, …",
+# and returns 1 if any is unset.
 report_missing() {
   local where="$1"
   shift
@@ -40,14 +41,16 @@ MONOREPO_ROOT_DIR="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 cp "${SCRIPT_DIR}/../_headers" "${MONOREPO_ROOT_DIR}/apps/${BUNDLER}/dist/_headers"
 cp "${SCRIPT_DIR}/../_redirects" "${MONOREPO_ROOT_DIR}/apps/${BUNDLER}/dist/_redirects"
 
-# Before the deploy, so no .map file is ever published: see docs/template/error-reporting.md.
+# Before the deploy, so no .map file is ever published:
+# see docs/template/error-reporting.md.
 pnpm --dir "${MONOREPO_ROOT_DIR}" exec dev-tools-sentry-sourcemaps "${MONOREPO_ROOT_DIR}/apps/${BUNDLER}/dist"
 
 # Only production updates the live site; any other stage makes a draft deploy.
 prod_flag=""
 if [ "${BUILD_ENVIRONMENT}" = "production" ]; then prod_flag="--prod"; fi
 
-# Through Netlify's API, not netlify-cli: docs/template/decisions/T0036-deploy-netlify-through-api.md.
+# Through Netlify's API, not netlify-cli:
+# docs/template/decisions/T0036-deploy-netlify-through-api.md.
 node "${SCRIPT_DIR}/deploy-to-netlify.ts" \
   "${MONOREPO_ROOT_DIR}/apps/${BUNDLER}/dist" \
   $prod_flag \

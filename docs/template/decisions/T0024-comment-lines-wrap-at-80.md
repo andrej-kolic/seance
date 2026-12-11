@@ -25,6 +25,6 @@ oxfmt wraps code at 80 characters (`printWidth` in `.oxfmtrc.jsonc`) but never b
 ## Consequences
 
 - A long comment fails lint and the pre-commit hook until someone wraps it; no tool does it for them.
-- Files outside a package with an `oxlint.config.ts` (the config files at the repo root, `scripts/`, `packages/oxlint-config`) aren't checked, even at pre-commit.
+- Files outside a package with an `oxlint.config.ts` (the config files at the repo root, `scripts/`) aren't checked, even at pre-commit.
 - `@stylistic/eslint-plugin` is a new dependency of `@repo/oxlint-config`, loaded by its full path from `require.resolve` so the editor finds it ([`packages/oxlint-config/README.md`](../../../packages/oxlint-config/README.md#editor)).
 - How the rule is used: [`packages/oxlint-config/README.md`](../../../packages/oxlint-config/README.md#comment-line-length).
