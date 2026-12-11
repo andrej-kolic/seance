@@ -99,11 +99,11 @@ export async function getBalance(
  * }
  * ```
  */
-export type RecentTransaction = Readonly<{
-  signature: Signature;
-  time: number | null;
-  failed: boolean;
-}>;
+export interface RecentTransaction {
+  readonly signature: Signature;
+  readonly time: number | null;
+  readonly failed: boolean;
+}
 
 /**
  * The newest transactions that touched the account at `accountAddress`, newest

@@ -18,13 +18,18 @@ const publicFiles = path.join(webDir, webTooling.publicDir, '**', '*');
  * The esbuild options the dev server and the build share, writing to `outdir`:
  * the entry, loaders, code splitting, the browserslist target, `index.html`
  * and web's public files.
- *
- * @param options.watchPublic copy a public file again when it changes, for
- *   the dev server
  */
 export function sharedOptions(
   outdir: string,
-  { watchPublic }: { readonly watchPublic: boolean },
+  {
+    watchPublic,
+  }: {
+    /**
+     * Whether to copy a public file again when it changes, as the dev server
+     * needs.
+     */
+    readonly watchPublic: boolean;
+  },
 ) {
   return {
     entryPoints: ['src/index.tsx'],

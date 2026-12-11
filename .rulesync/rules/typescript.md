@@ -14,7 +14,7 @@ cursor:
 # TypeScript
 
 - Infer types — annotate only what TS cannot infer.
-- `interface` for object shapes, and `interface B extends A` over `type B = A & { … }`; `type` for everything else (unions, tuples, functions, mapped types). Why: [T0045-interface-for-object-types](../../docs/template/decisions/T0045-interface-for-object-types.md).
+- `interface` for object shapes, read-only ones too (`interface X { readonly a: A }`, not `Readonly<{ … }>`), and `interface B extends A` over `type B = A & { … }`; `type` for everything else (unions, tuples, functions, mapped types). A shape that must pass as `Record<string, unknown>` stays a type alias, with a disable comment saying so. Why: [T0045-interface-for-object-types](../../docs/template/decisions/T0045-interface-for-object-types.md).
 - `as const` over enums.
 - Derive a union type from its `as const` constant (`keyof typeof RANKS`, `(typeof LEVELS)[number]`), never list the names twice; `satisfies Record<T, …>` only when `T` comes from elsewhere.
 - `satisfies` over `as` when narrowing config or literal objects — keeps the type narrow without widening.

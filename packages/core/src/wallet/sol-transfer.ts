@@ -17,7 +17,10 @@ import { getTransferSolInstruction } from '@solana-program/system';
 import { parseSolAmount } from './amount';
 
 /** A SOL transfer: the recipient's address and the amount in lamports. */
-export type SolTransfer = Readonly<{ destination: Address; amount: Lamports }>;
+export interface SolTransfer {
+  readonly destination: Address;
+  readonly amount: Lamports;
+}
 
 /**
  * Reads the transfer from the recipient and amount a user typed. Returns null
@@ -56,12 +59,12 @@ export const FEE_PER_SIGNATURE = lamports(5000n);
  * What a client knows from the network when it checks a transfer. A value is
  * missing while it is still loading.
  */
-export type SolTransferFacts = Readonly<{
-  balance?: Lamports;
-  fee?: Lamports;
-  rentExemptMinimum?: Lamports;
-  recipientBalance?: Lamports;
-}>;
+export interface SolTransferFacts {
+  readonly balance?: Lamports;
+  readonly fee?: Lamports;
+  readonly rentExemptMinimum?: Lamports;
+  readonly recipientBalance?: Lamports;
+}
 
 /**
  * Whether a real network lets an account's balance go from `before` to

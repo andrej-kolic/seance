@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 
 const require = createRequire(import.meta.url);
@@ -11,6 +12,7 @@ export default defineConfig({
   jsPlugins: [
     require.resolve('eslint-plugin-turbo'),
     require.resolve('@stylistic/eslint-plugin'),
+    fileURLToPath(new URL('repo-plugin.ts', import.meta.url)),
   ],
   categories: {
     correctness: 'error',
@@ -34,6 +36,7 @@ export default defineConfig({
     ],
     // docs/template/decisions/T0045-interface-for-object-types.md
     'typescript/consistent-type-definitions': ['error', 'interface'],
+    'repo/no-readonly-type-literal': 'error',
     // From typescript-eslint's strict and stylistic sets: the rules that found
     // nothing here, plus no-non-null-assertion and prefer-nullish-coalescing.
     // docs/template/decisions/T0044-strict-typescript-setup.md
