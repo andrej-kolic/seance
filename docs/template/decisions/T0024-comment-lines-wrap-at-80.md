@@ -20,7 +20,7 @@ oxfmt wraps code at 80 characters (`printWidth` in `.oxfmtrc.jsonc`) but never b
 - oxfmt's `jsdoc` option: it wraps only `/** */` comments and also rewrites them, capitalizing text and adding blank lines.
 - `eslint-plugin-comment-length`: it missed `@param` lines, and its `--fix` merged a URL line into the one above and turned `/* */` into `/** */`.
 - `eslint-js/max-len` from `oxlint-plugin-eslint`: it flags the same lines, but ESLint no longer maintains its copy of the rule; oxc and xterm.js use `@stylistic`.
-- A root lint task for `knip.ts`, `scripts/` and `packages/oxlint-config`: 12 lines, wrapped once by hand, don't need it.
+- A root lint task for `knip.ts` and `scripts/`: their few long comment lines, wrapped once by hand, don't need it.
 
 ## Consequences
 
