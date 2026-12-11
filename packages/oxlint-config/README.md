@@ -16,7 +16,7 @@ Type-aware rules run through the `--type-aware` flag in each package's `lint` sc
 
 `repo-plugin.ts` holds rules no published plugin has, loaded as `repo/<rule>`; `pnpm --filter @repo/oxlint-config test` runs them against valid and invalid code.
 
-- `repo/no-readonly-type-literal` fails `type X = Readonly<{ … }>`; `Readonly<Named>` and `Readonly<Record<…>>` pass: [T0045-interface-for-object-types](../../docs/template/decisions/T0045-interface-for-object-types.md).
+- `repo/no-readonly-type-literal` fails `type X = Readonly<{ … }>`, also with `Partial` or `Required` on either side; `Readonly<Named>` and `Readonly<Record<…>>` pass: [T0045-interface-for-object-types](../../docs/template/decisions/T0045-interface-for-object-types.md). An intersection such as `Readonly<Named & { … }>` or `Named & Readonly<{ … }>` fails only when every part is a `{ … }` or an interface or class in the same file, so `Readonly<Imported & { … }>` and `Readonly<Record<…> & { … }>` pass: an interface can't extend a union or a type parameter, and the rule sees only declarations in the same file.
 
 ## Editor
 
