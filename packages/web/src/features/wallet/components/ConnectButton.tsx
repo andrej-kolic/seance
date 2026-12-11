@@ -1,4 +1,3 @@
-import React from 'react';
 import type { UiWallet } from '../../../lib/wallet/client';
 import { useConnectWallet } from '../../../lib/wallet/hooks/use-connect-wallet';
 
@@ -7,10 +6,7 @@ interface ConnectButtonProps {
   onConnectStart: () => void;
 }
 
-export function ConnectButton({
-  wallet,
-  onConnectStart,
-}: ConnectButtonProps): React.JSX.Element {
+export function ConnectButton({ wallet, onConnectStart }: ConnectButtonProps) {
   const { error, connectAction, isConnecting } = useConnectWallet(wallet);
 
   return (

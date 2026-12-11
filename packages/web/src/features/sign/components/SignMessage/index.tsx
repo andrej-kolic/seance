@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import { useId, useState } from 'react';
 import type { UiWalletAccount } from '../../../../lib/wallet/client';
 import { useSignMessage } from '../../hooks/use-sign-message';
 import { shortenBase58 } from '../../../../utils/base58';
@@ -15,7 +15,7 @@ interface SignMessageProps {
  * popup, and the page checks the signature it returns. The result shows only
  * while the field holds the text that was signed.
  */
-export function SignMessage({ account }: SignMessageProps): React.JSX.Element {
+export function SignMessage({ account }: SignMessageProps) {
   const fieldId = useId();
   const [message, setMessage] = useState(DEFAULT_MESSAGE);
   const { result: lastResult, signAction, isSigning } = useSignMessage(account);

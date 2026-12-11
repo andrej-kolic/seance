@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import { useId, useState } from 'react';
 import type { UiWalletAccount } from '../../../../lib/wallet/client';
 import { explorerTransactionUrl } from '@repo/core';
 import { useSendSol } from '../../hooks/use-send-sol';
@@ -22,7 +22,7 @@ interface SendSolProps {
  * are locked while sending. A successful send clears the amount, so a second
  * click can't repeat it. Editing a field hides the result.
  */
-export function SendSol({ account }: SendSolProps): React.JSX.Element {
+export function SendSol({ account }: SendSolProps) {
   const recipientId = useId();
   const amountId = useId();
   const [recipient, setRecipient] = useState('');

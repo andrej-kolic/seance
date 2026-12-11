@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useIsMutating } from '@tanstack/react-query';
 import { Dialog } from '@repo/ui';
 import { walletMutationKeys } from '@repo/core';
@@ -19,9 +19,7 @@ interface SendSolButtonProps {
  * result, until the user closes it. It can't be closed while a send runs, so
  * the send's result, such as a warning that it may still land, isn't lost.
  */
-export function SendSolButton({
-  account,
-}: SendSolButtonProps): React.JSX.Element {
+export function SendSolButton({ account }: SendSolButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { network } = useWalletClient();
   const isSending =

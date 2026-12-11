@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useIsMutating } from '@tanstack/react-query';
 import { Dialog } from '@repo/ui';
 import {
@@ -31,7 +31,7 @@ export function SendTokenButton({
   account,
   holding,
   label,
-}: SendTokenButtonProps): React.JSX.Element | null {
+}: SendTokenButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { network } = useWalletClient();
   const isSending =

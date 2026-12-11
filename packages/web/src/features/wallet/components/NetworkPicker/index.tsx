@@ -1,4 +1,3 @@
-import React from 'react';
 import type { SolanaNetwork } from '@repo/core';
 import {
   availableNetworks,
@@ -17,7 +16,7 @@ const LABELS = {
  * The network dropdown: saves the user's pick in the network store, which
  * rebuilds the wallet client.
  */
-export function NetworkPicker(): React.JSX.Element {
+export function NetworkPicker() {
   const { network } = useSelectedNetwork();
   const setNetwork = useNetwork((state) => state.setNetwork);
 

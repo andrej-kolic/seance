@@ -1,10 +1,9 @@
-import React from 'react';
 import { fireEvent, screen, render } from '@testing-library/react';
 import { AppErrorBoundary } from '..';
 
 let shouldThrow = false;
 
-function MaybeThrows(): React.ReactNode {
+function MaybeThrows() {
   if (shouldThrow) {
     throw new Error('render failed');
   }

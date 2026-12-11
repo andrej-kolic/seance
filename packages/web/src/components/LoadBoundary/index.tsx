@@ -11,7 +11,7 @@ interface LoadErrorProps {
 }
 
 // "Try again" resets the boundary, which also runs its `onReset`.
-function LoadError({ message }: LoadErrorProps): React.JSX.Element {
+function LoadError({ message }: LoadErrorProps) {
   const { error, resetBoundary } = useErrorBoundary();
   return (
     <span role="alert">
@@ -43,7 +43,7 @@ export function LoadBoundary({
   message,
   resetKeys,
   children,
-}: LoadBoundaryProps): React.JSX.Element {
+}: LoadBoundaryProps) {
   return (
     <QueryErrorResetBoundary>
       {({ reset }) => (

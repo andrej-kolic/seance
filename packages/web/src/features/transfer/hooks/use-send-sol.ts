@@ -19,22 +19,8 @@ import { useSolTransferFee } from './use-sol-transfer-fee';
 
 /**
  * The state and actions for sending the transfer that `recipient` and
- * `amountText` describe:
- * - `transfer`: that transfer, or null if either is invalid.
- * - `fee`: the query for its network fee.
- * - `problem`: why the network would refuse the transfer, or null if it
- *   wouldn't (see `solTransferProblem`).
- * - `isCheckingRecipient`: true while `problem` can't be known yet, because
- *   the recipient's balance it needs is still loading. It turns false if that
- *   balance fails to load.
- * - `sendAction`: sends it from `account` once the wallet approves, then
- *   calls `onSent`.
- * - `signature`, `error`: the confirmed send's signature, or why it failed.
- * - `unconfirmed`: the failed send's signature when it may still have landed
- *   (see `unconfirmedSignature`).
- * - `clearResult`: hides `signature` and `error`, unless a send is running.
- * After every send, successful or not, the balance and recent transactions
- * reload (`walletMutations.sendSol`).
+ * `amountText` describe. After every send, successful or not, the balance and
+ * recent transactions reload (`walletMutations.sendSol`).
  */
 export function useSendSol(
   account: UiWalletAccount,
@@ -59,27 +45,51 @@ export function useSendSol(
 
   const transfer = parseSolTransfer(recipient, amountText);
   const facts = { balance, fee: fee.data, rentExemptMinimum, recipientBalance };
-  const problem = transfer && solTransferProblem(owner, transfer, facts);
   return {
+    /** The transfer, or null if the recipient or the amount is invalid. */
     transfer,
+    /** The query for the transfer's network fee. */
     fee,
-    problem,
-    // A failed lookup stops the wait: the wallet plugin checks the transfer
-    // against the network before the wallet asks, and shows its refusal.
+    /**
+     * Why the network would refuse the transfer, such as "Not enough SOL for
+     * this amount and the network fee.", or null if it wouldn't (see
+     * `solTransferProblem`).
+     */
+    problem: transfer && solTransferProblem(owner, transfer, facts),
+    /**
+     * True while `problem` can't be known yet, because the recipient's
+     * balance it needs is still loading. It turns false if that balance fails
+     * to load.
+     */
     isCheckingRecipient:
       transfer !== null &&
+      // A failed lookup stops the wait: the wallet plugin checks the transfer
+      // against the network before the wallet asks, and shows its refusal.
       !recipientBalanceFailed &&
       solRecipientUnchecked(owner, transfer, facts),
+    /** Whether the connected wallet can sign the send. */
     canSend: canSignTransactions(account),
+    /**
+     * Sends the transfer from `account` once the wallet approves, then calls
+     * `onSent`.
+     */
     sendAction: () => {
       if (transfer) mutation.mutate(transfer, { onSuccess: onSent });
     },
+    /** Hides `signature` and `error`, unless a send is running. */
     clearResult: () => {
       if (!mutation.isPending) mutation.reset();
     },
+    /** True from the start of a send until it is confirmed or fails. */
     isSending: mutation.isPending,
+    /** The confirmed send's signature. */
     signature: mutation.data,
+    /** Why the last send failed. */
     error: mutation.error ? rootErrorMessage(mutation.error) : undefined,
+    /**
+     * The failed send's signature when it may still have landed (see
+     * `unconfirmedSignature`).
+     */
     unconfirmed: mutation.error
       ? unconfirmedSignature(mutation.error)
       : undefined,

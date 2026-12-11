@@ -22,30 +22,9 @@ import { useTokenTransferFee } from './use-token-transfer-fee';
 
 /**
  * The state and actions for sending `holding`'s token to the recipient and
- * amount that `recipient` and `amountText` describe:
- * - `transfer`: that transfer, or null if either is invalid.
- * - `fee`: the query for its network fee.
- * - `newAccountRent`: what creating the recipient's token account costs (see
- *   `newTokenAccountRent`).
- * - `problem`: why the network would refuse the transfer or the tokens would
- *   be lost, or null (see `tokenTransferProblem`).
- * - `isUnchecked`: true while the send must wait for the recipient check, or
- *   for the rent of the token account the send creates, which is loading or
- *   failed (see `tokenTransferUnchecked`).
- * - `recipientFailed`: true when the recipient check failed to load.
- * - `rentFailed`: true when the rent of the token account the send creates
- *   failed to load (see `createsTokenAccount`).
- * - `isRecipientUnused`: true when the recipient holds no SOL and has no
- *   transactions, as a mistyped address does (see `TokenRecipient`).
- * - `canSend`: whether the connected wallet can sign the send.
- * - `sendAction`: sends it from `account` once the wallet approves, then
- *   calls `onSent`.
- * - `signature`, `error`: the confirmed send's signature, or why it failed.
- * - `unconfirmed`: the failed send's signature when it may still have landed
- *   (see `unconfirmedSignature`).
- * - `clearResult`: hides `signature` and `error`, unless a send is running.
- * After every send, successful or not, the balance, tokens, recent
- * transactions and recipient answers reload (`walletMutations.sendToken`).
+ * amount that `recipient` and `amountText` describe. After every send,
+ * successful or not, the balance, tokens, recent transactions and recipient
+ * answers reload (`walletMutations.sendToken`).
  */
 export function useSendToken(
   account: UiWalletAccount,
@@ -83,27 +62,65 @@ export function useSendToken(
     tokenAccountRent,
   };
   return {
+    /** The transfer, or null if the recipient or the amount is invalid. */
     transfer,
+    /** The query for the transfer's network fee. */
     fee,
+    /**
+     * What creating the recipient's token account costs (see
+     * `newTokenAccountRent`).
+     */
     newAccountRent: newTokenAccountRent(facts),
+    /**
+     * Why the network would refuse the transfer or the tokens would be lost,
+     * such as "The account holds less of this token than the amount.", or
+     * null if it would go through (see `tokenTransferProblem`).
+     */
     problem: transfer && tokenTransferProblem(holding, transfer, facts),
+    /**
+     * True while the send must wait for the recipient check, or for the rent
+     * of the token account the send creates, which is loading or failed (see
+     * `tokenTransferUnchecked`).
+     */
     isUnchecked: transfer !== null && tokenTransferUnchecked(facts),
+    /** True when the recipient check failed to load. */
     recipientFailed: transfer !== null && recipientFailed,
+    /**
+     * True when the rent of the token account the send creates failed to load
+     * (see `createsTokenAccount`).
+     */
     rentFailed:
       transfer !== null &&
       rentQueryFailed &&
       createsTokenAccount(recipientFacts) === true,
+    /**
+     * True when the recipient holds no SOL and has no transactions, as a
+     * mistyped address does (see `TokenRecipient`).
+     */
     isRecipientUnused: transfer !== null && recipientFacts?.isUnused === true,
+    /** Whether the connected wallet can sign the send. */
     canSend: canSignTransactions(account),
+    /**
+     * Sends the transfer from `account` once the wallet approves, then calls
+     * `onSent`.
+     */
     sendAction: () => {
       if (transfer) mutation.mutate(transfer, { onSuccess: onSent });
     },
+    /** Hides `signature` and `error`, unless a send is running. */
     clearResult: () => {
       if (!mutation.isPending) mutation.reset();
     },
+    /** True from the start of a send until it is confirmed or fails. */
     isSending: mutation.isPending,
+    /** The confirmed send's signature. */
     signature: mutation.data,
+    /** Why the last send failed. */
     error: mutation.error ? rootErrorMessage(mutation.error) : undefined,
+    /**
+     * The failed send's signature when it may still have landed (see
+     * `unconfirmedSignature`).
+     */
     unconfirmed: mutation.error
       ? unconfirmedSignature(mutation.error)
       : undefined,

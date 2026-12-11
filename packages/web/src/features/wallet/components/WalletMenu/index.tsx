@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import { useId, useState } from 'react';
 import {
   useConnectedWallet,
   useWallets,
@@ -30,7 +30,7 @@ function walletKey(wallet: UiWallet): number {
  * address, such as `4zMM…ncDU`, and Disconnect; otherwise a Connect button
  * that opens a menu of the installed wallets.
  */
-export function WalletMenu(): React.JSX.Element | null {
+export function WalletMenu() {
   const walletClient = useWalletClient();
   const status = useWalletStatus(walletClient);
   const wallets = useWallets(walletClient);

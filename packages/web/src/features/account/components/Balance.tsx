@@ -1,4 +1,3 @@
-import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Address } from '@solana/kit';
 import { formatSol } from '../../../utils/amount';
@@ -13,7 +12,7 @@ interface BalanceProps {
 // "1.5 SOL (devnet)". While the balance loads, the component suspends, and
 // when loading fails, it throws, so it needs a Suspense boundary and an error
 // boundary around it.
-export function Balance({ address }: BalanceProps): React.JSX.Element {
+export function Balance({ address }: BalanceProps) {
   const { network, rpcUrl } = useWalletClient();
   const { data: lamports } = useSuspenseQuery(
     walletQueries.balance(network, rpcUrl, address),

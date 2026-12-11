@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Address } from '@solana/kit';
 import { faucetUrl } from '@repo/core';
 import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
@@ -10,9 +9,7 @@ interface FaucetLinkProps {
 // A "Faucet" row for the account's list: a link to the web faucet with the
 // address filled in, such as "Get devnet SOL", because the public RPC servers
 // refuse airdrops. Mainnet has no faucet, so there it renders nothing.
-export function FaucetLink({
-  address,
-}: FaucetLinkProps): React.JSX.Element | null {
+export function FaucetLink({ address }: FaucetLinkProps) {
   const { network } = useWalletClient();
 
   const url = faucetUrl(network, address);

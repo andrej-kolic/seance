@@ -5,7 +5,6 @@
  * and testnet it links to the web faucet for SOL.
  */
 
-import React from 'react';
 import {
   useConnectedWallet,
   useWalletStatus,
@@ -13,7 +12,7 @@ import {
 import { useWalletClient } from '../../lib/wallet/hooks/use-wallet-client';
 import { ConnectedAccount } from './ConnectedAccount';
 
-export function WalletPage(): React.JSX.Element {
+export function WalletPage() {
   const walletClient = useWalletClient();
   const status = useWalletStatus(walletClient);
   const connected = useConnectedWallet(walletClient);

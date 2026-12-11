@@ -26,7 +26,7 @@ export function Dialog({
   onClose,
   canClose = true,
   children,
-}: DialogProps): React.JSX.Element {
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 

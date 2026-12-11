@@ -1,9 +1,8 @@
-import React from 'react';
 import { Link } from '@tanstack/react-router';
 import './styles.css';
 
 /** Links to each top-level page, shown under the header on all of them. */
-export function MainNav(): React.ReactNode {
+export function MainNav() {
   return (
     <nav className="MainNav" aria-label="Main">
       <Link to="/" className="MainNav__link" activeOptions={{ exact: true }}>

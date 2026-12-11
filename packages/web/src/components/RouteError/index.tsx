@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import { ErrorScreen } from '../ErrorScreen';
@@ -8,7 +8,7 @@ import { ErrorScreen } from '../ErrorScreen';
  * the layout around it (header, navigation) stays. "Try again" reloads the
  * route.
  */
-export function RouteError({ error }: ErrorComponentProps): React.ReactNode {
+export function RouteError({ error }: ErrorComponentProps) {
   const router = useRouter();
   const queryErrorResetBoundary = useQueryErrorResetBoundary();
 

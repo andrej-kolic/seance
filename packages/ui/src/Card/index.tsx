@@ -17,12 +17,7 @@ export interface CardProps {
   href?: string;
 }
 
-export function Card({
-  className,
-  image,
-  title,
-  children,
-}: CardProps): React.JSX.Element {
+export function Card({ className, image, title, children }: CardProps) {
   const handleClick: React.MouseEventHandler<HTMLHeadingElement> = (event) => {
     // demo: a click handler on the card title
     log.debug('title clicked', event);
