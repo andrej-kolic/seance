@@ -17,11 +17,12 @@ import { formatSol } from '../../utils/amount';
 export const TYPING_PAUSE_MS = 300;
 
 /**
- * Checks whether a real network would accept `transfer` from the address
- * `sender` (see `solTransferRefusal` in @repo/core). Returns a message for the
- * form that says why it would be refused, or null if it would go through.
+ * Returns the message for the form that says why a real network would refuse
+ * `transfer` from the address `sender`, such as "Not enough SOL for this
+ * amount and the network fee.", or null if it would go through (see
+ * `solTransferRefusal` in @repo/core).
  */
-export function solTransferProblem(
+export function solTransferRefusalMessage(
   sender: Address,
   transfer: SolTransfer,
   facts: SolTransferFacts,
@@ -45,12 +46,13 @@ export function solTransferProblem(
 }
 
 /**
- * Checks `transfer` of `holding`'s token (see `tokenTransferRefusal` in
- * @repo/core). Returns a message for the form that says why the network would
- * refuse it, the tokens would be lost or the send would do nothing, or null if
- * it would go through.
+ * Returns the message for the form that says why the network would refuse
+ * `transfer` of `holding`'s token, the tokens would be lost or the send would
+ * do nothing, such as "The account holds less of this token than the
+ * amount.", or null if it would go through (see `tokenTransferRefusal` in
+ * @repo/core).
  */
-export function tokenTransferProblem(
+export function tokenTransferRefusalMessage(
   holding: TokenHolding,
   transfer: TokenTransfer,
   facts: TokenTransferFacts,

@@ -1,9 +1,8 @@
 /** Home page (`/`): a short intro with links to the app's pages. */
 
-import React from 'react';
 import { Link } from '@tanstack/react-router';
 
-export function HomePage(): React.JSX.Element {
+export function HomePage() {
   return (
     <section aria-label="Home" data-testid="home-page">
       <h1>Home</h1>

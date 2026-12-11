@@ -4,7 +4,6 @@
  * it, so it loads with the app, not in its own file.
  */
 
-import React from 'react';
 import { getRouteApi, Outlet } from '@tanstack/react-router';
 import { Header } from '../../components/Header';
 import { MainNav } from '../../components/MainNav';
@@ -14,7 +13,7 @@ import { WalletMenu } from '../../features/wallet/components/WalletMenu';
 
 const rootRoute = getRouteApi('__root__');
 
-export function RootLayout(): React.JSX.Element {
+export function RootLayout() {
   const { title } = rootRoute.useRouteContext();
 
   return (

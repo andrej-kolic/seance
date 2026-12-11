@@ -1,4 +1,4 @@
-import React, { Suspense, useId } from 'react';
+import { Suspense, useId } from 'react';
 import {
   accountAddress,
   type UiWallet,
@@ -19,10 +19,7 @@ interface ConnectedAccountProps {
 
 // Each part that holds state is keyed by the address, so another account
 // starts with every dialog closed and without the last signature.
-export function ConnectedAccount({
-  account,
-  wallet,
-}: ConnectedAccountProps): React.JSX.Element {
+export function ConnectedAccount({ account, wallet }: ConnectedAccountProps) {
   const tokensHeading = useId();
   const signHeading = useId();
   const transactionsHeading = useId();

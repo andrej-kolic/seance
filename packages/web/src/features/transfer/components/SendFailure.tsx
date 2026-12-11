@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Signature } from '@solana/kit';
 import { explorerTransactionUrl } from '@repo/core';
 import { shortenBase58 } from '../../../utils/base58';
@@ -18,10 +17,7 @@ interface SendFailureProps {
  * alert says so, with the reason, and links to it on Solana Explorer, so the
  * user checks there before sending it again.
  */
-export function SendFailure({
-  error,
-  unconfirmed,
-}: SendFailureProps): React.JSX.Element {
+export function SendFailure({ error, unconfirmed }: SendFailureProps) {
   const { network } = useWalletClient();
   if (unconfirmed === undefined) {
     return <p role="alert">Could not send: {error}</p>;

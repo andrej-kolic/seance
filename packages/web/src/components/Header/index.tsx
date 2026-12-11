@@ -12,7 +12,7 @@ interface HeaderProps {
   children?: React.ReactNode;
 }
 
-export function Header({ title, children }: HeaderProps): React.ReactNode {
+export function Header({ title, children }: HeaderProps) {
   const handleClick: React.MouseEventHandler<HTMLHeadingElement> = (event) => {
     // demo: a click handler on the header title
     log.debug('title clicked', event);

@@ -1,4 +1,3 @@
-import React from 'react';
 import { getErrorMessage } from 'react-error-boundary';
 import { getEnvironmentVariables } from '../../config/environment';
 import './styles.css';
@@ -26,7 +25,7 @@ export function ErrorScreen({
   error,
   onRetry,
   'data-testid': testId,
-}: ErrorScreenProps): React.ReactNode {
+}: ErrorScreenProps) {
   return (
     <div className="ErrorScreen" role="alert" data-testid={testId}>
       {/* the button that threw is gone, so move keyboard focus here */}

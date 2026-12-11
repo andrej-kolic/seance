@@ -32,10 +32,7 @@ interface TokensProps {
 // mint and a bare amount, such as "Es9v…wNYB 0". While the tokens load, the
 // component suspends, and when loading fails, it throws, so it needs a
 // Suspense boundary and an error boundary around it.
-export function Tokens({
-  account,
-  renderSendButton,
-}: TokensProps): React.JSX.Element {
+export function Tokens({ account, renderSendButton }: TokensProps) {
   const { network, rpcUrl } = useWalletClient();
   const { data: tokens } = useSuspenseQuery(
     walletQueries.tokens(network, rpcUrl, accountAddress(account)),

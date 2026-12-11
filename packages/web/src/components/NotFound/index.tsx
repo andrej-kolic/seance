@@ -1,8 +1,7 @@
-import React from 'react';
 import { Link } from '@tanstack/react-router';
 
 /** Shown in place of a page when no route matches the URL. */
-export function NotFound(): React.ReactNode {
+export function NotFound() {
   return (
     <section
       className="NotFound"

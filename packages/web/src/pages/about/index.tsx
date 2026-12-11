@@ -3,9 +3,7 @@
  * files working.
  */
 
-import React from 'react';
-
-export function AboutPage(): React.JSX.Element {
+export function AboutPage() {
   return (
     <section className="AboutPage" aria-label="About" data-testid="about-page">
       <h1>About</h1>

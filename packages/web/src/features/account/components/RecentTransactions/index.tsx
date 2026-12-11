@@ -1,4 +1,3 @@
-import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Address } from '@solana/kit';
 import { walletQueries, explorerTransactionUrl } from '@repo/core';
@@ -16,7 +15,7 @@ interface TransactionTimeProps {
   time: number;
 }
 
-function TransactionTime({ time }: TransactionTimeProps): React.JSX.Element {
+function TransactionTime({ time }: TransactionTimeProps) {
   return (
     <time dateTime={new Date(time).toISOString()}>
       {timeFormat.format(time)}
@@ -33,9 +32,7 @@ interface RecentTransactionsProps {
 // "5VER…kQUW failed Dec 3, 2025, 10:00 AM". While the transactions load, the
 // component suspends, and when loading fails, it throws, so it needs a
 // Suspense boundary and an error boundary around it.
-export function RecentTransactions({
-  address,
-}: RecentTransactionsProps): React.JSX.Element {
+export function RecentTransactions({ address }: RecentTransactionsProps) {
   const { network, rpcUrl } = useWalletClient();
   const { data: transactions } = useSuspenseQuery(
     walletQueries.recentTransactions(network, rpcUrl, address),

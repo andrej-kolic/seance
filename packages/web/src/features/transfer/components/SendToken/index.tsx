@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { explorerTransactionUrl, type TokenHolding } from '@repo/core';
 import type { UiWalletAccount } from '../../../../lib/wallet/client';
 import { formatSol } from '../../../../utils/amount';
@@ -25,10 +25,7 @@ interface SendTokenProps {
  * on Solana Explorer, as its alert does when only the wait for that
  * confirmation fails, and a successful send clears the amount.
  */
-export function SendToken({
-  account,
-  holding,
-}: SendTokenProps): React.JSX.Element {
+export function SendToken({ account, holding }: SendTokenProps) {
   const recipientId = useId();
   const amountId = useId();
   const [recipient, setRecipient] = useState('');
@@ -39,7 +36,7 @@ export function SendToken({
     transfer,
     fee,
     newAccountRent,
-    problem,
+    refusalMessage,
     isUnchecked,
     recipientFailed,
     rentFailed,
@@ -89,7 +86,7 @@ export function SendToken({
         <p>Recipient&apos;s new token account: {formatSol(newAccountRent)}</p>
       )}
 
-      {problem && <p role="alert">{problem}</p>}
+      {refusalMessage && <p role="alert">{refusalMessage}</p>}
       {recipientFailed && (
         <p role="alert">Could not check the recipient&apos;s address.</p>
       )}
@@ -121,7 +118,7 @@ export function SendToken({
         disabled={
           !canSend ||
           !transfer ||
-          problem !== null ||
+          refusalMessage !== null ||
           isUnchecked ||
           (isRecipientUnused && !recipientChecked) ||
           isSending

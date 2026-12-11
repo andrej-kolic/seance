@@ -3,10 +3,9 @@
  * browser as they change.
  */
 
-import React from 'react';
 import { useSettings } from '../../stores/settings';
 
-export function SettingsPage(): React.JSX.Element {
+export function SettingsPage() {
   const username = useSettings((state) => state.username);
   const setUsername = useSettings((state) => state.setUsername);
 

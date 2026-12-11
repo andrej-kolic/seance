@@ -25,7 +25,7 @@ export function AccountSummary({
   account,
   wallet,
   sendButton,
-}: AccountSummaryProps): React.JSX.Element {
+}: AccountSummaryProps) {
   const owner = accountAddress(account);
 
   return (

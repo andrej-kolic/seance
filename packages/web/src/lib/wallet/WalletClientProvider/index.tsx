@@ -10,7 +10,7 @@ export function WalletClientProvider({
   children,
 }: {
   children: React.ReactNode;
-}): React.JSX.Element | null {
+}) {
   const { network, rpcUrl } = useSelectedNetwork();
   const client = useNetworkWalletClient(network, rpcUrl);
 

@@ -2,10 +2,7 @@ import React from 'react';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 import { ErrorScreen } from '../ErrorScreen';
 
-function AppErrorFallback({
-  error,
-  resetErrorBoundary,
-}: FallbackProps): React.ReactNode {
+function AppErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
     <ErrorScreen
       error={error}
@@ -25,9 +22,7 @@ interface AppErrorBoundaryProps {
  * children again, with fresh state.
  * Errors inside a route are caught first by the router's `RouteError` screen.
  */
-export function AppErrorBoundary({
-  children,
-}: AppErrorBoundaryProps): React.ReactNode {
+export function AppErrorBoundary({ children }: AppErrorBoundaryProps) {
   return (
     <ErrorBoundary FallbackComponent={AppErrorFallback}>
       {children}
