@@ -12,7 +12,7 @@ import {
   walletMutations,
   walletQueries,
 } from '@repo/core';
-import { solTransferProblem } from '../transfer';
+import { solTransferRefusalMessage } from '../transfer';
 import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 import { useSolRecipientBalance } from './use-sol-recipient-balance';
 import { useSolTransferFee } from './use-sol-transfer-fee';
@@ -53,11 +53,12 @@ export function useSendSol(
     /**
      * Why the network would refuse the transfer, such as "Not enough SOL for
      * this amount and the network fee.", or null if it wouldn't (see
-     * `solTransferProblem`).
+     * `solTransferRefusalMessage`).
      */
-    problem: transfer && solTransferProblem(owner, transfer, facts),
+    refusalMessage:
+      transfer && solTransferRefusalMessage(owner, transfer, facts),
     /**
-     * True while `problem` can't be known yet, because the recipient's
+     * True while `refusalMessage` can't be known yet, because the recipient's
      * balance it needs is still loading. It turns false if that balance fails
      * to load.
      */

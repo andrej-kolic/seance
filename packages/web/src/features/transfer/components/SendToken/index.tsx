@@ -36,7 +36,7 @@ export function SendToken({ account, holding }: SendTokenProps) {
     transfer,
     fee,
     newAccountRent,
-    problem,
+    refusalMessage,
     isUnchecked,
     recipientFailed,
     rentFailed,
@@ -86,7 +86,7 @@ export function SendToken({ account, holding }: SendTokenProps) {
         <p>Recipient&apos;s new token account: {formatSol(newAccountRent)}</p>
       )}
 
-      {problem && <p role="alert">{problem}</p>}
+      {refusalMessage && <p role="alert">{refusalMessage}</p>}
       {recipientFailed && (
         <p role="alert">Could not check the recipient&apos;s address.</p>
       )}
@@ -118,7 +118,7 @@ export function SendToken({ account, holding }: SendTokenProps) {
         disabled={
           !canSend ||
           !transfer ||
-          problem !== null ||
+          refusalMessage !== null ||
           isUnchecked ||
           (isRecipientUnused && !recipientChecked) ||
           isSending

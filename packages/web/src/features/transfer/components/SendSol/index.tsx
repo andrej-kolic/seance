@@ -31,7 +31,7 @@ export function SendSol({ account }: SendSolProps) {
   const {
     transfer,
     fee,
-    problem,
+    refusalMessage,
     isCheckingRecipient,
     canSend,
     sendAction,
@@ -72,14 +72,14 @@ export function SendSol({ account }: SendSolProps) {
 
       {transfer && <TransferFee fee={fee.data} isError={fee.isError} />}
 
-      {problem && <p role="alert">{problem}</p>}
+      {refusalMessage && <p role="alert">{refusalMessage}</p>}
 
       <button
         type="submit"
         disabled={
           !canSend ||
           !transfer ||
-          problem !== null ||
+          refusalMessage !== null ||
           isCheckingRecipient ||
           isSending
         }

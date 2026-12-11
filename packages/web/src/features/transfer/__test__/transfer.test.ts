@@ -1,6 +1,9 @@
 import { address, lamports } from '@solana/kit';
 import type { TokenHolding, SolTransfer } from '@repo/core';
-import { tokenTransferProblem, solTransferProblem } from '../transfer';
+import {
+  tokenTransferRefusalMessage,
+  solTransferRefusalMessage,
+} from '../transfer';
 
 const SENDER = address('So11111111111111111111111111111111111111112');
 const RECIPIENT = address('GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp');
@@ -11,10 +14,10 @@ function transferOf(amount: bigint): SolTransfer {
   return { destination: RECIPIENT, amount: lamports(amount) };
 }
 
-describe('solTransferProblem', () => {
+describe('solTransferRefusalMessage', () => {
   it('returnsNull_whenTheNetworkWouldAcceptTheTransfer', () => {
     expect(
-      solTransferProblem(SENDER, transferOf(1n), {
+      solTransferRefusalMessage(SENDER, transferOf(1n), {
         balance: lamports(1_000_000n),
       }),
     ).toBeNull();
@@ -22,7 +25,7 @@ describe('solTransferProblem', () => {
 
   it('saysNotEnoughSol_whenAmountAndFeeExceedBalance', () => {
     expect(
-      solTransferProblem(SENDER, transferOf(1_000_000n), {
+      solTransferRefusalMessage(SENDER, transferOf(1_000_000n), {
         balance: lamports(1_000_000n),
         fee: FEE,
       }),
@@ -31,11 +34,15 @@ describe('solTransferProblem', () => {
 
   it('asksToLeaveTheMinimumOrSendAll_whenSenderWouldKeepLessThanIt', () => {
     expect(
-      solTransferProblem(SENDER, transferOf(10_000_000n - 5000n - 890_879n), {
-        balance: lamports(10_000_000n),
-        fee: FEE,
-        rentExemptMinimum: MINIMUM,
-      }),
+      solTransferRefusalMessage(
+        SENDER,
+        transferOf(10_000_000n - 5000n - 890_879n),
+        {
+          balance: lamports(10_000_000n),
+          fee: FEE,
+          rentExemptMinimum: MINIMUM,
+        },
+      ),
     ).toBe(
       'Leave at least 0.00089088 SOL in the account, or send all of it (0.009995 SOL).',
     );
@@ -43,7 +50,7 @@ describe('solTransferProblem', () => {
 
   it('asksForTheMinimum_whenRecipientIsEmptyAndAmountIsBelowIt', () => {
     expect(
-      solTransferProblem(SENDER, transferOf(890_879n), {
+      solTransferRefusalMessage(SENDER, transferOf(890_879n), {
         rentExemptMinimum: MINIMUM,
         recipientBalance: lamports(0n),
       }),
@@ -54,7 +61,7 @@ describe('solTransferProblem', () => {
 
   it('asksToLeaveTheMinimum_whenSenderSendsToItselfAndWouldKeepLessThanIt', () => {
     expect(
-      solTransferProblem(
+      solTransferRefusalMessage(
         SENDER,
         { destination: address(SENDER), amount: lamports(1n) },
         {
@@ -68,7 +75,7 @@ describe('solTransferProblem', () => {
 
   it('asksForTheMissingPart_whenRecipientHoldsLessThanTheMinimum', () => {
     expect(
-      solTransferProblem(SENDER, transferOf(1n), {
+      solTransferRefusalMessage(SENDER, transferOf(1n), {
         rentExemptMinimum: MINIMUM,
         recipientBalance: lamports(100_000n),
       }),
@@ -78,7 +85,7 @@ describe('solTransferProblem', () => {
   });
 });
 
-describe('tokenTransferProblem', () => {
+describe('tokenTransferRefusalMessage', () => {
   const holding: TokenHolding = {
     source: address(SENDER),
     mint: address('4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU'),
@@ -96,7 +103,7 @@ describe('tokenTransferProblem', () => {
 
   it('returnsNull_whenTheNetworkWouldAcceptTheTransfer', () => {
     expect(
-      tokenTransferProblem(holding, transfer, {
+      tokenTransferRefusalMessage(holding, transfer, {
         balance: lamports(10_000_000n),
         fee: FEE,
         recipient: newAccount,
@@ -107,7 +114,7 @@ describe('tokenTransferProblem', () => {
 
   it('namesTheCostAndMinimum_whenPayingLeavesTheSenderBelowTheMinimum', () => {
     expect(
-      tokenTransferProblem(holding, transfer, {
+      tokenTransferRefusalMessage(holding, transfer, {
         balance: lamports(FEE + rent + 1n),
         fee: FEE,
         rentExemptMinimum: MINIMUM,
@@ -121,7 +128,7 @@ describe('tokenTransferProblem', () => {
 
   it('saysTheTokensWouldStay_whenTheRecipientsTokenAccountIsTheSource', () => {
     expect(
-      tokenTransferProblem(
+      tokenTransferRefusalMessage(
         holding,
         { recipient: address(SENDER), amount: 1n },
         {

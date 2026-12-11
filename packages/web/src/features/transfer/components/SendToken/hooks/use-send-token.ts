@@ -15,7 +15,7 @@ import {
   canSignTransactions,
   type UiWalletAccount,
 } from '../../../../../lib/wallet/client';
-import { tokenTransferProblem } from '../../../transfer';
+import { tokenTransferRefusalMessage } from '../../../transfer';
 import { useWalletClient } from '../../../../../lib/wallet/hooks/use-wallet-client';
 import { useTokenRecipient } from './use-token-recipient';
 import { useTokenTransferFee } from './use-token-transfer-fee';
@@ -74,9 +74,10 @@ export function useSendToken(
     /**
      * Why the network would refuse the transfer or the tokens would be lost,
      * such as "The account holds less of this token than the amount.", or
-     * null if it would go through (see `tokenTransferProblem`).
+     * null if it would go through (see `tokenTransferRefusalMessage`).
      */
-    problem: transfer && tokenTransferProblem(holding, transfer, facts),
+    refusalMessage:
+      transfer && tokenTransferRefusalMessage(holding, transfer, facts),
     /**
      * True while the send must wait for the recipient check, or for the rent
      * of the token account the send creates, which is loading or failed (see
