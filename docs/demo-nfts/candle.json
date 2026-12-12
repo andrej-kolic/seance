@@ -1,0 +1,20 @@
+{
+  "name": "Séance Candle",
+  "description": "A candle for the table, minted on devnet to demo Séance’s NFT page.",
+  "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzFjMTkxNyIvPjxyZWN0IHg9IjgyIiB5PSI5MCIgd2lkdGg9IjM2IiBoZWlnaHQ9IjgwIiByeD0iNCIgZmlsbD0iI2ZlZjNjNyIvPjxwYXRoIGQ9Ik0xMDAgNTBjMTIgMTYgMTIgMzAgMCAzNmMtMTItNi0xMi0yMCAwLTM2eiIgZmlsbD0iI2Y1OWUwYiIvPjxyZWN0IHg9Ijk4IiB5PSI4NCIgd2lkdGg9IjQiIGhlaWdodD0iOCIgZmlsbD0iIzQ0NDAzYyIvPjwvc3ZnPg==",
+  "attributes": [
+    {
+      "trait_type": "Type",
+      "value": "Candle"
+    }
+  ],
+  "properties": {
+    "files": [
+      {
+        "uri": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzFjMTkxNyIvPjxyZWN0IHg9IjgyIiB5PSI5MCIgd2lkdGg9IjM2IiBoZWlnaHQ9IjgwIiByeD0iNCIgZmlsbD0iI2ZlZjNjNyIvPjxwYXRoIGQ9Ik0xMDAgNTBjMTIgMTYgMTIgMzAgMCAzNmMtMTItNi0xMi0yMCAwLTM2eiIgZmlsbD0iI2Y1OWUwYiIvPjxyZWN0IHg9Ijk4IiB5PSI4NCIgd2lkdGg9IjQiIGhlaWdodD0iOCIgZmlsbD0iIzQ0NDAzYyIvPjwvc3ZnPg==",
+        "type": "image/svg+xml"
+      }
+    ],
+    "category": "image"
+  }
+}
