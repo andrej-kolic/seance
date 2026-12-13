@@ -11,6 +11,9 @@ export function MainNav() {
       <Link to="/wallet" className="MainNav__link">
         Wallet
       </Link>
+      <Link to="/nfts" className="MainNav__link">
+        NFTs
+      </Link>
       <Link to="/settings" className="MainNav__link">
         Settings
       </Link>

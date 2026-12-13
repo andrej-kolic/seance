@@ -55,8 +55,8 @@ function nextBlockhash(): string {
 }
 
 /**
- * The RPC methods the fake answers over HTTP. The E2E tests fail on any
- * other, which the fake answers with a JSON-RPC error the page may not show.
+ * The RPC methods the wallet's fake answers over HTTP; `RPC_METHODS` in
+ * `../mocks/handlers.ts` adds the NFT feature's to them.
  * Its WebSocket at the same address (`ws` for `http`) answers the
  * subscriptions that confirm a send: `signatureSubscribe` and `slotSubscribe`.
  */

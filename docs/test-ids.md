@@ -5,3 +5,4 @@ Séance's own `data-testid` values, with the columns of the template's [registry
 | `data-testid` | Component                | File                                      |
 | ------------- | ------------------------ | ----------------------------------------- |
 | `wallet-page` | `WalletPage` (`/wallet`) | `packages/web/src/pages/wallet/index.tsx` |
+| `nfts-page`   | `NftsPage` (`/nfts`)     | `packages/web/src/pages/nfts/index.tsx`   |

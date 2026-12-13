@@ -51,6 +51,9 @@ export {
 } from './wallet/token-transfer';
 export type { TokenInfo } from './wallet/token-info';
 export { walletKeys, walletQueries } from './wallet/queries';
+export { getNfts } from './nfts/api';
+export { hasNfts, type Nft, type NftPage } from './nfts/nft';
+export { nftKeys, nftQueries } from './nfts/queries';
 export {
   walletMutationKeys,
   walletMutations,

@@ -14,16 +14,17 @@ const sizeLimitConfig = [
   {
     name: 'JavaScript',
     path: ['dist/assets/*.js', `!${SENTRY_FILES}`],
-    // 155 kB with the wallet page's @solana/kit and kit-plugin-wallet code,
-    // which only /wallet loads (web-esbuild, the largest).
-    limit: '178 kB',
+    // 182.17 kB with the /nfts page, its spam and image rules and its Zod
+    // reply check (web-esbuild with the features profile, the largest); about
+    // 15% room, as docs/template/bundle-size.md asks.
+    limit: '210 kB',
   },
   {
     name: 'CSS',
     path: 'dist/assets/*.css',
-    // 3.15 kB with the Dialog and the wallet features' styles (web-esbuild
-    // with the features profile, the largest).
-    limit: '3.6 kB',
+    // 3.68 kB with the Dialog, the wallet features' and the NFT grid's styles
+    // (web-esbuild with the features profile, the largest).
+    limit: '4.2 kB',
   },
   {
     name: 'Everything downloaded',

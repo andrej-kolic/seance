@@ -1,7 +1,7 @@
 /**
- * Shared setup for the jsdom tests of the `/wallet` page and the header's
- * wallet menu. A test file imports it first: it loads the mocked RPC, which
- * must start before Kit loads.
+ * Shared setup for the jsdom tests of the `/wallet` and `/nfts` pages and
+ * the header's wallet menu. A test file imports it first: it loads the
+ * mocked RPC, which must start before Kit loads.
  */
 
 import { resetRpcHandlers } from './rpc-server';
@@ -14,6 +14,7 @@ import {
 } from '@repo/core/mocks/fake-wallet';
 import {
   resetBalances,
+  resetNfts,
   resetTokens,
   resetTransactions,
 } from '@repo/core/mocks/handlers';
@@ -36,7 +37,7 @@ let key: FakeWalletKey | undefined;
 
 /**
  * Before each test, it creates a new wallet key, puts back the fake RPC's
- * sample balances, transactions and tokens, forgets the saved wallet and
+ * sample balances, transactions, tokens and NFTs, forgets the saved wallet and
  * picks devnet. After each test, it removes the fake wallet and every handler
  * the test added. Call it once at the top of the test file.
  */
@@ -46,6 +47,7 @@ export function setUpWalletPage(): void {
     resetBalances();
     resetTransactions();
     resetTokens();
+    resetNfts();
     localStorage.clear();
     // The store outlives localStorage.clear(); a test's pick would stay.
     networkStore.getState().setNetwork('devnet');

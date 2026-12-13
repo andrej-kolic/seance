@@ -1,0 +1,108 @@
+import { failRpcMethod, resetNfts } from '@repo/core/mocks/handlers';
+import { expect, test } from '../fixtures/app-target';
+import { RPC_URLS } from '../lib/rpc-urls';
+import { NftsPage } from '../pages/nfts.page';
+import { WalletPage } from '../pages/wallet.page';
+
+test.describe('nfts', () => {
+  test('lists the NFTs with likely spam hidden, and shows it on Show hidden', async ({
+    page,
+  }) => {
+    const wallet = new WalletPage(page);
+    const nfts = new NftsPage(page);
+    await wallet.addFakeWallet();
+    await nfts.goto();
+
+    await wallet.connect();
+
+    await expect(nfts.card('Séance Ghost #1').locator('img')).toBeVisible();
+    await expect(nfts.card('Candle')).toContainText('No image');
+    await expect(nfts.card('Airdrop Pass')).toBeHidden();
+
+    await nfts.showHidden.check();
+
+    await expect(nfts.card('Airdrop Pass')).toContainText('Likely spam');
+  });
+
+  test('turns to the next page and back', async ({ page }) => {
+    const wallet = new WalletPage(page);
+    const nfts = new NftsPage(page);
+    const { address } = await wallet.addFakeWallet();
+    resetNfts({
+      [address]: Array.from({ length: 13 }, (_, i) => ({
+        name: `Goose #${i}`,
+      })),
+    });
+    await nfts.goto();
+    await wallet.connect();
+    await expect(nfts.card('Goose #0')).toBeVisible();
+
+    await nfts.next.click();
+
+    await expect(nfts.card('Goose #12')).toBeVisible();
+    await expect(nfts.next).toBeDisabled();
+
+    await nfts.previous.click();
+
+    await expect(nfts.card('Goose #0')).toBeVisible();
+  });
+
+  test('asks for devnet or mainnet on testnet', async ({ page }) => {
+    const wallet = new WalletPage(page);
+    const nfts = new NftsPage(page);
+    await wallet.addFakeWallet();
+    await nfts.goto();
+    await wallet.connect();
+    await expect(nfts.card('Séance Ghost #1')).toBeVisible();
+
+    await wallet.pickNetwork('testnet');
+
+    await expect(nfts.nftsPage).toContainText(
+      'Switch to devnet or mainnet to see NFTs.',
+    );
+  });
+
+  // @features: only that build lists mainnet. Testnet has no NFTs, so only a
+  // switch between devnet and mainnet keeps the gallery on screen.
+  test(
+    'drops a load error after a network switch',
+    { tag: '@features' },
+    async ({ page, network }) => {
+      network.use(failRpcMethod(RPC_URLS.devnet, 'getAssetsByOwner'));
+      const wallet = new WalletPage(page);
+      const nfts = new NftsPage(page);
+      await wallet.addFakeWallet();
+      await nfts.goto();
+      await wallet.connect();
+      await expect(nfts.nftsPage).toContainText('Could not load the NFTs');
+
+      await wallet.pickNetwork('mainnet');
+
+      await expect(nfts.card('Séance Ghost #1')).toBeVisible();
+    },
+  );
+
+  test(
+    'starts on page 1 after a network switch',
+    { tag: '@features' },
+    async ({ page }) => {
+      const wallet = new WalletPage(page);
+      const nfts = new NftsPage(page);
+      const { address } = await wallet.addFakeWallet();
+      resetNfts({
+        [address]: Array.from({ length: 13 }, (_, i) => ({
+          name: `Goose #${i}`,
+        })),
+      });
+      await nfts.goto();
+      await wallet.connect();
+      await nfts.next.click();
+      await expect(nfts.card('Goose #12')).toBeVisible();
+
+      await wallet.pickNetwork('mainnet');
+
+      await expect(nfts.card('Goose #0')).toBeVisible();
+      await expect(nfts.previous).toBeDisabled();
+    },
+  );
+});
