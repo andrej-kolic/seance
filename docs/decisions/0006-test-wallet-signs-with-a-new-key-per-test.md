@@ -5,7 +5,7 @@
 
 ## Context
 
-Unit and E2E tests connect a fake Wallet Standard wallet (`packages/core/src/wallet/fake-wallet.ts`) instead of Phantom. Until signing, it needed only an address: `FAKE_ACCOUNT`, `9WzD…AWWM`, whose private key we don't hold. Signing a message ([#19](https://github.com/andrej-kolic/seance/issues/19)), and later sending SOL, needs a signature that checks out against the account's address, so the fake wallet must hold the key behind its address. E2E passes the wallet to `page.addInitScript`, which sends only the function's source to the page: the key reaches it as plain numbers, and the page can't import Kit.
+Unit and E2E tests connect a fake Wallet Standard wallet (`packages/core/src/wallet/fake-wallet.ts`) instead of Phantom. Until signing, it needed only an address: `FAKE_ACCOUNT`, `9WzD…AWWM`, whose private key we don't hold. Signing a message, and later sending SOL, needs a signature that checks out against the account's address, so the fake wallet must hold the key behind its address. E2E passes the wallet to `page.addInitScript`, which sends only the function's source to the page: the key reaches it as plain numbers, and the page can't import Kit.
 
 ## Decision
 
