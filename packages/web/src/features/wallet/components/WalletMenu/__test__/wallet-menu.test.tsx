@@ -34,6 +34,17 @@ describe('header wallet menu', () => {
     ).toHaveAttribute('title', walletKey().address);
   });
 
+  it('showsTheWalletName_whenConnected', async () => {
+    addFakeWallet();
+    renderAt('/about');
+
+    await connect();
+
+    expect(
+      await (await header()).findByText(FAKE_WALLET_NAME),
+    ).toBeInTheDocument();
+  });
+
   it('keepsTheConnection_whenMovingToTheDashboard', async () => {
     addFakeWallet();
     const router = renderAt('/about');

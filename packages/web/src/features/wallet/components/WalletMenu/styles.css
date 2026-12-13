@@ -8,3 +8,7 @@
 .WalletMenu__address {
   font-family: monospace;
 }
+
+.WalletMenu__name {
+  font-weight: 600;
+}

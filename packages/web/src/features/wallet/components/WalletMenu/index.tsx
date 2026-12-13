@@ -10,9 +10,10 @@ import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client'
 import './styles.css';
 
 /**
- * The header's wallet part, on every page: the connected account's shortened
- * address, such as `4zMM…ncDU`, and Disconnect; otherwise a Connect button
- * that opens a menu of the installed wallets.
+ * The header's wallet part, on every page: the connected wallet's icon and
+ * name with the account's shortened address, such as `Phantom 4zMM…ncDU`, and
+ * Disconnect; otherwise a Connect button that opens a menu of the installed
+ * wallets.
  */
 export function WalletMenu() {
   const walletClient = useWalletClient();
@@ -34,6 +35,8 @@ export function WalletMenu() {
   if (connected) {
     return (
       <div className="WalletMenu">
+        <img src={connected.wallet.icon} alt="" width={20} height={20} />
+        <span className="WalletMenu__name">{connected.wallet.name}</span>
         <span className="WalletMenu__address" title={connected.account.address}>
           {shortenBase58(connected.account.address)}
         </span>
