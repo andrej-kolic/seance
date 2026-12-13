@@ -51,7 +51,7 @@ The OIDC setup is a **one-time, account-level operation** that creates:
    - Repository-specific role for secure access
    - Configured with necessary CloudFormation permissions
    - Trusted only by jobs in your repository that run in one of the GitHub environments listed under `environments`; rerun the OIDC setup after adding an environment
-   - Can change only `${ProjectName}-*` stacks and buckets, and the Route 53 hosted zones listed as `HostedZoneId` under `environments`; rerun the OIDC setup after adding a new zone
+   - Can change only the stacks and buckets of the environments listed under `environments` (`${ProjectName}-<environment>` and its nested stacks and buckets), the `${ProjectName}-cf-templates-*` bucket, and the Route 53 hosted zones listed as `HostedZoneId`; it gets no IAM permissions; rerun the OIDC setup after adding an environment or a zone
 
 ## Configuration
 
@@ -123,6 +123,8 @@ Ensure the IAM role has the necessary permissions for:
 - S3 bucket management
 - CloudFront operations
 - ACM certificate management
+
+An `AccessDenied` on the stack or buckets of an environment you just added means the OIDC setup hasn't run since: the role covers only the environments in `deploy-config.json` when it last ran.
 
 ### Token Validation Errors
 

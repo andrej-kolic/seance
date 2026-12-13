@@ -36,10 +36,8 @@ Parameters:
   Environment:
     Type: String
     Description: 'Environment name'
-    AllowedValues:
-      - development
-      - staging
-      - production
+    # Stack and bucket names are built from it, and S3 allows only lowercase.
+    AllowedPattern: ^[a-z0-9]+$
 
 Conditions:
   CreateApexConfig: !Equals

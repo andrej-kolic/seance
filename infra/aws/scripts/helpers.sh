@@ -40,3 +40,13 @@ check_dependencies() {
         exit 1
     fi
 }
+
+get_aws_account_id() {
+    print_info "Checking AWS credentials..."
+    ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text 2> /dev/null)
+    if [ -z "$ACCOUNT_ID" ]; then
+        print_error "AWS credentials not configured. Please run 'aws configure' first."
+        exit 1
+    fi
+    print_debug "AWS Account ID: $ACCOUNT_ID"
+}

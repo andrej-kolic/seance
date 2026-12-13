@@ -37,6 +37,20 @@ get_oidc_config() {
     # CloudFormation can't build this list itself: a Join delimiter must be a literal string.
     GITHUB_SUBJECTS=$(jq -r --arg prefix "$GITHUB_SUB_PREFIX" \
         '.environments | keys | map($prefix + ":environment:" + .) | join(",")' "$CONFIG_FILE")
+    # The stack pattern <project>-github-*/* would match this role's own stack.
+    if jq -e '.environments | has("github")' "$CONFIG_FILE" > /dev/null; then
+        print_error "An environment named 'github' would let the deploy role change its own stack; rename it in $CONFIG_FILE"
+        exit 1
+    fi
+    get_aws_account_id
+    # deploy.sh names each stage's stack <project>-<environment>, its nested stacks
+    # <project>-<environment>-<LogicalId>-<suffix>, and its buckets <project>-<environment>-*.
+    STAGE_STACK_ARNS=$(jq -r --arg base "arn:aws:cloudformation:$REGION:$ACCOUNT_ID:stack/" \
+        '.project_name as $p | .environments | keys
+            | map($base + $p + "-" + . + "/*", $base + $p + "-" + . + "-*/*") | join(",")' "$CONFIG_FILE")
+    STAGE_BUCKET_ARNS=$(jq -r \
+        '.project_name as $p | .environments | keys
+            | map("arn:aws:s3:::" + $p + "-" + . + "-*", "arn:aws:s3:::" + $p + "-" + . + "-*/*") | join(",")' "$CONFIG_FILE")
 
     # Derived values
     OIDC_STACK_NAME="${PROJECT_NAME}-github-oidc"
@@ -51,6 +65,8 @@ get_oidc_config() {
     print_debug "Region: $REGION"
     print_debug "OIDC ARN: $OIDC_ARN"
     print_debug "Hosted Zone IDs: $HOSTED_ZONE_IDS"
+    print_debug "Stage Stack ARNs: $STAGE_STACK_ARNS"
+    print_debug "Stage Bucket ARNs: $STAGE_BUCKET_ARNS"
 }
 
 # Repos created after 2026-07-15 send owner and repo IDs in the OIDC sub
@@ -96,6 +112,8 @@ deploy_oidc() {
         "GitHubSubjects=$GITHUB_SUBJECTS"
         "OIDCProviderArn=$OIDC_ARN"
         "HostedZoneIds=$HOSTED_ZONE_IDS"
+        "StageStackArns=$STAGE_STACK_ARNS"
+        "StageBucketArns=$STAGE_BUCKET_ARNS"
     )
 
     if ! aws cloudformation deploy \

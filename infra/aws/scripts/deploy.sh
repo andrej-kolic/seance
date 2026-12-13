@@ -21,16 +21,6 @@ BUNDLER_NAME="${BUNDLER:-web-vite}"
 # so browsers and CloudFront may keep these for a year without checking.
 ASSETS_CACHE_CONTROL="public, max-age=31536000, immutable"
 
-get_aws_account_id() {
-    print_info "Checking AWS credentials..."
-    ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text 2> /dev/null)
-    if [ -z "$ACCOUNT_ID" ]; then
-        print_error "AWS credentials not configured. Please run 'aws configure' first."
-        exit 1
-    fi
-    print_debug "AWS Account ID: $ACCOUNT_ID"
-}
-
 get_config() {
     print_info "Loading configuration for environment: $ENVIRONMENT from $CONFIG_FILE"
 
@@ -92,7 +82,7 @@ deploy_infrastructure() {
         --region "$REGION" \
         --stack-name "$STACK_NAME" \
         --template-file "${ROOT_DIR}/packaged.template" \
-        --capabilities CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND \
+        --capabilities CAPABILITY_AUTO_EXPAND \
         --parameter-overrides "${PARAMETERS[@]}" \
         --tags Solution="$PROJECT_NAME" Environment="$ENVIRONMENT"; then
         print_error "Failed to deploy infrastructure"
