@@ -6,9 +6,10 @@ import {
   rootErrorMessage,
   unconfirmedSignature,
   tokenTransferUnchecked,
-  walletMutations,
-  walletQueries,
+  transferMutations,
   type TokenHolding,
+  accountQueries,
+  transferQueries,
 } from '@repo/core';
 import {
   accountAddress,
@@ -24,7 +25,7 @@ import { useTokenTransferFee } from './use-token-transfer-fee';
  * The state and actions for sending `holding`'s token to the recipient and
  * amount that `recipient` and `amountText` describe. After every send,
  * successful or not, the balance, tokens, recent transactions and recipient
- * answers reload (`walletMutations.sendToken`).
+ * answers reload (`transferMutations.sendToken`).
  */
 export function useSendToken(
   account: UiWalletAccount,
@@ -40,17 +41,17 @@ export function useSendToken(
   const { recipient: recipientFacts, failed: recipientFailed } =
     useTokenRecipient(recipient, holding.mint);
   const { data: balance } = useQuery(
-    walletQueries.balance(network, rpcUrl, owner),
+    accountQueries.balance(network, rpcUrl, owner),
   );
   const { data: rentExemptMinimum } = useQuery(
-    walletQueries.rentExemptMinimum(network, rpcUrl),
+    transferQueries.rentExemptMinimum(network, rpcUrl),
   );
   const { data: tokenAccountRent, isError: rentQueryFailed } = useQuery(
-    walletQueries.tokenAccountRent(network, rpcUrl),
+    transferQueries.tokenAccountRent(network, rpcUrl),
   );
 
   const mutation = useMutation(
-    walletMutations.sendToken(walletClient, owner, holding),
+    transferMutations.sendToken(walletClient, owner, holding),
   );
 
   const transfer = parseTokenTransfer(recipient, amountText, holding.decimals);

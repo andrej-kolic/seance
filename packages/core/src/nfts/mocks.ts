@@ -1,8 +1,7 @@
 /**
- * The fake RPC's NFTs: `getAssetsByOwner` at each network's address where
- * `hasNfts` is true. It answers only that method and passes every other one
- * on to the wallet's fake RPC, which answers testnet's call with "Method not
- * found", as the real testnet does.
+ * The fake RPC's NFTs: `getAssetsByOwner`, which `createHandlers` adds to the
+ * fake Solana RPC's methods. On a network where `hasNfts` is false, testnet,
+ * it replies "Method not found", as the real testnet does.
  *
  * Every account holds the four sample NFTs below until a test gives it
  * others with `resetNfts`.
@@ -10,16 +9,15 @@
 
 import {
   getBase58Decoder,
-  isJsonRpcPayload,
-  SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
+  SOLANA_ERROR__JSON_RPC__METHOD_NOT_FOUND,
 } from '@solana/kit';
-import { http, HttpResponse } from 'msw';
 import * as z from 'zod';
-import { SOLANA_NETWORKS, type RpcUrls } from '../wallet/networks';
+import {
+  jsonRpcError,
+  rpcMethod,
+  type RpcMethods,
+} from '../solana/mocks/json-rpc';
 import { hasNfts } from './nft';
-
-/** The RPC methods the fake answers for NFTs. */
-export const NFT_RPC_METHODS: readonly string[] = ['getAssetsByOwner'];
 
 /**
  * An NFT the fake RPC lists; without `image`, the asset has none:
@@ -115,52 +113,24 @@ function toDasAsset(nft: FakeNft, index: number) {
   };
 }
 
-const paramsSchema = z.looseObject({
-  ownerAddress: z.string(),
-  page: z.int().min(1).default(1),
-  limit: z.int().min(1).max(1000).default(1000),
-});
-
-/** The fake `getAssetsByOwner` at each address in `rpcUrls`. */
-export function nftHandlers(rpcUrls: RpcUrls) {
-  return SOLANA_NETWORKS.filter(hasNfts).flatMap((network) => {
-    const rpcUrl = rpcUrls[network];
-    return rpcUrl === undefined ? [] : [assetsHandler(rpcUrl)];
-  });
-}
-
-function assetsHandler(rpcUrl: string) {
-  return http.post(rpcUrl, async ({ request }) => {
-    const body: unknown = await request
-      .clone()
-      .json()
-      .catch(() => undefined);
-    if (!isJsonRpcPayload(body) || body.method !== 'getAssetsByOwner') {
-      return undefined;
-    }
-    const id =
-      'id' in body &&
-      (typeof body.id === 'string' || typeof body.id === 'number')
-        ? body.id
-        : null;
-    const parsed = paramsSchema.safeParse(body.params);
-    if (!parsed.success) {
-      return HttpResponse.json({
-        jsonrpc: '2.0',
-        id,
-        error: {
-          code: SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
-          message: 'Invalid params',
-        },
-      });
-    }
-    const { ownerAddress, page, limit } = parsed.data;
-    const all = (nfts[ownerAddress] ?? SAMPLE_NFTS).map(toDasAsset);
-    const items = all.slice((page - 1) * limit, page * limit);
-    return HttpResponse.json({
-      jsonrpc: '2.0',
-      id,
-      result: { total: items.length, limit, page, items },
-    });
-  });
-}
+/** The fake RPC's methods for NFTs. */
+export const NFT_METHODS = {
+  getAssetsByOwner: rpcMethod(
+    // DAS takes one named object as its params, not a list.
+    z.looseObject({
+      ownerAddress: z.string(),
+      page: z.int().min(1).default(1),
+      limit: z.int().min(1).max(1000).default(1000),
+    }),
+    (network, { ownerAddress, page, limit }) => {
+      if (!hasNfts(network))
+        return jsonRpcError(
+          SOLANA_ERROR__JSON_RPC__METHOD_NOT_FOUND,
+          'Method not found',
+        );
+      const all = (nfts[ownerAddress] ?? SAMPLE_NFTS).map(toDasAsset);
+      const items = all.slice((page - 1) * limit, page * limit);
+      return { total: items.length, limit, page, items };
+    },
+  ),
+} satisfies RpcMethods;

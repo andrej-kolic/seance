@@ -7,7 +7,7 @@
  */
 
 import type { Address } from '@solana/kit';
-import type { SolanaNetwork } from '../wallet/networks';
+import type { SolanaNetwork } from '../solana/networks';
 import type { DasAsset } from './dto';
 
 /**

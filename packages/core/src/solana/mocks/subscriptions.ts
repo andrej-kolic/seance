@@ -1,7 +1,7 @@
 import { isJsonRpcPayload } from '@solana/kit';
 import { ws } from 'msw';
 import { CONTEXT, isSent } from './fake-ledger';
-import type { SolanaNetwork } from './networks';
+import type { SolanaNetwork } from '../networks';
 
 /**
  * The fake RPC's WebSocket, at `rpcUrl` with `ws` for `http`, which must be

@@ -1,10 +1,10 @@
 import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import {
-  walletQueries,
   explorerAddressUrl,
   tokenAmountToString,
   type TokenHolding,
+  accountQueries,
 } from '@repo/core';
 import {
   accountAddress,
@@ -35,7 +35,7 @@ interface TokensProps {
 export function Tokens({ account, renderSendButton }: TokensProps) {
   const { network, rpcUrl } = useWalletClient();
   const { data: tokens } = useSuspenseQuery(
-    walletQueries.tokens(network, rpcUrl, accountAddress(account)),
+    accountQueries.tokens(network, rpcUrl, accountAddress(account)),
   );
 
   if (tokens.length === 0) return <p>No SPL tokens yet.</p>;

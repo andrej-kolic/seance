@@ -3,7 +3,7 @@ import { useIsMutating } from '@tanstack/react-query';
 import { Dialog } from '@repo/ui';
 import {
   hasTokensToSend,
-  walletMutationKeys,
+  transferMutationKeys,
   type TokenHolding,
 } from '@repo/core';
 import {
@@ -36,7 +36,7 @@ export function SendTokenButton({
   const { network } = useWalletClient();
   const isSending =
     useIsMutating({
-      mutationKey: walletMutationKeys.sendToken(
+      mutationKey: transferMutationKeys.sendToken(
         network,
         accountAddress(account),
         holding.mint,

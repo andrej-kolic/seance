@@ -7,43 +7,16 @@
 
 import {
   decimalFixedPoint,
-  decimalFixedPointToString,
   isAddress,
   lamports,
-  rawDecimalFixedPoint,
   type Address,
   type InstructionPlan,
   type Lamports,
   type TransactionSigner,
 } from '@solana/kit';
 import { getTransferToATAInstructionPlanAsync } from '@solana-program/token';
-import { FEE_PER_SIGNATURE, rentAllows } from './sol-transfer';
-import type { TokenInfo } from './token-info';
-
-/**
- * One token the connected account holds, as `getTokenHoldings` returns
- * it. For 12.5 devnet USDC:
- *
- * ```ts
- * {
- *   source: 'Bp3k…',  // the row's `pubkey`: the account that holds the token
- *   mint: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
- *   decimals: 6,
- *   amount: 12_500_000n, // in the token's smallest unit
- *   info: { name: 'USD Coin', symbol: 'USDC', logo: 'usdc' },
- * }
- * ```
- *
- * `info` is left out for a token the app doesn't know; a client then shows
- * its mint address.
- */
-export interface TokenHolding {
-  readonly source: Address;
-  readonly mint: Address;
-  readonly decimals: number;
-  readonly amount: bigint;
-  readonly info?: TokenInfo;
-}
+import type { TokenHolding } from '../account/token-holding';
+import { FEE_PER_SIGNATURE, rentAllows } from '../solana/rules';
 
 /**
  * Whether the account has any of `holding`'s token to send. An emptied token
@@ -51,16 +24,6 @@ export interface TokenHolding {
  */
 export function hasTokensToSend(holding: TokenHolding): boolean {
   return holding.amount > 0n;
-}
-
-/**
- * The amount of `holding`'s token in whole tokens, for display: 12_500_000n
- * with 6 decimals gives '12.5', and 1n with 9 decimals gives '0.000000001'.
- */
-export function tokenAmountToString(holding: TokenHolding): string {
-  return decimalFixedPointToString(
-    rawDecimalFixedPoint('unsigned', 64, holding.decimals)(holding.amount),
-  );
 }
 
 /**

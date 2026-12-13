@@ -32,4 +32,4 @@ Nothing in Kit 8.6.0 or the 0.23.0 plugins reads the wallet's `supportedTransact
 
 - Sends work with every wallet listed above, Ledger through Phantom included.
 - A send that needs more than 1,232 bytes needs a new record, and with it the per-wallet check from the second rejected option.
-- The fake wallet (`packages/core/src/wallet/fake-wallet.ts`) signs only legacy and version 0, and the mocked API's `simulateTransaction` returns no `loadedAccountsDataSize`, which Kit needs to estimate a version 1 send. Both must change before tests can cover a version 1 send.
+- The fake wallet (`packages/core/src/solana/mocks/fake-wallet.ts`) signs only legacy and version 0, and the mocked API's `simulateTransaction` returns no `loadedAccountsDataSize`, which Kit needs to estimate a version 1 send. Both must change before tests can cover a version 1 send.

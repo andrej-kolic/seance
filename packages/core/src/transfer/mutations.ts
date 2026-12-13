@@ -1,12 +1,12 @@
 /**
- * TanStack Query mutations for the wallet's sends: plain objects every client
+ * TanStack Query mutations for SOL and token sends: plain objects every client
  * passes to its own `QueryClient`, such as
- * `useMutation(walletMutations.sendSol(client, owner))` in React. Each takes
+ * `useMutation(transferMutations.sendSol(client, owner))` in React. Each takes
  * the Kit client that signs and sends, so each client signs its own way: a
  * browser wallet in web, a stored key in a CLI. Why:
  * docs/decisions/0009-wallet-sends-take-the-kit-client.md
  *
- * Each send logs its start and end as `debug` to the `core:wallet:mutations`
+ * Each send logs its start and end as `debug` to the `core:transfer:mutations`
  * logger (`sending SOL`, `sent SOL`), and a failure as `error`
  * (`SOL send failed Error: User rejected the request.`) before throwing it.
  * Like `api.ts`, it logs no address, amount or signature.
@@ -20,17 +20,18 @@ import type {
   Signature,
 } from '@solana/kit';
 import type { MutationOptions, QueryClient } from '@tanstack/query-core';
-import { errorForLog } from './errors';
-import type { SolanaNetwork } from './networks';
+import { accountKeys } from '../account/queries';
+import type { TokenHolding } from '../account/token-holding';
+import { errorForLog } from '../solana/errors';
+import type { SolanaNetwork } from '../solana/networks';
 import { solTransferInstructionPlan, type SolTransfer } from './sol-transfer';
 import {
   tokenTransferInstructionPlan,
-  type TokenHolding,
   type TokenTransfer,
 } from './token-transfer';
-import { walletKeys } from './queries';
+import { transferKeys } from './queries';
 
-const log = getLogger('core:wallet:mutations');
+const log = getLogger('core:transfer:mutations');
 
 /**
  * A Kit client that signs with `payer` and sends through the RPC of
@@ -50,21 +51,25 @@ function refetchAfterSend(
 ) {
   return [
     queryClient.invalidateQueries({
-      queryKey: walletKeys.balance(network, owner),
+      queryKey: accountKeys.balance(network, owner),
     }),
     queryClient.invalidateQueries({
-      queryKey: walletKeys.transactions(network, owner),
+      queryKey: accountKeys.transactions(network, owner),
     }),
   ];
 }
 
 /**
  * Mutation keys, so a client can tell that a send is running outside the
- * component that started it, such as
- * `useIsMutating({ mutationKey: walletMutationKeys.sendSol(network, owner) })`
- * in React.
+ * component that started it, such as this in React:
+ *
+ * ```ts
+ * useIsMutating({
+ *   mutationKey: transferMutationKeys.sendSol(network, owner),
+ * });
+ * ```
  */
-export const walletMutationKeys = {
+export const transferMutationKeys = {
   /** A SOL send from `owner`, such as `['send-sol', 'devnet', '7xKX…']`. */
   sendSol: (network: SolanaNetwork, owner: Address) =>
     ['send-sol', network, owner] as const,
@@ -73,7 +78,7 @@ export const walletMutationKeys = {
     ['send-token', network, owner, mint] as const,
 };
 
-export const walletMutations = {
+export const transferMutations = {
   /**
    * Sends a SOL transfer from `owner`, the address `client.payer` signs for,
    * and resolves with its signature once the network confirms it. Then the
@@ -81,7 +86,7 @@ export const walletMutations = {
    */
   sendSol: (client: SendClient, owner: Address) =>
     ({
-      mutationKey: walletMutationKeys.sendSol(client.network, owner),
+      mutationKey: transferMutationKeys.sendSol(client.network, owner),
       mutationFn: async (transfer: SolTransfer) => {
         log.debug('sending SOL');
         try {
@@ -107,7 +112,7 @@ export const walletMutations = {
         Promise.all([
           ...refetchAfterSend(context.client, client.network, owner),
           context.client.invalidateQueries({
-            queryKey: walletKeys.balance(client.network, destination),
+            queryKey: accountKeys.balance(client.network, destination),
           }),
         ]),
     }) satisfies MutationOptions<Signature, Error, SolTransfer>,
@@ -120,7 +125,7 @@ export const walletMutations = {
    */
   sendToken: (client: SendClient, owner: Address, holding: TokenHolding) =>
     ({
-      mutationKey: walletMutationKeys.sendToken(
+      mutationKey: transferMutationKeys.sendToken(
         client.network,
         owner,
         holding.mint,
@@ -144,10 +149,10 @@ export const walletMutations = {
         Promise.all([
           ...refetchAfterSend(context.client, client.network, owner),
           context.client.invalidateQueries({
-            queryKey: walletKeys.tokens(client.network, owner),
+            queryKey: accountKeys.tokens(client.network, owner),
           }),
           context.client.invalidateQueries({
-            queryKey: walletKeys.tokenRecipients(client.network),
+            queryKey: transferKeys.tokenRecipients(client.network),
           }),
         ]),
     }) satisfies MutationOptions<Signature, Error, TokenTransfer>,

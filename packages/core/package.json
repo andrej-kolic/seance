@@ -9,7 +9,7 @@
     "./mocks/handlers": "./src/mocks/handlers.ts",
     "./mocks/browser": "./src/mocks/msw-browser.ts",
     "./mocks/node": "./src/mocks/msw-node.ts",
-    "./mocks/fake-wallet": "./src/wallet/fake-wallet.ts"
+    "./mocks/fake-wallet": "./src/solana/mocks/fake-wallet.ts"
   },
   "scripts": {
     "lint": "oxlint --type-aware",

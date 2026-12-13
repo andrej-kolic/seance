@@ -9,8 +9,9 @@ import {
   solRecipientUnchecked,
   rootErrorMessage,
   unconfirmedSignature,
-  walletMutations,
-  walletQueries,
+  transferMutations,
+  accountQueries,
+  transferQueries,
 } from '@repo/core';
 import { solTransferRefusalMessage } from '../transfer';
 import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
@@ -20,7 +21,7 @@ import { useSolTransferFee } from './use-sol-transfer-fee';
 /**
  * The state and actions for sending the transfer that `recipient` and
  * `amountText` describe. After every send, successful or not, the balance and
- * recent transactions reload (`walletMutations.sendSol`).
+ * recent transactions reload (`transferMutations.sendSol`).
  */
 export function useSendSol(
   account: UiWalletAccount,
@@ -33,15 +34,15 @@ export function useSendSol(
   const owner = accountAddress(account);
   const fee = useSolTransferFee(owner, recipient, amountText);
   const { data: balance } = useQuery(
-    walletQueries.balance(network, rpcUrl, owner),
+    accountQueries.balance(network, rpcUrl, owner),
   );
   const { balance: recipientBalance, failed: recipientBalanceFailed } =
     useSolRecipientBalance(recipient);
   const { data: rentExemptMinimum } = useQuery(
-    walletQueries.rentExemptMinimum(network, rpcUrl),
+    transferQueries.rentExemptMinimum(network, rpcUrl),
   );
 
-  const mutation = useMutation(walletMutations.sendSol(walletClient, owner));
+  const mutation = useMutation(transferMutations.sendSol(walletClient, owner));
 
   const transfer = parseSolTransfer(recipient, amountText);
   const facts = { balance, fee: fee.data, rentExemptMinimum, recipientBalance };

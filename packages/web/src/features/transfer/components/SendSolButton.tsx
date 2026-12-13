@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useIsMutating } from '@tanstack/react-query';
 import { Dialog } from '@repo/ui';
-import { walletMutationKeys } from '@repo/core';
+import { transferMutationKeys } from '@repo/core';
 import {
   accountAddress,
   type UiWalletAccount,
@@ -24,7 +24,10 @@ export function SendSolButton({ account }: SendSolButtonProps) {
   const { network } = useWalletClient();
   const isSending =
     useIsMutating({
-      mutationKey: walletMutationKeys.sendSol(network, accountAddress(account)),
+      mutationKey: transferMutationKeys.sendSol(
+        network,
+        accountAddress(account),
+      ),
     }) > 0;
 
   return (
