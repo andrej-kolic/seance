@@ -13,6 +13,7 @@ import { expect, test as base } from '@playwright/test';
 import {
   createHandlers,
   resetBalances,
+  resetNfts,
   resetTokens,
   resetTransactions,
   RPC_METHODS,
@@ -74,7 +75,9 @@ interface AppTargetFixtures {
    * network. Every account also has three sample transactions;
    * `resetTransactions` gives one others the same way. Every account also
    * holds two sample tokens, and `resetTokens` gives one others the same way:
-   * `resetTokens({ [address]: [] })` leaves it with none. To fail one RPC
+   * `resetTokens({ [address]: [] })` leaves it with none. Every account
+   * holds four sample NFTs on devnet and mainnet, and `resetNfts` gives one
+   * others: `resetNfts({ [address]: [] })` leaves it with none. To fail one RPC
    * method, call `network.use(failRpcMethod(url, method))`.
    */
   network: NetworkFixture;
@@ -105,11 +108,12 @@ export const test = base.extend<AppTargetFixtures>({
   ],
   network: [
     async ({ context }, use) => {
-      // Tests share these balances, transactions and tokens, so reset them.
-      // Otherwise one test's would show up in the next test.
+      // Tests share these balances, transactions, tokens and NFTs, so reset
+      // them. Otherwise one test's would show up in the next test.
       resetBalances();
       resetTransactions();
       resetTokens();
+      resetNfts();
 
       const unknownRequests: string[] = [];
       const network = defineNetworkFixture({

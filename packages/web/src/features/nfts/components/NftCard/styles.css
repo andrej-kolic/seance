@@ -1,0 +1,27 @@
+.NftCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.NftCard__image {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.NftCard__image--none {
+  display: grid;
+  place-items: center;
+  background: #8882;
+}
+
+.NftCard__collection {
+  opacity: 0.7;
+}
+
+.NftCard__spam {
+  color: #d73a4a;
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Séance Moon",
+  "description": "A full moon over the house, minted on devnet to demo Séance’s NFT page.",
+  "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzBmMTcyYSIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iNTAiIGZpbGw9IiNmMWY1ZjkiLz48Y2lyY2xlIGN4PSI4NSIgY3k9Ijg1IiByPSI5IiBmaWxsPSIjY2JkNWUxIi8+PGNpcmNsZSBjeD0iMTE4IiBjeT0iMTEyIiByPSIxMiIgZmlsbD0iI2NiZDVlMSIvPjxjaXJjbGUgY3g9IjkyIiBjeT0iMTIyIiByPSI1IiBmaWxsPSIjY2JkNWUxIi8+PC9zdmc+",
+  "attributes": [
+    {
+      "trait_type": "Type",
+      "value": "Moon"
+    }
+  ],
+  "properties": {
+    "files": [
+      {
+        "uri": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzBmMTcyYSIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iNTAiIGZpbGw9IiNmMWY1ZjkiLz48Y2lyY2xlIGN4PSI4NSIgY3k9Ijg1IiByPSI5IiBmaWxsPSIjY2JkNWUxIi8+PGNpcmNsZSBjeD0iMTE4IiBjeT0iMTEyIiByPSIxMiIgZmlsbD0iI2NiZDVlMSIvPjxjaXJjbGUgY3g9IjkyIiBjeT0iMTIyIiByPSI1IiBmaWxsPSIjY2JkNWUxIi8+PC9zdmc+",
+        "type": "image/svg+xml"
+      }
+    ],
+    "category": "image"
+  }
+}

@@ -120,6 +120,7 @@ Decision records: a decision about the template repo goes in `docs/template/deci
 | [`docs/template/decisions/`](docs/template/decisions/)                                             | Decision records: why the repo works this way                                                 |
 | [`docs/rpc.md`](docs/rpc.md)                                                                       | Solana RPC variables, the mocked RPC, placeholder addresses, E2E commands                     |
 | [`docs/wallet.md`](docs/wallet.md)                                                                 | The wallet feature: how it differs from core.md, its mock data in tests                       |
+| [`docs/nfts.md`](docs/nfts.md)                                                                     | The NFT feature: DAS client, spam and image rules                                             |
 | [`docs/test-ids.md`](docs/test-ids.md)                                                             | Séance's own `data-testid` values                                                             |
 | [`docs/error-reporting.md`](docs/error-reporting.md)                                               | Séance's Sentry release name                                                                  |
 | [`docs/decisions/`](docs/decisions/)                                                               | Séance's own decision records                                                                 |

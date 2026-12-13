@@ -1,0 +1,20 @@
+{
+  "name": "Séance Ghost",
+  "description": "A friendly ghost, minted on devnet to demo Séance’s NFT page.",
+  "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzFlMWI0YiIvPjxwYXRoIGQ9Ik02MCAxNjBWOTBhNDAgNDAgMCAwIDEgODAgMHY3MGwtMTMtMTItMTQgMTItMTMtMTItMTMgMTItMTQtMTJ6IiBmaWxsPSIjZTBlN2ZmIi8+PGNpcmNsZSBjeD0iODUiIGN5PSI5MiIgcj0iNyIgZmlsbD0iIzFlMWI0YiIvPjxjaXJjbGUgY3g9IjExNSIgY3k9IjkyIiByPSI3IiBmaWxsPSIjMWUxYjRiIi8+PC9zdmc+",
+  "attributes": [
+    {
+      "trait_type": "Type",
+      "value": "Ghost"
+    }
+  ],
+  "properties": {
+    "files": [
+      {
+        "uri": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzFlMWI0YiIvPjxwYXRoIGQ9Ik02MCAxNjBWOTBhNDAgNDAgMCAwIDEgODAgMHY3MGwtMTMtMTItMTQgMTItMTMtMTItMTMgMTItMTQtMTJ6IiBmaWxsPSIjZTBlN2ZmIi8+PGNpcmNsZSBjeD0iODUiIGN5PSI5MiIgcj0iNyIgZmlsbD0iIzFlMWI0YiIvPjxjaXJjbGUgY3g9IjExNSIgY3k9IjkyIiByPSI3IiBmaWxsPSIjMWUxYjRiIi8+PC9zdmc+",
+        "type": "image/svg+xml"
+      }
+    ],
+    "category": "image"
+  }
+}
