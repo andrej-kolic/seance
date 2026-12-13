@@ -1,5 +1,5 @@
 /**
- * Home page (`/`): its component is in `pages/home/`, and importing it
+ * Dashboard (`/`): its component is in `pages/home/`, and importing it
  * only here keeps it in its own file.
  */
 

@@ -1,8 +1,8 @@
 /**
- * Shared helper for the E2E tests of the wallet page and the header's wallet
- * menu: finds their parts and does what a test needs (add the fake wallet,
- * open the page, connect, disconnect, pick a network, sign a message, send SOL
- * or a token).
+ * Shared helper for the E2E tests of the dashboard (`/`) and the header's
+ * wallet menu: finds their parts and does what a test needs (add the fake
+ * wallet, open the page, connect, disconnect, pick a network, sign a message,
+ * send SOL or a token).
  */
 
 import type { Locator, Page } from '@playwright/test';
@@ -13,9 +13,9 @@ import {
   type FakeWalletKey,
 } from '@repo/core/mocks/fake-wallet';
 
-export class WalletPage {
+export class DashboardPage {
   readonly page: Page;
-  readonly walletPage: Locator;
+  readonly dashboard: Locator;
   readonly header: Locator;
   /** The header's Connect button, which opens the menu of wallets. */
   readonly connectButton: Locator;
@@ -24,12 +24,13 @@ export class WalletPage {
   readonly tokens: Locator;
   readonly transactions: Locator;
   readonly signing: Locator;
+  /** The Send section: the asset picker above the SOL or token form. */
   readonly sending: Locator;
   private key: FakeWalletKey | undefined;
 
   constructor(page: Page) {
     this.page = page;
-    this.walletPage = page.getByTestId('wallet-page');
+    this.dashboard = page.getByTestId('home-page');
     this.header = page.getByTestId('app-header');
     this.connectButton = this.header.getByRole('button', {
       name: 'Connect',
@@ -38,17 +39,17 @@ export class WalletPage {
     this.networkPicker = this.header.getByRole('combobox', {
       name: 'Network',
     });
-    this.balanceError = this.walletPage
+    this.balanceError = this.dashboard
       .getByRole('alert')
       .filter({ hasText: 'Could not load the balance' });
-    this.tokens = this.walletPage.getByRole('region', { name: 'Tokens' });
-    this.transactions = this.walletPage.getByRole('region', {
+    this.tokens = this.dashboard.getByRole('region', { name: 'Tokens' });
+    this.transactions = this.dashboard.getByRole('region', {
       name: 'Recent transactions',
     });
-    this.signing = this.walletPage.getByRole('region', {
+    this.signing = this.dashboard.getByRole('region', {
       name: 'Sign a message',
     });
-    this.sending = this.walletPage.getByRole('dialog', { name: 'Send SOL' });
+    this.sending = this.dashboard.getByRole('region', { name: 'Send' });
   }
 
   /**
@@ -73,11 +74,11 @@ export class WalletPage {
   /** The fake wallet's address on the page; call `addFakeWallet` first. */
   get address(): Locator {
     if (!this.key) throw new Error('Call addFakeWallet first.');
-    return this.walletPage.getByText(this.key.address);
+    return this.dashboard.getByText(this.key.address);
   }
 
   async goto(): Promise<void> {
-    await this.page.goto('/wallet');
+    await this.page.goto('/');
   }
 
   /** Opens the header's menu of wallets. */
@@ -105,17 +106,11 @@ export class WalletPage {
     await this.signing.getByRole('button', { name: 'Sign' }).click();
   }
 
-  /** Opens the Send SOL dialog from the balance row. */
-  async openSendSol(): Promise<void> {
-    await this.walletPage.getByRole('button', { name: 'Send SOL' }).click();
-  }
-
   /**
-   * Opens the Send SOL dialog and fills in the transfer, `amount` in SOL such
-   * as `0.25`, without sending.
+   * Fills in a SOL transfer in the Send section, which starts with SOL
+   * picked, `amount` in SOL such as `0.25`, without sending.
    */
   async fillTransfer(recipient: string, amount: string): Promise<void> {
-    await this.openSendSol();
     await this.sending
       .getByRole('textbox', { name: 'Recipient address' })
       .fill(recipient);
@@ -137,19 +132,20 @@ export class WalletPage {
   }
 
   /**
-   * Opens the send dialog of the token labelled `label`, as in `tokenRow`,
-   * fills in the transfer, `amount` in whole tokens such as `2.5`, and
-   * returns the dialog, without sending.
+   * Picks the token labelled `label` in the Send section's asset picker, by
+   * its symbol such as `USDC` or its shortened mint such as `Es9v…wNYB`, fills
+   * in the transfer, `amount` in whole tokens such as `2.5`, and returns the
+   * Send section, without sending.
    */
   async fillTokenTransfer(
     label: string,
     recipient: string,
     amount: string,
   ): Promise<Locator> {
-    await this.tokenRow(label).getByRole('button', { name: 'Send' }).click();
-    const form = this.walletPage.getByRole('dialog', {
-      name: `Send ${label}`,
-    });
+    await this.sending
+      .getByRole('combobox', { name: 'Asset' })
+      .selectOption({ label });
+    const form = this.sending;
     await form
       .getByRole('textbox', { name: 'Recipient address' })
       .fill(recipient);
@@ -159,11 +155,11 @@ export class WalletPage {
 
   /** The link to the web faucet, such as `Get devnet SOL`. */
   faucetLink(network: string): Locator {
-    return this.walletPage.getByRole('link', { name: `Get ${network} SOL` });
+    return this.dashboard.getByRole('link', { name: `Get ${network} SOL` });
   }
 
   /** The balance as the page shows it, such as `1.5 SOL (devnet)`. */
   balance(text: string): Locator {
-    return this.walletPage.getByText(text);
+    return this.dashboard.getByText(text);
   }
 }

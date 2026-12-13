@@ -9,8 +9,7 @@ import { AccountSummary } from '../../../features/account/components/AccountSumm
 import { RecentTransactions } from '../../../features/account/components/RecentTransactions';
 import { Tokens } from '../../../features/account/components/Tokens';
 import { SignMessage } from '../../../features/sign/components/SignMessage';
-import { SendSolButton } from '../../../features/transfer/components/SendSolButton';
-import { SendTokenButton } from '../../../features/transfer/components/SendTokenButton';
+import { Send } from '../../../features/transfer/components/Send';
 
 interface ConnectedAccountProps {
   account: UiWalletAccount;
@@ -18,19 +17,26 @@ interface ConnectedAccountProps {
 }
 
 // Each part that holds state is keyed by the address, so another account
-// starts with every dialog closed and without the last signature.
+// starts with empty forms and without the last signature or send.
 export function ConnectedAccount({ account, wallet }: ConnectedAccountProps) {
+  const sendHeading = useId();
   const tokensHeading = useId();
   const signHeading = useId();
   const transactionsHeading = useId();
 
   return (
     <>
-      <AccountSummary
-        account={account}
-        wallet={wallet}
-        sendButton={<SendSolButton key={account.address} account={account} />}
-      />
+      <AccountSummary account={account} wallet={wallet} />
+
+      <section aria-labelledby={sendHeading}>
+        <h2 id={sendHeading}>Send</h2>
+        <Send key={account.address} account={account} />
+      </section>
+
+      <section aria-labelledby={signHeading}>
+        <h2 id={signHeading}>Sign a message</h2>
+        <SignMessage key={account.address} account={account} />
+      </section>
 
       <section aria-labelledby={tokensHeading}>
         <h2 id={tokensHeading}>Tokens</h2>
@@ -39,24 +45,9 @@ export function ConnectedAccount({ account, wallet }: ConnectedAccountProps) {
           resetKeys={[account.address]}
         >
           <Suspense fallback="Loading…">
-            <Tokens
-              key={account.address}
-              account={account}
-              renderSendButton={(holding, label) => (
-                <SendTokenButton
-                  account={account}
-                  holding={holding}
-                  label={label}
-                />
-              )}
-            />
+            <Tokens account={account} />
           </Suspense>
         </LoadBoundary>
-      </section>
-
-      <section aria-labelledby={signHeading}>
-        <h2 id={signHeading}>Sign a message</h2>
-        <SignMessage key={account.address} account={account} />
       </section>
 
       <section aria-labelledby={transactionsHeading}>

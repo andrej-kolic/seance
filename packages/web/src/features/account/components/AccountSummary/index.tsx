@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import { Suspense } from 'react';
 import {
   accountAddress,
   type UiWallet,
@@ -12,20 +12,14 @@ import './styles.css';
 interface AccountSummaryProps {
   account: UiWalletAccount;
   wallet: UiWallet;
-  /** Shown next to the balance, such as a Send SOL button. */
-  sendButton: React.ReactNode;
 }
 
 /**
- * The connected account's wallet name, address, balance with `sendButton`
- * beside it, and, off mainnet, a link to the faucet. A balance that fails to
- * load shows its error in its place, and the other rows stay.
+ * The connected account's wallet name, address and balance and, off mainnet,
+ * a link to the faucet. A balance that fails to load shows its error in its
+ * place, and the other rows stay.
  */
-export function AccountSummary({
-  account,
-  wallet,
-  sendButton,
-}: AccountSummaryProps) {
+export function AccountSummary({ account, wallet }: AccountSummaryProps) {
   const owner = accountAddress(account);
 
   return (
@@ -46,7 +40,6 @@ export function AccountSummary({
             </Suspense>
           </LoadBoundary>
         </span>
-        {sendButton}
       </dd>
       <FaucetLink address={owner} />
     </dl>

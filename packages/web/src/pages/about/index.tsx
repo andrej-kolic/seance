@@ -1,16 +1,41 @@
 /**
- * About page (`/about`): the second page, which shows navigation and per-page
- * files working.
+ * About page (`/about`): the three sites that run Séance, and what each runs
+ * on.
  */
 
 export function AboutPage() {
   return (
     <section className="AboutPage" aria-label="About" data-testid="about-page">
       <h1>About</h1>
-      <p>
-        This page loads in its own file: the main bundle has only its route, not
-        this component.
-      </p>
+      <p>Séance runs on three sites, each a build of the same code:</p>
+      <dl>
+        <dt>
+          <a href="https://seance.andrejkolic.com">seance.andrejkolic.com</a>
+        </dt>
+        <dd>
+          Production: Solana's public devnet and testnet, and mainnet through
+          Séance's own RPC proxy. Connects Phantom only.
+        </dd>
+        <dt>
+          <a href="https://seance-staging.andrejkolic.com">
+            seance-staging.andrejkolic.com
+          </a>
+        </dt>
+        <dd>
+          Staging: the latest commit on main, on the same networks as
+          production.
+        </dd>
+        <dt>
+          <a href="https://seance-dev.andrejkolic.com">
+            seance-dev.andrejkolic.com
+          </a>
+        </dt>
+        <dd>
+          Development: a mocked RPC with fake balances, tokens and transactions,
+          and a Demo wallet next to Phantom, so it works without the extension.
+          No mainnet.
+        </dd>
+      </dl>
     </section>
   );
 }

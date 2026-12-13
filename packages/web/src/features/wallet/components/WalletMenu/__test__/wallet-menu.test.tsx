@@ -34,13 +34,13 @@ describe('header wallet menu', () => {
     ).toHaveAttribute('title', walletKey().address);
   });
 
-  it('keepsTheConnection_whenMovingToTheWalletPage', async () => {
+  it('keepsTheConnection_whenMovingToTheDashboard', async () => {
     addFakeWallet();
     const router = renderAt('/about');
     await connect();
     await (await header()).findByText(shortenBase58(walletKey().address));
 
-    await router.navigate({ to: '/wallet' });
+    await router.navigate({ to: '/' });
 
     expect(await screen.findByText(walletKey().address)).toBeInTheDocument();
     expect((await header()).queryByRole('button', CONNECT_BUTTON)).toBeNull();
@@ -57,19 +57,8 @@ describe('header wallet menu', () => {
     expect(networkStore.getState().network).toBe('testnet');
   });
 
-  it('pointsToTheHeader_whenTheWalletPageHasNoConnectedWallet', async () => {
-    addFakeWallet();
-    renderAt('/wallet');
-
-    expect(
-      await within(await screen.findByTestId('wallet-page')).findByText(
-        'Connect a wallet with the Connect button at the top of the page.',
-      ),
-    ).toBeInTheDocument();
-  });
-
   it('asksToInstallPhantom_whenNoWalletIsInstalled', async () => {
-    renderAt('/wallet');
+    renderAt('/about');
 
     expect(
       await screen.findByText(/No Solana wallet found/),
@@ -81,7 +70,7 @@ describe('header wallet menu', () => {
 
   it('showsConnectButtonAgain_whenDisconnected', async () => {
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/about');
     await connect();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
@@ -89,12 +78,14 @@ describe('header wallet menu', () => {
     expect(
       await screen.findByRole('button', CONNECT_BUTTON),
     ).toBeInTheDocument();
-    expect(screen.queryByText(walletKey().address)).not.toBeInTheDocument();
+    expect(
+      (await header()).queryByText(shortenBase58(walletKey().address)),
+    ).not.toBeInTheDocument();
   });
 
   it('showsWhyAndKeepsConnectButton_whenWalletRefuses', async () => {
     addFakeWallet({ refuseConnect: true });
-    renderAt('/wallet');
+    renderAt('/about');
 
     await connect();
 
@@ -106,7 +97,7 @@ describe('header wallet menu', () => {
 
   it('dropsConnectError_whenMenuIsClosed', async () => {
     addFakeWallet({ refuseConnect: true });
-    renderAt('/wallet');
+    renderAt('/about');
     await connect();
     const alert = await screen.findByRole('alert', { hidden: true });
     const menu = alert.closest('[popover]');
@@ -122,7 +113,7 @@ describe('header wallet menu', () => {
 
   it('showsPlainMessage_whenWalletSharesNoAccount', async () => {
     addFakeWallet({ shareNoAccount: true });
-    renderAt('/wallet');
+    renderAt('/about');
 
     await connect();
 
@@ -136,14 +127,14 @@ describe('header wallet menu', () => {
       'kit-wallet',
       `${FAKE_WALLET_NAME}:${walletKey().address}`,
     );
-    renderAt('/wallet');
+    renderAt('/about');
 
     expect(await screen.findByText('Loading…')).toBeInTheDocument();
   });
 
   it('showsWhyAndForgetsAccount_whenDisconnectFails', async () => {
     addFakeWallet({ refuseDisconnect: true });
-    renderAt('/wallet');
+    renderAt('/about');
     await connect();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
@@ -151,12 +142,14 @@ describe('header wallet menu', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Could not disconnect: The wallet is not responding.',
     );
-    expect(screen.queryByText(walletKey().address)).not.toBeInTheDocument();
+    expect(
+      (await header()).queryByText(shortenBase58(walletKey().address)),
+    ).not.toBeInTheDocument();
   });
 
   it('showsOnlyConnectError_whenConnectFailsAfterFailedDisconnect', async () => {
     addFakeWallet({ refuseDisconnect: true });
-    renderAt('/wallet');
+    renderAt('/about');
     await connect();
     fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
     await screen.findByRole('alert');
@@ -181,7 +174,7 @@ describe('header wallet menu', () => {
       name: FAKE_WALLET_NAME,
     });
     onTestFinished(unregisterSecond);
-    renderAt('/wallet');
+    renderAt('/about');
     const [refusing, other] = await screen.findAllByRole(
       'button',
       CONNECT_BUTTON,
@@ -202,7 +195,7 @@ describe('header wallet menu', () => {
 
   it('showsConnectButtonAgain_whenWalletWithoutDisconnectIsDisconnected', async () => {
     addFakeWallet({ canDisconnect: false });
-    renderAt('/wallet');
+    renderAt('/about');
     await connect();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));

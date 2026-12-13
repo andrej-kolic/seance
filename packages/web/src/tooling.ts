@@ -27,11 +27,6 @@ export const pages = [
     testId: 'home-page',
   },
   {
-    path: '/wallet',
-    source: 'src/pages/wallet/index.tsx',
-    testId: 'wallet-page',
-  },
-  {
     path: '/nfts',
     source: 'src/pages/nfts/index.tsx',
     testId: 'nfts-page',
