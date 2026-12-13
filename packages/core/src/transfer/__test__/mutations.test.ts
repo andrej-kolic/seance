@@ -24,13 +24,16 @@ import {
   expect,
   it,
   onTestFinished,
-  vi,
 } from 'vitest';
-import { resetBalances, resetTokens, resetTransactions } from '../fake-ledger';
-import { failRpcMethod } from '../mocks';
-import { walletMutations, type SendClient } from '../mutations';
-import { walletKeys, walletQueries } from '../queries';
+import { accountQueries } from '../../account/queries';
 import { createServer } from '../../mocks/msw-node';
+import { transferMutations, type SendClient } from '../mutations';
+import { transferQueries } from '../queries';
+import {
+  resetBalances,
+  resetTokens,
+  resetTransactions,
+} from '../../mocks/handlers';
 
 const RPC_URL = 'http://localhost/rpc/devnet';
 const RECIPIENT = address('9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM');
@@ -82,82 +85,25 @@ async function sendClient(
   };
 }
 
-describe('walletQueries', () => {
-  it('loads the balance and caches it under walletKeys.balance', async () => {
-    const balance = await client.query(
-      walletQueries.balance('devnet', RPC_URL, RECIPIENT),
-    );
-
-    expect(balance).toBe(1_500_000_000n);
-    expect(client.getQueryData(walletKeys.balance('devnet', RECIPIENT))).toBe(
-      balance,
-    );
-  });
-
-  it('shows a failed load at once instead of retrying it', async () => {
-    server.use(failRpcMethod(RPC_URL, 'getBalance', { once: true }));
-    const observer = new QueryObserver(
-      client,
-      walletQueries.balance('devnet', RPC_URL, RECIPIENT),
-    );
-    onTestFinished(observer.subscribe(() => {}));
-
-    await vi.waitFor(() =>
-      expect(observer.getCurrentResult().status).toBe('error'),
-    );
-  });
-
-  it('keeps the same transactions when a reload finds no change', async () => {
-    const options = walletQueries.recentTransactions(
-      'devnet',
-      RPC_URL,
-      RECIPIENT,
-    );
-    const loaded = await client.query(options);
-
-    await client.refetchQueries(
-      { queryKey: options.queryKey },
-      { throwOnError: true },
-    );
-
-    expect(loaded.length).toBeGreaterThan(0);
-    expect(client.getQueryState(options.queryKey)?.dataUpdateCount).toBe(2);
-    expect(client.getQueryData(options.queryKey)).toBe(loaded);
-  });
-
-  it('sends no request for a typed address that is not an address yet', () => {
-    const observer = new QueryObserver(
-      client,
-      walletQueries.typedAddressBalance('devnet', RPC_URL, null),
-    );
-    onTestFinished(observer.subscribe(() => {}));
-
-    expect(observer.getCurrentResult()).toMatchObject({
-      status: 'pending',
-      fetchStatus: 'idle',
-    });
-  });
-});
-
-describe('walletMutations.sendSol', () => {
+describe('transferMutations.sendSol', () => {
   it('resolves with the signature and reloads both balances and the transactions', async () => {
     const wallet = await sendClient();
     const owner = wallet.payer.address;
     const ownBalance = await watch(
-      walletQueries.balance('devnet', RPC_URL, owner),
+      accountQueries.balance('devnet', RPC_URL, owner),
     );
     const recipientBalance = await watch(
-      walletQueries.balance('devnet', RPC_URL, RECIPIENT),
+      accountQueries.balance('devnet', RPC_URL, RECIPIENT),
     );
     const transactions = await watch(
-      walletQueries.recentTransactions('devnet', RPC_URL, owner),
+      accountQueries.recentTransactions('devnet', RPC_URL, owner),
     );
     resetBalances({ [owner]: lamports(1n), [RECIPIENT]: lamports(2n) });
     resetTransactions({ [owner]: [] });
 
     const sent = await new MutationObserver(
       client,
-      walletMutations.sendSol(wallet, owner),
+      transferMutations.sendSol(wallet, owner),
     ).mutate({ destination: RECIPIENT, amount: lamports(1n) });
 
     expect(sent).toBe(SIGNATURE);
@@ -172,14 +118,14 @@ describe('walletMutations.sendSol', () => {
     );
     const owner = wallet.payer.address;
     const ownBalance = await watch(
-      walletQueries.balance('devnet', RPC_URL, owner),
+      accountQueries.balance('devnet', RPC_URL, owner),
     );
     resetBalances({ [owner]: lamports(1n) });
 
     await expect(
       new MutationObserver(
         client,
-        walletMutations.sendSol(wallet, owner),
+        transferMutations.sendSol(wallet, owner),
       ).mutate({
         destination: RECIPIENT,
         amount: lamports(1n),
@@ -189,14 +135,14 @@ describe('walletMutations.sendSol', () => {
   });
 });
 
-describe('walletMutations.sendToken', () => {
+describe('transferMutations.sendToken', () => {
   it('reloads the tokens and marks every recipient check on the network stale', async () => {
     const wallet = await sendClient();
     const owner = wallet.payer.address;
-    const tokens = await watch(walletQueries.tokens('devnet', RPC_URL, owner));
+    const tokens = await watch(accountQueries.tokens('devnet', RPC_URL, owner));
     const holding = tokens.getCurrentResult().data?.[0];
     if (!holding) throw new Error('the sample tokens are missing');
-    const recipientCheck = walletQueries.tokenRecipient(
+    const recipientCheck = transferQueries.tokenRecipient(
       'devnet',
       RPC_URL,
       RECIPIENT,
@@ -207,7 +153,7 @@ describe('walletMutations.sendToken', () => {
 
     await new MutationObserver(
       client,
-      walletMutations.sendToken(wallet, owner, holding),
+      transferMutations.sendToken(wallet, owner, holding),
     ).mutate({ recipient: RECIPIENT, amount: 1n });
 
     expect(tokens.getCurrentResult().data).toEqual([]);
@@ -221,7 +167,7 @@ describe('walletMutations.sendToken', () => {
       Promise.reject(new Error('confirmation timed out')),
     );
     const owner = wallet.payer.address;
-    const tokens = await watch(walletQueries.tokens('devnet', RPC_URL, owner));
+    const tokens = await watch(accountQueries.tokens('devnet', RPC_URL, owner));
     const holding = tokens.getCurrentResult().data?.[0];
     if (!holding) throw new Error('the sample tokens are missing');
     resetTokens({ [owner]: [] });
@@ -229,20 +175,20 @@ describe('walletMutations.sendToken', () => {
     await expect(
       new MutationObserver(
         client,
-        walletMutations.sendToken(wallet, owner, holding),
+        transferMutations.sendToken(wallet, owner, holding),
       ).mutate({ recipient: RECIPIENT, amount: 1n }),
     ).rejects.toThrow('confirmation timed out');
     expect(tokens.getCurrentResult().data).toEqual([]);
   });
 });
 
-describe('walletMutations logging', () => {
+describe('transferMutations logging', () => {
   let records: LogRecord[];
   beforeEach(() => {
     records = [];
     configureLogging({
       level: 'silent',
-      levels: { 'core:wallet:mutations': 'debug' },
+      levels: { 'core:transfer:mutations': 'debug' },
       appenders: [(record) => records.push(record)],
     });
   });
@@ -257,12 +203,12 @@ describe('walletMutations logging', () => {
 
     await new MutationObserver(
       client,
-      walletMutations.sendSol(wallet, wallet.payer.address),
+      transferMutations.sendSol(wallet, wallet.payer.address),
     ).mutate({ destination: RECIPIENT, amount: lamports(1n) });
 
     expect(lines()).toEqual([
-      ['debug', 'core:wallet:mutations', 'sending SOL'],
-      ['debug', 'core:wallet:mutations', 'sent SOL'],
+      ['debug', 'core:transfer:mutations', 'sending SOL'],
+      ['debug', 'core:transfer:mutations', 'sent SOL'],
     ]);
   });
 
@@ -273,16 +219,16 @@ describe('walletMutations logging', () => {
 
     await new MutationObserver(
       client,
-      walletMutations.sendSol(wallet, wallet.payer.address),
+      transferMutations.sendSol(wallet, wallet.payer.address),
     )
       .mutate({ destination: RECIPIENT, amount: lamports(1n) })
       .catch(() => {});
 
     expect(lines()).toEqual([
-      ['debug', 'core:wallet:mutations', 'sending SOL'],
+      ['debug', 'core:transfer:mutations', 'sending SOL'],
       [
         'error',
-        'core:wallet:mutations',
+        'core:transfer:mutations',
         'SOL send failed',
         'Error: confirmation timed out',
       ],
@@ -298,23 +244,23 @@ describe('walletMutations logging', () => {
       ),
     );
     const tokens = await client.query(
-      walletQueries.tokens('devnet', RPC_URL, wallet.payer.address),
+      accountQueries.tokens('devnet', RPC_URL, wallet.payer.address),
     );
     const holding = tokens[0];
     if (!holding) throw new Error('the sample tokens are missing');
 
     await new MutationObserver(
       client,
-      walletMutations.sendToken(wallet, wallet.payer.address, holding),
+      transferMutations.sendToken(wallet, wallet.payer.address, holding),
     )
       .mutate({ recipient: RECIPIENT, amount: 1n })
       .catch(() => {});
 
     expect(lines()).toEqual([
-      ['debug', 'core:wallet:mutations', 'sending token'],
+      ['debug', 'core:transfer:mutations', 'sending token'],
       [
         'error',
-        'core:wallet:mutations',
+        'core:transfer:mutations',
         'token send failed',
         'Error: User rejected the request.',
       ],

@@ -16,9 +16,9 @@ import {
 } from 'vitest';
 import { ZodError } from 'zod';
 import { createServer } from '../../mocks/msw-node';
-import { failRpcMethod } from '../../wallet/mocks';
 import { getNfts } from '../api';
 import { resetNfts } from '../mocks';
+import { failRpcMethod } from '../../mocks/handlers';
 
 const RPC_URL = 'http://localhost/rpc/devnet';
 const TESTNET_RPC_URL = 'http://localhost/rpc/testnet';

@@ -1,12 +1,12 @@
 /**
- * The NFT feature's RPC call. Like the wallet's calls, it logs its start and
+ * The NFT feature's RPC call. Like the account's calls, it logs its start and
  * end as `debug` to the `core:nfts:api` logger (`loading NFTs`, `loaded
  * NFTs`), and a failed request as `error` before throwing it.
  */
 
 import { getLogger } from '@repo/commons';
 import type { Address } from '@solana/kit';
-import { errorForLog } from '../wallet/errors';
+import { sendRpc } from '../solana/rpc';
 import { createDasRpc } from './das';
 import { assetsPageSchema } from './dto';
 import { NFTS_PER_PAGE, toNft, type NftPage } from './nft';
@@ -26,21 +26,16 @@ export async function getNfts(
   page: number,
 ): Promise<NftPage> {
   log.debug('loading NFTs');
-  let reply: unknown;
-  try {
-    reply = await createDasRpc(rpcUrl)
-      .getAssetsByOwner({
-        ownerAddress: accountAddress,
-        page,
-        limit: NFTS_PER_PAGE,
-        options: { showCollectionMetadata: true },
-      })
-      .send();
-  } catch (error) {
-    // No address or RPC URL in the log: see ../wallet/api.ts.
-    log.error('getAssetsByOwner failed', errorForLog(error));
-    throw error;
-  }
+  const reply = await sendRpc(
+    log,
+    'getAssetsByOwner',
+    createDasRpc(rpcUrl).getAssetsByOwner({
+      ownerAddress: accountAddress,
+      page,
+      limit: NFTS_PER_PAGE,
+      options: { showCollectionMetadata: true },
+    }),
+  );
   const { items } = assetsPageSchema.parse(reply);
   log.debug('loaded NFTs', items.length);
   return {

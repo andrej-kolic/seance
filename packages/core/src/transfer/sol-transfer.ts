@@ -14,6 +14,7 @@ import {
   type TransactionSigner,
 } from '@solana/kit';
 import { getTransferSolInstruction } from '@solana-program/system';
+import { FEE_PER_SIGNATURE, rentAllows } from '../solana/rules';
 import { parseSolAmount } from './amount';
 
 /** A SOL transfer: the recipient's address and the amount in lamports. */
@@ -50,12 +51,6 @@ export function solTransferInstructionPlan(
 }
 
 /**
- * Solana's fee for one signature. A transfer has one signature, so this is its
- * fee whenever the RPC's own fee isn't known yet.
- */
-export const FEE_PER_SIGNATURE = lamports(5000n);
-
-/**
  * What a client knows from the network when it checks a transfer. A value is
  * missing while it is still loading.
  */
@@ -64,22 +59,6 @@ export interface SolTransferFacts {
   readonly fee?: Lamports;
   readonly rentExemptMinimum?: Lamports;
   readonly recipientBalance?: Lamports;
-}
-
-/**
- * Whether a real network lets an account's balance go from `before` to
- * `after` lamports. The account must end empty or with at least `minimum`,
- * except that an account already below `minimum` may stay below it as long as
- * it receives nothing.
- */
-export function rentAllows(
-  before: bigint,
-  after: bigint,
-  minimum: bigint,
-): boolean {
-  if (after === 0n || after >= minimum) return true;
-  const wasBelowMinimum = before > 0n && before < minimum;
-  return wasBelowMinimum && after <= before;
 }
 
 /**

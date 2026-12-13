@@ -6,26 +6,45 @@
  */
 
 export {
-  getBalance,
-  getRecentTransactions,
-  getRentExemptMinimum,
-  getTokenAccountRent,
-  getTokenHoldings,
-  getTokenRecipient,
-  getTokenTransferFee,
-  getSolTransferFee,
-  type RecentTransaction,
-} from './wallet/api';
-export {
   networkFor,
   networksWithRpc,
   SOLANA_CHAINS,
   SOLANA_NETWORKS,
   type RpcUrls,
   type SolanaNetwork,
-} from './wallet/networks';
+} from './solana/networks';
+export { createNetworkStore, type NetworkState } from './solana/network-store';
+export { rootErrorMessage, unconfirmedSignature } from './solana/errors';
+export { explorerAddressUrl, explorerTransactionUrl } from './solana/explorer';
+export { FEE_PER_SIGNATURE } from './solana/rules';
 export {
-  FEE_PER_SIGNATURE,
+  getBalance,
+  getRecentTransactions,
+  getTokenHoldings,
+  type RecentTransaction,
+} from './account/api';
+export { accountKeys, accountQueries } from './account/queries';
+export {
+  tokenAmountToString,
+  type TokenHolding,
+} from './account/token-holding';
+export type { TokenInfo } from './account/token-info';
+export { faucetUrl } from './account/faucet';
+export {
+  getRentExemptMinimum,
+  getSolTransferFee,
+  getTokenAccountRent,
+  getTokenRecipient,
+  getTokenTransferFee,
+} from './transfer/api';
+export { transferKeys, transferQueries } from './transfer/queries';
+export {
+  transferMutationKeys,
+  transferMutations,
+  type SendClient,
+} from './transfer/mutations';
+export { parseSolAmount } from './transfer/amount';
+export {
   parseSolTransfer,
   solRecipientUnchecked,
   solTransferInstructionPlan,
@@ -33,38 +52,24 @@ export {
   type SolTransfer,
   type SolTransferFacts,
   type SolTransferRefusal,
-} from './wallet/sol-transfer';
+} from './transfer/sol-transfer';
 export {
   createsTokenAccount,
   hasTokensToSend,
   newTokenAccountRent,
   parseTokenTransfer,
-  tokenAmountToString,
   tokenTransferInstructionPlan,
   tokenTransferRefusal,
   tokenTransferUnchecked,
-  type TokenHolding,
   type TokenRecipient,
   type TokenTransfer,
   type TokenTransferFacts,
   type TokenTransferRefusal,
-} from './wallet/token-transfer';
-export type { TokenInfo } from './wallet/token-info';
-export { walletKeys, walletQueries } from './wallet/queries';
+} from './transfer/token-transfer';
+export { isSignedBy } from './sign/signing';
 export { getNfts } from './nfts/api';
 export { hasNfts, type Nft, type NftPage } from './nfts/nft';
 export { nftKeys, nftQueries } from './nfts/queries';
-export {
-  walletMutationKeys,
-  walletMutations,
-  type SendClient,
-} from './wallet/mutations';
-export { parseSolAmount } from './wallet/amount';
-export { explorerAddressUrl, explorerTransactionUrl } from './wallet/explorer';
-export { faucetUrl } from './wallet/faucet';
-export { isSignedBy } from './wallet/signing';
-export { rootErrorMessage, unconfirmedSignature } from './wallet/errors';
-export { createNetworkStore, type NetworkState } from './wallet/network-store';
 export {
   createSettingsStore,
   type Settings,

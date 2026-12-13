@@ -1,12 +1,12 @@
 /**
  * TanStack Query definitions for NFTs, used as the wallet's are
- * (../wallet/queries.ts): `useQuery(nftQueries.page(network, rpcUrl, address,
+ * (../account/queries.ts): `useQuery(nftQueries.page(network, rpcUrl, address,
  * 1))` in React.
  */
 
 import type { QueryExecuteOptions } from '@tanstack/query-core';
 import type { Address } from '@solana/kit';
-import type { SolanaNetwork } from '../wallet/networks';
+import type { SolanaNetwork } from '../solana/networks';
 import type { NftPage } from './nft';
 
 /** Query keys, so every client caches and invalidates the same entries. */

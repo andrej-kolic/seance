@@ -6,13 +6,12 @@ import {
   newTokenAccountRent,
   parseTokenAmount,
   parseTokenTransfer,
-  tokenAmountToString,
   tokenTransferCost,
   tokenTransferRefusal,
   tokenTransferUnchecked,
-  type TokenHolding,
   type TokenTransfer,
 } from '../token-transfer';
+import type { TokenHolding } from '../../account/token-holding';
 
 // The recipient's token account for the mint.
 const RECIPIENT_TOKEN_ACCOUNT = address(
@@ -269,18 +268,5 @@ describe('hasTokensToSend', () => {
   it('returnsFalse_onlyForAnEmptiedToken', () => {
     expect(hasTokensToSend(HOLDING)).toBe(true);
     expect(hasTokensToSend({ ...HOLDING, amount: 0n })).toBe(false);
-  });
-});
-
-describe('tokenAmountToString', () => {
-  it('showsWholeTokens_withoutTrailingZeros', () => {
-    expect(tokenAmountToString(HOLDING)).toBe('12.5');
-    expect(tokenAmountToString({ ...HOLDING, amount: 0n })).toBe('0');
-    expect(tokenAmountToString({ ...HOLDING, amount: 1n, decimals: 9 })).toBe(
-      '0.000000001',
-    );
-    expect(tokenAmountToString({ ...HOLDING, amount: 7n, decimals: 0 })).toBe(
-      '7',
-    );
   });
 });

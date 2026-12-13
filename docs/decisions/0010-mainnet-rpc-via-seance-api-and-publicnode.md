@@ -12,7 +12,7 @@ Solana's public mainnet RPC answers 403 to any request with a browser `Origin`, 
 - `APP_REACT_RPC_URL_MAINNET` is seance-api: `https://seance-api-staging.andrejkolic.com` in `packages/web/.env.staging`, `https://seance-api.andrejkolic.com` in `.env.production`. `.env.development` sets no mainnet: the development stage runs on the mocked RPC, which has none.
 - A new optional variable, `APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET`, sets mainnet's WebSocket; both files set it to PublicNode's free `wss://solana-rpc.publicnode.com`. `createWalletClient` passes it to Kit as `rpcSubscriptionsUrl`. Devnet and testnet have none and keep the derived address.
 - The AWS `Content-Security-Policy` allows both seance-api hosts over `https://` and PublicNode over `wss://`.
-- A signed send whose confirming WebSocket failed (Kit's `SOLANA_ERROR__RPC_SUBSCRIPTIONS__*` codes) shows "Could not confirm the transfer", with the reason and an Explorer link, instead of "Could not send" (`unconfirmedSignature` in `packages/core/src/wallet/errors.ts`): Kit sends before it confirms, so a PublicNode outage would otherwise report a landed transfer as failed. Every other failure, an HTTP error on the send included, still says "Could not send".
+- A signed send whose confirming WebSocket failed (Kit's `SOLANA_ERROR__RPC_SUBSCRIPTIONS__*` codes) shows "Could not confirm the transfer", with the reason and an Explorer link, instead of "Could not send" (`unconfirmedSignature` in `packages/core/src/solana/errors.ts`): Kit sends before it confirms, so a PublicNode outage would otherwise report a landed transfer as failed. Every other failure, an HTTP error on the send included, still says "Could not send".
 
 ## Rejected
 

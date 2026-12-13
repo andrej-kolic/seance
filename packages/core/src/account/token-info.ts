@@ -1,5 +1,5 @@
 import { address, type Address } from '@solana/kit';
-import type { SolanaNetwork } from './networks';
+import type { SolanaNetwork } from '../solana/networks';
 
 /**
  * What a client shows for a token in place of its mint address. The RPC

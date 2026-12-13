@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { Address } from '@solana/kit';
-import { walletQueries, parseSolTransfer } from '@repo/core';
+import { parseSolTransfer, transferQueries } from '@repo/core';
 import { TYPING_PAUSE_MS } from '../transfer';
 import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 import { useDebouncedValue } from '../../../hooks/use-debounced-value';
@@ -25,7 +25,7 @@ export function useSolTransferFee(
   // keepPreviousData: the previous fee stays on screen while a new one loads.
   // Display only, so it stays out of core's query.
   return useQuery({
-    ...walletQueries.solTransferFee(network, rpcUrl, from, transfer),
+    ...transferQueries.solTransferFee(network, rpcUrl, from, transfer),
     placeholderData: keepPreviousData,
   });
 }

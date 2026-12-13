@@ -5,7 +5,7 @@
  */
 
 import type { Address } from '@solana/kit';
-import type { SolanaNetwork } from './networks';
+import type { SolanaNetwork } from '../solana/networks';
 
 /**
  * Returns the faucet page for `accountAddress` on `network`, with the address

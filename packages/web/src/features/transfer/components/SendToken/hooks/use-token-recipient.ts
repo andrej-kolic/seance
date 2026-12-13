@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { isAddress, type Address } from '@solana/kit';
-import { walletQueries } from '@repo/core';
+import { transferQueries } from '@repo/core';
 import { useDebouncedValue } from '../../../../../hooks/use-debounced-value';
 import { TYPING_PAUSE_MS } from '../../../transfer';
 import { useWalletClient } from '../../../../../lib/wallet/hooks/use-wallet-client';
@@ -17,7 +17,7 @@ export function useTokenRecipient(recipientText: string, mint: Address) {
   const current = recipientText.trim();
   const settled = useDebouncedValue(current, TYPING_PAUSE_MS);
   const { data, isError } = useQuery(
-    walletQueries.tokenRecipient(
+    transferQueries.tokenRecipient(
       network,
       rpcUrl,
       isAddress(settled) ? settled : null,

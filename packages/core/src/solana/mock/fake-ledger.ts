@@ -35,8 +35,8 @@ import {
   TOKEN_PROGRAM_ADDRESS,
   TRANSFER_CHECKED_DISCRIMINATOR,
 } from '@solana-program/token';
-import type { SolanaNetwork } from './networks';
-import { FEE_PER_SIGNATURE, rentAllows } from './sol-transfer';
+import type { SolanaNetwork } from '../networks';
+import { FEE_PER_SIGNATURE, rentAllows, TOKEN_ACCOUNT_SIZE } from '../rules';
 
 const SAMPLE_LAMPORTS = 1_500_000_000n;
 
@@ -304,7 +304,7 @@ export function rentExemptMinimum(size: bigint): bigint {
 const RENT_EXEMPT_MINIMUM = rentExemptMinimum(0n);
 
 /** What creating a token account costs its payer, in lamports. */
-export const TOKEN_ACCOUNT_RENT = rentExemptMinimum(165n);
+export const TOKEN_ACCOUNT_RENT = rentExemptMinimum(TOKEN_ACCOUNT_SIZE);
 
 /**
  * Why the fake refuses a transaction, in the words a real RPC uses:
