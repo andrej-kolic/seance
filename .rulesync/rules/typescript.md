@@ -20,7 +20,9 @@ cursor:
 - `satisfies` over `as` when narrowing config or literal objects — keeps the type narrow without widening.
 - Avoid non-null assertions (`!`). Where one can't be avoided, put `// oxlint-disable-next-line typescript/no-non-null-assertion -- <why it can't be null>` above it.
 - Treat data from outside the program (`JSON.parse(…)`, `await response.json()`, `localStorage`) as `unknown`: narrow it with checks or parse it with a zod schema, never cast it with `as X`.
-- Leave return types inferred. To describe the fields of a returned object, put a `/** */` comment on each field inside `return { … }`; callers see it on hover. Name the return type only when callers must write it themselves, such as for a prop that receives the returned value.
+- Leave return types inferred. To describe the fields of a returned object, put a `/** */` comment on each field inside `return { … }`; callers see it on hover. Name the return type only in two cases:
+  - Callers must write it themselves, such as for a prop that receives the returned value.
+  - A `switch` maps every member of a union to a value. With `: string | null` written, a member the `switch` misses fails `check:type` ("Function lacks ending return statement"); inferred, the type quietly becomes `string | null | undefined`.
 - Mark params and data structures `readonly` when mutation is not intended.
 
 ```typescript

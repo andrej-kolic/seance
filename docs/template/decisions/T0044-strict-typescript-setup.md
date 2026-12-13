@@ -12,7 +12,7 @@
 - `@repo/typescript-config/base.json` adds `noImplicitOverride` and `erasableSyntaxOnly`. Every app tsconfig extends a shared config.
 - `@repo/oxlint-config/base` adds 16 rules from typescript-eslint's `strict` and `stylistic` sets as errors: the 14 that found nothing, such as `no-explicit-any` and `ban-ts-comment`, plus `no-non-null-assertion` and `prefer-nullish-coalescing`. The rest of the two sets stays off.
 - `prefer-nullish-coalescing` skips strings, because `Number(process.env.CHROME_DEBUG_PORT || 9222)` must treat an empty variable as unset; `??` would give `Number('')`, port 0.
-- Return types stay inferred. To describe the fields of a returned object, each field gets a `/** */` comment inside `return { … }`, which callers see on hover. A named return type is written only when callers must write the type themselves.
+- Return types stay inferred. To describe the fields of a returned object, each field gets a `/** */` comment inside `return { … }`, which callers see on hover. A named return type is written only when callers must write the type themselves, or when a `switch` maps every member of a union to a value: written, a missed member fails `check:type`; inferred, the type quietly gains `undefined`.
 
 ## Rejected
 
