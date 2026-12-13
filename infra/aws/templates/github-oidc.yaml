@@ -17,6 +17,12 @@ Parameters:
   HostedZoneIds:
     Type: CommaDelimitedList
     Description: 'Route 53 hosted zone IDs the deploy role may change records in'
+  StageStackArns:
+    Type: CommaDelimitedList
+    Description: 'ARNs of the stage stacks and their nested stacks, two per environment: stack/<project>-<environment>/* and stack/<project>-<environment>-*/*'
+  StageBucketArns:
+    Type: CommaDelimitedList
+    Description: 'ARNs of the stage buckets and their objects, two per environment: <project>-<environment>-* and <project>-<environment>-*/*'
 
 Conditions:
   CreateOIDCProvider: !Equals [!Ref OIDCProviderArn, '']
@@ -67,8 +73,8 @@ Resources:
       PolicyDocument:
         Version: '2012-10-17'
         Statement:
-          # Nested stacks are named ${ParentStackName}-${LogicalId}-${suffix},
-          # so they match this project's stack-name prefix too.
+          # Only the stage stacks, not this role's own stack or another
+          # project's whose name starts the same way.
           - Effect: Allow
             Action:
               - cloudformation:CreateStack
@@ -80,7 +86,7 @@ Resources:
               - cloudformation:DeleteChangeSet
               - cloudformation:DescribeChangeSet
               - cloudformation:GetTemplate
-            Resource: !Sub 'arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${ProjectName}-*/*'
+            Resource: !Ref StageStackArns
           # cloudfront-site.yaml uses the Serverless transform, and
           # CreateChangeSet is checked against the transform's ARN too.
           - Effect: Allow
@@ -125,9 +131,15 @@ Resources:
               - s3:PutBucketAcl
               - s3:GetBucketPublicAccessBlock
               - s3:PutBucketPublicAccessBlock
-            Resource:
-              - !Sub 'arn:aws:s3:::${ProjectName}-*'
-              - !Sub 'arn:aws:s3:::${ProjectName}-*/*'
+            # The stage buckets, and the bucket deploy.sh packages the
+            # nested templates into.
+            Resource: !Split
+              - ','
+              - !Join
+                - ','
+                - - !Join [',', !Ref StageBucketArns]
+                  - !Sub 'arn:aws:s3:::${ProjectName}-cf-templates-${AWS::AccountId}-${AWS::Region}'
+                  - !Sub 'arn:aws:s3:::${ProjectName}-cf-templates-${AWS::AccountId}-${AWS::Region}/*'
           - Effect: Allow
             Action:
               - route53:GetHostedZone
@@ -198,35 +210,6 @@ Resources:
               - cloudfront:UntagResource
               - cloudfront:ListTagsForResource
             Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:function/*'
-          - Effect: Allow
-            Action:
-              - iam:PassRole
-            Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:role/*'
-          - Effect: Allow
-            Action:
-              - iam:CreateRole
-              - iam:DeleteRole
-              - iam:GetRole
-              - iam:UpdateRole
-              - iam:CreatePolicy
-              - iam:DeletePolicy
-              - iam:GetPolicy
-              - iam:AttachRolePolicy
-              - iam:DetachRolePolicy
-              - iam:PutRolePolicy
-              - iam:DeleteRolePolicy
-              - iam:GetRolePolicy
-              - iam:CreateInstanceProfile
-              - iam:DeleteInstanceProfile
-              - iam:AddRoleToInstanceProfile
-              - iam:RemoveRoleFromInstanceProfile
-              - iam:TagRole
-              - iam:UntagRole
-              - iam:ListRoleTags
-              - iam:TagPolicy
-              - iam:UntagPolicy
-              - iam:ListPolicyTags
-            Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:role/*'
           - Effect: Allow
             Action:
               - sts:GetCallerIdentity

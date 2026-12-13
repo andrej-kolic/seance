@@ -25,9 +25,7 @@ Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`
 
    ```tsx
    // pages/contact/index.tsx: imported only by contact.lazy.tsx
-   import React from 'react';
-
-   export function ContactPage(): React.JSX.Element {
+   export function ContactPage() {
      return (
        <section aria-label="Contact" data-testid="contact-page">
          <h1>Contact</h1>
