@@ -7,11 +7,11 @@
  */
 
 import { NFT_METHODS } from '../nfts/mocks';
-import { SOLANA_METHODS, solanaHandlers } from '../solana/mock/handlers';
+import { SOLANA_METHODS, solanaHandlers } from '../solana/mocks/handlers';
 import type { RpcUrls } from '../solana/networks';
 
-export { tokenAccountAddress } from '../solana/mock/account-methods';
-export { failRpcMethod } from '../solana/mock/handlers';
+export { tokenAccountAddress } from '../solana/mocks/account-methods';
+export { failRpcMethod } from '../solana/mocks/handlers';
 export { resetNfts, type FakeNft } from '../nfts/mocks';
 
 // Every feature's fake RPC methods, answered at each network's RPC address.
@@ -28,7 +28,7 @@ export {
   resetTransactions,
   type FakeToken,
   type FakeTransaction,
-} from '../solana/mock/fake-ledger';
+} from '../solana/mocks/fake-ledger';
 
 /** Where each fake API answers: the addresses the API functions are given. */
 export interface MockUrls {

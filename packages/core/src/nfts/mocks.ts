@@ -16,7 +16,7 @@ import {
   jsonRpcError,
   rpcMethod,
   type RpcMethods,
-} from '../solana/mock/json-rpc';
+} from '../solana/mocks/json-rpc';
 import { hasNfts } from './nft';
 
 /**
