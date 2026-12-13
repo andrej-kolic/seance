@@ -3,6 +3,8 @@ import { WalletPage } from '../pages/wallet.page';
 
 // These tests check the fake RPC built into the app. They run only with
 // `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm e2e`.
+// They connect the Demo wallet that build lists, so they add no fake wallet:
+// one of their own would show a second "Connect Demo wallet" button.
 test(
   'starts the service worker of the mock inside the app',
   { tag: '@in-app-mock' },
@@ -25,7 +27,6 @@ test(
   { tag: '@in-app-mock' },
   async ({ page }) => {
     const wallet = new WalletPage(page);
-    await wallet.addFakeWallet();
     await wallet.goto();
 
     await wallet.connect();
@@ -41,7 +42,6 @@ test(
   { tag: '@in-app-mock' },
   async ({ page }) => {
     const wallet = new WalletPage(page);
-    await wallet.addFakeWallet();
     await wallet.goto();
     await wallet.connect();
     await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();

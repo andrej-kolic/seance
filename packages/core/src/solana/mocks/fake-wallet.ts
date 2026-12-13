@@ -1,7 +1,9 @@
 /**
- * A fake Wallet Standard wallet, so tests connect a wallet without the Phantom
- * extension: unit tests call `installFakeWallet`, E2E tests pass it to
- * `page.addInitScript`. The app may not import it. `installFakeWallet` runs
+ * A fake Wallet Standard wallet, so tests and builds that mock the RPC connect
+ * a wallet without the Phantom extension: unit tests call `installFakeWallet`,
+ * E2E tests pass it to `page.addInitScript`, and the app installs it as the
+ * "Demo wallet" only beside the mocked RPC (`app/optional-features.ts`), so
+ * production never ships it. `installFakeWallet` runs
  * only in a page, like `../mocks/msw-browser.ts`, since it uses the page's
  * events; `createFakeWalletKey` also runs in Node, where E2E makes the key.
  * Why Wallet Standard:
@@ -13,7 +15,7 @@
 import { getAddressDecoder } from '@solana/kit';
 
 /** The fake wallet's name, as the Connect button shows it. */
-export const FAKE_WALLET_NAME = 'Fake Phantom';
+export const FAKE_WALLET_NAME = 'Demo wallet';
 
 /**
  * The fake wallet's account key, as numbers: `page.addInitScript` can't pass a
