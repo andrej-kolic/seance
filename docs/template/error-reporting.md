@@ -39,7 +39,7 @@ To turn it off, remove the value.
 
 ## Readable stack traces
 
-Every production build writes source maps (`.map` files) without linking them from the JS, so a browser never asks for them. Before anything is published, both deploy scripts (`infra/aws/scripts/deploy.sh`, `infra/netlify/tools/deploy-netlify.sh`) run `dev-tools-sentry-sourcemaps`: it uploads the maps to Sentry with the Sentry CLI (the `sentry` package), then deletes every `.map` from `dist/`. Sentry then shows the original file and line for each error. [T0035-source-maps-with-sentry-cli-4](decisions/T0035-source-maps-with-sentry-cli-4.md).
+Every production build writes source maps (`.map` files) without linking them from the JS, so a browser never asks for them. Before anything is published, both deploy scripts (`infra/aws/scripts/deploy.sh`, `infra/netlify/tools/deploy-netlify.sh`) run `dev-tools-sentry-sourcemaps`: it uploads the maps to Sentry with the Sentry CLI (the `sentry` package), then deletes every `.map` from `dist/`. Sentry then shows the original file and line for each error. The [env guards check](env.md#what-ci-checks) reads the maps too, to find the mock's file, and fails a build without them. [T0035-source-maps-with-sentry-cli-4](decisions/T0035-source-maps-with-sentry-cli-4.md).
 
 | Bundler     | Setting                                                |
 | ----------- | ------------------------------------------------------ |

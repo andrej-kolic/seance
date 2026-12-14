@@ -1,10 +1,11 @@
 /**
- * Reads a bundler app's build output for the checks that run on it after the
- * build:
- * env-guards-check.ts and page-split-check.ts.
+ * Reads a bundler app's build output, its source maps included, for the
+ * checks that run on it after the build: env-guards-check.ts and
+ * page-split-check.ts.
  */
-import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join, normalize } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, normalize, resolve } from 'node:path';
+import { z } from 'zod';
 
 export interface BuildFile {
   file: string;
@@ -63,4 +64,48 @@ export function readEagerFiles(distDir: string, files: readonly BuildFile[]) {
     }
   }
   return eager;
+}
+
+const sourceMapSchema = z.object({
+  sourceRoot: z.string().optional(),
+  sources: z.array(z.string()),
+});
+
+// rspack writes each source as webpack://<app name>/<path relative to the app
+// folder>, e.g. webpack://web-rspack/../../packages/core/src/index.ts. A scoped
+// name has a slash of its own: webpack://@acme/web/../../packages/….
+const WEBPACK_SOURCE = /^webpack:\/\/(?:@[^/]+\/)?[^/]*\//;
+
+/**
+ * The source files behind each script that has a source map next to it
+ * (`<script>.map`), as absolute paths: `assets/index.js` →
+ * `{ '/repo/packages/core/src/index.ts', … }`. A script without a map, such as
+ * a tiny one Vite writes no map for, is left out.
+ *
+ * @param appDir - the app folder, where rspack's `webpack://` paths start
+ */
+export function readSourceFiles(
+  distDir: string,
+  appDir: string,
+  files: readonly BuildFile[],
+) {
+  const sourcesByFile = new Map<string, Set<string>>();
+  for (const { file } of files) {
+    const mapPath = join(distDir, `${file}.map`);
+    if (!existsSync(mapPath)) continue;
+    const { sourceRoot = '', sources } = sourceMapSchema.parse(
+      JSON.parse(readFileSync(mapPath, 'utf8')),
+    );
+    sourcesByFile.set(
+      file,
+      new Set(
+        sources.map((source) =>
+          WEBPACK_SOURCE.test(source)
+            ? resolve(appDir, source.replace(WEBPACK_SOURCE, ''))
+            : resolve(dirname(mapPath), sourceRoot, source),
+        ),
+      ),
+    );
+  }
+  return sourcesByFile;
 }

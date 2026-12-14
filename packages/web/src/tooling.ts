@@ -17,6 +17,13 @@ export const publicDir = 'public';
 export const envGuardsFile = 'src/app/env-guards.ts';
 
 /**
+ * The module that starts the mocked RPC, as web imports it: not a path.
+ * `dev-tools-check-env-guards` fails when its file is in a script the page
+ * loads before the app starts, since the app must load it through import().
+ */
+export const mockModule = '@repo/core/mocks/connection';
+
+/**
  * Each page's data-testid, which only that page renders, and the file that
  * renders it: `dev-tools-check-page-split` finds each page in the build by it.
  */
