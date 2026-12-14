@@ -15,9 +15,11 @@ const OFF_TEXT = 'env-guard:off';
 const SENTRY_TEXT = '__SENTRY__';
 const DSN_PATTERN = /https?:\/\/[0-9a-f]{32}@[^\s"'`]+\/\d+/;
 
-// A message MSW's browser code sends its service worker; no other code in the
-// app has it.
-const MSW_TEXT = 'MOCKING_ENABLED';
+// The error the mocked RPC answers an unknown method with
+// (packages/core/src/solana/mocks/json-rpc.ts); no other code in the app has
+// it. The template repo looks for MSW's text instead: séance's mock answers in
+// memory, with no MSW in the page, so keep this text when syncing.
+const MOCK_TEXT = 'Method not found';
 
 // The comment that tells the browser where a script's source map is.
 const SOURCE_MAP_COMMENT = /^\/\/[#@] sourceMappingURL=/m;
@@ -35,8 +37,8 @@ const GUARD_LINES = [
  * and APP_REACT_GUARD_ON (set) must ship, code behind APP_REACT_GUARD_OFF
  * (unset) must be gone. Sentry's code ships only with APP_REACT_SENTRY_DSN set,
  * must ship on a features build (docs/template/build-profiles.md), and never
- * loads before the app starts. MSW's code is only in a file the app loads
- * through import().
+ * loads before the app starts. The mocked RPC's code is only in a file the
+ * app loads through import().
  * No script may link a source map.
  *
  * Also fails when the guard file no longer has all of `GUARD_LINES`, or when
@@ -125,12 +127,14 @@ export function checkEnvGuards({
       `Sentry's code is in ${eagerSentryFiles.join(', ')}, which loads before the app starts: load it with import() instead.`,
     );
   }
-  const eagerMswFiles = files
-    .filter(({ file, text }) => eagerFiles.has(file) && text.includes(MSW_TEXT))
+  const eagerMockFiles = files
+    .filter(
+      ({ file, text }) => eagerFiles.has(file) && text.includes(MOCK_TEXT),
+    )
     .map(({ file }) => file);
-  if (eagerMswFiles.length > 0) {
+  if (eagerMockFiles.length > 0) {
     errors.push(
-      `MSW's code is in ${eagerMswFiles.join(', ')}, which the page loads without import(): load it with import() instead.`,
+      `The mocked RPC's code is in ${eagerMockFiles.join(', ')}, which the page loads without import(): load it with import() instead.`,
     );
   }
 

@@ -9,9 +9,7 @@ const webDir = fileURLToPath(new URL('..', import.meta.url));
 describe('@repo/web/tooling', () => {
   it('points at folders and files that exist in web', () => {
     expect(existsSync(join(webDir, envDir, '.env'))).toBe(true);
-    expect(existsSync(join(webDir, publicDir, 'mockServiceWorker.js'))).toBe(
-      true,
-    );
+    expect(existsSync(join(webDir, publicDir))).toBe(true);
     expect(existsSync(join(webDir, envGuardsFile))).toBe(true);
   });
 

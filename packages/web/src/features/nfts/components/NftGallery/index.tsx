@@ -18,13 +18,11 @@ interface NftGalleryProps {
 // fails, it throws, so it needs a Suspense boundary and an error boundary
 // around it.
 export function NftGallery({ address }: NftGalleryProps) {
-  const { network, rpcUrl } = useWalletClient();
+  const { connection } = useWalletClient();
   const [page, setPage] = useState(1);
   const [showHidden, setShowHidden] = useState(false);
   const [isTurning, startTurning] = useTransition();
-  const { data } = useSuspenseQuery(
-    nftQueries.page(network, rpcUrl, address, page),
-  );
+  const { data } = useSuspenseQuery(nftQueries.page(connection, address, page));
 
   const hiddenCount = data.nfts.filter(({ likelySpam }) => likelySpam).length;
   const shown = showHidden

@@ -31,9 +31,9 @@ export function AboutPage() {
           </a>
         </dt>
         <dd>
-          Development: a mocked RPC with fake balances, tokens and transactions,
-          and a Demo wallet next to Phantom, so it works without the extension.
-          No mainnet.
+          Development: every network, mainnet included, on a mocked RPC with
+          fake balances, tokens and transactions, and a Demo wallet next to
+          Phantom, so it works without the extension.
         </dd>
       </dl>
     </section>

@@ -19,7 +19,7 @@ const webPublic = path.join(webDir, webTooling.publicDir);
 const distPath = path.resolve('dist');
 // The mocked RPC's module, which @repo/web imports when an APP_REACT_RPC_URL_*
 // is "mock".
-const MSW_ENTRY = /[\\/]core[\\/]src[\\/]mocks[\\/]msw-browser\.ts$/;
+const MOCK_ENTRY = /[\\/]core[\\/]src[\\/]mocks[\\/]connection\.ts$/;
 
 const debuglog = util.debuglog('web-rspack');
 
@@ -98,8 +98,8 @@ const rspackConfig = (
       extensions: ['.ts', '.tsx', '.js', '.jsx'],
     },
 
-    // Names the lazy-loaded files of Sentry and of the mocked API (MSW)
-    // sentry-*.js and msw-browser-*.js, as Vite and esbuild do. The size check
+    // Names the lazy-loaded files of Sentry and of the mocked RPC
+    // sentry-*.js and connection-*.js, as Vite and esbuild do. The size check
     // measures Sentry's file on its own: see
     // packages/dev-tools/config/size-limit.ts.
     optimization: {
@@ -111,19 +111,19 @@ const rspackConfig = (
             chunks: 'async',
             enforce: true,
           },
-          // Every module only the mocked API's file uses, so code shared with
+          // Every module only the mocked RPC's file uses, so code shared with
           // other files, such as Zod, stays out of it. Rspack drops
           // webpackChunkName comments, so the file is found by its entry.
-          mswBrowser: {
+          mockConnection: {
             test: (module, { chunkGraph }) =>
               chunkGraph
                 .getModuleChunks(module)
                 .every((chunk) =>
                   chunkGraph
                     .getChunkModules(chunk)
-                    .some((m) => MSW_ENTRY.test(m.nameForCondition() ?? '')),
+                    .some((m) => MOCK_ENTRY.test(m.nameForCondition() ?? '')),
                 ),
-            name: 'msw-browser',
+            name: 'connection',
             chunks: 'async',
             enforce: true,
           },

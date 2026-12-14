@@ -24,9 +24,9 @@ interface TokensProps {
 // While the tokens load, the component suspends, and when loading fails, it
 // throws, so it needs a Suspense boundary and an error boundary around it.
 export function Tokens({ account }: TokensProps) {
-  const { network, rpcUrl } = useWalletClient();
+  const { connection } = useWalletClient();
   const { data: tokens } = useSuspenseQuery(
-    accountQueries.tokens(network, rpcUrl, accountAddress(account)),
+    accountQueries.tokens(connection, accountAddress(account)),
   );
 
   if (tokens.length === 0) return <p>No SPL tokens yet.</p>;
@@ -41,7 +41,7 @@ export function Tokens({ account }: TokensProps) {
           <li key={source}>
             <a
               className={info ? 'Tokens__token' : 'Tokens__mint'}
-              href={explorerAddressUrl(network, mint)}
+              href={explorerAddressUrl(connection.network, mint)}
               title={mint}
               target="_blank"
               rel="noopener noreferrer"

@@ -24,9 +24,12 @@ import {
   failRpcMethod,
   tokenAccountAddress,
 } from '../../mocks/handlers';
+import { realConnection } from '../../solana/connection';
 
 const RPC_URL = 'http://localhost/rpc/devnet';
 const TESTNET_RPC_URL = 'http://localhost/rpc/testnet';
+const DEVNET = realConnection('devnet', RPC_URL);
+const TESTNET = realConnection('testnet', TESTNET_RPC_URL);
 const ACCOUNT = address('9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM');
 const server = createServer({
   rpcUrls: { devnet: RPC_URL, testnet: TESTNET_RPC_URL },
@@ -43,20 +46,20 @@ afterAll(() => server.close());
 
 describe('getBalance', () => {
   it('returns the sample 1.5 SOL for an account the mock has no balance for', async () => {
-    expect(await getBalance(RPC_URL, ACCOUNT)).toBe(1_500_000_000n);
+    expect(await getBalance(DEVNET, ACCOUNT)).toBe(1_500_000_000n);
   });
 
   it('returns the balance the mock was given for the account', async () => {
     resetBalances({ [ACCOUNT]: 42n });
 
-    expect(await getBalance(RPC_URL, ACCOUNT)).toBe(42n);
+    expect(await getBalance(DEVNET, ACCOUNT)).toBe(42n);
   });
 
   it('returns the balance the mock was given for the account on that network', async () => {
     resetBalances({ [ACCOUNT]: 42n }, { testnet: { [ACCOUNT]: 7n } });
 
-    expect(await getBalance(RPC_URL, ACCOUNT)).toBe(42n);
-    expect(await getBalance(TESTNET_RPC_URL, ACCOUNT)).toBe(7n);
+    expect(await getBalance(DEVNET, ACCOUNT)).toBe(42n);
+    expect(await getBalance(TESTNET, ACCOUNT)).toBe(7n);
   });
 
   it('throws when the RPC replies with an HTTP error', async () => {
@@ -66,7 +69,7 @@ describe('getBalance', () => {
       }),
     );
 
-    await expect(getBalance(RPC_URL, ACCOUNT)).rejects.toThrow(SolanaError);
+    await expect(getBalance(DEVNET, ACCOUNT)).rejects.toThrow(SolanaError);
   });
 
   it('throws when the RPC replies with a JSON-RPC error', async () => {
@@ -83,7 +86,7 @@ describe('getBalance', () => {
       ),
     );
 
-    await expect(getBalance(RPC_URL, ACCOUNT)).rejects.toThrow(SolanaError);
+    await expect(getBalance(DEVNET, ACCOUNT)).rejects.toThrow(SolanaError);
   });
 });
 
@@ -92,7 +95,7 @@ const SIGNATURE =
 
 describe('getRecentTransactions', () => {
   it('returns the three sample transactions for an account the mock has none for', async () => {
-    const listed = await getRecentTransactions(RPC_URL, ACCOUNT);
+    const listed = await getRecentTransactions(DEVNET, ACCOUNT);
 
     expect(listed).toHaveLength(3);
     expect(listed.map(({ failed }) => failed)).toEqual([false, true, false]);
@@ -106,7 +109,7 @@ describe('getRecentTransactions', () => {
       ],
     });
 
-    const listed = await getRecentTransactions(RPC_URL, ACCOUNT);
+    const listed = await getRecentTransactions(DEVNET, ACCOUNT);
 
     expect(listed).toEqual([
       {
@@ -121,8 +124,8 @@ describe('getRecentTransactions', () => {
   it('returns the transactions the mock was given for the account on that network', async () => {
     resetTransactions({}, { testnet: { [ACCOUNT]: [] } });
 
-    expect(await getRecentTransactions(RPC_URL, ACCOUNT)).toHaveLength(3);
-    expect(await getRecentTransactions(TESTNET_RPC_URL, ACCOUNT)).toEqual([]);
+    expect(await getRecentTransactions(DEVNET, ACCOUNT)).toHaveLength(3);
+    expect(await getRecentTransactions(TESTNET, ACCOUNT)).toEqual([]);
   });
 
   it('returns at most the newest 10', async () => {
@@ -133,7 +136,7 @@ describe('getRecentTransactions', () => {
       })),
     });
 
-    const listed = await getRecentTransactions(RPC_URL, ACCOUNT);
+    const listed = await getRecentTransactions(DEVNET, ACCOUNT);
 
     expect(listed).toHaveLength(10);
     expect(listed[0]?.time).toBe(Date.parse('2025-12-03T10:00:00Z'));
@@ -142,7 +145,7 @@ describe('getRecentTransactions', () => {
   it('throws when the RPC replies with an HTTP error', async () => {
     server.use(failRpcMethod(RPC_URL, 'getSignaturesForAddress'));
 
-    await expect(getRecentTransactions(RPC_URL, ACCOUNT)).rejects.toThrow(
+    await expect(getRecentTransactions(DEVNET, ACCOUNT)).rejects.toThrow(
       SolanaError,
     );
   });
@@ -153,7 +156,7 @@ const THIRD_MINT = address('Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB');
 
 describe('getTokenHoldings', () => {
   it('returns the two sample tokens for an account the mock has none for', async () => {
-    const listed = await getTokenHoldings(RPC_URL, 'devnet', ACCOUNT);
+    const listed = await getTokenHoldings(DEVNET, ACCOUNT);
 
     expect(listed).toEqual([
       {
@@ -176,7 +179,7 @@ describe('getTokenHoldings', () => {
       ],
     });
 
-    const listed = await getTokenHoldings(RPC_URL, 'devnet', ACCOUNT);
+    const listed = await getTokenHoldings(DEVNET, ACCOUNT);
 
     expect(listed.map(({ mint, amount }) => [mint, amount])).toEqual([
       [USDC_MINT, 1_000_000n],
@@ -188,16 +191,14 @@ describe('getTokenHoldings', () => {
   it('returns the tokens the mock was given for the account on that network', async () => {
     resetTokens({}, { testnet: { [ACCOUNT]: [] } });
 
-    expect(await getTokenHoldings(RPC_URL, 'devnet', ACCOUNT)).toHaveLength(2);
-    expect(await getTokenHoldings(TESTNET_RPC_URL, 'testnet', ACCOUNT)).toEqual(
-      [],
-    );
+    expect(await getTokenHoldings(DEVNET, ACCOUNT)).toHaveLength(2);
+    expect(await getTokenHoldings(TESTNET, ACCOUNT)).toEqual([]);
   });
 
   it('throws when the RPC replies with an HTTP error', async () => {
     server.use(failRpcMethod(RPC_URL, 'getTokenAccountsByOwner'));
 
-    await expect(getTokenHoldings(RPC_URL, 'devnet', ACCOUNT)).rejects.toThrow(
+    await expect(getTokenHoldings(DEVNET, ACCOUNT)).rejects.toThrow(
       SolanaError,
     );
   });
@@ -220,7 +221,7 @@ describe('logging', () => {
     records.map(({ level, name, args }) => [level, name, ...args]);
 
   it('logs the start and end of a balance load as debug, without the address', async () => {
-    await getBalance(RPC_URL, ACCOUNT);
+    await getBalance(DEVNET, ACCOUNT);
 
     expect(lines()).toEqual([
       ['debug', 'core:account:api', 'loading balance'],
@@ -229,7 +230,7 @@ describe('logging', () => {
   });
 
   it('logs how many transactions loaded, without their signatures', async () => {
-    await getRecentTransactions(RPC_URL, ACCOUNT);
+    await getRecentTransactions(DEVNET, ACCOUNT);
 
     expect(lines()).toEqual([
       ['debug', 'core:account:api', 'loading recent transactions'],
@@ -240,7 +241,7 @@ describe('logging', () => {
   it('logs a failed request as an error with the RPC method and only Kit error code', async () => {
     server.use(failRpcMethod(RPC_URL, 'getBalance'));
 
-    await getBalance(RPC_URL, ACCOUNT).catch(() => {});
+    await getBalance(DEVNET, ACCOUNT).catch(() => {});
 
     expect(lines()).toEqual([
       ['debug', 'core:account:api', 'loading balance'],

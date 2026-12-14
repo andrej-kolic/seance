@@ -136,23 +136,25 @@ describe('checkEnvGuards', () => {
     ]);
   });
 
-  it('fails when a static import loads MSW', () => {
+  it('fails when a static import loads the mocked RPC', () => {
     const errors = check({
-      'assets/index.js': `${GUARDED}import "./msw-browser.js";`,
-      'assets/msw-browser.js': 'worker.postMessage("MOCKING_ENABLED");',
+      'assets/index.js': `${GUARDED}import "./connection.js";`,
+      'assets/connection.js':
+        'reply({code:-32601,message:"Method not found"});',
     });
 
     expect(errors).toEqual([
       expect.stringContaining(
-        "MSW's code is in assets/msw-browser.js, which the page loads without import()",
+        "The mocked RPC's code is in assets/connection.js, which the page loads without import()",
       ),
     ]);
   });
 
-  it('passes a build that loads MSW through import()', () => {
+  it('passes a build that loads the mocked RPC through import()', () => {
     const errors = check({
-      'assets/index.js': `${GUARDED}import("./msw-browser.js");`,
-      'assets/msw-browser.js': 'worker.postMessage("MOCKING_ENABLED");',
+      'assets/index.js': `${GUARDED}import("./connection.js");`,
+      'assets/connection.js':
+        'reply({code:-32601,message:"Method not found"});',
     });
 
     expect(errors).toEqual([]);

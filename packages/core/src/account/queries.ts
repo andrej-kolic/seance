@@ -1,14 +1,15 @@
 /**
  * TanStack Query definitions for the account's data: plain objects every
  * client passes to its own `QueryClient`, such as
- * `useQuery(accountQueries.balance(network, rpcUrl, address))` in React or
- * `client.query(accountQueries.balance(network, rpcUrl, address))` in a CLI.
- * Each takes the `network` and `rpcUrl` of the same wallet client, so a cached
- * answer always belongs to the network it was loaded from.
+ * `useQuery(accountQueries.balance(connection, address))` in React or
+ * `client.query(accountQueries.balance(connection, address))` in a CLI.
+ * Each takes one network's connection, and its key names that network, so a
+ * cached answer always belongs to the network it was loaded from.
  */
 
 import { skipToken, type QueryExecuteOptions } from '@tanstack/query-core';
 import type { Address, Lamports } from '@solana/kit';
+import type { SolanaConnection } from '../solana/connection';
 import type { SolanaNetwork } from '../solana/networks';
 import type { RecentTransaction } from './api';
 import type { TokenHolding } from './token-holding';
@@ -31,11 +32,11 @@ export const accountKeys = {
 const api = () => import('./api');
 
 export const accountQueries = {
-  /** The balance of `address` on `network`, loaded from `rpcUrl`. */
-  balance: (network: SolanaNetwork, rpcUrl: string, address: Address) =>
+  /** The balance of `address`, loaded through `connection`. */
+  balance: (connection: SolanaConnection, address: Address) =>
     ({
-      queryKey: accountKeys.balance(network, address),
-      queryFn: async () => (await api()).getBalance(rpcUrl, address),
+      queryKey: accountKeys.balance(connection.network, address),
+      queryFn: async () => (await api()).getBalance(connection, address),
       // Show a failed load's error right away instead of retrying, as route
       // loaders do. Why:
       // docs/template/decisions/T0026-server-state-with-tanstack-query.md
@@ -49,36 +50,31 @@ export const accountQueries = {
    * reloads it in both queries.
    */
   typedAddressBalance: (
-    network: SolanaNetwork,
-    rpcUrl: string,
+    connection: SolanaConnection,
     address: Address | null,
   ) =>
     ({
-      queryKey: accountKeys.balance(network, address),
+      queryKey: accountKeys.balance(connection.network, address),
       queryFn: address
-        ? async () => (await api()).getBalance(rpcUrl, address)
+        ? async () => (await api()).getBalance(connection, address)
         : skipToken,
       retry: false,
     }) satisfies QueryExecuteOptions<Lamports>,
 
   /** The newest transactions of `address`, newest first. */
-  recentTransactions: (
-    network: SolanaNetwork,
-    rpcUrl: string,
-    address: Address,
-  ) =>
+  recentTransactions: (connection: SolanaConnection, address: Address) =>
     ({
-      queryKey: accountKeys.transactions(network, address),
-      queryFn: async () => (await api()).getRecentTransactions(rpcUrl, address),
+      queryKey: accountKeys.transactions(connection.network, address),
+      queryFn: async () =>
+        (await api()).getRecentTransactions(connection, address),
       retry: false,
     }) satisfies QueryExecuteOptions<readonly RecentTransaction[]>,
 
   /** The tokens that `address` holds, sorted by mint address. */
-  tokens: (network: SolanaNetwork, rpcUrl: string, address: Address) =>
+  tokens: (connection: SolanaConnection, address: Address) =>
     ({
-      queryKey: accountKeys.tokens(network, address),
-      queryFn: async () =>
-        (await api()).getTokenHoldings(rpcUrl, network, address),
+      queryKey: accountKeys.tokens(connection.network, address),
+      queryFn: async () => (await api()).getTokenHoldings(connection, address),
       retry: false,
     }) satisfies QueryExecuteOptions<readonly TokenHolding[]>,
 };

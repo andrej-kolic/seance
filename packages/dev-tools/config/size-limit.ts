@@ -8,7 +8,8 @@ const SENTRY_FILES = 'dist/assets/sentry-*.js';
  * Paths are relative to the app folder; every app writes its build to `dist/`.
  * Sizes are Brotli-compressed, as served to users.
  * Measure a build with RPC addresses, as production ships it: with an
- * APP_REACT_RPC_URL_* set to "mock", MSW's code counts as the app's.
+ * APP_REACT_RPC_URL_* set to "mock", the mocked RPC's code counts as the
+ * app's.
  */
 const sizeLimitConfig = [
   {
@@ -28,14 +29,7 @@ const sizeLimitConfig = [
   },
   {
     name: 'Everything downloaded',
-    path: [
-      'dist/**/*',
-      '!dist/**/*.map',
-      // Every build copies MSW's service worker from public/, but only a
-      // page with the mocked RPC downloads it.
-      '!dist/mockServiceWorker.js',
-      `!${SENTRY_FILES}`,
-    ],
+    path: ['dist/**/*', '!dist/**/*.map', `!${SENTRY_FILES}`],
     // 268 kB on web-esbuild with the features profile, the largest.
     limit: '308 kB',
   },

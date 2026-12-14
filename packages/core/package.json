@@ -7,9 +7,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./mocks/handlers": "./src/mocks/handlers.ts",
-    "./mocks/browser": "./src/mocks/msw-browser.ts",
     "./mocks/node": "./src/mocks/msw-node.ts",
-    "./mocks/fake-wallet": "./src/solana/mocks/fake-wallet.ts"
+    "./mocks/fake-wallet": "./src/solana/mocks/fake-wallet.ts",
+    "./mocks/connection": "./src/mocks/connection.ts"
   },
   "scripts": {
     "lint": "oxlint --type-aware",
@@ -22,6 +22,7 @@
     "@solana-program/system": "0.16.0",
     "@solana-program/token": "0.18.0",
     "@solana/kit": "catalog:",
+    "@solana/rpc-spec-types": "catalog:",
     "@solana/wallet-standard-chains": "1.1.2",
     "@tanstack/query-core": "catalog:",
     "msw": "catalog:",

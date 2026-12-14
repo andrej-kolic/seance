@@ -12,13 +12,12 @@ import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
  * address.
  */
 export function useSolRecipientBalance(recipient: string) {
-  const { network, rpcUrl } = useWalletClient();
+  const { connection } = useWalletClient();
   const current = recipient.trim();
   const settled = useDebouncedValue(current, TYPING_PAUSE_MS);
   const { data, isError } = useQuery(
     accountQueries.typedAddressBalance(
-      network,
-      rpcUrl,
+      connection,
       isAddress(settled) ? settled : null,
     ),
   );

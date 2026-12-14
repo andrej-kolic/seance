@@ -160,11 +160,20 @@ describe('loadEnvironmentVariables', () => {
     expect(load().APP_REACT_RPC_URL_MAINNET).toBeUndefined();
   });
 
-  it('rejects "mock" for APP_REACT_RPC_URL_MAINNET', () => {
+  it('accepts "mock" for APP_REACT_RPC_URL_MAINNET', () => {
     process.env.APP_REACT_RPC_URL_MAINNET = 'mock';
     writeEnvFile(VALID_ENV_FILE);
 
-    expect(() => load()).toThrow(/APP_REACT_RPC_URL_MAINNET/);
+    expect(load().APP_REACT_RPC_URL_MAINNET).toBe('mock');
+  });
+
+  it('rejects an APP_REACT_RPC_URL_MAINNET that is neither "mock" nor a URL', () => {
+    process.env.APP_REACT_RPC_URL_MAINNET = 'mainnet';
+    writeEnvFile(VALID_ENV_FILE);
+
+    expect(() => load()).toThrow(
+      /must be "mock" or a Solana RPC URL.*\n.*APP_REACT_RPC_URL_MAINNET/,
+    );
   });
 
   it('accepts a wss URL for APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET', () => {

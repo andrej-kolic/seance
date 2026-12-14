@@ -23,9 +23,17 @@ afterAll(() => {
   server.close();
 });
 
+/**
+ * The RPC address of each network in jsdom tests, from vitest.config.ts, where
+ * this server answers: `failRpcMethod(RPC_URLS.devnet, 'getBalance')`.
+ */
+export const RPC_URLS = {
+  devnet: import.meta.env.APP_REACT_RPC_URL_DEVNET,
+  testnet: import.meta.env.APP_REACT_RPC_URL_TESTNET,
+};
+
 const { createHandlers } = await import('@repo/core/mocks/handlers');
-const { rpcUrls } = await import('../src/config/rpc');
-const handlers = createHandlers({ rpcUrls });
+const handlers = createHandlers({ rpcUrls: RPC_URLS });
 server.use(...handlers);
 
 /** Drops the handlers a test added with `server.use`. */

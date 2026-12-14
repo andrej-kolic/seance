@@ -20,7 +20,7 @@ export function NftsPage() {
   const walletClient = useWalletClient();
   const status = useWalletStatus(walletClient);
   const connected = useConnectedWallet(walletClient);
-  const { network } = walletClient;
+  const { network } = walletClient.connection;
 
   return (
     <section className="NftsPage" aria-label="NFTs" data-testid="nfts-page">

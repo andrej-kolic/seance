@@ -3,9 +3,9 @@
  * a wallet without the Phantom extension: unit tests call `installFakeWallet`,
  * E2E tests pass it to `page.addInitScript`, and the app installs it as the
  * "Demo wallet" only beside the mocked RPC (`app/optional-features.ts`), so
- * production never ships it. `installFakeWallet` runs
- * only in a page, like `../mocks/msw-browser.ts`, since it uses the page's
- * events; `createFakeWalletKey` also runs in Node, where E2E makes the key.
+ * production never ships it. `installFakeWallet` runs only in a page, since
+ * it uses the page's events; `createFakeWalletKey` also runs in Node, where
+ * E2E makes the key.
  * Why Wallet Standard:
  * docs/decisions/0004-wallets-connect-through-kit-plugin-wallet.md
  * Why a new key for each test:

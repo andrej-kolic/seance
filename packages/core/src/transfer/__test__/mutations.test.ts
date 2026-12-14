@@ -34,8 +34,10 @@ import {
   resetTokens,
   resetTransactions,
 } from '../../mocks/handlers';
+import { realConnection } from '../../solana/connection';
 
 const RPC_URL = 'http://localhost/rpc/devnet';
+const DEVNET = realConnection('devnet', RPC_URL);
 const RECIPIENT = address('9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM');
 const SIGNATURE = signature('1'.repeat(64));
 const server = createServer({ rpcUrls: { devnet: RPC_URL } });
@@ -75,8 +77,7 @@ async function sendClient(
     createTransactionMessage({ version: 0 }),
   );
   return {
-    network: 'devnet',
-    rpcUrl: RPC_URL,
+    connection: DEVNET,
     payer,
     sendTransaction: async () =>
       successfulSingleTransactionPlanResult(message, {
@@ -89,14 +90,12 @@ describe('transferMutations.sendSol', () => {
   it('resolves with the signature and reloads both balances and the transactions', async () => {
     const wallet = await sendClient();
     const owner = wallet.payer.address;
-    const ownBalance = await watch(
-      accountQueries.balance('devnet', RPC_URL, owner),
-    );
+    const ownBalance = await watch(accountQueries.balance(DEVNET, owner));
     const recipientBalance = await watch(
-      accountQueries.balance('devnet', RPC_URL, RECIPIENT),
+      accountQueries.balance(DEVNET, RECIPIENT),
     );
     const transactions = await watch(
-      accountQueries.recentTransactions('devnet', RPC_URL, owner),
+      accountQueries.recentTransactions(DEVNET, owner),
     );
     resetBalances({ [owner]: lamports(1n), [RECIPIENT]: lamports(2n) });
     resetTransactions({ [owner]: [] });
@@ -117,9 +116,7 @@ describe('transferMutations.sendSol', () => {
       Promise.reject(new Error('confirmation timed out')),
     );
     const owner = wallet.payer.address;
-    const ownBalance = await watch(
-      accountQueries.balance('devnet', RPC_URL, owner),
-    );
+    const ownBalance = await watch(accountQueries.balance(DEVNET, owner));
     resetBalances({ [owner]: lamports(1n) });
 
     await expect(
@@ -139,12 +136,11 @@ describe('transferMutations.sendToken', () => {
   it('reloads the tokens and marks every recipient check on the network stale', async () => {
     const wallet = await sendClient();
     const owner = wallet.payer.address;
-    const tokens = await watch(accountQueries.tokens('devnet', RPC_URL, owner));
+    const tokens = await watch(accountQueries.tokens(DEVNET, owner));
     const holding = tokens.getCurrentResult().data?.[0];
     if (!holding) throw new Error('the sample tokens are missing');
     const recipientCheck = transferQueries.tokenRecipient(
-      'devnet',
-      RPC_URL,
+      DEVNET,
       RECIPIENT,
       holding.mint,
     );
@@ -167,7 +163,7 @@ describe('transferMutations.sendToken', () => {
       Promise.reject(new Error('confirmation timed out')),
     );
     const owner = wallet.payer.address;
-    const tokens = await watch(accountQueries.tokens('devnet', RPC_URL, owner));
+    const tokens = await watch(accountQueries.tokens(DEVNET, owner));
     const holding = tokens.getCurrentResult().data?.[0];
     if (!holding) throw new Error('the sample tokens are missing');
     resetTokens({ [owner]: [] });
@@ -244,7 +240,7 @@ describe('transferMutations logging', () => {
       ),
     );
     const tokens = await client.query(
-      accountQueries.tokens('devnet', RPC_URL, wallet.payer.address),
+      accountQueries.tokens(DEVNET, wallet.payer.address),
     );
     const holding = tokens[0];
     if (!holding) throw new Error('the sample tokens are missing');

@@ -57,5 +57,4 @@ export const RPC_URLS: Readonly<
  * tests run, and the tests' own fake RPC answers only the addresses that
  * aren't `mock`.
  */
-export const IN_APP_MOCK =
-  RPC_URLS.devnet === 'mock' || RPC_URLS.testnet === 'mock';
+export const IN_APP_MOCK = Object.values(RPC_URLS).includes('mock');

@@ -19,8 +19,10 @@ import {
   resetTransactions,
   failRpcMethod,
 } from '../../mocks/handlers';
+import { realConnection } from '../../solana/connection';
 
 const RPC_URL = 'http://localhost/rpc/devnet';
+const DEVNET = realConnection('devnet', RPC_URL);
 const ACCOUNT = address('9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM');
 const server = createServer({ rpcUrls: { devnet: RPC_URL } });
 let client: QueryClient;
@@ -40,9 +42,7 @@ afterAll(() => server.close());
 
 describe('accountQueries', () => {
   it('loads the balance and caches it under accountKeys.balance', async () => {
-    const balance = await client.query(
-      accountQueries.balance('devnet', RPC_URL, ACCOUNT),
-    );
+    const balance = await client.query(accountQueries.balance(DEVNET, ACCOUNT));
 
     expect(balance).toBe(1_500_000_000n);
     expect(client.getQueryData(accountKeys.balance('devnet', ACCOUNT))).toBe(
@@ -54,7 +54,7 @@ describe('accountQueries', () => {
     server.use(failRpcMethod(RPC_URL, 'getBalance', { once: true }));
     const observer = new QueryObserver(
       client,
-      accountQueries.balance('devnet', RPC_URL, ACCOUNT),
+      accountQueries.balance(DEVNET, ACCOUNT),
     );
     onTestFinished(observer.subscribe(() => {}));
 
@@ -64,11 +64,7 @@ describe('accountQueries', () => {
   });
 
   it('keeps the same transactions when a reload finds no change', async () => {
-    const options = accountQueries.recentTransactions(
-      'devnet',
-      RPC_URL,
-      ACCOUNT,
-    );
+    const options = accountQueries.recentTransactions(DEVNET, ACCOUNT);
     const loaded = await client.query(options);
 
     await client.refetchQueries(
@@ -84,7 +80,7 @@ describe('accountQueries', () => {
   it('sends no request for a typed address that is not an address yet', () => {
     const observer = new QueryObserver(
       client,
-      accountQueries.typedAddressBalance('devnet', RPC_URL, null),
+      accountQueries.typedAddressBalance(DEVNET, null),
     );
     onTestFinished(observer.subscribe(() => {}));
 

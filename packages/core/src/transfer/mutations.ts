@@ -22,6 +22,7 @@ import type {
 import type { MutationOptions, QueryClient } from '@tanstack/query-core';
 import { accountKeys } from '../account/queries';
 import type { TokenHolding } from '../account/token-holding';
+import type { SolanaConnection } from '../solana/connection';
 import { errorForLog } from '../solana/errors';
 import type { SolanaNetwork } from '../solana/networks';
 import { solTransferInstructionPlan, type SolTransfer } from './sol-transfer';
@@ -34,14 +35,13 @@ import { transferKeys } from './queries';
 const log = getLogger('core:transfer:mutations');
 
 /**
- * A Kit client that signs with `payer` and sends through the RPC of
- * `network`, at `rpcUrl`. Only `sendTransaction` is needed: a client built by
- * hand, without Kit's plugins, need not implement the rest.
+ * A Kit client that signs with `payer` and sends through `connection`, one
+ * network's. Only `sendTransaction` is needed: a client built by hand,
+ * without Kit's plugins, need not implement the rest.
  */
 export type SendClient = ClientWithPayer &
   Pick<ClientWithTransactionSending, 'sendTransaction'> & {
-    readonly network: SolanaNetwork;
-    readonly rpcUrl: string;
+    readonly connection: SolanaConnection;
   };
 
 function refetchAfterSend(
@@ -86,7 +86,10 @@ export const transferMutations = {
    */
   sendSol: (client: SendClient, owner: Address) =>
     ({
-      mutationKey: transferMutationKeys.sendSol(client.network, owner),
+      mutationKey: transferMutationKeys.sendSol(
+        client.connection.network,
+        owner,
+      ),
       mutationFn: async (transfer: SolTransfer) => {
         log.debug('sending SOL');
         try {
@@ -110,9 +113,12 @@ export const transferMutations = {
         context,
       ) =>
         Promise.all([
-          ...refetchAfterSend(context.client, client.network, owner),
+          ...refetchAfterSend(context.client, client.connection.network, owner),
           context.client.invalidateQueries({
-            queryKey: accountKeys.balance(client.network, destination),
+            queryKey: accountKeys.balance(
+              client.connection.network,
+              destination,
+            ),
           }),
         ]),
     }) satisfies MutationOptions<Signature, Error, SolTransfer>,
@@ -126,7 +132,7 @@ export const transferMutations = {
   sendToken: (client: SendClient, owner: Address, holding: TokenHolding) =>
     ({
       mutationKey: transferMutationKeys.sendToken(
-        client.network,
+        client.connection.network,
         owner,
         holding.mint,
       ),
@@ -147,12 +153,12 @@ export const transferMutations = {
       // Without throwOnError, so a failed reload never fails a confirmed send.
       onSettled: (_signature, _error, _transfer, _onMutateResult, context) =>
         Promise.all([
-          ...refetchAfterSend(context.client, client.network, owner),
+          ...refetchAfterSend(context.client, client.connection.network, owner),
           context.client.invalidateQueries({
-            queryKey: accountKeys.tokens(client.network, owner),
+            queryKey: accountKeys.tokens(client.connection.network, owner),
           }),
           context.client.invalidateQueries({
-            queryKey: transferKeys.tokenRecipients(client.network),
+            queryKey: transferKeys.tokenRecipients(client.connection.network),
           }),
         ]),
     }) satisfies MutationOptions<Signature, Error, TokenTransfer>,

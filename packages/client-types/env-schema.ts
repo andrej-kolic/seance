@@ -52,11 +52,11 @@ export const environmentSchema = z.strictObject({
   // have one (docs/decisions/0005-page-picks-the-solana-network.md).
   APP_REACT_RPC_URL_DEVNET: rpcUrlSchema,
   APP_REACT_RPC_URL_TESTNET: rpcUrlSchema,
-  // Unset hides mainnet: Solana's public address is not for production, so it
-  // must be a proxy that holds a provider's key. Never "mock". Empty counts as
-  // unset, as for APP_REACT_SENTRY_DSN.
+  // Unset hides mainnet: Solana's public address is not for production, so a
+  // URL must be a proxy that holds a provider's key. Empty counts as unset, as
+  // for APP_REACT_SENTRY_DSN.
   APP_REACT_RPC_URL_MAINNET: z
-    .union([z.url(), z.literal('')])
+    .union([rpcUrlSchema, z.literal('')])
     .transform((value) => value || undefined)
     .optional(),
   // Mainnet's WebSocket, which confirms each send, when it isn't the

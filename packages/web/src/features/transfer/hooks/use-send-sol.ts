@@ -30,16 +30,14 @@ export function useSendSol(
   onSent: () => void,
 ) {
   const walletClient = useWalletClient();
-  const { network, rpcUrl } = walletClient;
+  const { connection } = walletClient;
   const owner = accountAddress(account);
   const fee = useSolTransferFee(owner, recipient, amountText);
-  const { data: balance } = useQuery(
-    accountQueries.balance(network, rpcUrl, owner),
-  );
+  const { data: balance } = useQuery(accountQueries.balance(connection, owner));
   const { balance: recipientBalance, failed: recipientBalanceFailed } =
     useSolRecipientBalance(recipient);
   const { data: rentExemptMinimum } = useQuery(
-    transferQueries.rentExemptMinimum(network, rpcUrl),
+    transferQueries.rentExemptMinimum(connection),
   );
 
   const mutation = useMutation(transferMutations.sendSol(walletClient, owner));

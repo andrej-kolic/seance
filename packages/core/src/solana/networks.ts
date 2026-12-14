@@ -24,22 +24,12 @@ export const SOLANA_CHAINS = {
 /** An RPC address per network, for the networks that have one. */
 export type RpcUrls = Readonly<Partial<Record<SolanaNetwork, string>>>;
 
-/** The networks that have an address in `rpcUrls`, in the page's order. */
-export function networksWithRpc(rpcUrls: RpcUrls): SolanaNetwork[] {
-  return SOLANA_NETWORKS.filter((network) => rpcUrls[network] !== undefined);
-}
-
 /**
- * The `saved` network and its address in `rpcUrls`, or devnet's when
- * `rpcUrls` has no address for it. The caller keeps the saved choice, so a
- * client that has an address for it uses it again.
+ * The networks that have an entry in `byNetwork`, such as an RPC address or a
+ * connection, in the page's order.
  */
-export function networkFor(
-  saved: SolanaNetwork,
-  rpcUrls: RpcUrls & Readonly<{ devnet: string }>,
-): { network: SolanaNetwork; rpcUrl: string } {
-  const rpcUrl = rpcUrls[saved];
-  return rpcUrl === undefined
-    ? { network: 'devnet', rpcUrl: rpcUrls.devnet }
-    : { network: saved, rpcUrl };
+export function networksWithRpc(
+  byNetwork: Readonly<Partial<Record<SolanaNetwork, unknown>>>,
+): SolanaNetwork[] {
+  return SOLANA_NETWORKS.filter((network) => byNetwork[network] !== undefined);
 }

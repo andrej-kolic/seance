@@ -27,8 +27,10 @@ import {
   failRpcMethod,
   tokenAccountAddress,
 } from '../../mocks/handlers';
+import { realConnection } from '../../solana/connection';
 
 const RPC_URL = 'http://localhost/rpc/devnet';
+const DEVNET = realConnection('devnet', RPC_URL);
 const ACCOUNT = address('9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM');
 const RECIPIENT = address('GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp');
 const server = createServer({ rpcUrls: { devnet: RPC_URL } });
@@ -78,7 +80,7 @@ function replyToGetAccountInfo({
 describe('getSolTransferFee', () => {
   it('returns the fee for one signature, 5000 lamports', async () => {
     expect(
-      await getSolTransferFee(RPC_URL, ACCOUNT, RECIPIENT, lamports(1_000n)),
+      await getSolTransferFee(DEVNET, ACCOUNT, RECIPIENT, lamports(1_000n)),
     ).toBe(5000n);
   });
 
@@ -86,27 +88,27 @@ describe('getSolTransferFee', () => {
     server.use(failRpcMethod(RPC_URL, 'getFeeForMessage'));
 
     await expect(
-      getSolTransferFee(RPC_URL, ACCOUNT, RECIPIENT, lamports(1_000n)),
+      getSolTransferFee(DEVNET, ACCOUNT, RECIPIENT, lamports(1_000n)),
     ).rejects.toThrow(SolanaError);
   });
 });
 
 describe('getRentExemptMinimum', () => {
   it('returns the minimum the mock enforces', async () => {
-    expect(await getRentExemptMinimum(RPC_URL)).toBe(890_880n);
+    expect(await getRentExemptMinimum(DEVNET)).toBe(890_880n);
   });
 });
 
 describe('getTokenAccountRent', () => {
   it('returns what the mock charges for a token account', async () => {
-    expect(await getTokenAccountRent(RPC_URL)).toBe(2_039_280n);
+    expect(await getTokenAccountRent(DEVNET)).toBe(2_039_280n);
   });
 });
 
 describe('getTokenTransferFee', () => {
   it('returns the fee for one signature, 5000 lamports', async () => {
     expect(
-      await getTokenTransferFee(RPC_URL, ACCOUNT, await usdcHolding(ACCOUNT), {
+      await getTokenTransferFee(DEVNET, ACCOUNT, await usdcHolding(ACCOUNT), {
         recipient: address(RECIPIENT),
         amount: 1n,
       }),
@@ -116,7 +118,7 @@ describe('getTokenTransferFee', () => {
 
 describe('getTokenRecipient', () => {
   it('finds the token account of a wallet that holds the mint', async () => {
-    expect(await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT)).toEqual({
+    expect(await getTokenRecipient(DEVNET, RECIPIENT, USDC_MINT)).toEqual({
       isWallet: true,
       tokenAccount: await tokenAccountAddress(RECIPIENT, USDC_MINT),
       hasTokenAccount: true,
@@ -127,7 +129,7 @@ describe('getTokenRecipient', () => {
   it('finds no token account for a wallet without the mint', async () => {
     resetTokens({ [RECIPIENT]: [] });
 
-    expect(await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT)).toEqual({
+    expect(await getTokenRecipient(DEVNET, RECIPIENT, USDC_MINT)).toEqual({
       isWallet: true,
       tokenAccount: await tokenAccountAddress(RECIPIENT, USDC_MINT),
       hasTokenAccount: false,
@@ -139,27 +141,27 @@ describe('getTokenRecipient', () => {
     resetBalances({ [RECIPIENT]: 0n });
     resetTransactions({ [RECIPIENT]: [] });
 
-    expect(
-      await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT),
-    ).toMatchObject({ isUnused: true });
+    expect(await getTokenRecipient(DEVNET, RECIPIENT, USDC_MINT)).toMatchObject(
+      { isUnused: true },
+    );
   });
 
   it('does not mark an address with no SOL but past transactions as unused', async () => {
     resetBalances({ [RECIPIENT]: 0n });
 
-    expect(
-      await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT),
-    ).toMatchObject({ isUnused: false });
+    expect(await getTokenRecipient(DEVNET, RECIPIENT, USDC_MINT)).toMatchObject(
+      { isUnused: false },
+    );
   });
 
   it('tells a token account from a wallet', async () => {
     // The mocked RPC knows a token account only once it has listed the
     // owner's tokens.
-    await getTokenHoldings(RPC_URL, 'devnet', ACCOUNT);
+    await getTokenHoldings(DEVNET, ACCOUNT);
     const tokenAccount = address(await tokenAccountAddress(ACCOUNT, USDC_MINT));
 
     expect(
-      await getTokenRecipient(RPC_URL, tokenAccount, USDC_MINT),
+      await getTokenRecipient(DEVNET, tokenAccount, USDC_MINT),
     ).toMatchObject({ isWallet: false });
   });
 
@@ -171,9 +173,9 @@ describe('getTokenRecipient', () => {
       }),
     );
 
-    expect(
-      await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT),
-    ).toMatchObject({ isWallet: false });
+    expect(await getTokenRecipient(DEVNET, RECIPIENT, USDC_MINT)).toMatchObject(
+      { isWallet: false },
+    );
   });
 
   it('marks a System program account that stores data as not a wallet', async () => {
@@ -185,16 +187,16 @@ describe('getTokenRecipient', () => {
       }),
     );
 
-    expect(
-      await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT),
-    ).toMatchObject({ isWallet: false });
+    expect(await getTokenRecipient(DEVNET, RECIPIENT, USDC_MINT)).toMatchObject(
+      { isWallet: false },
+    );
   });
 
   it('throws when the RPC replies with an HTTP error', async () => {
     server.use(failRpcMethod(RPC_URL, 'getAccountInfo'));
 
     await expect(
-      getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT),
+      getTokenRecipient(DEVNET, RECIPIENT, USDC_MINT),
     ).rejects.toThrow(SolanaError);
   });
 });
@@ -215,8 +217,8 @@ describe('logging', () => {
   it('tells the two rent checks apart when they fail', async () => {
     server.use(failRpcMethod(RPC_URL, 'getMinimumBalanceForRentExemption'));
 
-    await getRentExemptMinimum(RPC_URL).catch(() => {});
-    await getTokenAccountRent(RPC_URL).catch(() => {});
+    await getRentExemptMinimum(DEVNET).catch(() => {});
+    await getTokenAccountRent(DEVNET).catch(() => {});
 
     expect(
       records

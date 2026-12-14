@@ -1,6 +1,7 @@
 /**
  * The Solana RPC calls a send needs before it signs: the fee, the recipient
- * check and the minimum balances, one function each, RPC URL first.
+ * check and the minimum balances, one function each, the network's
+ * connection first.
  *
  * Each function logs its start and end as `debug` to the `core:transfer:api`
  * logger (`pricing SOL transfer`, `priced SOL transfer`), and every failed
@@ -12,7 +13,6 @@ import {
   appendTransactionMessageInstructionPlan,
   compileTransactionMessage,
   createNoopSigner,
-  createSolanaRpc,
   createTransactionMessage,
   getBase64Decoder,
   getCompiledTransactionMessageEncoder,
@@ -31,6 +31,7 @@ import {
   TOKEN_PROGRAM_ADDRESS,
 } from '@solana-program/token';
 import type { TokenHolding } from '../account/token-holding';
+import type { SolanaConnection } from '../solana/connection';
 import { TOKEN_ACCOUNT_SIZE } from '../solana/rules';
 import { sendRpc } from '../solana/rpc';
 import { solTransferInstructionPlan } from './sol-transfer';
@@ -53,14 +54,14 @@ const send = <T>(label: string, request: PendingRpcRequest<T>) =>
  *   price for the message
  */
 export async function getSolTransferFee(
-  rpcUrl: string,
+  connection: SolanaConnection,
   from: Address,
   to: Address,
   amount: Lamports,
 ): Promise<Lamports> {
   log.debug('pricing SOL transfer');
   const fee = await getMessageFee(
-    rpcUrl,
+    connection,
     from,
     solTransferInstructionPlan(createNoopSigner(from), {
       destination: to,
@@ -80,7 +81,7 @@ export async function getSolTransferFee(
  *   price for the message
  */
 export async function getTokenTransferFee(
-  rpcUrl: string,
+  connection: SolanaConnection,
   from: Address,
   holding: TokenHolding,
   transfer: TokenTransfer,
@@ -91,7 +92,7 @@ export async function getTokenTransferFee(
     holding,
     transfer,
   );
-  const fee = await getMessageFee(rpcUrl, from, plan);
+  const fee = await getMessageFee(connection, from, plan);
   log.debug('priced token transfer');
   return fee;
 }
@@ -99,11 +100,10 @@ export async function getTokenTransferFee(
 // Asks the RPC for the fee of one transaction that `feePayer` pays for and
 // that runs the instructions in `plan`.
 async function getMessageFee(
-  rpcUrl: string,
+  { rpc }: SolanaConnection,
   feePayer: Address,
   plan: InstructionPlan,
 ): Promise<Lamports> {
-  const rpc = createSolanaRpc(rpcUrl);
   const { value: latestBlockhash } = await send(
     'getLatestBlockhash',
     rpc.getLatestBlockhash(),
@@ -148,12 +148,11 @@ async function getMessageFee(
  * @throws when a request fails or the RPC replies with an error
  */
 export async function getTokenRecipient(
-  rpcUrl: string,
+  { rpc }: SolanaConnection,
   recipient: Address,
   mint: Address,
 ): Promise<TokenRecipient> {
   log.debug('checking token recipient');
-  const rpc = createSolanaRpc(rpcUrl);
   const [tokenAccount] = await findAssociatedTokenPda({
     owner: recipient,
     mint,
@@ -205,12 +204,14 @@ export async function getTokenRecipient(
  * being hardcoded.
  * @throws when the request fails or the RPC replies with an error
  */
-export async function getRentExemptMinimum(rpcUrl: string): Promise<Lamports> {
+export async function getRentExemptMinimum(
+  connection: SolanaConnection,
+): Promise<Lamports> {
   log.debug('loading rent-exempt minimum');
   // A wallet account stores no data, so its size is 0.
   const minimum = await send(
     'getMinimumBalanceForRentExemption (wallet)',
-    createSolanaRpc(rpcUrl).getMinimumBalanceForRentExemption(0n),
+    connection.rpc.getMinimumBalanceForRentExemption(0n),
   );
   log.debug('loaded rent-exempt minimum');
   return minimum;
@@ -224,13 +225,13 @@ export async function getRentExemptMinimum(rpcUrl: string): Promise<Lamports> {
  * mainnet.
  * @throws when the request fails or the RPC replies with an error
  */
-export async function getTokenAccountRent(rpcUrl: string): Promise<Lamports> {
+export async function getTokenAccountRent(
+  connection: SolanaConnection,
+): Promise<Lamports> {
   log.debug('loading token account rent');
   const rent = await send(
     'getMinimumBalanceForRentExemption (token account)',
-    createSolanaRpc(rpcUrl).getMinimumBalanceForRentExemption(
-      TOKEN_ACCOUNT_SIZE,
-    ),
+    connection.rpc.getMinimumBalanceForRentExemption(TOKEN_ACCOUNT_SIZE),
   );
   log.debug('loaded token account rent');
   return rent;

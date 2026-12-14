@@ -5,22 +5,6 @@ import { DashboardPage } from '../pages/dashboard.page';
 // `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm e2e`.
 // They connect the Demo wallet that build lists, so they add no fake wallet:
 // one of their own would show a second "Connect Demo wallet" button.
-test(
-  'starts the service worker of the mock inside the app',
-  { tag: '@in-app-mock' },
-  async ({ page }) => {
-    await page.goto('/');
-    await expect(page.getByTestId('home-page')).toBeVisible();
-
-    await expect
-      .poll(() =>
-        page.evaluate(
-          async () => (await navigator.serviceWorker.getRegistrations()).length,
-        ),
-      )
-      .toBe(1);
-  },
-);
 
 test(
   'shows the sample balance from the mock inside the app',
@@ -38,9 +22,17 @@ test(
 );
 
 test(
-  'sends SOL through the mock inside the app',
+  'sends SOL through the mock inside the app, with no RPC request leaving the page',
   { tag: '@in-app-mock' },
   async ({ page }) => {
+    // The mock answers in memory: a JSON-RPC POST or a WebSocket here would
+    // mean a network bypassed it.
+    const leftThePage: string[] = [];
+    page.on('request', (request) => {
+      if (request.postData()?.includes('"jsonrpc"'))
+        leftThePage.push(request.url());
+    });
+    page.on('websocket', (socket) => leftThePage.push(socket.url()));
     const wallet = new DashboardPage(page);
     await wallet.goto();
     await wallet.connect();
@@ -52,7 +44,9 @@ test(
     );
     await wallet.send();
 
+    await expect(wallet.sending).toContainText('Sent');
     await expect(wallet.sending.getByRole('link')).toBeVisible();
     await expect(wallet.balance('1.249995 SOL (devnet)')).toBeVisible();
+    expect(leftThePage).toEqual([]);
   },
 );

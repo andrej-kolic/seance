@@ -6,13 +6,18 @@
  */
 
 export {
-  networkFor,
   networksWithRpc,
   SOLANA_CHAINS,
   SOLANA_NETWORKS,
   type RpcUrls,
   type SolanaNetwork,
 } from './solana/networks';
+export {
+  connectionFor,
+  realConnection,
+  type SolanaConnection,
+  type SolanaConnections,
+} from './solana/connection';
 export { createNetworkStore, type NetworkState } from './solana/network-store';
 export { rootErrorMessage, unconfirmedSignature } from './solana/errors';
 export { explorerAddressUrl, explorerTransactionUrl } from './solana/explorer';

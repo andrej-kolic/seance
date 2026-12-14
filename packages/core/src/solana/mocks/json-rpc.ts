@@ -2,10 +2,16 @@
  * The JSON-RPC parts every fake RPC method shares: how a method reads its
  * params and how it replies with an error. Each method is one `rpcMethod`
  * entry in a table, such as `ACCOUNT_METHODS` in `./account-methods.ts`, and
- * `rpcHandler` in `./handlers.ts` answers every request from that table.
+ * `answerRpcRequest` answers every request from that table, over HTTP
+ * (`./handlers.ts`) or in memory (`./rpc-transport.ts`).
  */
 
-import { SOLANA_ERROR__JSON_RPC__INVALID_PARAMS } from '@solana/kit';
+import {
+  isJsonRpcPayload,
+  SOLANA_ERROR__JSON_RPC__INVALID_PARAMS,
+  SOLANA_ERROR__JSON_RPC__INVALID_REQUEST,
+  SOLANA_ERROR__JSON_RPC__METHOD_NOT_FOUND,
+} from '@solana/kit';
 import type * as z from 'zod';
 import type { SolanaNetwork } from '../networks';
 
@@ -32,11 +38,9 @@ export function jsonRpcError(
   return { [ERROR]: { code, message, data } };
 }
 
-/**
- * The `error` member of the reply when a method returned `value` from
- * `jsonRpcError`, or undefined when `value` is its `result`.
- */
-export function errorOf(value: unknown): unknown {
+// The `error` member of the reply when a method returned `value` from
+// `jsonRpcError`, or undefined when `value` is its `result`.
+function errorOf(value: unknown): unknown {
   return typeof value === 'object' && value !== null && ERROR in value
     ? value[ERROR]
     : undefined;
@@ -65,3 +69,51 @@ export function rpcMethod<Params extends z.ZodType>(
 
 /** The fake RPC's methods by name, such as `{ getBalance: rpcMethod(…) }`. */
 export type RpcMethods = Readonly<Record<string, ReturnType<typeof rpcMethod>>>;
+
+/**
+ * The JSON-RPC reply of the fake RPC on `network` to `body`, a request it
+ * parsed from JSON, answered from `methods`: `{ jsonrpc, id, result }`, or
+ * `{ jsonrpc, id, error }` for a request that is not JSON-RPC, a method not
+ * in `methods` ("Method not found"), or a method that replied with an error.
+ * @example
+ * await answerRpcRequest('devnet', SOLANA_METHODS, {
+ *   jsonrpc: '2.0', id: 1, method: 'getBalance', params: [account],
+ * }); // { jsonrpc: '2.0', id: 1, result: { context, value: 1500000000 } }
+ */
+export async function answerRpcRequest(
+  network: SolanaNetwork,
+  methods: RpcMethods,
+  body: unknown,
+) {
+  if (!isJsonRpcPayload(body))
+    return {
+      jsonrpc: '2.0',
+      id: null,
+      error: {
+        code: SOLANA_ERROR__JSON_RPC__INVALID_REQUEST,
+        message: 'Invalid request',
+      },
+    };
+  // Kit's check leaves out `id`, which the reply echoes back.
+  const id =
+    'id' in body && (typeof body.id === 'string' || typeof body.id === 'number')
+      ? body.id
+      : null;
+  const method = Object.hasOwn(methods, body.method)
+    ? methods[body.method]
+    : undefined;
+  if (method === undefined)
+    return {
+      jsonrpc: '2.0',
+      id,
+      error: {
+        code: SOLANA_ERROR__JSON_RPC__METHOD_NOT_FOUND,
+        message: 'Method not found',
+      },
+    };
+  const answer = await method(network, body.params);
+  const error = errorOf(answer);
+  return error === undefined
+    ? { jsonrpc: '2.0', id, result: answer }
+    : { jsonrpc: '2.0', id, error };
+}

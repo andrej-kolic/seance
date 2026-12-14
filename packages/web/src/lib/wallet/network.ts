@@ -5,12 +5,12 @@
 
 import { useStore } from 'zustand';
 import {
+  connectionFor,
   createNetworkStore,
-  networkFor,
   networksWithRpc,
   type NetworkState,
 } from '@repo/core';
-import { rpcUrls } from '../../config/rpc';
+import { connections } from '../../config/rpc';
 
 export const networkStore = createNetworkStore(localStorage);
 
@@ -22,16 +22,16 @@ export function useNetwork<T>(selector: (state: NetworkState) => T): T {
   return useStore(networkStore, selector);
 }
 
-/** The networks this build has an RPC address for, in the page's order. */
-export const availableNetworks = networksWithRpc(rpcUrls);
+/** The networks this build has a connection for, in the page's order. */
+export const availableNetworks = networksWithRpc(connections);
 
 /**
- * The network the user picked and its RPC address, or devnet's when this
- * build has no address for it (see `networkFor` in @repo/core).
+ * The connection of the network the user picked, or devnet's when this build
+ * has none for it (see `connectionFor` in @repo/core).
  */
-export function useSelectedNetwork() {
-  return networkFor(
+export function useSelectedConnection() {
+  return connectionFor(
     useNetwork((state) => state.network),
-    rpcUrls,
+    connections,
   );
 }

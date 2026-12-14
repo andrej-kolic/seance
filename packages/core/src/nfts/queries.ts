@@ -1,11 +1,12 @@
 /**
  * TanStack Query definitions for NFTs, used as the wallet's are
- * (../account/queries.ts): `useQuery(nftQueries.page(network, rpcUrl, address,
- * 1))` in React.
+ * (../account/queries.ts): `useQuery(nftQueries.page(connection, address, 1))`
+ * in React.
  */
 
 import type { QueryExecuteOptions } from '@tanstack/query-core';
 import type { Address } from '@solana/kit';
+import type { SolanaConnection } from '../solana/connection';
 import type { SolanaNetwork } from '../solana/networks';
 import type { NftPage } from './nft';
 
@@ -25,15 +26,10 @@ export const nftQueries = {
    * Page `page` of the NFTs that `address` holds, counted from 1. Only
    * networks where `hasNfts` is true answer it.
    */
-  page: (
-    network: SolanaNetwork,
-    rpcUrl: string,
-    address: Address,
-    page: number,
-  ) =>
+  page: (connection: SolanaConnection, address: Address, page: number) =>
     ({
-      queryKey: nftKeys.page(network, address, page),
-      queryFn: async () => (await api()).getNfts(rpcUrl, address, page),
+      queryKey: nftKeys.page(connection.network, address, page),
+      queryFn: async () => (await api()).getNfts(connection, address, page),
       // As the wallet's queries: show a failed load's error at once.
       retry: false,
     }) satisfies QueryExecuteOptions<NftPage>,

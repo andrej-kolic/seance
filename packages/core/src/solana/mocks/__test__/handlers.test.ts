@@ -51,9 +51,12 @@ import {
   failRpcMethod,
   tokenAccountAddress,
 } from '../../../mocks/handlers';
+import { realConnection } from '../../connection';
 
 const RPC_URL = 'http://localhost/rpc/devnet';
 const TESTNET_RPC_URL = 'http://localhost/rpc/testnet';
+const DEVNET = realConnection('devnet', RPC_URL);
+const TESTNET = realConnection('testnet', TESTNET_RPC_URL);
 const ACCOUNT = address('9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM');
 const server = createServer({
   rpcUrls: { devnet: RPC_URL, testnet: TESTNET_RPC_URL },
@@ -75,11 +78,11 @@ describe('failRpcMethod', () => {
       failRpcMethod(RPC_URL, 'getSignaturesForAddress', { once: true }),
     );
 
-    expect(await getBalance(RPC_URL, ACCOUNT)).toBe(1_500_000_000n);
-    await expect(getRecentTransactions(RPC_URL, ACCOUNT)).rejects.toThrow(
+    expect(await getBalance(DEVNET, ACCOUNT)).toBe(1_500_000_000n);
+    await expect(getRecentTransactions(DEVNET, ACCOUNT)).rejects.toThrow(
       SolanaError,
     );
-    expect(await getRecentTransactions(RPC_URL, ACCOUNT)).toHaveLength(3);
+    expect(await getRecentTransactions(DEVNET, ACCOUNT)).toHaveLength(3);
   });
 });
 
@@ -194,14 +197,14 @@ describe('the mocked RPC on a send', () => {
 
     const signature = await sendTransfer(RPC_URL, sender, 1_000_000n);
 
-    expect(await getBalance(RPC_URL, sender.address)).toBe(
+    expect(await getBalance(DEVNET, sender.address)).toBe(
       1_500_000_000n - 1_000_000n - 5000n,
     );
-    expect(await getBalance(RPC_URL, RECIPIENT)).toBe(
+    expect(await getBalance(DEVNET, RECIPIENT)).toBe(
       1_500_000_000n + 1_000_000n,
     );
     for (const account of [sender.address, RECIPIENT]) {
-      const listed = await getRecentTransactions(RPC_URL, account);
+      const listed = await getRecentTransactions(DEVNET, account);
       expect(listed[0]).toMatchObject({ signature, failed: false });
     }
   });
@@ -211,9 +214,7 @@ describe('the mocked RPC on a send', () => {
 
     await sendTransfer(RPC_URL, sender, 1_000_000n);
 
-    expect(await getBalance(TESTNET_RPC_URL, sender.address)).toBe(
-      1_500_000_000n,
-    );
+    expect(await getBalance(TESTNET, sender.address)).toBe(1_500_000_000n);
   });
 
   it('forgets the send on reset', async () => {
@@ -223,10 +224,8 @@ describe('the mocked RPC on a send', () => {
     resetBalances();
     resetTransactions();
 
-    expect(await getBalance(RPC_URL, sender.address)).toBe(1_500_000_000n);
-    expect(await getRecentTransactions(RPC_URL, sender.address)).toHaveLength(
-      3,
-    );
+    expect(await getBalance(DEVNET, sender.address)).toBe(1_500_000_000n);
+    expect(await getRecentTransactions(DEVNET, sender.address)).toHaveLength(3);
   });
 
   it('reports the signature confirmed', async () => {
@@ -251,7 +250,7 @@ describe('the mocked RPC on a send', () => {
           SOLANA_ERROR__JSON_RPC__SERVER_ERROR_TRANSACTION_SIGNATURE_VERIFICATION_FAILURE,
       },
     });
-    expect(await getBalance(RPC_URL, sender.address)).toBe(1_500_000_000n);
+    expect(await getBalance(DEVNET, sender.address)).toBe(1_500_000_000n);
   });
 
   it('refuses a transfer of more than the sender holds, and changes nothing', async () => {
@@ -261,11 +260,9 @@ describe('the mocked RPC on a send', () => {
     expect(await refusalCode(sendTransfer(RPC_URL, sender, 1_000_000n))).toBe(
       SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
     );
-    expect(await getBalance(RPC_URL, sender.address)).toBe(1_000_000n);
-    expect(await getBalance(RPC_URL, RECIPIENT)).toBe(1_500_000_000n);
-    expect(await getRecentTransactions(RPC_URL, sender.address)).toHaveLength(
-      3,
-    );
+    expect(await getBalance(DEVNET, sender.address)).toBe(1_000_000n);
+    expect(await getBalance(DEVNET, RECIPIENT)).toBe(1_500_000_000n);
+    expect(await getRecentTransactions(DEVNET, sender.address)).toHaveLength(3);
   });
 
   it('refuses a send whose fee payer cannot pay the fee', async () => {
@@ -275,7 +272,7 @@ describe('the mocked RPC on a send', () => {
     expect(await refusalCode(sendTransfer(RPC_URL, sender, 0n))).toBe(
       SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_FEE,
     );
-    expect(await getBalance(RPC_URL, sender.address)).toBe(4999n);
+    expect(await getBalance(DEVNET, sender.address)).toBe(4999n);
   });
 
   it('refuses the same transaction sent again, and charges it once', async () => {
@@ -286,7 +283,7 @@ describe('the mocked RPC on a send', () => {
     expect(await refusalCode(sendWire(RPC_URL, transfer))).toBe(
       SOLANA_ERROR__TRANSACTION_ERROR__ALREADY_PROCESSED,
     );
-    expect(await getBalance(RPC_URL, sender.address)).toBe(
+    expect(await getBalance(DEVNET, sender.address)).toBe(
       1_500_000_000n - 1_000_000n - 5000n,
     );
   });
@@ -297,14 +294,14 @@ describe('the mocked RPC on a send', () => {
     await sendTransfer(RPC_URL, sender, 1_000_000n);
     await sendTransfer(RPC_URL, sender, 1_000_000n);
 
-    expect(await getBalance(RPC_URL, sender.address)).toBe(
+    expect(await getBalance(DEVNET, sender.address)).toBe(
       1_500_000_000n - 2n * (1_000_000n + 5000n),
     );
   });
 
   it('refuses a send that leaves the sender some SOL, but less than the minimum', async () => {
     const sender = await generateKeyPairSigner();
-    const minimum = await getRentExemptMinimum(RPC_URL);
+    const minimum = await getRentExemptMinimum(DEVNET);
     resetBalances({ [sender.address]: 10_000_000n });
 
     expect(
@@ -312,7 +309,7 @@ describe('the mocked RPC on a send', () => {
         sendTransfer(RPC_URL, sender, 10_000_000n - 5000n - minimum + 1n),
       ),
     ).toBe(SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_RENT);
-    expect(await getBalance(RPC_URL, sender.address)).toBe(10_000_000n);
+    expect(await getBalance(DEVNET, sender.address)).toBe(10_000_000n);
   });
 
   it('lands a send that leaves the sender exactly empty', async () => {
@@ -321,19 +318,19 @@ describe('the mocked RPC on a send', () => {
 
     await sendTransfer(RPC_URL, sender, 10_000_000n - 5000n);
 
-    expect(await getBalance(RPC_URL, sender.address)).toBe(0n);
+    expect(await getBalance(DEVNET, sender.address)).toBe(0n);
   });
 
   it('refuses a first payment below the minimum to an empty account', async () => {
     const sender = await generateKeyPairSigner();
-    const minimum = await getRentExemptMinimum(RPC_URL);
+    const minimum = await getRentExemptMinimum(DEVNET);
     resetBalances({ [RECIPIENT]: 0n });
 
     expect(await refusalCode(sendTransfer(RPC_URL, sender, minimum - 1n))).toBe(
       SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_RENT,
     );
     await sendTransfer(RPC_URL, sender, minimum);
-    expect(await getBalance(RPC_URL, RECIPIENT)).toBe(minimum);
+    expect(await getBalance(DEVNET, RECIPIENT)).toBe(minimum);
   });
 
   it('reports in a simulation why a send would be refused, and changes nothing', async () => {
@@ -348,7 +345,7 @@ describe('the mocked RPC on a send', () => {
       .send();
 
     expect(value.err).toEqual({ InstructionError: [0n, { Custom: 1n }] });
-    expect(await getBalance(RPC_URL, sender.address)).toBe(1_000_000n);
+    expect(await getBalance(DEVNET, sender.address)).toBe(1_000_000n);
   });
 });
 
@@ -385,7 +382,7 @@ async function sendUsdc(
 
 // The amount of USDC, in units, that `owner` holds, or undefined for none.
 async function usdcOf(owner: Address): Promise<bigint | undefined> {
-  const listed = await getTokenHoldings(RPC_URL, 'devnet', owner);
+  const listed = await getTokenHoldings(DEVNET, owner);
   return listed.find(({ mint }) => mint === USDC_MINT)?.amount;
 }
 
@@ -398,17 +395,17 @@ describe('the mocked RPC on a token send', () => {
 
     expect(await usdcOf(sender.address)).toBe(10_000_000n);
     expect(await usdcOf(RECIPIENT)).toBe(2_500_000n);
-    expect(await getBalance(RPC_URL, sender.address)).toBe(
+    expect(await getBalance(DEVNET, sender.address)).toBe(
       1_500_000_000n - 5000n - 2_039_280n,
     );
-    expect(await getTokenRecipient(RPC_URL, RECIPIENT, USDC_MINT)).toEqual({
+    expect(await getTokenRecipient(DEVNET, RECIPIENT, USDC_MINT)).toEqual({
       isWallet: true,
       tokenAccount: await tokenAccountAddress(RECIPIENT, USDC_MINT),
       hasTokenAccount: true,
       isUnused: false,
     });
     for (const account of [sender.address, RECIPIENT]) {
-      const listed = await getRecentTransactions(RPC_URL, account);
+      const listed = await getRecentTransactions(DEVNET, account);
       expect(listed[0]).toMatchObject({ signature, failed: false });
     }
   });
@@ -419,7 +416,7 @@ describe('the mocked RPC on a token send', () => {
     await sendUsdc(RPC_URL, sender, 2_500_000n);
 
     expect(await usdcOf(RECIPIENT)).toBe(15_000_000n);
-    expect(await getBalance(RPC_URL, sender.address)).toBe(
+    expect(await getBalance(DEVNET, sender.address)).toBe(
       1_500_000_000n - 5000n,
     );
   });
@@ -431,7 +428,7 @@ describe('the mocked RPC on a token send', () => {
       SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
     );
     expect(await usdcOf(sender.address)).toBe(12_500_000n);
-    expect(await getBalance(RPC_URL, sender.address)).toBe(1_500_000_000n);
+    expect(await getBalance(DEVNET, sender.address)).toBe(1_500_000_000n);
   });
 
   it('refuses a send whose sender cannot pay the token account rent', async () => {
