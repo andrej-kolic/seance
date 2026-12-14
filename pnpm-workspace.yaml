@@ -12,10 +12,10 @@ catalog:
   '@types/react-dom': 19.3.0
 
   # Node
-  '@types/node': '26.6.11'
+  '@types/node': '26.6.12'
 
   # Build tools
-  vite: 8.4.1
+  vite: 8.4.2
   browserslist-to-esbuild: 2.1.1
   tsx: '4.23.15'
   serve: 14.2.8
@@ -36,12 +36,12 @@ catalog:
 
   # Server state (@repo/core, @repo/web): react-query depends on query-core at
   # its own exact version, so the two move together.
-  '@tanstack/query-core': 5.108.6
-  '@tanstack/react-query': 5.108.6
+  '@tanstack/query-core': 5.108.7
+  '@tanstack/react-query': 5.108.7
 
   # State and API mocking (@repo/core, @repo/web)
   zustand: 5.1.0
-  msw: 3.0.9
+  msw: 3.0.10
 
   # Solana (docs/decisions/0004-wallets-connect-through-kit-plugin-wallet.md)
   '@solana/kit': 8.6.0
@@ -53,14 +53,14 @@ catalog:
   '@solana/rpc-spec-types': 8.6.0
 
   # Browser capture
-  playwright-core: 1.65.2
+  playwright-core: 1.66.0
 
   # Testing
   # @playwright/test: only e2e uses it, but it must match playwright-core, and CI reads the
   # Playwright container version from here (verify-build.yml, verify-dev.yml, verify-mock.yml).
-  '@playwright/test': 1.65.2
+  '@playwright/test': 1.66.0
   vitest: 5.1.2
-  jsdom: 31.0.1
+  jsdom: 31.2.0
   '@testing-library/dom': '10.4.2'
   '@testing-library/jest-dom': '8.0.0'
   '@testing-library/react': 16.3.3
