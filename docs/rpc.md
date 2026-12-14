@@ -14,11 +14,14 @@ if (
   try {
     const { createWorker } = await import('@repo/core/mocks/browser');
     await createWorker({ rpcUrls: mockedRpcUrls }).start(…);
+    await installDemoWallet();
   } catch (error) { … }
 }
 ```
 
 The apps import that file, so the `await` makes them render only once the mock answers. Every page downloads MSW before it shows. A failed start is logged and the apps render without the mock, so only its pages fail.
+
+`installDemoWallet` lists a "Demo wallet" that accepts only the mocked networks: its key is in the repo ([`fake-wallet.ts`](../packages/core/src/solana/mocks/fake-wallet.ts)), so it must never sign for a real RPC. With devnet mocked and mainnet real, the Connect menu lists it on devnet and not on mainnet.
 
 ## Use a real RPC
 

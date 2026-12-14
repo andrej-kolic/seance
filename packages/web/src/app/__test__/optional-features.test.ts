@@ -202,7 +202,7 @@ describe('mocked API', () => {
     expect(records).toContainEqual({
       level: 'error',
       name: 'web:app:optional-features',
-      args: ['The mocked RPC did not start:', error],
+      args: ['The mocked RPC or the Demo wallet did not start:', error],
     });
   });
 
@@ -236,6 +236,69 @@ describe('mocked API', () => {
     expect(createWorker).toHaveBeenCalledExactlyOnceWith({
       rpcUrls: { testnet: `${location.origin}/api/testnet` },
     });
+  });
+
+  // What a wallet passes in its `wallet-standard:register-wallet` event: a
+  // callback that gives the wallet to the page's registry.
+  type RegisterWallet = (registry: {
+    register: (wallet: AnnouncedWallet) => () => void;
+  }) => void;
+
+  interface AnnouncedWallet {
+    name: string;
+    chains: readonly string[];
+  }
+
+  function isRegisterWallet(detail: unknown): detail is RegisterWallet {
+    return typeof detail === 'function';
+  }
+
+  // Records the name and networks of each wallet the page announces, as the
+  // page's wallet registry would see them.
+  function listenForWallets(): AnnouncedWallet[] {
+    const wallets: AnnouncedWallet[] = [];
+    const onRegister = (event: Event) => {
+      if (!('detail' in event) || !isRegisterWallet(event.detail)) return;
+      event.detail({
+        register: ({ name, chains }) => {
+          wallets.push({ name, chains });
+          return () => {};
+        },
+      });
+    };
+    globalThis.addEventListener('wallet-standard:register-wallet', onRegister);
+    onTestFinished(() =>
+      globalThis.removeEventListener(
+        'wallet-standard:register-wallet',
+        onRegister,
+      ),
+    );
+    return wallets;
+  }
+
+  it('listsTheDemoWalletOnBothNetworks_whenBothAreMock', async () => {
+    vi.stubEnv('APP_REACT_RPC_URL_DEVNET', 'mock');
+    vi.stubEnv('APP_REACT_RPC_URL_TESTNET', 'mock');
+    const wallets = listenForWallets();
+
+    await loadOptionalFeatures();
+
+    expect(wallets).toEqual([
+      { name: 'Demo wallet', chains: ['solana:devnet', 'solana:testnet'] },
+    ]);
+  });
+
+  it('listsTheDemoWalletOnlyOnTheMockNetwork_whenTheOtherHasARealRpc', async () => {
+    vi.stubEnv('APP_REACT_RPC_URL_DEVNET', 'mock');
+    vi.stubEnv('APP_REACT_RPC_URL_TESTNET', 'https://rpc.example.com/testnet');
+    vi.stubEnv('APP_REACT_RPC_URL_MAINNET', 'https://rpc.example.com/mainnet');
+    const wallets = listenForWallets();
+
+    await loadOptionalFeatures();
+
+    expect(wallets).toEqual([
+      { name: 'Demo wallet', chains: ['solana:devnet'] },
+    ]);
   });
 
   it('startsNoWorker_whenNoNetworkIsMock', async () => {

@@ -1,4 +1,5 @@
 import { getLogger } from '@repo/commons';
+import { networksWithRpc, SOLANA_CHAINS } from '@repo/core';
 import type { RootOptions } from 'react-dom/client';
 import { mockedRpcUrls } from '../config/rpc';
 import { errorReportingHandlers } from '../error-reporting';
@@ -7,12 +8,20 @@ const log = getLogger('web:app:optional-features');
 
 /**
  * Lists the "Demo wallet" next to Phantom, so a build that mocks the RPC works
- * without the extension.
+ * without the extension. It accepts only the mocked networks: its key is
+ * public in the repo, so it must never sign for a real RPC. With devnet mocked
+ * and mainnet real, the page lists it on devnet and not on mainnet.
  */
 async function installDemoWallet() {
   const { DEMO_WALLET_KEY, FAKE_WALLET_NAME, installFakeWallet } =
     await import('@repo/core/mocks/fake-wallet');
-  installFakeWallet({ key: DEMO_WALLET_KEY, name: FAKE_WALLET_NAME });
+  installFakeWallet({
+    key: DEMO_WALLET_KEY,
+    name: FAKE_WALLET_NAME,
+    chains: networksWithRpc(mockedRpcUrls).map(
+      (network) => SOLANA_CHAINS[network],
+    ),
+  });
 }
 
 /**
@@ -49,6 +58,6 @@ if (
   } catch (error) {
     // An error here would stop the apps from rendering; caught, only the pages
     // that call the RPC fail.
-    log.error('The mocked RPC did not start:', error);
+    log.error('The mocked RPC or the Demo wallet did not start:', error);
   }
 }

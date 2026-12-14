@@ -55,8 +55,8 @@ export async function createFakeWalletKey(): Promise<FakeWalletKey> {
 /**
  * The app's "Demo wallet" key, the same in every build and every load, so a
  * saved connection reconnects to the same address after a reload without the
- * page storing a secret key. It holds nothing real: only builds that mock the
- * RPC install it.
+ * page storing a secret key. Anyone can read it here, so the app lists the
+ * wallet only on the networks the mocked RPC answers, where nothing is real.
  */
 export const DEMO_WALLET_KEY: FakeWalletKey = {
   address: '4ShJJwvXHBTdmhCMuqGv5UJQBvtkXQ2NM9Q8UYDGhW98',
@@ -93,6 +93,7 @@ import type {
   StandardEventsFeature,
   StandardEventsListeners,
 } from '@wallet-standard/features';
+import type { SolanaChain } from '@solana/wallet-standard-chains';
 
 interface FakeWalletOptions {
   key: FakeWalletKey;
@@ -114,6 +115,11 @@ interface FakeWalletOptions {
   canSignMessages?: boolean;
   /** Leave out `solana:signTransaction`, as a read-only wallet does. */
   canSignTransactions?: boolean;
+  /**
+   * The networks the wallet accepts, such as `['solana:devnet']`; the page
+   * lists it only on those. Every network by default.
+   */
+  chains?: readonly SolanaChain[];
 }
 
 /**
@@ -135,6 +141,7 @@ export function installFakeWallet({
   refuseSign = false,
   canSignMessages = true,
   canSignTransactions = true,
+  chains = ['solana:devnet', 'solana:testnet', 'solana:mainnet'],
 }: FakeWalletOptions): () => void {
   const listeners = new Set<StandardEventsListeners['change']>();
   let accounts: readonly WalletAccount[] = [];
@@ -144,11 +151,10 @@ export function installFakeWallet({
     for (const listener of listeners) listener({ accounts });
   };
 
-  // Every network, so the wallet stays listed whichever one the page picks.
   const account: WalletAccount = {
     address: key.address,
     publicKey: new Uint8Array(key.publicKey),
-    chains: ['solana:devnet', 'solana:testnet', 'solana:mainnet'],
+    chains,
     features: [
       ...(canSignMessages ? ['solana:signMessage' as const] : []),
       ...(canSignTransactions ? ['solana:signTransaction' as const] : []),
@@ -268,7 +274,7 @@ export function installFakeWallet({
     version: '1.0.0',
     name,
     icon: 'data:image/svg+xml;base64,PHN2Zy8+',
-    chains: ['solana:devnet', 'solana:testnet', 'solana:mainnet'],
+    chains,
 
     get accounts() {
       return accounts;
