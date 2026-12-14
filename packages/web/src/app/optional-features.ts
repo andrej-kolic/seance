@@ -1,60 +1,18 @@
 import { getLogger } from '@repo/commons';
 import type { RootOptions } from 'react-dom/client';
-import type { FakeWalletKey } from '@repo/core/mocks/fake-wallet';
 import { mockedRpcUrls } from '../config/rpc';
 import { errorReportingHandlers } from '../error-reporting';
 
 const log = getLogger('web:app:optional-features');
 
-const DEMO_WALLET_KEY = 'demo-wallet-key';
-
 /**
  * Lists the "Demo wallet" next to Phantom, so a build that mocks the RPC works
- * without the extension. Its key is kept in `localStorage`: with a new key on
- * each load, the saved wallet would come back with another address and fail
- * to reconnect.
+ * without the extension.
  */
 async function installDemoWallet() {
-  const { createFakeWalletKey, FAKE_WALLET_NAME, installFakeWallet } =
+  const { DEMO_WALLET_KEY, FAKE_WALLET_NAME, installFakeWallet } =
     await import('@repo/core/mocks/fake-wallet');
-  const saved = readSavedKey();
-  const key = saved ?? (await createFakeWalletKey());
-  if (!saved) localStorage.setItem(DEMO_WALLET_KEY, JSON.stringify(key));
-  installFakeWallet({ key, name: FAKE_WALLET_NAME });
-}
-
-// A key edited by hand, or saved by an older build, is dropped for a new one.
-function readSavedKey(): FakeWalletKey | null {
-  try {
-    const value: unknown = JSON.parse(
-      localStorage.getItem(DEMO_WALLET_KEY) ?? 'null',
-    );
-    if (
-      typeof value === 'object' &&
-      value !== null &&
-      'address' in value &&
-      typeof value.address === 'string' &&
-      'publicKey' in value &&
-      isNumberArray(value.publicKey) &&
-      'secretKey' in value &&
-      isNumberArray(value.secretKey)
-    ) {
-      return {
-        address: value.address,
-        publicKey: value.publicKey,
-        secretKey: value.secretKey,
-      };
-    }
-  } catch {
-    // Not JSON: fall through to a new key.
-  }
-  return null;
-}
-
-function isNumberArray(value: unknown): value is number[] {
-  return (
-    Array.isArray(value) && value.every((item) => typeof item === 'number')
-  );
+  installFakeWallet({ key: DEMO_WALLET_KEY, name: FAKE_WALLET_NAME });
 }
 
 /**

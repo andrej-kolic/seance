@@ -52,6 +52,25 @@ export async function createFakeWalletKey(): Promise<FakeWalletKey> {
   };
 }
 
+/**
+ * The app's "Demo wallet" key, the same in every build and every load, so a
+ * saved connection reconnects to the same address after a reload without the
+ * page storing a secret key. It holds nothing real: only builds that mock the
+ * RPC install it.
+ */
+export const DEMO_WALLET_KEY: FakeWalletKey = {
+  address: '4ShJJwvXHBTdmhCMuqGv5UJQBvtkXQ2NM9Q8UYDGhW98',
+  publicKey: [
+    51, 40, 37, 135, 73, 68, 205, 240, 22, 37, 177, 206, 1, 137, 171, 229, 16,
+    17, 147, 54, 135, 193, 110, 174, 41, 115, 175, 43, 184, 161, 38, 219,
+  ],
+  secretKey: [
+    48, 46, 2, 1, 0, 48, 5, 6, 3, 43, 101, 112, 4, 34, 4, 32, 196, 64, 161, 178,
+    167, 205, 148, 95, 112, 213, 194, 18, 38, 148, 69, 78, 42, 95, 83, 244, 94,
+    212, 198, 175, 233, 122, 76, 246, 146, 224, 23, 216,
+  ],
+};
+
 // Type-only: the function below references none of these, so it stays
 // self-contained for `page.addInitScript`.
 import type {
