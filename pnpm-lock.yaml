@@ -318,8 +318,8 @@ importers:
         specifier: 7.0.2009
         version: 7.0.2009
       rulesync:
-        specifier: 43.20.1
-        version: 43.20.1(@types/node@26.6.11)(supports-color@7.2.0)
+        specifier: 46.0.0
+        version: 46.0.0(@types/node@26.6.11)(supports-color@7.2.0)
       syncpack:
         specifier: 15.5.0
         version: 15.5.0
@@ -5484,8 +5484,8 @@ packages:
   rrweb-cssom@0.8.0:
     resolution: {integrity: sha512-guoltQEx+9aMf2gDZ0s62EcV8lsXR+0w8915TC3ITdn2YueuNjdAYh/levpU9nFaoChh9RUS5ZdQMrKfVEN9tw==}
 
-  rulesync@43.20.1:
-    resolution: {integrity: sha512-HtQAl06SZJ9HUmlDfx6mR1K0444xxut77laUN8YD0BJMIkDI0CCzEV2fDQ/kkB68xnbOggSXDSBw05Pj4Oq2ow==}
+  rulesync@46.0.0:
+    resolution: {integrity: sha512-lHcbg2ERQzAiLMou/fDLCuOyK0iY7sHT2/FK+Zzt5EfvDRnGjV/nmVExLTWKnkxNmWH1ukMEANdFgwKN0N8sXg==}
     engines: {node: '>=22.22.0', pnpm: '>=10'}
     hasBin: true
 
@@ -10324,7 +10324,7 @@ snapshots:
 
   rrweb-cssom@0.8.0: {}
 
-  rulesync@43.20.1(@types/node@26.6.11)(supports-color@7.2.0):
+  rulesync@46.0.0(@types/node@26.6.11)(supports-color@7.2.0):
     dependencies:
       '@inquirer/checkbox': 5.3.1(@types/node@26.6.11)
       '@modelcontextprotocol/sdk': 1.32.2(supports-color@7.2.0)(zod@4.6.7)
