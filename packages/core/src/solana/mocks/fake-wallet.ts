@@ -57,6 +57,7 @@ export async function createFakeWalletKey(): Promise<FakeWalletKey> {
  * saved connection reconnects to the same address after a reload without the
  * page storing a secret key. Anyone can read it here, so the app lists the
  * wallet only on the networks the mocked RPC answers, where nothing is real.
+ * Why: docs/decisions/0016-demo-wallet-fixed-key-on-mocked-networks.md
  */
 export const DEMO_WALLET_KEY: FakeWalletKey = {
   address: '4ShJJwvXHBTdmhCMuqGv5UJQBvtkXQ2NM9Q8UYDGhW98',
