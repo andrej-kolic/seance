@@ -18,7 +18,7 @@ interface SendFailureProps {
  * user checks there before sending it again.
  */
 export function SendFailure({ error, unconfirmed }: SendFailureProps) {
-  const { network } = useWalletClient();
+  const { network } = useWalletClient().connection;
   if (unconfirmed === undefined) {
     return <p role="alert">Could not send: {error}</p>;
   }

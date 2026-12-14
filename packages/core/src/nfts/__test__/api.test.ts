@@ -19,9 +19,12 @@ import { createServer } from '../../mocks/msw-node';
 import { getNfts } from '../api';
 import { resetNfts } from '../mocks';
 import { failRpcMethod } from '../../mocks/handlers';
+import { realConnection } from '../../solana/connection';
 
 const RPC_URL = 'http://localhost/rpc/devnet';
 const TESTNET_RPC_URL = 'http://localhost/rpc/testnet';
+const DEVNET = realConnection('devnet', RPC_URL);
+const TESTNET = realConnection('testnet', TESTNET_RPC_URL);
 const ACCOUNT = address('9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM');
 const server = createServer({
   rpcUrls: { devnet: RPC_URL, testnet: TESTNET_RPC_URL },
@@ -34,7 +37,7 @@ afterAll(() => server.close());
 
 describe('getNfts', () => {
   it('returnsTheSampleNfts_withSpamFlaggedAndUnsafeImagesLeftOut', async () => {
-    const { nfts, hasNextPage } = await getNfts(RPC_URL, ACCOUNT, 1);
+    const { nfts, hasNextPage } = await getNfts(DEVNET, ACCOUNT, 1);
 
     expect(
       nfts.map(({ name, image, collection, compressed, likelySpam }) => ({
@@ -82,8 +85,8 @@ describe('getNfts', () => {
       [ACCOUNT]: Array.from({ length: 13 }, (_, i) => ({ name: `#${i}` })),
     });
 
-    const first = await getNfts(RPC_URL, ACCOUNT, 1);
-    const second = await getNfts(RPC_URL, ACCOUNT, 2);
+    const first = await getNfts(DEVNET, ACCOUNT, 1);
+    const second = await getNfts(DEVNET, ACCOUNT, 2);
 
     expect(first.nfts).toHaveLength(12);
     expect(first.hasNextPage).toBe(true);
@@ -94,7 +97,7 @@ describe('getNfts', () => {
   it('returnsNoNfts_forAnAccountWithNone', async () => {
     resetNfts({ [ACCOUNT]: [] });
 
-    expect(await getNfts(RPC_URL, ACCOUNT, 1)).toEqual({
+    expect(await getNfts(DEVNET, ACCOUNT, 1)).toEqual({
       nfts: [],
       hasNextPage: false,
     });
@@ -108,7 +111,7 @@ describe('getNfts', () => {
       }),
     );
 
-    await getNfts(RPC_URL, ACCOUNT, 2);
+    await getNfts(DEVNET, ACCOUNT, 2);
 
     expect(body).toMatchObject({
       method: 'getAssetsByOwner',
@@ -122,7 +125,7 @@ describe('getNfts', () => {
   });
 
   it('throwsMethodNotFound_onTestnet', async () => {
-    const error = await getNfts(TESTNET_RPC_URL, ACCOUNT, 1).catch(
+    const error = await getNfts(TESTNET, ACCOUNT, 1).catch(
       (caught: unknown) => caught,
     );
 
@@ -134,7 +137,7 @@ describe('getNfts', () => {
   it('throws_whenTheRpcRepliesWithAnHttpError', async () => {
     server.use(failRpcMethod(RPC_URL, 'getAssetsByOwner'));
 
-    const error = await getNfts(RPC_URL, ACCOUNT, 1).catch(
+    const error = await getNfts(DEVNET, ACCOUNT, 1).catch(
       (caught: unknown) => caught,
     );
 
@@ -153,6 +156,6 @@ describe('getNfts', () => {
       ),
     );
 
-    await expect(getNfts(RPC_URL, ACCOUNT, 1)).rejects.toThrow(ZodError);
+    await expect(getNfts(DEVNET, ACCOUNT, 1)).rejects.toThrow(ZodError);
   });
 });

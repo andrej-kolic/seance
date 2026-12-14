@@ -8,12 +8,13 @@
 import { expect, test } from '../fixtures/app-target';
 import { RPC_URLS } from '../lib/rpc-urls';
 
-test('loads no mock and starts no service worker on a build without the mock', async ({
+test('loads none of the mock code on a build without the mock', async ({
   page,
 }) => {
+  // Every bundler puts the mock inside the app in its own connection-*.js.
   const mockFiles: string[] = [];
   page.on('request', (request) => {
-    if (/msw|mockServiceWorker/i.test(request.url())) {
+    if (/\/connection-[^/]*\.js$/.test(new URL(request.url()).pathname)) {
       mockFiles.push(request.url());
     }
   });
@@ -22,11 +23,6 @@ test('loads no mock and starts no service worker on a build without the mock', a
   await expect(page.getByTestId('home-page')).toBeVisible();
 
   expect(mockFiles).toEqual([]);
-  expect(
-    await page.evaluate(
-      async () => (await navigator.serviceWorker.getRegistrations()).length,
-    ),
-  ).toBe(0);
 });
 
 // `/unknown.json` is here because the library ignores addresses that look like

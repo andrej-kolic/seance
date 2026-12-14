@@ -27,7 +27,7 @@ export function SendSol({ account }: SendSolProps) {
   const amountId = useId();
   const [recipient, setRecipient] = useState('');
   const [amountText, setAmountText] = useState('');
-  const { network } = useWalletClient();
+  const { network } = useWalletClient().connection;
   const {
     transfer,
     fee,

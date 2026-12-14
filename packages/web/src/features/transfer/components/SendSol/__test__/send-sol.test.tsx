@@ -5,12 +5,11 @@ import {
   setUpWalletPage,
   walletKey,
 } from '../../../../../../test/wallet-page-setup';
-import { server } from '../../../../../../test/rpc-server';
+import { RPC_URLS, server } from '../../../../../../test/rpc-server';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { ws } from 'msw';
 import { failRpcMethod, resetBalances } from '@repo/core/mocks/handlers';
 import { renderAt } from '../../../../../app/__test__/render-at';
-import { rpcUrls } from '../../../../../config/rpc';
 
 setUpWalletPage();
 
@@ -189,7 +188,7 @@ describe('dashboard send SOL', () => {
     // recipient's balance below.
     await fillTransfer(emptyRecipient, '0.0005');
     await within(sendSection()).findByRole('alert');
-    server.use(failRpcMethod(rpcUrls.devnet, 'getBalance'));
+    server.use(failRpcMethod(RPC_URLS.devnet, 'getBalance'));
 
     await fillTransfer(RECIPIENT, '0.0005');
 
@@ -313,7 +312,7 @@ describe('dashboard send SOL', () => {
   });
 
   it('showsWhyAndKeepsBalance_whenSendFails', async () => {
-    server.use(failRpcMethod(rpcUrls.devnet, 'sendTransaction'));
+    server.use(failRpcMethod(RPC_URLS.devnet, 'sendTransaction'));
     addFakeWallet();
     renderAt('/');
     await connect();
@@ -333,7 +332,7 @@ describe('dashboard send SOL', () => {
   it('linksTransferThatLanded_whenItsConfirmationConnectionDrops', async () => {
     server.use(
       ws
-        .link(rpcUrls.devnet.replace(/^http/, 'ws'))
+        .link(RPC_URLS.devnet.replace(/^http/, 'ws'))
         .addEventListener('connection', ({ client }) => {
           client.addEventListener('message', () => {
             client.close(1011, 'Service unavailable');
@@ -365,7 +364,7 @@ describe('dashboard send SOL', () => {
   });
 
   it('saysFeeIsUnknown_whenFeeFailsToLoad', async () => {
-    server.use(failRpcMethod(rpcUrls.devnet, 'getFeeForMessage'));
+    server.use(failRpcMethod(RPC_URLS.devnet, 'getFeeForMessage'));
     addFakeWallet();
     renderAt('/');
     await connect();

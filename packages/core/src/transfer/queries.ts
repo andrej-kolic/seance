@@ -7,6 +7,7 @@
 import { skipToken, type QueryExecuteOptions } from '@tanstack/query-core';
 import type { Address, Lamports } from '@solana/kit';
 import type { TokenHolding } from '../account/token-holding';
+import type { SolanaConnection } from '../solana/connection';
 import type { SolanaNetwork } from '../solana/networks';
 import type { SolTransfer } from './sol-transfer';
 import type { TokenRecipient, TokenTransfer } from './token-transfer';
@@ -28,8 +29,7 @@ export const transferQueries = {
    * `transfer` is null, it sends no request.
    */
   solTransferFee: (
-    network: SolanaNetwork,
-    rpcUrl: string,
+    connection: SolanaConnection,
     from: Address,
     transfer: SolTransfer | null,
   ) =>
@@ -38,7 +38,7 @@ export const transferQueries = {
       // JSON, and JSON can't hold a bigint.
       queryKey: [
         'sol-transfer-fee',
-        network,
+        connection.network,
         from,
         transfer?.destination,
         transfer?.amount.toString(),
@@ -46,7 +46,7 @@ export const transferQueries = {
       queryFn: transfer
         ? async () =>
             (await api()).getSolTransferFee(
-              rpcUrl,
+              connection,
               from,
               transfer.destination,
               transfer.amount,
@@ -56,13 +56,13 @@ export const transferQueries = {
     }) satisfies QueryExecuteOptions<Lamports>,
 
   /**
-   * The minimum balance a wallet account must keep on `network`. Only an
+   * The minimum balance a wallet account must keep on the network. Only an
    * account emptied completely may hold less.
    */
-  rentExemptMinimum: (network: SolanaNetwork, rpcUrl: string) =>
+  rentExemptMinimum: (connection: SolanaConnection) =>
     ({
-      queryKey: ['rent-exempt-minimum', network],
-      queryFn: async () => (await api()).getRentExemptMinimum(rpcUrl),
+      queryKey: ['rent-exempt-minimum', connection.network],
+      queryFn: async () => (await api()).getRentExemptMinimum(connection),
       retry: false,
     }) satisfies QueryExecuteOptions<Lamports>,
 
@@ -71,8 +71,7 @@ export const transferQueries = {
    * address `from`. While `transfer` is null, it sends no request.
    */
   tokenTransferFee: (
-    network: SolanaNetwork,
-    rpcUrl: string,
+    connection: SolanaConnection,
     from: Address,
     holding: TokenHolding,
     transfer: TokenTransfer | null,
@@ -81,7 +80,7 @@ export const transferQueries = {
       // The holding's amount is left out: the fee doesn't depend on it.
       queryKey: [
         'token-transfer-fee',
-        network,
+        connection.network,
         from,
         holding.source,
         holding.mint,
@@ -91,7 +90,12 @@ export const transferQueries = {
       ],
       queryFn: transfer
         ? async () =>
-            (await api()).getTokenTransferFee(rpcUrl, from, holding, transfer)
+            (await api()).getTokenTransferFee(
+              connection,
+              from,
+              holding,
+              transfer,
+            )
         : skipToken,
       retry: false,
     }) satisfies QueryExecuteOptions<Lamports>,
@@ -103,27 +107,31 @@ export const transferQueries = {
    * request.
    */
   tokenRecipient: (
-    network: SolanaNetwork,
-    rpcUrl: string,
+    connection: SolanaConnection,
     recipient: Address | null,
     mint: Address,
   ) =>
     ({
-      queryKey: [...transferKeys.tokenRecipients(network), recipient, mint],
+      queryKey: [
+        ...transferKeys.tokenRecipients(connection.network),
+        recipient,
+        mint,
+      ],
       queryFn: recipient
-        ? async () => (await api()).getTokenRecipient(rpcUrl, recipient, mint)
+        ? async () =>
+            (await api()).getTokenRecipient(connection, recipient, mint)
         : skipToken,
       retry: false,
     }) satisfies QueryExecuteOptions<TokenRecipient>,
 
   /**
-   * What a new token account costs on `network`, which a token send pays when
+   * What a new token account costs on the network, which a token send pays when
    * the recipient has no token account for the mint.
    */
-  tokenAccountRent: (network: SolanaNetwork, rpcUrl: string) =>
+  tokenAccountRent: (connection: SolanaConnection) =>
     ({
-      queryKey: ['token-account-rent', network],
-      queryFn: async () => (await api()).getTokenAccountRent(rpcUrl),
+      queryKey: ['token-account-rent', connection.network],
+      queryFn: async () => (await api()).getTokenAccountRent(connection),
       retry: false,
     }) satisfies QueryExecuteOptions<Lamports>,
 };

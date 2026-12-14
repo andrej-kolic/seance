@@ -37,8 +37,6 @@ export interface SentrySpan {
  */
 export async function captureSentrySpans(page: Page): Promise<SentrySpan[]> {
   const spans: SentrySpan[] = [];
-  // On the browser context: once the mocked API's service worker runs, page
-  // routes miss the page's requests.
   await page.context().route(SENTRY_ENVELOPE, async (route) => {
     // An envelope is one JSON value per line; a span item's payload holds its
     // spans in `items`.

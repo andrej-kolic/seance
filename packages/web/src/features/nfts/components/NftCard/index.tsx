@@ -10,7 +10,7 @@ interface NftCardProps {
 // name, linked to Explorer; its collection; and "Likely spam" when core
 // flagged it. An NFT with no name shows "Unnamed".
 export function NftCard({ nft }: NftCardProps) {
-  const { network } = useWalletClient();
+  const { network } = useWalletClient().connection;
   const { id, name, image, collection, likelySpam } = nft;
 
   return (

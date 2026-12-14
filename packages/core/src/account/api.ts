@@ -1,7 +1,6 @@
 /**
  * The account's Solana RPC calls: its balance, recent transactions and
- * tokens, one function each, RPC URL first. A relative URL such as `/api`
- * works only in the browser.
+ * tokens, one function each, the network's connection first.
  * Why `@solana/kit`:
  * docs/decisions/0004-wallets-connect-through-kit-plugin-wallet.md
  *
@@ -12,14 +11,13 @@
 
 import { getLogger } from '@repo/commons';
 import {
-  createSolanaRpc,
   type Address,
   type Lamports,
   type PendingRpcRequest,
   type Signature,
 } from '@solana/kit';
 import { TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
-import type { SolanaNetwork } from '../solana/networks';
+import type { SolanaConnection } from '../solana/connection';
 import { sendRpc } from '../solana/rpc';
 import type { TokenHolding } from './token-holding';
 import { getTokenInfo } from './token-info';
@@ -38,13 +36,13 @@ const send = <T>(label: string, request: PendingRpcRequest<T>) =>
  * @throws when the request fails or the RPC replies with an error
  */
 export async function getBalance(
-  rpcUrl: string,
+  connection: SolanaConnection,
   accountAddress: Address,
 ): Promise<Lamports> {
   log.debug('loading balance');
   const { value } = await send(
     'getBalance',
-    createSolanaRpc(rpcUrl).getBalance(accountAddress),
+    connection.rpc.getBalance(accountAddress),
   );
   log.debug('loaded balance');
   return value;
@@ -75,13 +73,13 @@ export interface RecentTransaction {
  * @throws when the request fails or the RPC replies with an error
  */
 export async function getRecentTransactions(
-  rpcUrl: string,
+  connection: SolanaConnection,
   accountAddress: Address,
 ): Promise<RecentTransaction[]> {
   log.debug('loading recent transactions');
   const rows = await send(
     'getSignaturesForAddress',
-    createSolanaRpc(rpcUrl).getSignaturesForAddress(accountAddress, {
+    connection.rpc.getSignaturesForAddress(accountAddress, {
       limit: RECENT_TRANSACTIONS_LIMIT,
     }),
   );
@@ -98,7 +96,7 @@ export async function getRecentTransactions(
  * Returns the tokens of the Token program, the program that keeps track of
  * SPL tokens such as USDC, that the account at `accountAddress` holds, one
  * per token, sorted by mint address, with the name, symbol and logo of each
- * token that the app knows on `network`. For 12.5 devnet USDC:
+ * token that the app knows on the connection's network. For 12.5 devnet USDC:
  *
  * ```ts
  * {
@@ -117,14 +115,13 @@ export async function getRecentTransactions(
  * @throws when the request fails or the RPC replies with an error
  */
 export async function getTokenHoldings(
-  rpcUrl: string,
-  network: SolanaNetwork,
+  connection: SolanaConnection,
   accountAddress: Address,
 ): Promise<TokenHolding[]> {
   log.debug('loading token holdings');
   const { value } = await send(
     'getTokenAccountsByOwner',
-    createSolanaRpc(rpcUrl).getTokenAccountsByOwner(
+    connection.rpc.getTokenAccountsByOwner(
       accountAddress,
       { programId: TOKEN_PROGRAM_ADDRESS },
       { encoding: 'jsonParsed' },
@@ -135,7 +132,7 @@ export async function getTokenHoldings(
     value
       .map(({ pubkey, account }) => {
         const { mint, tokenAmount } = account.data.parsed.info;
-        const info = getTokenInfo(network, mint);
+        const info = getTokenInfo(connection.network, mint);
         return {
           source: pubkey,
           mint,

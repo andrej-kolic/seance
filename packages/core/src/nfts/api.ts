@@ -6,6 +6,7 @@
 
 import { getLogger } from '@repo/commons';
 import type { Address } from '@solana/kit';
+import type { SolanaConnection } from '../solana/connection';
 import { sendRpc } from '../solana/rpc';
 import { createDasRpc } from './das';
 import { assetsPageSchema } from './dto';
@@ -21,7 +22,7 @@ const log = getLogger('core:nfts:api');
  *   is not a page of DAS assets
  */
 export async function getNfts(
-  rpcUrl: string,
+  connection: SolanaConnection,
   accountAddress: Address,
   page: number,
 ): Promise<NftPage> {
@@ -29,7 +30,7 @@ export async function getNfts(
   const reply = await sendRpc(
     log,
     'getAssetsByOwner',
-    createDasRpc(rpcUrl).getAssetsByOwner({
+    createDasRpc(connection.transport).getAssetsByOwner({
       ownerAddress: accountAddress,
       page,
       limit: NFTS_PER_PAGE,

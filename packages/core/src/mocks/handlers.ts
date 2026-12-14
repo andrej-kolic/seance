@@ -1,21 +1,18 @@
 /**
- * MSW handlers for every fake API, with no browser or Node code, so every
- * environment's setup (`./msw-browser.ts`, `./msw-node.ts`, a later mobile one)
- * shares them. Each feature's handlers are in its own folder, as
- * `../<feature>/mocks.ts`; a Solana RPC method is an entry in that feature's
- * table of methods, such as `NFT_METHODS`.
+ * MSW handlers for every fake API, with no browser or Node code, so the unit
+ * tests' setup (`./msw-node.ts`) and the E2E tests' (`@msw/playwright`) share
+ * them; the app's own mock answers in memory instead (`./connection.ts`).
+ * Each feature's handlers are in its own folder, as `../<feature>/mocks.ts`,
+ * and `./rpc-methods.ts` puts their RPC methods in one table.
  */
 
-import { NFT_METHODS } from '../nfts/mocks';
-import { SOLANA_METHODS, solanaHandlers } from '../solana/mocks/handlers';
+import { solanaHandlers } from '../solana/mocks/handlers';
 import type { RpcUrls } from '../solana/networks';
+import { RPC_METHOD_TABLE } from './rpc-methods';
 
 export { tokenAccountAddress } from '../solana/mocks/account-methods';
 export { failRpcMethod } from '../solana/mocks/handlers';
 export { resetNfts, type FakeNft } from '../nfts/mocks';
-
-// Every feature's fake RPC methods, answered at each network's RPC address.
-const RPC_METHOD_TABLE = { ...SOLANA_METHODS, ...NFT_METHODS };
 
 /**
  * Every RPC method the fake answers over HTTP. The E2E tests fail on any

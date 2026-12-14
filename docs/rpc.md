@@ -4,24 +4,20 @@ Séance replaces the template's `APP_REACT_API_URL` with one RPC address per Sol
 
 ## The variables
 
-`APP_REACT_RPC_URL_DEVNET` and `APP_REACT_RPC_URL_TESTNET` are required, each a URL or `"mock"`; `APP_REACT_RPC_URL_MAINNET` is a URL or unset, and the network dropdown in the header ([0011-header-picks-network-and-wallet-on-every-page](decisions/0011-header-picks-network-and-wallet-on-every-page.md)) lists mainnet only when it is set. `"mock"` starts the mocked RPC (MSW) in the browser before the app renders, answering that network at `/api/<network>` on the app's own address: in the dev server and in every build that keeps it. [`packages/web/.env`](../packages/web/.env) sets devnet and testnet to `"mock"`; [`.env.staging`](../packages/web/.env.staging) and [`.env.production`](../packages/web/.env.production) set Solana's public addresses. A missing or empty devnet or testnet value fails the build. The `if` in [`optional-features.ts`](../packages/web/src/app/optional-features.ts) follows the [env guard rules](template/env.md#leave-code-out-of-builds-without-a-value):
+`APP_REACT_RPC_URL_DEVNET` and `APP_REACT_RPC_URL_TESTNET` are required, each a URL or `"mock"`; `APP_REACT_RPC_URL_MAINNET` is a URL, `"mock"` or unset, and the network dropdown in the header ([0011-header-picks-network-and-wallet-on-every-page](decisions/0011-header-picks-network-and-wallet-on-every-page.md)) lists mainnet only when it is set. [`packages/web/.env`](../packages/web/.env) sets all three to `"mock"`; [`.env.staging`](../packages/web/.env.staging) and [`.env.production`](../packages/web/.env.production) set real addresses. A missing or empty devnet or testnet value fails the build.
+
+[`config/rpc.ts`](../packages/web/src/config/rpc.ts) builds one connection per network, which every `@repo/core` RPC function takes: `realConnection` for a URL, `mockConnection` ([`mocks/connection.ts`](../packages/core/src/mocks/connection.ts)) for `"mock"`. The mocked connection answers every RPC method, and the WebSocket that confirms a send, in memory, from the same fake chain and method tables as the tests' MSW handlers: no request leaves the page, and the page runs no MSW. The dropdown marks each mocked network, such as "Mainnet (mock)". Each network's line follows the [env guard rules](template/env.md#leave-code-out-of-builds-without-a-value):
 
 ```ts
-if (
-  import.meta.env.APP_REACT_RPC_URL_DEVNET === 'mock' ||
-  import.meta.env.APP_REACT_RPC_URL_TESTNET === 'mock'
-) {
-  try {
-    const { createWorker } = await import('@repo/core/mocks/browser');
-    await createWorker({ rpcUrls: mockedRpcUrls }).start(…);
-    await installDemoWallet();
-  } catch (error) { … }
-}
+devnet:
+  import.meta.env.APP_REACT_RPC_URL_DEVNET === 'mock'
+    ? (await import('@repo/core/mocks/connection')).mockConnection('devnet')
+    : realConnection('devnet', import.meta.env.APP_REACT_RPC_URL_DEVNET),
 ```
 
-The apps import that file, so the `await` makes them render only once the mock answers. Every page downloads MSW before it shows. A failed start is logged and the apps render without the mock, so only its pages fail.
+A build with no network set to `"mock"` ships none of the mock's code; with one, the mock is in its own `connection-*.js` file, which the top-level `await` loads before the app renders. `pnpm check:env-guards` fails when the mock's code loads without `import()`. Why: [0017-connection-per-network-mock-in-memory](decisions/0017-connection-per-network-mock-in-memory.md).
 
-`installDemoWallet` lists a "Demo wallet" that accepts only the mocked networks: its key is in the repo ([`fake-wallet.ts`](../packages/core/src/solana/mocks/fake-wallet.ts)), so it must never sign for a real RPC. With devnet mocked and mainnet real, the Connect menu lists it on devnet and not on mainnet. Why: [0016-demo-wallet-fixed-key-on-mocked-networks](decisions/0016-demo-wallet-fixed-key-on-mocked-networks.md).
+When any network is `"mock"`, `installDemoWallet` in [`optional-features.ts`](../packages/web/src/app/optional-features.ts) lists a "Demo wallet" that accepts only the mocked networks: its key is in the repo ([`fake-wallet.ts`](../packages/core/src/solana/mocks/fake-wallet.ts)), so it must never sign for a real RPC. With devnet mocked and mainnet real, the Connect menu lists it on devnet and not on mainnet. Why: [0016-demo-wallet-fixed-key-on-mocked-networks](decisions/0016-demo-wallet-fixed-key-on-mocked-networks.md).
 
 ## Use a real RPC
 
@@ -42,7 +38,7 @@ Mainnet's HTTP calls go through the [seance-api](https://github.com/andrej-kolic
 | [`.env.staging`](../packages/web/.env.staging)       | `https://seance-api-staging.andrejkolic.com` | `wss://solana-rpc.publicnode.com`         |
 | [`.env.production`](../packages/web/.env.production) | `https://seance-api.andrejkolic.com`         | `wss://solana-rpc.publicnode.com`         |
 
-`.env.development` sets neither: the development stage (the dev server, and CI's builds of a pull request) runs on the mocked RPC, which has no mainnet, so its page doesn't list mainnet. To try mainnet there, set both in `.env.development.local`.
+`.env.development` sets neither, so the development stage (the dev server, and CI's builds of a pull request) keeps `.env`'s `"mock"` and lists "Mainnet (mock)". To try the real mainnet there, set both in `.env.development.local`.
 
 `APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET` is a `ws://` or `wss://` URL, or unset: then the WebSocket is mainnet's address with `wss` for `https`. A GitHub variable `APP_REACT_RPC_URL_MAINNET` replaces only the HTTP address; the stage's file still sets the WebSocket.
 
@@ -54,16 +50,16 @@ On AWS, the site's `Content-Security-Policy` header lets the page call only its 
 
 `pnpm e2e`, `pnpm check:size`, `pnpm check:env-guards` and `pnpm check:page-split` build with placeholder RPC addresses, one per network and one for mainnet's WebSocket, so without the mocked RPC, as production ships, and never with the stage's real addresses, unless the shell sets `APP_REACT_RPC_URL_DEVNET`, `_TESTNET`, `_MAINNET` or `APP_REACT_RPC_SUBSCRIPTIONS_URL_MAINNET`. The placeholders are in [`packages/web/.env.profile`](../packages/web/.env.profile), which every build with `BUILD_PROFILE` set loads, and `pnpm test` fails when an address variable lacks one. [T0040-check-builds-load-env-profile](template/decisions/T0040-check-builds-load-env-profile.md).
 
-- Setting both to `mock` puts the mock in. `pnpm check:size` then counts MSW's code as the app's and fails the JavaScript limit.
-- Every build on a profile, `BUILD_PROFILE=bare pnpm build:app` included, gets the placeholders. A build without one ships the mock while `packages/web/.env` sets both to `"mock"` and the stage's file keeps it; `.env.staging` and `.env.production` replace both with Solana's public addresses, and set mainnet's seance-api address, so builds on those stages list mainnet.
-- `Verify: Build` and a plain `pnpm check:env-guards` build with the placeholders; `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm check:env-guards` checks the mock's module.
+- Setting one to `mock` puts the mock in, and `pnpm check:size` then counts its code as the app's.
+- Every build on a profile, `BUILD_PROFILE=bare pnpm build:app` included, gets the placeholders. A build without one ships the mock while `packages/web/.env` sets the networks to `"mock"` and the stage's file keeps it; `.env.staging` and `.env.production` replace all three with real addresses.
+- `Verify: Build` and a plain `pnpm check:env-guards` build with the placeholders; `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock APP_REACT_RPC_URL_MAINNET=mock pnpm check:env-guards` checks the mock's module.
 
 ## E2E commands
 
 The app's own mock, which the dev server and demo site use, has its own tests, on a build of its own:
 
 ```bash
-APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm e2e   # runs only the @in-app-mock tests
+APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock APP_REACT_RPC_URL_MAINNET=mock pnpm e2e   # runs only the @in-app-mock tests
 ```
 
 Against a preview that is already up:
@@ -73,4 +69,4 @@ BUILD_PROFILE=bare pnpm preview:app                  # the build the tests expec
 TARGET_URL=http://localhost:<previewPort> pnpm e2e   # in another terminal
 ```
 
-A plain `pnpm preview:app` has the mock inside, unless your `.env.local` sets an RPC address, so on that one run `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock pnpm e2e` with the `TARGET_URL`. For a build with other RPC addresses than the placeholders, add that build's `APP_REACT_RPC_URL_DEVNET`, `_TESTNET` and `_MAINNET`.
+A plain `pnpm preview:app` has the mock inside, unless your `.env.local` sets an RPC address, so on that one run `APP_REACT_RPC_URL_DEVNET=mock APP_REACT_RPC_URL_TESTNET=mock APP_REACT_RPC_URL_MAINNET=mock pnpm e2e` with the `TARGET_URL`. For a build with other RPC addresses than the placeholders, add that build's `APP_REACT_RPC_URL_DEVNET`, `_TESTNET` and `_MAINNET`.

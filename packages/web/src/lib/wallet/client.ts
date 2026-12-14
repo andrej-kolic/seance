@@ -11,34 +11,42 @@
  */
 
 import { address, createClient, extendClient, type Address } from '@solana/kit';
-import { solanaRpc } from '@solana/kit-plugin-rpc';
+import {
+  rpcGetMinimumBalance,
+  rpcTransactionPlanner,
+  rpcTransactionPlanSendingExecutor,
+  rpcTransactionPlanSigningExecutor,
+} from '@solana/kit-plugin-rpc';
 import { walletSigner, type WalletState } from '@solana/kit-plugin-wallet';
-import { SOLANA_CHAINS, type SolanaNetwork } from '@repo/core';
-import { rpcSubscriptionsUrls } from '../../config/rpc';
+import { SOLANA_CHAINS, type SolanaConnection } from '@repo/core';
 
 /**
- * A wallet client for `network`, carrying the network and its RPC address:
- * code that calls the RPC reads them from the client in use, never from the
- * network store, which changes one render before the new client is published.
- * `client.sendTransaction` needs a connected wallet that signs transactions;
- * `rpcUrl` must be absolute: unless the network has its own WebSocket address
- * (`rpcSubscriptionsUrls`), its own with `ws` for `http` confirms each send.
+ * A wallet client for `connection`'s network, carrying the connection: code
+ * that calls the RPC reads it from the client in use, never from the network
+ * store, which changes one render before the new client is published.
+ * `client.sendTransaction` needs a connected wallet that signs transactions,
+ * and confirms each send through the connection's subscriptions.
  */
-export function createWalletClient(network: SolanaNetwork, rpcUrl: string) {
+export function createWalletClient(connection: SolanaConnection) {
   return (
     createClient()
-      .use(walletSigner({ chain: SOLANA_CHAINS[network] }))
+      .use(walletSigner({ chain: SOLANA_CHAINS[connection.network] }))
       // Version 0, not the plugin's default 1: not every wallet signs version
       // 1, and a transfer doesn't need its larger size. Why:
       // docs/decisions/0007-send-version-0-transactions.md
-      .use(
-        solanaRpc({
-          rpcUrl,
-          rpcSubscriptionsUrl: rpcSubscriptionsUrls[network],
-          transactionConfig: { version: 0 },
+      // solanaRpc() takes addresses only; built from its parts, the client
+      // sends through the connection, so a mocked network answers in memory.
+      .use((client) =>
+        extendClient(client, {
+          rpc: connection.rpc,
+          rpcSubscriptions: connection.rpcSubscriptions,
         }),
       )
-      .use((client) => extendClient(client, { network, rpcUrl }))
+      .use(rpcGetMinimumBalance())
+      .use(rpcTransactionPlanner({ version: 0 }))
+      .use(rpcTransactionPlanSigningExecutor())
+      .use(rpcTransactionPlanSendingExecutor())
+      .use((client) => extendClient(client, { connection }))
   );
 }
 

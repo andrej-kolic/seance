@@ -22,7 +22,7 @@ export function useTokenTransferFee(
   recipient: string,
   amountText: string,
 ) {
-  const { network, rpcUrl } = useWalletClient();
+  const { connection } = useWalletClient();
   const transfer = parseTokenTransfer(
     useDebouncedValue(recipient, TYPING_PAUSE_MS),
     useDebouncedValue(amountText, TYPING_PAUSE_MS),
@@ -31,13 +31,7 @@ export function useTokenTransferFee(
   // keepPreviousData: the previous fee stays on screen while a new one loads.
   // Display only, so it stays out of core's query.
   return useQuery({
-    ...transferQueries.tokenTransferFee(
-      network,
-      rpcUrl,
-      from,
-      holding,
-      transfer,
-    ),
+    ...transferQueries.tokenTransferFee(connection, from, holding, transfer),
     placeholderData: keepPreviousData,
   });
 }

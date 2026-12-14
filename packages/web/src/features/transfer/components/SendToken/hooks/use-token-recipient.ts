@@ -13,13 +13,12 @@ import { useWalletClient } from '../../../../../lib/wallet/hooks/use-wallet-clie
  * address.
  */
 export function useTokenRecipient(recipientText: string, mint: Address) {
-  const { network, rpcUrl } = useWalletClient();
+  const { connection } = useWalletClient();
   const current = recipientText.trim();
   const settled = useDebouncedValue(current, TYPING_PAUSE_MS);
   const { data, isError } = useQuery(
     transferQueries.tokenRecipient(
-      network,
-      rpcUrl,
+      connection,
       isAddress(settled) ? settled : null,
       mint,
     ),

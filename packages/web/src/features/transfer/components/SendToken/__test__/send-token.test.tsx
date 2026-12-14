@@ -5,7 +5,7 @@ import {
   setUpWalletPage,
   walletKey,
 } from '../../../../../../test/wallet-page-setup';
-import { server } from '../../../../../../test/rpc-server';
+import { RPC_URLS, server } from '../../../../../../test/rpc-server';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { ws } from 'msw';
 import {
@@ -16,7 +16,6 @@ import {
   tokenAccountAddress,
 } from '@repo/core/mocks/handlers';
 import { renderAt } from '../../../../../app/__test__/render-at';
-import { rpcUrls } from '../../../../../config/rpc';
 
 setUpWalletPage();
 
@@ -214,7 +213,7 @@ describe('dashboard send a token', () => {
   });
 
   it('keepsSendDisabled_whenTheRecipientCheckFails', async () => {
-    server.use(failRpcMethod(rpcUrls.devnet, 'getAccountInfo'));
+    server.use(failRpcMethod(RPC_URLS.devnet, 'getAccountInfo'));
     const form = await openUsdcForm();
 
     fillTransfer(form, RECIPIENT, '1');
@@ -228,7 +227,7 @@ describe('dashboard send a token', () => {
   it('keepsSendDisabled_whenTheNewTokenAccountRentFails', async () => {
     resetTokens({ [RECIPIENT]: [] });
     server.use(
-      failRpcMethod(rpcUrls.devnet, 'getMinimumBalanceForRentExemption'),
+      failRpcMethod(RPC_URLS.devnet, 'getMinimumBalanceForRentExemption'),
     );
     const form = await openUsdcForm();
 
@@ -262,7 +261,7 @@ describe('dashboard send a token', () => {
   it('linksTheTransfer_whenItsConfirmationConnectionDrops', async () => {
     server.use(
       ws
-        .link(rpcUrls.devnet.replace(/^http/, 'ws'))
+        .link(RPC_URLS.devnet.replace(/^http/, 'ws'))
         .addEventListener('connection', ({ client }) => {
           client.addEventListener('message', () => {
             client.close(1011, 'Service unavailable');

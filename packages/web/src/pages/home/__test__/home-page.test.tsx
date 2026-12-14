@@ -7,7 +7,7 @@ import {
   setUpWalletPage,
   walletKey,
 } from '../../../../test/wallet-page-setup';
-import { server } from '../../../../test/rpc-server';
+import { RPC_URLS, server } from '../../../../test/rpc-server';
 import { fireEvent, screen, within } from '@testing-library/react';
 import {
   failRpcMethod,
@@ -16,7 +16,6 @@ import {
   resetTransactions,
 } from '@repo/core/mocks/handlers';
 import { renderAt } from '../../../app/__test__/render-at';
-import { rpcUrls } from '../../../config/rpc';
 import { networkStore } from '../../../lib/wallet/network';
 import usdcLogo from '../../../features/account/token-logos/usdc.svg';
 
@@ -121,7 +120,7 @@ describe('/ dashboard', () => {
   });
 
   it('keepsTheFaucetLink_whenTheBalanceFailsToLoad', async () => {
-    server.use(failRpcMethod(rpcUrls.devnet, 'getBalance'));
+    server.use(failRpcMethod(RPC_URLS.devnet, 'getBalance'));
     addFakeWallet();
     renderAt('/');
     await connect();
@@ -135,7 +134,7 @@ describe('/ dashboard', () => {
   });
 
   it('showsBalance_whenTryAgainClickedAfterFailedLoad', async () => {
-    server.use(failRpcMethod(rpcUrls.devnet, 'getBalance', { once: true }));
+    server.use(failRpcMethod(RPC_URLS.devnet, 'getBalance', { once: true }));
     addFakeWallet();
     renderAt('/');
     await connect();
@@ -153,7 +152,7 @@ describe('/ dashboard', () => {
   });
 
   it('showsOtherNetworksBalance_whenSwitchingAwayFromFailedNetwork', async () => {
-    server.use(failRpcMethod(rpcUrls.devnet, 'getBalance'));
+    server.use(failRpcMethod(RPC_URLS.devnet, 'getBalance'));
     addFakeWallet();
     renderAt('/');
     await connect();
@@ -255,7 +254,7 @@ describe('/ dashboard', () => {
 
   it('keepsBalanceAndShowsTransactionsAfterTryAgain_whenTransactionsFailToLoad', async () => {
     server.use(
-      failRpcMethod(rpcUrls.devnet, 'getSignaturesForAddress', { once: true }),
+      failRpcMethod(RPC_URLS.devnet, 'getSignaturesForAddress', { once: true }),
     );
     resetTransactions({ [walletKey().address]: [] });
     addFakeWallet();
@@ -318,7 +317,7 @@ describe('/ dashboard', () => {
 
   it('keepsBalanceAndShowsTokensAfterTryAgain_whenTokensFailToLoad', async () => {
     server.use(
-      failRpcMethod(rpcUrls.devnet, 'getTokenAccountsByOwner', { once: true }),
+      failRpcMethod(RPC_URLS.devnet, 'getTokenAccountsByOwner', { once: true }),
     );
     resetTokens({ [walletKey().address]: [] });
     addFakeWallet();

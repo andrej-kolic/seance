@@ -1,7 +1,6 @@
 import type { ErrorInfo } from 'react';
 import type { LogRecord } from '@repo/commons';
 import * as Sentry from '@sentry/react';
-import type { MockUrls } from '@repo/core/mocks/handlers';
 
 const reportError = vi.fn<(error: unknown, errorInfo: ErrorInfo) => void>();
 
@@ -149,93 +148,14 @@ describe('rootOptions', () => {
   });
 });
 
-describe('mocked API', () => {
-  const start = vi.fn<() => Promise<undefined>>(() =>
-    Promise.resolve(undefined),
-  );
-  const createWorker = vi.fn<(urls: MockUrls) => { start: typeof start }>(
-    () => ({ start }),
-  );
-
+describe('Demo wallet', () => {
   async function loadOptionalFeatures() {
     vi.resetModules();
-    const records = await captureLogs();
-    // The service worker needs a real browser; replace MSW's browser setup at
-    // that boundary.
-    vi.doMock('@repo/core/mocks/browser', () => ({ createWorker }));
-    const { rootOptions } = await import('../optional-features');
-    return { rootOptions, records };
+    await import('../optional-features');
   }
-
-  beforeEach(() => vi.clearAllMocks());
 
   afterEach(() => {
     vi.unstubAllEnvs();
-    vi.doUnmock('@repo/core/mocks/browser');
-  });
-
-  it('startsTheWorkerAtEachNetworksApiPath_whenBothNetworksAreMock', async () => {
-    vi.stubEnv('APP_REACT_RPC_URL_DEVNET', 'mock');
-    vi.stubEnv('APP_REACT_RPC_URL_TESTNET', 'mock');
-
-    await loadOptionalFeatures();
-
-    expect(createWorker).toHaveBeenCalledExactlyOnceWith({
-      rpcUrls: {
-        devnet: `${location.origin}/api/devnet`,
-        testnet: `${location.origin}/api/testnet`,
-      },
-    });
-    expect(start).toHaveBeenCalledExactlyOnceWith({
-      onUnhandledFrame: 'bypass',
-    });
-  });
-
-  it('finishesLoadingAndLogsTheError_whenTheWorkerFailsToStart', async () => {
-    vi.stubEnv('APP_REACT_RPC_URL_DEVNET', 'mock');
-    const error = new Error('no service worker');
-    start.mockRejectedValueOnce(error);
-
-    const { rootOptions, records } = await loadOptionalFeatures();
-
-    expect(rootOptions).toBeDefined();
-    expect(records).toContainEqual({
-      level: 'error',
-      name: 'web:app:optional-features',
-      args: ['The mocked RPC or the Demo wallet did not start:', error],
-    });
-  });
-
-  it('finishesLoadingOnlyOnceTheWorkerAnswers_whenDevnetIsMock', async () => {
-    vi.stubEnv('APP_REACT_RPC_URL_DEVNET', 'mock');
-    let workerStarted: () => void = () => {};
-    start.mockReturnValueOnce(
-      new Promise((resolve) => {
-        workerStarted = () => resolve(undefined);
-      }),
-    );
-    let loaded = false;
-
-    const loading = loadOptionalFeatures().then(() => {
-      loaded = true;
-    });
-    await vi.waitFor(() => expect(start).toHaveBeenCalled());
-    expect(loaded).toBe(false);
-
-    workerStarted();
-    await loading;
-    expect(loaded).toBe(true);
-  });
-
-  it('mocksOnlyTheMockNetwork_whenTheOtherIsAUrl', async () => {
-    vi.stubEnv('APP_REACT_RPC_URL_DEVNET', 'https://rpc.example.com/devnet');
-    vi.stubEnv('APP_REACT_RPC_URL_TESTNET', 'mock');
-
-    await loadOptionalFeatures();
-
-    expect(createWorker).toHaveBeenCalledExactlyOnceWith({
-      rpcUrls: { testnet: `${location.origin}/api/testnet` },
-    });
   });
 
   // What a wallet passes in its `wallet-standard:register-wallet` event: a
@@ -301,9 +221,22 @@ describe('mocked API', () => {
     ]);
   });
 
-  it('startsNoWorker_whenNoNetworkIsMock', async () => {
+  it('listsTheDemoWalletOnMainnet_whenOnlyMainnetIsMock', async () => {
+    vi.stubEnv('APP_REACT_RPC_URL_MAINNET', 'mock');
+    const wallets = listenForWallets();
+
     await loadOptionalFeatures();
 
-    expect(createWorker).not.toHaveBeenCalled();
+    expect(wallets).toEqual([
+      { name: 'Demo wallet', chains: ['solana:mainnet'] },
+    ]);
+  });
+
+  it('listsNoDemoWallet_whenNoNetworkIsMock', async () => {
+    const wallets = listenForWallets();
+
+    await loadOptionalFeatures();
+
+    expect(wallets).toEqual([]);
   });
 });

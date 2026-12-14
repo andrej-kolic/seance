@@ -17,7 +17,7 @@ export function useSolTransferFee(
   recipient: string,
   amountText: string,
 ) {
-  const { network, rpcUrl } = useWalletClient();
+  const { connection } = useWalletClient();
   const transfer = parseSolTransfer(
     useDebouncedValue(recipient, TYPING_PAUSE_MS),
     useDebouncedValue(amountText, TYPING_PAUSE_MS),
@@ -25,7 +25,7 @@ export function useSolTransferFee(
   // keepPreviousData: the previous fee stays on screen while a new one loads.
   // Display only, so it stays out of core's query.
   return useQuery({
-    ...transferQueries.solTransferFee(network, rpcUrl, from, transfer),
+    ...transferQueries.solTransferFee(connection, from, transfer),
     placeholderData: keepPreviousData,
   });
 }

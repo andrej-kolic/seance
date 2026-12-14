@@ -32,17 +32,21 @@ interface SendProps {
 export function Send({ account }: SendProps) {
   const pickerId = useId();
   const [picked, setPicked] = useState(SOL);
-  const { network, rpcUrl } = useWalletClient();
+  const { connection } = useWalletClient();
   const owner = accountAddress(account);
   const { data: tokens = [] } = useQuery(
-    accountQueries.tokens(network, rpcUrl, owner),
+    accountQueries.tokens(connection, owner),
   );
   const holding = tokens.find(({ source }) => source === picked);
   const isSending =
     useIsMutating({
       mutationKey: holding
-        ? transferMutationKeys.sendToken(network, owner, holding.mint)
-        : transferMutationKeys.sendSol(network, owner),
+        ? transferMutationKeys.sendToken(
+            connection.network,
+            owner,
+            holding.mint,
+          )
+        : transferMutationKeys.sendSol(connection.network, owner),
     }) > 0;
   const choices = tokens.filter(
     (token) => token === holding || hasTokensToSend(token),

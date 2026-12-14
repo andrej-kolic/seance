@@ -1,8 +1,9 @@
 import type { SolanaNetwork } from '@repo/core';
+import { connections } from '../../../../config/rpc';
 import {
   availableNetworks,
   useNetwork,
-  useSelectedNetwork,
+  useSelectedConnection,
 } from '../../../../lib/wallet/network';
 import './styles.css';
 
@@ -14,10 +15,11 @@ const LABELS = {
 
 /**
  * The network dropdown: saves the user's pick in the network store, which
- * rebuilds the wallet client.
+ * rebuilds the wallet client. A mocked network reads "Mainnet (mock)", so
+ * fake balances are never taken for real ones.
  */
 export function NetworkPicker() {
-  const { network } = useSelectedNetwork();
+  const { network } = useSelectedConnection();
   const setNetwork = useNetwork((state) => state.setNetwork);
 
   return (
@@ -34,7 +36,9 @@ export function NetworkPicker() {
       >
         {availableNetworks.map((candidate) => (
           <option key={candidate} value={candidate}>
-            {LABELS[candidate]}
+            {connections[candidate]?.mocked
+              ? `${LABELS[candidate]} (mock)`
+              : LABELS[candidate]}
           </option>
         ))}
       </select>

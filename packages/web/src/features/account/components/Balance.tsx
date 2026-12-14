@@ -13,13 +13,13 @@ interface BalanceProps {
 // when loading fails, it throws, so it needs a Suspense boundary and an error
 // boundary around it.
 export function Balance({ address }: BalanceProps) {
-  const { network, rpcUrl } = useWalletClient();
+  const { connection } = useWalletClient();
   const { data: lamports } = useSuspenseQuery(
-    accountQueries.balance(network, rpcUrl, address),
+    accountQueries.balance(connection, address),
   );
   return (
     <>
-      {formatSol(lamports)} ({network})
+      {formatSol(lamports)} ({connection.network})
     </>
   );
 }

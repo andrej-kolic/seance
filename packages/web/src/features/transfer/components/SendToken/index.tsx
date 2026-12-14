@@ -31,7 +31,7 @@ export function SendToken({ account, holding }: SendTokenProps) {
   const [recipient, setRecipient] = useState('');
   const [recipientChecked, setRecipientChecked] = useState(false);
   const [amountText, setAmountText] = useState('');
-  const { network } = useWalletClient();
+  const { network } = useWalletClient().connection;
   const {
     transfer,
     fee,

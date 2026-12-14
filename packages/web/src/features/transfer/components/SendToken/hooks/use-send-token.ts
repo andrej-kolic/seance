@@ -35,19 +35,17 @@ export function useSendToken(
   onSent: () => void,
 ) {
   const walletClient = useWalletClient();
-  const { network, rpcUrl } = walletClient;
+  const { connection } = walletClient;
   const owner = accountAddress(account);
   const fee = useTokenTransferFee(owner, holding, recipient, amountText);
   const { recipient: recipientFacts, failed: recipientFailed } =
     useTokenRecipient(recipient, holding.mint);
-  const { data: balance } = useQuery(
-    accountQueries.balance(network, rpcUrl, owner),
-  );
+  const { data: balance } = useQuery(accountQueries.balance(connection, owner));
   const { data: rentExemptMinimum } = useQuery(
-    transferQueries.rentExemptMinimum(network, rpcUrl),
+    transferQueries.rentExemptMinimum(connection),
   );
   const { data: tokenAccountRent, isError: rentQueryFailed } = useQuery(
-    transferQueries.tokenAccountRent(network, rpcUrl),
+    transferQueries.tokenAccountRent(connection),
   );
 
   const mutation = useMutation(

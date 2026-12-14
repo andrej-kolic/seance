@@ -48,6 +48,9 @@ catalog:
   # @solana/react: only web uses it, but it releases with @solana/kit and must
   # match its version.
   '@solana/react': 8.6.0
+  # @solana/rpc-spec-types: only core uses it, for the JSON with BigInts that
+  # Kit's own HTTP transport reads and writes, so it must match @solana/kit.
+  '@solana/rpc-spec-types': 8.6.0
 
   # Browser capture
   playwright-core: 1.65.2

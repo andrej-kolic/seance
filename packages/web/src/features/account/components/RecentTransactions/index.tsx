@@ -33,9 +33,9 @@ interface RecentTransactionsProps {
 // component suspends, and when loading fails, it throws, so it needs a
 // Suspense boundary and an error boundary around it.
 export function RecentTransactions({ address }: RecentTransactionsProps) {
-  const { network, rpcUrl } = useWalletClient();
+  const { connection } = useWalletClient();
   const { data: transactions } = useSuspenseQuery(
-    accountQueries.recentTransactions(network, rpcUrl, address),
+    accountQueries.recentTransactions(connection, address),
   );
 
   if (transactions.length === 0) return <p>No transactions yet.</p>;
@@ -46,7 +46,7 @@ export function RecentTransactions({ address }: RecentTransactionsProps) {
         <li key={signature}>
           <a
             className="RecentTransactions__signature"
-            href={explorerTransactionUrl(network, signature)}
+            href={explorerTransactionUrl(connection.network, signature)}
             title={signature}
             target="_blank"
             rel="noopener noreferrer"

@@ -7,11 +7,11 @@
  */
 
 import {
-  createDefaultRpcTransport,
   createJsonRpcApi,
   createRpc,
   getSolanaErrorFromJsonRpcError,
   type Address,
+  type RpcTransport,
 } from '@solana/kit';
 import * as z from 'zod';
 
@@ -39,16 +39,17 @@ const rpcReplySchema = z.looseObject({
 });
 
 /**
- * A DAS client for the RPC at `rpcUrl`. A failed request throws a
- * `SolanaError`, as Kit's own RPC client does:
+ * A DAS client that sends through `transport`, a connection's (see
+ * `SolanaConnection`), so a mocked network answers it too. A failed request
+ * throws a `SolanaError`, as Kit's own RPC client does:
  *
  * ```ts
- * await createDasRpc(url)
+ * await createDasRpc(connection.transport)
  *   .getAssetsByOwner({ ownerAddress, page: 1, limit: 12 })
  *   .send();
  * ```
  */
-export function createDasRpc(rpcUrl: string) {
+export function createDasRpc(transport: RpcTransport) {
   const api = createJsonRpcApi<DasApi>({
     // Kit puts a call's arguments in an array; DAS takes the one object.
     requestTransformer: (request) => ({
@@ -61,8 +62,5 @@ export function createDasRpc(rpcUrl: string) {
       return result;
     },
   });
-  return createRpc({
-    api,
-    transport: createDefaultRpcTransport({ url: rpcUrl }),
-  });
+  return createRpc({ api, transport });
 }

@@ -19,8 +19,7 @@
     "generate:routes": "tsr generate",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:type": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
-    "msw:init": "msw init public --save"
+    "check:type": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json"
   },
   "dependencies": {
     "@repo/commons": "workspace:*",
@@ -56,10 +55,5 @@
     "msw": "catalog:",
     "oxlint": "catalog:",
     "vitest": "catalog:"
-  },
-  "msw": {
-    "workerDirectory": [
-      "public"
-    ]
   }
 }

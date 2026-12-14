@@ -10,7 +10,7 @@ interface FaucetLinkProps {
 // address filled in, such as "Get devnet SOL", because the public RPC servers
 // refuse airdrops. Mainnet has no faucet, so there it renders nothing.
 export function FaucetLink({ address }: FaucetLinkProps) {
-  const { network } = useWalletClient();
+  const { network } = useWalletClient().connection;
 
   const url = faucetUrl(network, address);
   if (!url) return null;

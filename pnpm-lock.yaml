@@ -195,6 +195,9 @@ catalogs:
     '@solana/react':
       specifier: 8.6.0
       version: 8.6.0
+    '@solana/rpc-spec-types':
+      specifier: 8.6.0
+      version: 8.6.0
     '@tanstack/query-core':
       specifier: 5.108.6
       version: 5.108.6
@@ -666,6 +669,9 @@ importers:
         specifier: 0.18.0
         version: 0.18.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana/kit':
+        specifier: 'catalog:'
+        version: 8.6.0(typescript@7.0.2)
+      '@solana/rpc-spec-types':
         specifier: 'catalog:'
         version: 8.6.0(typescript@7.0.2)
       '@solana/wallet-standard-chains':

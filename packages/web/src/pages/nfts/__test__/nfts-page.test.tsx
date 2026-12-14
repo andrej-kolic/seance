@@ -5,11 +5,10 @@ import {
   setUpWalletPage,
   walletKey,
 } from '../../../../test/wallet-page-setup';
-import { server } from '../../../../test/rpc-server';
+import { RPC_URLS, server } from '../../../../test/rpc-server';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { failRpcMethod, resetNfts } from '@repo/core/mocks/handlers';
 import { renderAt } from '../../../app/__test__/render-at';
-import { rpcUrls } from '../../../config/rpc';
 
 setUpWalletPage();
 
@@ -145,7 +144,7 @@ describe('/nfts', () => {
   });
 
   it('showsTheError_whenTheNftsFailToLoad', async () => {
-    server.use(failRpcMethod(rpcUrls.devnet, 'getAssetsByOwner'));
+    server.use(failRpcMethod(RPC_URLS.devnet, 'getAssetsByOwner'));
     await openConnected();
 
     expect(
