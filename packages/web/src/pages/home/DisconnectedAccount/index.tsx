@@ -50,7 +50,7 @@ export function DisconnectedAccount() {
           <label htmlFor={messageField}>Message</label>
           <input
             id={messageField}
-            value="Hello from Seance"
+            value="Hello from Séance"
             disabled
             readOnly
           />
