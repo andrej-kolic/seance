@@ -15,7 +15,7 @@ devnet:
     : realConnection('devnet', import.meta.env.APP_REACT_RPC_URL_DEVNET),
 ```
 
-A build with no network set to `"mock"` ships none of the mock's code; with one, the mock is in its own `connection-*.js` file, which the top-level `await` loads before the app renders. `pnpm check:env-guards` fails when the mock's code loads without `import()`. Why: [0017-connection-per-network-mock-in-memory](decisions/0017-connection-per-network-mock-in-memory.md).
+A build with no network set to `"mock"` ships none of the mock's code; with one, the mock is in its own `connection-*.js` file, which the top-level `await` loads before the app renders. `pnpm check:env-guards` fails when the source map of a script that loads without `import()` lists [`packages/core/src/mocks/connection.ts`](../packages/core/src/mocks/connection.ts), the file `mockModule` in [`packages/web/src/tooling.ts`](../packages/web/src/tooling.ts) names. Why: [0017-connection-per-network-mock-in-memory](decisions/0017-connection-per-network-mock-in-memory.md).
 
 When any network is `"mock"`, `installDemoWallet` in [`optional-features.ts`](../packages/web/src/app/optional-features.ts) lists a "Demo wallet" that accepts only the mocked networks: its key is in the repo ([`fake-wallet.ts`](../packages/core/src/solana/mocks/fake-wallet.ts)), so it must never sign for a real RPC. With devnet mocked and mainnet real, the Connect menu lists it on devnet and not on mainnet. Why: [0016-demo-wallet-fixed-key-on-mocked-networks](decisions/0016-demo-wallet-fixed-key-on-mocked-networks.md).
 

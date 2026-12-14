@@ -15,12 +15,12 @@ Used by bundler apps and tooling:
 
 ## `bin/` — CLI entrypoints
 
-| Command                                           | Purpose                                                                                                                                                                            |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dev-tools-app-target`                            | Resolve app URL/port or run a child with `TARGET_URL` set                                                                                                                          |
-| `dev-tools-check-env-guards <build-dir> <module>` | Check the build in `<build-dir>` keeps and drops code by its env guards; `<module>` exports `envGuardsFile`, relative to its package ([env variables](../../docs/template/env.md)) |
-| `dev-tools-check-page-split <build-dir> <module>` | Check the build in `<build-dir>` loads each page in its own file; `<module>` exports `pages` ([routing](../../docs/template/routing.md))                                           |
-| `dev-tools-sentry-sourcemaps <dist-dir>`          | Upload a build's source maps to Sentry, then delete them ([readable stack traces](../../docs/template/error-reporting.md#readable-stack-traces))                                   |
+| Command                                           | Purpose                                                                                                                                                                                                                      |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dev-tools-app-target`                            | Resolve app URL/port or run a child with `TARGET_URL` set                                                                                                                                                                    |
+| `dev-tools-check-env-guards <build-dir> <module>` | Check the build in `<build-dir>` keeps and drops code by its env guards; `<module>` exports `envGuardsFile`, relative to its package, and `mockModule`, a specifier it imports ([env variables](../../docs/template/env.md)) |
+| `dev-tools-check-page-split <build-dir> <module>` | Check the build in `<build-dir>` loads each page in its own file; `<module>` exports `pages` ([routing](../../docs/template/routing.md))                                                                                     |
+| `dev-tools-sentry-sourcemaps <dist-dir>`          | Upload a build's source maps to Sentry, then delete them ([readable stack traces](../../docs/template/error-reporting.md#readable-stack-traces))                                                                             |
 
 Subcommands:
 
