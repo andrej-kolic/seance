@@ -19,17 +19,12 @@ function walletKey(wallet: UiWallet): number {
   return key;
 }
 
-interface ConnectMenuProps {
-  /** Called when a wallet's Connect button is clicked. */
-  onConnectStart?: () => void;
-}
-
 /**
  * A Connect button that opens a menu of the installed wallets, such as
  * "Connect Phantom" and "Connect Demo wallet", or a link to install Phantom
  * when there is none. The header and the dashboard each show one.
  */
-export function ConnectMenu({ onConnectStart }: ConnectMenuProps) {
+export function ConnectMenu() {
   const walletClient = useWalletClient();
   const wallets = useWallets(walletClient);
   const menuId = useId();
@@ -70,10 +65,7 @@ export function ConnectMenu({ onConnectStart }: ConnectMenuProps) {
           <ul key={closeCount} className="ConnectMenu__wallets">
             {wallets.map((candidate) => (
               <li key={walletKey(candidate)}>
-                <ConnectButton
-                  wallet={candidate}
-                  onConnectStart={() => onConnectStart?.()}
-                />
+                <ConnectButton wallet={candidate} />
               </li>
             ))}
           </ul>

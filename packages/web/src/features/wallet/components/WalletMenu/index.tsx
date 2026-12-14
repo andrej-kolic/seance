@@ -23,7 +23,11 @@ export function WalletMenu() {
   // account, so its message must outlive that button.
   const { error, disconnectAction, isDisconnecting } = useDisconnectWallet();
   // A connect hides the last disconnect failure; useActionState can't reset.
+  // Watching the status, not a click, catches the dashboard's Connect too.
   const [dismissedError, setDismissedError] = useState<typeof error>(null);
+  if (status === 'connecting' && error !== dismissedError) {
+    setDismissedError(error);
+  }
   const shownError = error === dismissedError ? null : error;
 
   // Showing Connect before the saved wallet reconnects would flash.
@@ -54,7 +58,7 @@ export function WalletMenu() {
       {shownError && (
         <p role="alert">Could not disconnect: {shownError.message}</p>
       )}
-      <ConnectMenu onConnectStart={() => setDismissedError(error)} />
+      <ConnectMenu />
     </div>
   );
 }

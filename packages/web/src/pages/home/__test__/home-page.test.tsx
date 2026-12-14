@@ -3,6 +3,7 @@ import {
   addFakeWallet,
   connect,
   CONNECT_BUTTON,
+  removeFakeWallet,
   setUpWalletPage,
   walletKey,
 } from '../../../../test/wallet-page-setup';
@@ -66,6 +67,24 @@ describe('/ dashboard', () => {
     fireEvent.click(await page.findByRole('button', CONNECT_BUTTON));
 
     expect(await page.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
+  });
+
+  it('dropsTheHeadersDisconnectError_whenConnectingFromTheDashboardsButton', async () => {
+    addFakeWallet({ refuseDisconnect: true });
+    renderAt('/');
+    await connect();
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+    await screen.findByText(/^Could not disconnect/);
+    const page = within(screen.getByTestId('home-page'));
+
+    fireEvent.click(await page.findByRole('button', { name: 'Connect' }));
+    fireEvent.click(await page.findByRole('button', CONNECT_BUTTON));
+    await page.findByText('1.5 SOL (devnet)');
+    // The wallet goes away, so the header shows its Connect button again.
+    removeFakeWallet();
+
+    await page.findByText('Not connected');
+    expect(screen.queryByText(/^Could not disconnect/)).not.toBeInTheDocument();
   });
 
   it('showsAddressAndBalance_whenWalletConnects', async () => {
