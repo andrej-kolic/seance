@@ -302,6 +302,21 @@ describe('dashboard send a token', () => {
     expect(within(sendSection()).queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('picksSol_whenTheNetworkChanges', async () => {
+    await openUsdcForm();
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Network' }), {
+      target: { value: 'testnet' },
+    });
+
+    await screen.findByText('1.5 SOL (testnet)');
+    // Testnet has a USDC account at the same address; once it loads, the
+    // devnet pick must not come back. The new network's wallet client starts
+    // out pending, so the dashboard mounts a new Send form.
+    await vi.waitFor(() => expect(usdcRow()).toBeInTheDocument());
+    expect(assetPicker()).toHaveValue('SOL');
+  });
+
   it('locksTheAssetPicker_whileSending', async () => {
     const form = await openUsdcForm();
     fillTransfer(form, RECIPIENT, '2.5');
