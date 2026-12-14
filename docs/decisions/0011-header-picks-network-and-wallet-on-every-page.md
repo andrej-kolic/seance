@@ -1,6 +1,6 @@
 # The header picks the network and connects the wallet on every page
 
-- Status: accepted, supersedes [0005-page-picks-the-solana-network](0005-page-picks-the-solana-network.md)
+- Status: superseded by [0015-dashboard-at-root-replaces-wallet-page](0015-dashboard-at-root-replaces-wallet-page.md)
 - Date: 2026-12-10
 
 ## Context
