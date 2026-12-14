@@ -25,10 +25,10 @@ async function typeMessage(text: string) {
   });
 }
 
-describe('/wallet sign a message', () => {
+describe('dashboard sign a message', () => {
   it('showsVerifiedSignatureOfTypedText_whenWalletSignsMessage', async () => {
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
     await typeMessage('Sign this, please');
 
@@ -50,7 +50,7 @@ describe('/wallet sign a message', () => {
 
   it('hidesSignature_whenMessageChangesAfterSigning', async () => {
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
     fireEvent.click(await screen.findByRole('button', { name: 'Sign' }));
     await screen.findByText('Verified');
@@ -63,7 +63,7 @@ describe('/wallet sign a message', () => {
   it('saysSignatureDoesNotMatch_whenWalletSignsWithAnotherKey', async () => {
     const other = await createFakeWalletKey();
     addFakeWallet({ key: { ...walletKey(), secretKey: other.secretKey } });
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Sign' }));
@@ -76,7 +76,7 @@ describe('/wallet sign a message', () => {
 
   it('showsWhyAndKeepsBalance_whenWalletRefusesToSign', async () => {
     addFakeWallet({ refuseSign: true });
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
     await screen.findByText('1.5 SOL (devnet)');
 
@@ -91,7 +91,7 @@ describe('/wallet sign a message', () => {
 
   it('disablesSignButton_whenAccountCannotSignMessages', async () => {
     addFakeWallet({ canSignMessages: false });
-    renderAt('/wallet');
+    renderAt('/');
 
     await connect();
 
@@ -104,7 +104,7 @@ describe('/wallet sign a message', () => {
 
   it('disablesSignButton_whenMessageIsEmpty', async () => {
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
 
     await typeMessage('');

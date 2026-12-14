@@ -8,15 +8,15 @@ import {
 import { expect, test } from '../fixtures/app-target';
 import { RPC_URLS } from '../lib/rpc-urls';
 import { AppPage } from '../pages/app.page';
-import { WalletPage } from '../pages/wallet.page';
+import { DashboardPage } from '../pages/dashboard.page';
 
 const RECIPIENT = 'GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp';
 
-test.describe('wallet', () => {
+test.describe('dashboard', () => {
   test('asks to install Phantom when the browser has no wallet', async ({
     page,
   }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     await wallet.goto();
 
     await wallet.openWalletMenu();
@@ -27,7 +27,7 @@ test.describe('wallet', () => {
   test('shows the address and balance once the wallet connects, and the connect button after disconnecting', async ({
     page,
   }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     const { address } = await wallet.addFakeWallet();
     resetBalances({ [address]: 2_250_000_000n });
     await wallet.goto();
@@ -47,7 +47,7 @@ test.describe('wallet', () => {
   }) => {
     network.use(failRpcMethod(RPC_URLS.devnet, 'getBalance', { once: true }));
     const app = new AppPage(page);
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     await wallet.addFakeWallet();
     await wallet.goto();
 
@@ -70,7 +70,7 @@ test.describe('wallet', () => {
   }) => {
     const signature =
       '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW';
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     const { address } = await wallet.addFakeWallet();
     resetTransactions({
       [address]: [{ signature, blockTime: 1_764_756_000, failed: true }],
@@ -94,7 +94,7 @@ test.describe('wallet', () => {
     page,
   }) => {
     const usdc = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     const { address } = await wallet.addFakeWallet();
     resetTokens({
       [address]: [
@@ -111,7 +111,7 @@ test.describe('wallet', () => {
     await wallet.connect();
 
     const rows = wallet.tokens.getByRole('listitem');
-    await expect(rows).toHaveText(['USD Coin12.5 USDCSend', 'Es9v…wNYB0']);
+    await expect(rows).toHaveText(['USD Coin12.5 USDC', 'Es9v…wNYB0']);
     await expect(
       rows.first().getByRole('link', { name: 'USD Coin' }),
     ).toHaveAttribute(
@@ -121,7 +121,7 @@ test.describe('wallet', () => {
   });
 
   test('says the account has no tokens', async ({ page }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     const { address } = await wallet.addFakeWallet();
     resetTokens({ [address]: [] });
     await wallet.goto();
@@ -140,7 +140,7 @@ test.describe('wallet', () => {
         once: true,
       }),
     );
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     await wallet.addFakeWallet();
     await wallet.goto();
 
@@ -157,7 +157,7 @@ test.describe('wallet', () => {
   test('shows the balance on the network the user picks, and keeps the pick after a reload', async ({
     page,
   }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     const { address } = await wallet.addFakeWallet();
     resetBalances(
       { [address]: 2_250_000_000n },
@@ -178,16 +178,16 @@ test.describe('wallet', () => {
   test('keeps the wallet and network picked in the header on another page', async ({
     page,
   }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     const { address } = await wallet.addFakeWallet();
     resetBalances({}, { testnet: { [address]: 750_000_000n } });
-    await page.goto('/');
+    await page.goto('/about');
     await wallet.connect();
     await wallet.pickNetwork('testnet');
 
     await page
       .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Wallet' })
+      .getByRole('link', { name: 'Dashboard' })
       .click();
     await expect(wallet.balance('0.75 SOL (testnet)')).toBeVisible();
   });
@@ -195,7 +195,7 @@ test.describe('wallet', () => {
   test('links to the faucet for the picked network with the address filled in', async ({
     page,
   }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     const { address } = await wallet.addFakeWallet();
     await wallet.goto();
     await wallet.connect();
@@ -215,7 +215,7 @@ test.describe('wallet', () => {
   test('signs a message and shows the signature as verified', async ({
     page,
   }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     await wallet.addFakeWallet();
     await wallet.goto();
     await wallet.connect();
@@ -228,7 +228,7 @@ test.describe('wallet', () => {
   test("shows the wallet's message when it refuses to sign, and keeps the balance", async ({
     page,
   }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     await wallet.addFakeWallet({ refuseSign: true });
     await wallet.goto();
     await wallet.connect();
@@ -242,25 +242,10 @@ test.describe('wallet', () => {
     await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
   });
 
-  test('focuses the recipient field when the Send SOL dialog opens', async ({
-    page,
-  }) => {
-    const wallet = new WalletPage(page);
-    await wallet.addFakeWallet();
-    await wallet.goto();
-    await wallet.connect();
-
-    await wallet.openSendSol();
-
-    await expect(
-      wallet.sending.getByRole('textbox', { name: 'Recipient address' }),
-    ).toBeFocused();
-  });
-
   test('sends SOL after showing the fee, then shows the signature, the new balance and the transaction', async ({
     page,
   }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     await wallet.addFakeWallet();
     await wallet.goto();
     await wallet.connect();
@@ -285,7 +270,7 @@ test.describe('wallet', () => {
   test("shows the wallet's message when it refuses the transfer, and keeps the balance", async ({
     page,
   }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     await wallet.addFakeWallet({ refuseSign: true });
     await wallet.goto();
     await wallet.connect();
@@ -305,7 +290,7 @@ test.describe('wallet', () => {
     network,
   }) => {
     network.use(failRpcMethod(RPC_URLS.devnet, 'sendTransaction'));
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     await wallet.addFakeWallet();
     await wallet.goto();
     await wallet.connect();
@@ -326,13 +311,13 @@ test.describe('wallet', () => {
   test('sends a token after showing the fee, then shows the signature and the new amounts', async ({
     page,
   }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     await wallet.addFakeWallet();
     await wallet.goto();
     await wallet.connect();
     await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
 
-    const form = await wallet.fillTokenTransfer('USD Coin', RECIPIENT, '2.5');
+    const form = await wallet.fillTokenTransfer('USDC', RECIPIENT, '2.5');
     await expect(form).toContainText('Network fee: 0.000005 SOL');
     await expect(form).not.toContainText('new token account');
     await form.getByRole('button', { name: 'Send' }).click();
@@ -349,13 +334,13 @@ test.describe('wallet', () => {
     page,
   }) => {
     resetTokens({ [RECIPIENT]: [] });
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     await wallet.addFakeWallet();
     await wallet.goto();
     await wallet.connect();
     await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
 
-    const form = await wallet.fillTokenTransfer('USD Coin', RECIPIENT, '2.5');
+    const form = await wallet.fillTokenTransfer('USDC', RECIPIENT, '2.5');
     await expect(form).toContainText(
       "Recipient's new token account: 0.00203928 SOL",
     );
@@ -366,13 +351,13 @@ test.describe('wallet', () => {
   });
 
   test('refuses to send a token to a token account', async ({ page }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     const { address } = await wallet.addFakeWallet();
     await wallet.goto();
     await wallet.connect();
 
     const form = await wallet.fillTokenTransfer(
-      'USD Coin',
+      'USDC',
       await tokenAccountAddress(
         address,
         '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
@@ -393,7 +378,7 @@ test.describe('wallet', () => {
     'lists mainnet and shows its balance, on a build with its address',
     { tag: '@features' },
     async ({ page }) => {
-      const wallet = new WalletPage(page);
+      const wallet = new DashboardPage(page);
       const { address } = await wallet.addFakeWallet();
       resetBalances({}, { mainnet: { [address]: 3_000_000_000n } });
       await wallet.goto();

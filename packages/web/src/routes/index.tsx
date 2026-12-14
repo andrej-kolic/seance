@@ -1,6 +1,7 @@
 /**
- * Home page route (`/`). `index.lazy.tsx` imports its component from
- * `src/pages/`, so it loads in its own file.
+ * Dashboard route (`/`). No loader: the balance needs the account a wallet
+ * connects in the browser, so the page loads it. `index.lazy.tsx` imports
+ * its component from `src/pages/`, so it loads in its own file.
  */
 
 import { createFileRoute } from '@tanstack/react-router';

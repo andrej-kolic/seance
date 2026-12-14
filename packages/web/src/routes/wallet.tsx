@@ -1,9 +1,14 @@
 /**
- * Wallet page route (`/wallet`). No loader: the balance needs the account a
- * wallet connects in the browser, so the page loads it. `wallet.lazy.tsx`
- * imports its component from `src/pages/`, so it loads in its own file.
+ * Old wallet page route (`/wallet`): the dashboard at `/` took its place, so
+ * it sends saved links there. Why:
+ * docs/decisions/0015-dashboard-at-root-replaces-wallet-page.md
  */
 
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-export const Route = createFileRoute('/wallet')();
+export const Route = createFileRoute('/wallet')({
+  beforeLoad: () => {
+    // oxlint-disable-next-line typescript/only-throw-error -- TanStack Router redirects by throwing its redirect object
+    throw redirect({ to: '/', replace: true });
+  },
+});

@@ -1,7 +1,9 @@
 /**
- * A fake Wallet Standard wallet, so tests connect a wallet without the Phantom
- * extension: unit tests call `installFakeWallet`, E2E tests pass it to
- * `page.addInitScript`. The app may not import it. `installFakeWallet` runs
+ * A fake Wallet Standard wallet, so tests and builds that mock the RPC connect
+ * a wallet without the Phantom extension: unit tests call `installFakeWallet`,
+ * E2E tests pass it to `page.addInitScript`, and the app installs it as the
+ * "Demo wallet" only beside the mocked RPC (`app/optional-features.ts`), so
+ * production never ships it. `installFakeWallet` runs
  * only in a page, like `../mocks/msw-browser.ts`, since it uses the page's
  * events; `createFakeWalletKey` also runs in Node, where E2E makes the key.
  * Why Wallet Standard:
@@ -13,7 +15,7 @@
 import { getAddressDecoder } from '@solana/kit';
 
 /** The fake wallet's name, as the Connect button shows it. */
-export const FAKE_WALLET_NAME = 'Fake Phantom';
+export const FAKE_WALLET_NAME = 'Demo wallet';
 
 /**
  * The fake wallet's account key, as numbers: `page.addInitScript` can't pass a
@@ -50,6 +52,26 @@ export async function createFakeWalletKey(): Promise<FakeWalletKey> {
   };
 }
 
+/**
+ * The app's "Demo wallet" key, the same in every build and every load, so a
+ * saved connection reconnects to the same address after a reload without the
+ * page storing a secret key. Anyone can read it here, so the app lists the
+ * wallet only on the networks the mocked RPC answers, where nothing is real.
+ * Why: docs/decisions/0016-demo-wallet-fixed-key-on-mocked-networks.md
+ */
+export const DEMO_WALLET_KEY: FakeWalletKey = {
+  address: '4ShJJwvXHBTdmhCMuqGv5UJQBvtkXQ2NM9Q8UYDGhW98',
+  publicKey: [
+    51, 40, 37, 135, 73, 68, 205, 240, 22, 37, 177, 206, 1, 137, 171, 229, 16,
+    17, 147, 54, 135, 193, 110, 174, 41, 115, 175, 43, 184, 161, 38, 219,
+  ],
+  secretKey: [
+    48, 46, 2, 1, 0, 48, 5, 6, 3, 43, 101, 112, 4, 34, 4, 32, 196, 64, 161, 178,
+    167, 205, 148, 95, 112, 213, 194, 18, 38, 148, 69, 78, 42, 95, 83, 244, 94,
+    212, 198, 175, 233, 122, 76, 246, 146, 224, 23, 216,
+  ],
+};
+
 // Type-only: the function below references none of these, so it stays
 // self-contained for `page.addInitScript`.
 import type {
@@ -72,6 +94,7 @@ import type {
   StandardEventsFeature,
   StandardEventsListeners,
 } from '@wallet-standard/features';
+import type { SolanaChain } from '@solana/wallet-standard-chains';
 
 interface FakeWalletOptions {
   key: FakeWalletKey;
@@ -93,6 +116,11 @@ interface FakeWalletOptions {
   canSignMessages?: boolean;
   /** Leave out `solana:signTransaction`, as a read-only wallet does. */
   canSignTransactions?: boolean;
+  /**
+   * The networks the wallet accepts, such as `['solana:devnet']`; the page
+   * lists it only on those. Every network by default.
+   */
+  chains?: readonly SolanaChain[];
 }
 
 /**
@@ -114,6 +142,7 @@ export function installFakeWallet({
   refuseSign = false,
   canSignMessages = true,
   canSignTransactions = true,
+  chains = ['solana:devnet', 'solana:testnet', 'solana:mainnet'],
 }: FakeWalletOptions): () => void {
   const listeners = new Set<StandardEventsListeners['change']>();
   let accounts: readonly WalletAccount[] = [];
@@ -123,11 +152,10 @@ export function installFakeWallet({
     for (const listener of listeners) listener({ accounts });
   };
 
-  // Every network, so the wallet stays listed whichever one the page picks.
   const account: WalletAccount = {
     address: key.address,
     publicKey: new Uint8Array(key.publicKey),
-    chains: ['solana:devnet', 'solana:testnet', 'solana:mainnet'],
+    chains,
     features: [
       ...(canSignMessages ? ['solana:signMessage' as const] : []),
       ...(canSignTransactions ? ['solana:signTransaction' as const] : []),
@@ -247,7 +275,7 @@ export function installFakeWallet({
     version: '1.0.0',
     name,
     icon: 'data:image/svg+xml;base64,PHN2Zy8+',
-    chains: ['solana:devnet', 'solana:testnet', 'solana:mainnet'],
+    chains,
 
     get accounts() {
       return accounts;

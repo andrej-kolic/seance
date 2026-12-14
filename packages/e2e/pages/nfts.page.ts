@@ -1,6 +1,6 @@
 /**
  * Shared helper for the E2E tests of the NFT page: finds its parts and turns
- * its pages. Connecting and picking a network go through `WalletPage`, whose
+ * its pages. Connecting and picking a network go through `DashboardPage`, whose
  * header parts every page shares.
  */
 

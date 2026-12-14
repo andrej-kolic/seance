@@ -1,9 +1,7 @@
-import React from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import {
   explorerAddressUrl,
   tokenAmountToString,
-  type TokenHolding,
   accountQueries,
 } from '@repo/core';
 import {
@@ -17,22 +15,15 @@ import './styles.css';
 
 interface TokensProps {
   account: UiWalletAccount;
-  /**
-   * Ends each row, such as with a Send button; `label` is the token's name as
-   * the row shows it, such as `USD Coin`. A function, because the page that
-   * passes it has no tokens to build one button per row from.
-   */
-  renderSendButton: (holding: TokenHolding, label: string) => React.ReactNode;
 }
 
 // Shows one row per token that the account holds: its logo and name, linked
 // to Explorer, its amount in whole tokens with its symbol, such as
-// "USD Coin 12.5 USDC", and what `renderSendButton` returns for it. A token
-// that has no `info`, because the app doesn't know it, shows its shortened
-// mint and a bare amount, such as "Es9v…wNYB 0". While the tokens load, the
-// component suspends, and when loading fails, it throws, so it needs a
-// Suspense boundary and an error boundary around it.
-export function Tokens({ account, renderSendButton }: TokensProps) {
+// "USD Coin 12.5 USDC". A token that has no `info`, because the app doesn't
+// know it, shows its shortened mint and a bare amount, such as "Es9v…wNYB 0".
+// While the tokens load, the component suspends, and when loading fails, it
+// throws, so it needs a Suspense boundary and an error boundary around it.
+export function Tokens({ account }: TokensProps) {
   const { network, rpcUrl } = useWalletClient();
   const { data: tokens } = useSuspenseQuery(
     accountQueries.tokens(network, rpcUrl, accountAddress(account)),
@@ -62,7 +53,6 @@ export function Tokens({ account, renderSendButton }: TokensProps) {
               {tokenAmountToString(holding)}
               {info && ` ${info.symbol}`}
             </span>
-            {renderSendButton(holding, label)}
           </li>
         );
       })}

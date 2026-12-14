@@ -2,13 +2,13 @@ import { failRpcMethod, resetNfts } from '@repo/core/mocks/handlers';
 import { expect, test } from '../fixtures/app-target';
 import { RPC_URLS } from '../lib/rpc-urls';
 import { NftsPage } from '../pages/nfts.page';
-import { WalletPage } from '../pages/wallet.page';
+import { DashboardPage } from '../pages/dashboard.page';
 
 test.describe('nfts', () => {
   test('lists the NFTs with likely spam hidden, and shows it on Show hidden', async ({
     page,
   }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     const nfts = new NftsPage(page);
     await wallet.addFakeWallet();
     await nfts.goto();
@@ -25,7 +25,7 @@ test.describe('nfts', () => {
   });
 
   test('turns to the next page and back', async ({ page }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     const nfts = new NftsPage(page);
     const { address } = await wallet.addFakeWallet();
     resetNfts({
@@ -48,7 +48,7 @@ test.describe('nfts', () => {
   });
 
   test('asks for devnet or mainnet on testnet', async ({ page }) => {
-    const wallet = new WalletPage(page);
+    const wallet = new DashboardPage(page);
     const nfts = new NftsPage(page);
     await wallet.addFakeWallet();
     await nfts.goto();
@@ -69,7 +69,7 @@ test.describe('nfts', () => {
     { tag: '@features' },
     async ({ page, network }) => {
       network.use(failRpcMethod(RPC_URLS.devnet, 'getAssetsByOwner'));
-      const wallet = new WalletPage(page);
+      const wallet = new DashboardPage(page);
       const nfts = new NftsPage(page);
       await wallet.addFakeWallet();
       await nfts.goto();
@@ -86,7 +86,7 @@ test.describe('nfts', () => {
     'starts on page 1 after a network switch',
     { tag: '@features' },
     async ({ page }) => {
-      const wallet = new WalletPage(page);
+      const wallet = new DashboardPage(page);
       const nfts = new NftsPage(page);
       const { address } = await wallet.addFakeWallet();
       resetNfts({

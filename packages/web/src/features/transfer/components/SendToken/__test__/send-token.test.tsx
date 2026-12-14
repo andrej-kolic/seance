@@ -37,15 +37,37 @@ function usdcRow() {
   return row;
 }
 
-// Connects the fake wallet and opens the USDC row's send dialog.
+function sendSection() {
+  return screen.getByRole('region', { name: 'Send' });
+}
+
+function assetPicker() {
+  return within(sendSection()).getByRole('combobox', { name: 'Asset' });
+}
+
+// Picks an asset in the Send section by its label, such as `SOL` or `USDC`.
+function pickAsset(label: string) {
+  const option = within(assetPicker()).getByRole('option', { name: label });
+  fireEvent.change(assetPicker(), {
+    target: { value: option.getAttribute('value') },
+  });
+}
+
+// Picks USDC in the Send section once the tokens load; returns the section.
+async function pickUsdc() {
+  await screen.findByText('12.5 USDC');
+  await within(assetPicker()).findByRole('option', { name: 'USDC' });
+  pickAsset('USDC');
+  return sendSection();
+}
+
+// Connects the fake wallet and picks USDC in the Send section.
 async function openUsdcForm() {
   addFakeWallet();
-  renderAt('/wallet');
+  renderAt('/');
   await connect();
   await screen.findByText('1.5 SOL (devnet)');
-  await screen.findByText('12.5 USDC');
-  fireEvent.click(within(usdcRow()).getByRole('button', { name: 'Send' }));
-  return screen.getByRole('dialog', { name: 'Send USD Coin' });
+  return pickUsdc();
 }
 
 function fillTransfer(form: HTMLElement, recipient: string, amount: string) {
@@ -58,7 +80,7 @@ function fillTransfer(form: HTMLElement, recipient: string, amount: string) {
   });
 }
 
-describe('/wallet send a token', () => {
+describe('dashboard send a token', () => {
   it('sendsTheTokenAndShowsTheSignatureAndNewAmounts_whenRecipientHasItsTokenAccount', async () => {
     const form = await openUsdcForm();
 
@@ -158,12 +180,10 @@ describe('/wallet send a token', () => {
     resetBalances({ [walletKey().address]: 1_000_000n });
     resetTokens({ [RECIPIENT]: [] });
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
     await screen.findByText('0.001 SOL (devnet)');
-    await screen.findByText('12.5 USDC');
-    fireEvent.click(within(usdcRow()).getByRole('button', { name: 'Send' }));
-    const form = screen.getByRole('dialog', { name: 'Send USD Coin' });
+    const form = await pickUsdc();
 
     fillTransfer(form, RECIPIENT, '1');
 
@@ -222,7 +242,7 @@ describe('/wallet send a token', () => {
     expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
   });
 
-  it('keepsTheDialogWithItsResult_afterSendingTheWholeBalance', async () => {
+  it('keepsTheTokenPickedWithItsResult_afterSendingTheWholeBalance', async () => {
     const form = await openUsdcForm();
 
     fillTransfer(form, RECIPIENT, '12.5');
@@ -232,10 +252,10 @@ describe('/wallet send a token', () => {
     await within(usdcRow()).findByText('0 USDC');
 
     expect(await within(form).findByRole('link')).toBeInTheDocument();
-    fireEvent.click(within(form).getByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(assetPicker()).toHaveDisplayValue('USDC');
+    pickAsset('SOL');
     expect(
-      within(usdcRow()).queryByRole('button', { name: 'Send' }),
+      within(assetPicker()).queryByRole('option', { name: 'USDC' }),
     ).not.toBeInTheDocument();
   });
 
@@ -266,7 +286,23 @@ describe('/wallet send a token', () => {
     expect(await screen.findByText('10 USDC')).toBeInTheDocument();
   });
 
-  it('closesTheDialog_whenTheNetworkChanges', async () => {
+  it('hidesTheResult_whenTheNetworkChanges', async () => {
+    const form = await openUsdcForm();
+    fillTransfer(form, RECIPIENT, '2.5');
+    const send = within(form).getByRole('button', { name: 'Send' });
+    await vi.waitFor(() => expect(send).toBeEnabled());
+    fireEvent.click(send);
+    expect(await within(form).findByRole('link')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Network' }), {
+      target: { value: 'testnet' },
+    });
+
+    await screen.findByText('1.5 SOL (testnet)');
+    expect(within(sendSection()).queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('picksSol_whenTheNetworkChanges', async () => {
     await openUsdcForm();
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Network' }), {
@@ -274,50 +310,34 @@ describe('/wallet send a token', () => {
     });
 
     await screen.findByText('1.5 SOL (testnet)');
-    expect(
-      await within(usdcRow()).findByRole('button', { name: 'Send' }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // Testnet has a USDC account at the same address; once it loads, the
+    // devnet pick must not come back. The new network's wallet client starts
+    // out pending, so the dashboard mounts a new Send form.
+    await vi.waitFor(() => expect(usdcRow()).toBeInTheDocument());
+    expect(assetPicker()).toHaveValue('SOL');
   });
 
-  it('keepsTheDialogOpen_whileSending', async () => {
-    const dialog = await openUsdcForm();
-    fillTransfer(dialog, RECIPIENT, '2.5');
-    const send = within(dialog).getByRole('button', { name: 'Send' });
+  it('locksTheAssetPicker_whileSending', async () => {
+    const form = await openUsdcForm();
+    fillTransfer(form, RECIPIENT, '2.5');
+    const send = within(form).getByRole('button', { name: 'Send' });
     await vi.waitFor(() => expect(send).toBeEnabled());
 
     fireEvent.click(send);
 
-    await within(dialog).findByText('Sending…');
-    expect(
-      within(dialog).getByRole('button', { name: 'Close' }),
-    ).toBeDisabled();
-    const cancel = new Event('cancel', { cancelable: true });
-    dialog.dispatchEvent(cancel);
-    expect(cancel.defaultPrevented).toBe(true);
+    await within(form).findByText('Sending…');
+    expect(assetPicker()).toBeDisabled();
   });
 
-  it('closesTheDialog_whenCloseIsClicked', async () => {
-    const dialog = await openUsdcForm();
+  it('startsWithAnEmptyForm_whenAnotherAssetIsPickedAndBack', async () => {
+    const form = await openUsdcForm();
+    fillTransfer(form, RECIPIENT, '2.5');
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    pickAsset('SOL');
+    pickAsset('USDC');
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(
-      within(usdcRow()).getByRole('button', { name: 'Send' }),
-    ).toBeInTheDocument();
-  });
-
-  it('startsWithAnEmptyForm_whenReopened', async () => {
-    const dialog = await openUsdcForm();
-    fillTransfer(dialog, RECIPIENT, '2.5');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
-
-    fireEvent.click(within(usdcRow()).getByRole('button', { name: 'Send' }));
-
-    const reopened = screen.getByRole('dialog', { name: 'Send USD Coin' });
-    expect(
-      within(reopened).getByRole('textbox', { name: 'Recipient address' }),
+      within(sendSection()).getByRole('textbox', { name: 'Recipient address' }),
     ).toHaveValue('');
   });
 });

@@ -1,11 +1,11 @@
 /**
- * Shared setup for the jsdom tests of the `/wallet` and `/nfts` pages and
- * the header's wallet menu. A test file imports it first: it loads the
+ * Shared setup for the jsdom tests of the dashboard (`/`), the `/nfts` page
+ * and the header's wallet menu. A test file imports it first: it loads the
  * mocked RPC, which must start before Kit loads.
  */
 
 import { resetRpcHandlers } from './rpc-server';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import {
   createFakeWalletKey,
   FAKE_WALLET_NAME,
@@ -83,9 +83,11 @@ export function removeFakeWallet(): void {
 
 /**
  * Opens the header's Connect menu, then clicks the fake wallet's Connect
- * button once it shows.
+ * button once it shows. The header's menu, because the dashboard shows a
+ * second one before a wallet connects.
  */
 export async function connect(): Promise<void> {
-  fireEvent.click(await screen.findByRole('button', { name: 'Connect' }));
-  fireEvent.click(await screen.findByRole('button', CONNECT_BUTTON));
+  const header = within(await screen.findByTestId('app-header'));
+  fireEvent.click(await header.findByRole('button', { name: 'Connect' }));
+  fireEvent.click(await header.findByRole('button', CONNECT_BUTTON));
 }

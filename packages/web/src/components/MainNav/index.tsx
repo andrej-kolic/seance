@@ -6,10 +6,7 @@ export function MainNav() {
   return (
     <nav className="MainNav" aria-label="Main">
       <Link to="/" className="MainNav__link" activeOptions={{ exact: true }}>
-        Home
-      </Link>
-      <Link to="/wallet" className="MainNav__link">
-        Wallet
+        Dashboard
       </Link>
       <Link to="/nfts" className="MainNav__link">
         NFTs

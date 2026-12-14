@@ -2,6 +2,8 @@
 import {
   addFakeWallet,
   connect,
+  CONNECT_BUTTON,
+  removeFakeWallet,
   setUpWalletPage,
   walletKey,
 } from '../../../../test/wallet-page-setup';
@@ -34,10 +36,60 @@ async function pickNetwork(network: string) {
   });
 }
 
-describe('/wallet', () => {
+describe('/ dashboard', () => {
+  it('showsDisabledSectionsAndItsOwnConnectButton_whenNoWalletIsConnected', async () => {
+    addFakeWallet();
+    renderAt('/');
+
+    const page = within(await screen.findByTestId('home-page'));
+
+    expect(
+      await page.findByRole('button', { name: 'Connect' }),
+    ).toBeInTheDocument();
+    expect(page.getByText('Not connected')).toBeInTheDocument();
+    expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();
+    expect(page.getByRole('button', { name: 'Sign' })).toBeDisabled();
+  });
+
+  it('opensTheDashboard_whenASavedLinkPointsToTheOldWalletPage', async () => {
+    const router = renderAt('/wallet');
+
+    expect(await screen.findByTestId('home-page')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('showsTheConnectedSections_whenConnectingFromTheDashboardsButton', async () => {
+    addFakeWallet();
+    renderAt('/');
+    const page = within(await screen.findByTestId('home-page'));
+
+    fireEvent.click(await page.findByRole('button', { name: 'Connect' }));
+    fireEvent.click(await page.findByRole('button', CONNECT_BUTTON));
+
+    expect(await page.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
+  });
+
+  it('dropsTheHeadersDisconnectError_whenConnectingFromTheDashboardsButton', async () => {
+    addFakeWallet({ refuseDisconnect: true });
+    renderAt('/');
+    await connect();
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+    await screen.findByText(/^Could not disconnect/);
+    const page = within(screen.getByTestId('home-page'));
+
+    fireEvent.click(await page.findByRole('button', { name: 'Connect' }));
+    fireEvent.click(await page.findByRole('button', CONNECT_BUTTON));
+    await page.findByText('1.5 SOL (devnet)');
+    // The wallet goes away, so the header shows its Connect button again.
+    removeFakeWallet();
+
+    await page.findByText('Not connected');
+    expect(screen.queryByText(/^Could not disconnect/)).not.toBeInTheDocument();
+  });
+
   it('showsAddressAndBalance_whenWalletConnects', async () => {
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
 
     await connect();
 
@@ -47,7 +99,7 @@ describe('/wallet', () => {
 
   it('linksToTheFaucetForThePickedNetwork_withTheAddressFilledIn', async () => {
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
     const { address } = walletKey();
 
@@ -71,7 +123,7 @@ describe('/wallet', () => {
   it('keepsTheFaucetLink_whenTheBalanceFailsToLoad', async () => {
     server.use(failRpcMethod(rpcUrls.devnet, 'getBalance'));
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
 
     expect(
@@ -85,7 +137,7 @@ describe('/wallet', () => {
   it('showsBalance_whenTryAgainClickedAfterFailedLoad', async () => {
     server.use(failRpcMethod(rpcUrls.devnet, 'getBalance', { once: true }));
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
 
     const error = await screen.findByRole('alert');
@@ -103,7 +155,7 @@ describe('/wallet', () => {
   it('showsOtherNetworksBalance_whenSwitchingAwayFromFailedNetwork', async () => {
     server.use(failRpcMethod(rpcUrls.devnet, 'getBalance'));
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
     await screen.findByRole('alert');
 
@@ -119,7 +171,7 @@ describe('/wallet', () => {
       { testnet: { [walletKey().address]: 750_000_000n } },
     );
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
     expect(await screen.findByText('2.25 SOL (devnet)')).toBeInTheDocument();
 
@@ -138,7 +190,7 @@ describe('/wallet', () => {
       ],
     });
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
 
     await connect();
 
@@ -170,7 +222,7 @@ describe('/wallet', () => {
   it('saysNoTransactionsYet_whenAccountHasNone', async () => {
     resetTransactions({ [walletKey().address]: [] });
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
 
     await connect();
 
@@ -187,7 +239,7 @@ describe('/wallet', () => {
       },
     );
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
     await screen.findByText('No transactions yet.');
 
@@ -207,7 +259,7 @@ describe('/wallet', () => {
     );
     resetTransactions({ [walletKey().address]: [] });
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
 
     const error = await screen.findByRole('alert');
@@ -229,14 +281,14 @@ describe('/wallet', () => {
       ],
     });
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
 
     await connect();
 
     const list = await screen.findByRole('region', { name: 'Tokens' });
     const rows = await within(list).findAllByRole('listitem');
     expect(rows.map((row) => row.textContent)).toEqual([
-      'USD Coin12.5 USDCSend',
+      'USD Coin12.5 USDC',
       'Es9v…wNYB0',
     ]);
     const usdcLink = within(list).getByRole('link', { name: 'USD Coin' });
@@ -257,7 +309,7 @@ describe('/wallet', () => {
   it('saysNoSplTokensYet_whenAccountHasNone', async () => {
     resetTokens({ [walletKey().address]: [] });
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
 
     await connect();
 
@@ -270,7 +322,7 @@ describe('/wallet', () => {
     );
     resetTokens({ [walletKey().address]: [] });
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
     await connect();
 
     const error = await screen.findByRole('alert');
@@ -285,7 +337,7 @@ describe('/wallet', () => {
   });
 
   it('listsDevnetAndTestnet_whenBuildHasNoMainnetAddress', async () => {
-    renderAt('/wallet');
+    renderAt('/');
 
     const picker = await screen.findByRole('combobox', { name: 'Network' });
 
@@ -299,7 +351,7 @@ describe('/wallet', () => {
   it('usesDevnet_whenSavedNetworkHasNoAddressInThisBuild', async () => {
     networkStore.getState().setNetwork('mainnet');
     addFakeWallet();
-    renderAt('/wallet');
+    renderAt('/');
 
     expect(
       await screen.findByRole('combobox', { name: 'Network' }),
