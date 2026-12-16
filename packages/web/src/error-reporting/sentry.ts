@@ -11,7 +11,7 @@ Sentry.init({
     import.meta.env.GIT_COMMIT,
   ),
   integrations: [
-    // Names each page view after its route (`/`, `/about`), so Sentry's Web
+    // Names each page view after its route (`/`, `/settings`), so Sentry's Web
     // Vitals table has one row per page.
     // docs/template/decisions/T0012-web-vitals-with-browser-tracing.md
     Sentry.tanstackRouterBrowserTracingIntegration(router),

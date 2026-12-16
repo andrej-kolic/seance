@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
 import { useWallets } from '@solana/kit-plugin-wallet/react';
+import { Button } from '@repo/ui';
 import type { UiWallet } from '../../../../lib/wallet/client';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import { ConnectButton } from '../ConnectButton';
-import './styles.css';
 
 // Two wallets may share a name, so a React key comes from the wallet's handle:
 // the plugin reuses it until the wallet's accounts, chains or features change.
@@ -19,6 +19,13 @@ function walletKey(wallet: UiWallet): number {
   return key;
 }
 
+// A popover opens centred in the viewport by default, so it's anchored to its
+// button: to the right of its left edge, or flipped to the left when there is
+// no room, as in the header. A browser without anchor positioning shows it at
+// the top right corner instead.
+const menuClass =
+  'inset-auto top-4 right-4 m-0 rounded-2xl border bg-popover p-3 text-sm text-popover-foreground shadow-lg supports-[position-area:bottom]:top-auto supports-[position-area:bottom]:right-auto supports-[position-area:bottom]:mt-1 supports-[position-area:bottom]:[position-anchor:--wallet-connect] supports-[position-area:bottom]:[position-area:bottom_span-right] supports-[position-area:bottom]:[position-try-fallbacks:flip-inline]';
+
 /**
  * A Connect button that opens a menu of the installed wallets, such as
  * "Connect Phantom" and "Connect Demo wallet", or a link to install Phantom
@@ -33,18 +40,16 @@ export function ConnectMenu() {
   const [closeCount, setCloseCount] = useState(0);
 
   return (
-    <div className="ConnectMenu">
-      <button
-        type="button"
-        className="ConnectMenu__connect"
-        popoverTarget={menuId}
-      >
+    // Each Connect button anchors its own menu: the header and the dashboard
+    // both show one, and the anchor name would otherwise match only the last.
+    <div className="inline-block [anchor-scope:--wallet-connect]">
+      <Button className="[anchor-name:--wallet-connect]" popoverTarget={menuId}>
         Connect
-      </button>
+      </Button>
       <div
         id={menuId}
         popover="auto"
-        className="ConnectMenu__menu"
+        className={menuClass}
         onToggle={(event) => {
           if (event.newState === 'closed') setCloseCount((count) => count + 1);
         }}
@@ -62,7 +67,7 @@ export function ConnectMenu() {
             , then reload this page.
           </p>
         ) : (
-          <ul key={closeCount} className="ConnectMenu__wallets">
+          <ul key={closeCount} className="flex flex-col gap-2">
             {wallets.map((candidate) => (
               <li key={walletKey(candidate)}>
                 <ConnectButton wallet={candidate} />

@@ -46,6 +46,10 @@ Pages are [TanStack Router](https://tanstack.com/router) file-based routes in [`
 
 4. Add the page's `data-testid` to `pages` in [`packages/web/src/tooling.ts`](../../packages/web/src/tooling.ts) and to the test ID registry: the [registry table](component-validation-contract.md#registry) in the template repo, `docs/test-ids.md` in a repo made from it. `pnpm check:page-split` then fails if the page's component ever lands in the main bundle.
 
+## Share a layout between pages
+
+A `route.tsx` and `route.lazy.tsx` pair in a route folder wraps every page in that folder; its component renders the open page with `<Outlet />`. Example: `routes/showcase/route.lazy.tsx` puts the showcase menu next to each `/showcase` page.
+
 ## What goes in which file
 
 Automatic code splitting needs TanStack's bundler plugin, which this repo doesn't use, so each page is split by hand:

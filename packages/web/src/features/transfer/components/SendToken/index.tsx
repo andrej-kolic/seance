@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Button, Checkbox, Input } from '@repo/ui';
 import { explorerTransactionUrl, type TokenHolding } from '@repo/core';
 import type { UiWalletAccount } from '../../../../lib/wallet/client';
 import { formatSol } from '../../../../utils/amount';
@@ -7,7 +8,7 @@ import { TransferFee } from '../TransferFee';
 import { SendFailure } from '../SendFailure';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import { useSendToken } from './hooks/use-send-token';
-import '../../send-form.css';
+import { sendFormClass } from '../../send-form-class';
 
 interface SendTokenProps {
   account: UiWalletAccount;
@@ -53,9 +54,9 @@ export function SendToken({ account, holding }: SendTokenProps) {
   );
 
   return (
-    <form action={sendAction} className="SendForm">
+    <form action={sendAction} className={sendFormClass}>
       <label htmlFor={recipientId}>Recipient address</label>
-      <input
+      <Input
         id={recipientId}
         value={recipient}
         onChange={(event) => {
@@ -69,7 +70,7 @@ export function SendToken({ account, holding }: SendTokenProps) {
       />
 
       <label htmlFor={amountId}>Amount</label>
-      <input
+      <Input
         id={amountId}
         value={amountText}
         onChange={(event) => {
@@ -86,26 +87,31 @@ export function SendToken({ account, holding }: SendTokenProps) {
         <p>Recipient&apos;s new token account: {formatSol(newAccountRent)}</p>
       )}
 
-      {refusalMessage && <p role="alert">{refusalMessage}</p>}
+      {refusalMessage && (
+        <p role="alert" className="text-destructive">
+          {refusalMessage}
+        </p>
+      )}
       {recipientFailed && (
-        <p role="alert">Could not check the recipient&apos;s address.</p>
+        <p role="alert" className="text-destructive">
+          Could not check the recipient&apos;s address.
+        </p>
       )}
       {rentFailed && (
-        <p role="alert">
+        <p role="alert" className="text-destructive">
           Could not load what the recipient&apos;s new token account costs.
         </p>
       )}
       {isRecipientUnused && (
         <>
-          <p role="alert">
+          <p role="alert" className="text-destructive">
             This address has no SOL and no transactions. If it is mistyped, no
             one can ever use the tokens you send to it.
           </p>
-          <label>
-            <input
-              type="checkbox"
+          <label className="col-span-full flex items-center gap-2">
+            <Checkbox
               checked={recipientChecked}
-              onChange={(event) => setRecipientChecked(event.target.checked)}
+              onCheckedChange={setRecipientChecked}
               disabled={isSending}
             />
             I checked the address
@@ -113,7 +119,7 @@ export function SendToken({ account, holding }: SendTokenProps) {
         </>
       )}
 
-      <button
+      <Button
         type="submit"
         disabled={
           !canSend ||
@@ -125,7 +131,7 @@ export function SendToken({ account, holding }: SendTokenProps) {
         }
       >
         {canSend ? 'Send' : 'Wallet cannot send transactions'}
-      </button>
+      </Button>
 
       {error !== undefined && (
         <SendFailure error={error} unconfirmed={unconfirmed} />
@@ -140,7 +146,7 @@ export function SendToken({ account, holding }: SendTokenProps) {
           <>
             Sent{' '}
             <a
-              className="SendForm__signature"
+              className="font-mono"
               href={explorerTransactionUrl(network, signature)}
               title={signature}
               target="_blank"

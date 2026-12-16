@@ -3,7 +3,6 @@ import type { Address } from '@solana/kit';
 import { explorerTransactionUrl, accountQueries } from '@repo/core';
 import { shortenBase58 } from '../../../../utils/base58';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
-import './styles.css';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
@@ -41,11 +40,11 @@ export function RecentTransactions({ address }: RecentTransactionsProps) {
   if (transactions.length === 0) return <p>No transactions yet.</p>;
 
   return (
-    <ol className="RecentTransactions">
+    <ol className="space-y-2">
       {transactions.map(({ signature, time, failed }) => (
-        <li key={signature}>
+        <li key={signature} className="flex flex-wrap gap-x-4 gap-y-2">
           <a
-            className="RecentTransactions__signature"
+            className="font-mono"
             href={explorerTransactionUrl(connection.network, signature)}
             title={signature}
             target="_blank"
@@ -53,7 +52,7 @@ export function RecentTransactions({ address }: RecentTransactionsProps) {
           >
             {shortenBase58(signature)}
           </a>
-          {failed && <span className="RecentTransactions__failed">failed</span>}
+          {failed && <span className="text-destructive">failed</span>}
           {time === null ? (
             <span>time unknown</span>
           ) : (

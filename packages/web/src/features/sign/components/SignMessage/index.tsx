@@ -1,8 +1,9 @@
 import { useId, useState } from 'react';
+import { Button, Input } from '@repo/ui';
 import type { UiWalletAccount } from '../../../../lib/wallet/client';
 import { useSignMessage } from '../../hooks/use-sign-message';
 import { shortenBase58 } from '../../../../utils/base58';
-import './styles.css';
+import { signFormClass } from '../../sign-form-class';
 
 const DEFAULT_MESSAGE = 'Hello from Seance';
 
@@ -25,32 +26,35 @@ export function SignMessage({ account }: SignMessageProps) {
   const canSign = account.features.includes('solana:signMessage');
 
   return (
-    <form action={signAction} className="SignMessage">
+    <form action={signAction} className={signFormClass}>
       <label htmlFor={fieldId}>Message</label>
-      <input
+      <Input
+        className="max-w-sm"
         id={fieldId}
         name="message"
         value={message}
         onChange={(event) => setMessage(event.target.value)}
       />
 
-      <button type="submit" disabled={!canSign || isSigning || message === ''}>
+      <Button type="submit" disabled={!canSign || isSigning || message === ''}>
         {canSign ? 'Sign' : 'Wallet cannot sign messages'}
-      </button>
+      </Button>
 
       {result && 'error' in result && (
-        <p role="alert">Could not sign: {result.error}</p>
+        <p role="alert" className="basis-full text-destructive">
+          Could not sign: {result.error}
+        </p>
       )}
 
       {result && 'signature' in result && (
-        <p>
-          <span className="SignMessage__signature" title={result.signature}>
+        <p className="basis-full">
+          <span className="font-mono" title={result.signature}>
             {shortenBase58(result.signature)}
           </span>{' '}
           {result.verified ? (
             'Verified'
           ) : (
-            <span className="SignMessage__failed">
+            <span className="text-destructive">
               The signature does not match.
             </span>
           )}

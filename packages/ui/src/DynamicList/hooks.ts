@@ -44,25 +44,25 @@ export function useListObserver({
       entries.forEach((entry) => {
         const element = entry.target;
         if (entry.isIntersecting) {
-          if (element.classList.contains('DynamicList__trigger')) {
+          if (element.matches('[data-list-trigger]')) {
             log.debug('trigger is visible, loading more items');
             void doFetch();
           } else {
-            element.classList.add('DynamicList__item--visible');
+            element.setAttribute('data-visible', '');
           }
         } else {
-          element.classList.remove('DynamicList__item--visible');
+          element.removeAttribute('data-visible');
         }
       });
     }, options);
 
-    const items = container.querySelectorAll('.DynamicList__item');
+    const items = container.querySelectorAll('[data-list-item]');
     items.forEach((item) => {
       observer.observe(item);
     });
 
     if (listStatus === 'idle') {
-      const trigger = container.querySelector('.DynamicList__trigger');
+      const trigger = container.querySelector('[data-list-trigger]');
       if (trigger) observer.observe(trigger);
     }
 

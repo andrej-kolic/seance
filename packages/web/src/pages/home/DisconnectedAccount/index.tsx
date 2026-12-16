@@ -1,4 +1,9 @@
 import { useId } from 'react';
+import { Button, Input, NativeSelect, NativeSelectOption } from '@repo/ui';
+import { SectionCard } from '../../../components/SectionCard';
+import { accountSummaryClass } from '../../../features/account/account-summary-class';
+import { signFormClass } from '../../../features/sign/sign-form-class';
+import { sendFormClass } from '../../../features/transfer/send-form-class';
 import { ConnectMenu } from '../../../features/wallet/components/ConnectMenu';
 
 /**
@@ -7,10 +12,6 @@ import { ConnectMenu } from '../../../features/wallet/components/ConnectMenu';
  * them opens the wallet menu.
  */
 export function DisconnectedAccount() {
-  const sendHeading = useId();
-  const signHeading = useId();
-  const tokensHeading = useId();
-  const transactionsHeading = useId();
   const assetField = useId();
   const recipientField = useId();
   const amountField = useId();
@@ -20,55 +21,52 @@ export function DisconnectedAccount() {
     <>
       <ConnectMenu />
 
-      <dl className="AccountSummary">
+      <dl className={accountSummaryClass}>
         <dt>Wallet</dt>
         <dd>Not connected</dd>
         <dt>Balance</dt>
         <dd>–</dd>
       </dl>
 
-      <section aria-labelledby={sendHeading}>
-        <h2 id={sendHeading}>Send</h2>
-        <label htmlFor={assetField}>Asset</label>{' '}
-        <select id={assetField} disabled>
-          <option>SOL</option>
-        </select>
-        <form className="SendForm">
+      <SectionCard title="Send">
+        <form className={sendFormClass}>
+          <label htmlFor={assetField}>Asset</label>
+          <NativeSelect id={assetField} disabled>
+            <NativeSelectOption>SOL</NativeSelectOption>
+          </NativeSelect>
           <label htmlFor={recipientField}>Recipient address</label>
-          <input id={recipientField} disabled />
+          <Input id={recipientField} disabled />
           <label htmlFor={amountField}>Amount in SOL</label>
-          <input id={amountField} disabled />
-          <button type="submit" disabled>
+          <Input id={amountField} disabled />
+          <Button type="submit" disabled>
             Send
-          </button>
+          </Button>
         </form>
-      </section>
+      </SectionCard>
 
-      <section aria-labelledby={signHeading}>
-        <h2 id={signHeading}>Sign a message</h2>
-        <form className="SignMessage">
+      <SectionCard title="Sign a message">
+        <form className={signFormClass}>
           <label htmlFor={messageField}>Message</label>
-          <input
+          <Input
             id={messageField}
+            className="max-w-sm"
             value="Hello from Séance"
             disabled
             readOnly
           />
-          <button type="submit" disabled>
+          <Button type="submit" disabled>
             Sign
-          </button>
+          </Button>
         </form>
-      </section>
+      </SectionCard>
 
-      <section aria-labelledby={tokensHeading}>
-        <h2 id={tokensHeading}>Tokens</h2>
+      <SectionCard title="Tokens">
         <p>Connect a wallet to see its tokens.</p>
-      </section>
+      </SectionCard>
 
-      <section aria-labelledby={transactionsHeading}>
-        <h2 id={transactionsHeading}>Recent transactions</h2>
+      <SectionCard title="Recent transactions">
         <p>Connect a wallet to see its recent transactions.</p>
-      </section>
+      </SectionCard>
     </>
   );
 }

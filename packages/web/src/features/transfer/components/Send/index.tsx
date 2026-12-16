@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { NativeSelect, NativeSelectOption } from '@repo/ui';
 import { useIsMutating, useQuery } from '@tanstack/react-query';
 import {
   accountQueries,
@@ -11,6 +12,7 @@ import {
 } from '../../../../lib/wallet/client';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import { shortenBase58 } from '../../../../utils/base58';
+import { sendFormClass } from '../../send-form-class';
 import { SendSol } from '../SendSol';
 import { SendToken } from '../SendToken';
 
@@ -53,26 +55,28 @@ export function Send({ account }: SendProps) {
   );
 
   return (
-    <>
-      <label htmlFor={pickerId}>Asset</label>{' '}
-      <select
-        id={pickerId}
-        value={holding ? picked : SOL}
-        disabled={isSending}
-        onChange={(event) => setPicked(event.target.value)}
-      >
-        <option value={SOL}>SOL</option>
-        {choices.map(({ source, mint, info }) => (
-          <option key={source} value={source}>
-            {info?.symbol ?? shortenBase58(mint)}
-          </option>
-        ))}
-      </select>
+    <div className="space-y-2">
+      <div className={sendFormClass}>
+        <label htmlFor={pickerId}>Asset</label>
+        <NativeSelect
+          id={pickerId}
+          value={holding ? picked : SOL}
+          disabled={isSending}
+          onChange={(event) => setPicked(event.target.value)}
+        >
+          <NativeSelectOption value={SOL}>SOL</NativeSelectOption>
+          {choices.map(({ source, mint, info }) => (
+            <NativeSelectOption key={source} value={source}>
+              {info?.symbol ?? shortenBase58(mint)}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </div>
       {holding ? (
         <SendToken key={holding.source} account={account} holding={holding} />
       ) : (
         <SendSol account={account} />
       )}
-    </>
+    </div>
   );
 }

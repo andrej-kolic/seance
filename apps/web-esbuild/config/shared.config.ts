@@ -6,6 +6,7 @@ import browserslistToEsbuild from 'browserslist-to-esbuild';
 import { copy } from 'esbuild-plugin-copy';
 import { htmlPlugin } from '@craftamap/esbuild-plugin-html';
 import path from 'path';
+import { tailwindPlugin } from './tailwind-plugin';
 
 export const buildEnvironment = readBuildEnvironment();
 
@@ -46,6 +47,7 @@ export function sharedOptions(
       '.png': 'file',
       '.webp': 'file',
       '.svg': 'file',
+      '.woff2': 'file',
     },
     // Puts each dynamic import() in its own file, as Vite and Rspack do, so
     // lazy-loaded code (each page, the mocked API) loads after the app.
@@ -53,6 +55,7 @@ export function sharedOptions(
     format: 'esm',
     target: browserslistToEsbuild(),
     plugins: [
+      tailwindPlugin(),
       htmlPlugin({
         files: [
           {

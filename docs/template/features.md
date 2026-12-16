@@ -7,6 +7,7 @@ What the starter does for you, grouped by job. The README's [Why this starter](.
 - **Type-safe React** with React 19 and TypeScript 7 in strict mode
 - **Type-safe routing** with TanStack Router: file-based routes, checked links, each page loads on demand: [guide](routing.md)
 - **Server data** with TanStack Query: route loaders fill its cache, pages refetch only what a change touched: [guide](core.md#use-it-in-the-web-app)
+- **Styling** with Tailwind CSS v4 and shadcn/ui components, dark and light themes: [guide](styling.md)
 - **State management** with Zustand
 - **Validation** with Zod: API replies at runtime, env values when the build starts: [guide](env.md)
 - **Mocked API** with MSW, so the app runs without a backend: [guide](env.md#the-mocked-api)

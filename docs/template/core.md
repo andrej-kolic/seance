@@ -37,7 +37,7 @@
 
 ## Add a store
 
-Make it with `createStore` from `zustand/vanilla`, taking its storage as an argument, typed as Zustand's `StateStorage`. Check saved values with a Zod schema in `persist`'s `merge`, so a wrong type keeps the default. Example: [`settings/store.ts`](../../packages/core/src/settings/store.ts). The app creates it once with its storage, as [`packages/web/src/stores/settings.ts`](../../packages/web/src/stores/settings.ts) does with `localStorage`.
+Make it with `createStore` from `zustand/vanilla`, taking a function that returns its storage, typed `() => StateStorage` (Zustand's type), so blocked storage doesn't stop the app. Check saved values with a Zod schema in `persist`'s `merge`, so a wrong type keeps the default. Example: [`settings/store.ts`](../../packages/core/src/settings/store.ts). The app creates it once with its storage, as [`packages/web/src/stores/settings.ts`](../../packages/web/src/stores/settings.ts) does with `localStorage`.
 
 ## Add queries and mutations
 

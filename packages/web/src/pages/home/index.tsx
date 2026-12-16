@@ -22,7 +22,11 @@ export function HomePage() {
   const connected = useConnectedWallet(walletClient);
 
   return (
-    <section aria-label="Dashboard" data-testid="home-page">
+    <section
+      className="space-y-6"
+      aria-label="Dashboard"
+      data-testid="home-page"
+    >
       <h1>Dashboard</h1>
       {/* The header's wallet menu shows the wait for a saved wallet. */}
       {status === 'pending' || status === 'reconnecting' ? null : connected ? (

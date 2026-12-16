@@ -1,6 +1,6 @@
+import { Button } from '@repo/ui';
 import { getErrorMessage } from 'react-error-boundary';
 import { getEnvironmentVariables } from '../../config/environment';
-import './styles.css';
 
 // production users get plain text instead of developer messages; not a security
 // measure, since the browser console still logs the full error
@@ -27,19 +27,21 @@ export function ErrorScreen({
   'data-testid': testId,
 }: ErrorScreenProps) {
   return (
-    <div className="ErrorScreen" role="alert" data-testid={testId}>
+    <div
+      className="flex flex-col items-start gap-4 p-6"
+      role="alert"
+      data-testid={testId}
+    >
       {/* the button that threw is gone, so move keyboard focus here */}
-      <h1 className="ErrorScreen__title" tabIndex={-1} ref={focusOnMount}>
+      <h1 tabIndex={-1} ref={focusOnMount}>
         Something went wrong
       </h1>
       {showErrorMessage && (
-        <pre className="ErrorScreen__message">
+        <pre className="whitespace-pre-wrap wrap-anywhere">
           {getErrorMessage(error) ?? String(error)}
         </pre>
       )}
-      <button type="button" className="Button" onClick={onRetry}>
-        Try again
-      </button>
+      <Button onClick={onRetry}>Try again</Button>
     </div>
   );
 }

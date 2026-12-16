@@ -1,7 +1,13 @@
 import React from 'react';
 import { getLogger } from '@repo/commons';
+import { cn } from 'cn';
 import ImageIcon from '../assets/picture.svg'; // TODO: named import?
-import './styles.css';
+import {
+  Card as CardRoot,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '../shadcn/card';
 
 const log = getLogger('ui:card');
 
@@ -24,17 +30,19 @@ export function Card({ className, image, title, children }: CardProps) {
   };
 
   return (
-    <div className={`Card ${className ?? ''}`}>
-      <div className="Card__image">
-        {image === undefined ? <img alt="icon" src={ImageIcon} /> : image}
-      </div>
+    <CardRoot size="sm" className={cn('w-52 text-center', className)}>
+      <CardHeader className="justify-items-center gap-3">
+        <div className="flex size-20 items-center justify-center rounded-full bg-muted p-5 [&_img]:max-h-full [&_img]:max-w-full">
+          {image === undefined ? <img alt="icon" src={ImageIcon} /> : image}
+        </div>
+        <CardTitle className="cursor-pointer" onClick={handleClick}>
+          {title}
+        </CardTitle>
+      </CardHeader>
 
-      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- demo click handler */}
-      <div className="Card__title" onClick={handleClick}>
-        {title}
-      </div>
-
-      <div className="Card__content">{children}</div>
-    </div>
+      <CardContent className="flex flex-col items-center gap-3 wrap-anywhere">
+        {children}
+      </CardContent>
+    </CardRoot>
   );
 }

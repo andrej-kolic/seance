@@ -80,7 +80,7 @@ If the upload fails, for example while Sentry is down or can't process a map, th
 
 ## Web Vitals
 
-A build with a DSN also sends three measurements of each visit to Sentry, under **Insights → Frontend → Web Vitals**: LCP (how fast the main content shows), CLS (how much the layout jumps) and INP (how fast the page responds to a click or key press). Each page view is named after its route (`/`, `/about`, `/users/$id`), so the pages table has one row per page; a URL that matches no route is named `Pageload`. [T0012-web-vitals-with-browser-tracing](decisions/T0012-web-vitals-with-browser-tracing.md).
+A build with a DSN also sends three measurements of each visit to Sentry, under **Insights → Frontend → Web Vitals**: LCP (how fast the main content shows), CLS (how much the layout jumps) and INP (how fast the page responds to a click or key press). Each page view is named after its route (`/`, `/settings`, `/users/$id`), so the pages table has one row per page; a URL that matches no route is named `Pageload`. [T0012-web-vitals-with-browser-tracing](decisions/T0012-web-vitals-with-browser-tracing.md).
 
 Only a share of visits report: `APP_REACT_SENTRY_TRACES_SAMPLE_RATE`, from 0 to 1, default 0.1. It is not a secret, so set it in [`packages/web/.env`](../../packages/web/.env), or `.env.production` for one environment; an empty value counts as unset. `0` turns Web Vitals off and keeps error reporting.
 

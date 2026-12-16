@@ -11,7 +11,6 @@ import {
 import { shortenBase58 } from '../../../../utils/base58';
 import { tokenLogoSrc } from '../../token-logo';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
-import './styles.css';
 
 interface TokensProps {
   account: UiWalletAccount;
@@ -32,15 +31,15 @@ export function Tokens({ account }: TokensProps) {
   if (tokens.length === 0) return <p>No SPL tokens yet.</p>;
 
   return (
-    <ul className="Tokens">
+    <ul className="space-y-2">
       {tokens.map((holding) => {
         const { source, mint, info } = holding;
         const label = info?.name ?? shortenBase58(mint);
         const logoSrc = tokenLogoSrc(info?.logo);
         return (
-          <li key={source}>
+          <li key={source} className="flex flex-wrap gap-x-4 gap-y-2">
             <a
-              className={info ? 'Tokens__token' : 'Tokens__mint'}
+              className={info ? 'inline-flex items-center gap-2' : 'font-mono'}
               href={explorerAddressUrl(connection.network, mint)}
               title={mint}
               target="_blank"
@@ -49,7 +48,7 @@ export function Tokens({ account }: TokensProps) {
               {logoSrc && <img src={logoSrc} alt="" width={20} height={20} />}
               {label}
             </a>
-            <span className="Tokens__amount">
+            <span className="wrap-anywhere">
               {tokenAmountToString(holding)}
               {info && ` ${info.symbol}`}
             </span>

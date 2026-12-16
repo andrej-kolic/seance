@@ -16,9 +16,9 @@ test.describe('app smoke', () => {
       appPage.expectOnOrigin(appTarget.url);
       await appPage.expectRegisteredRegionsVisible();
 
-      await appPage.openAboutByLink();
-      await expect(appPage.aboutPage).toBeVisible();
-      expect(new URL(page.url()).pathname).toBe('/about');
+      await appPage.openSettingsByLink();
+      await expect(appPage.settingsPage).toBeVisible();
+      expect(new URL(page.url()).pathname).toBe('/settings');
 
       // Opened directly two levels deep, as a deep link or reload would: a
       // relative asset path would break here.
@@ -31,7 +31,7 @@ test.describe('app smoke', () => {
     },
   );
 
-  test('shows the build version and environment in the header', async ({
+  test('shows the build version and environment in the footer', async ({
     page,
   }) => {
     const appPage = new AppPage(page);
@@ -40,8 +40,8 @@ test.describe('app smoke', () => {
     // Format, not exact values: a TARGET_URL preview may be built from another
     // .env.
     const environments = environmentSchema.shape.BUILD_ENVIRONMENT.options;
-    await expect(appPage.header).toContainText(
-      new RegExp(String.raw`v\d+\.\d+\.\d+\S* - (${environments.join('|')})`),
+    await expect(appPage.footer).toContainText(
+      new RegExp(String.raw`v\d+\.\d+\.\d+\S* · (${environments.join('|')})`),
     );
   });
 });

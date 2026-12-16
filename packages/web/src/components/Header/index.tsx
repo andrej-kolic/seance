@@ -1,36 +1,38 @@
-import React from 'react';
-import { getLogger } from '@repo/commons';
+import type { ReactNode } from 'react';
+import { Link } from '@tanstack/react-router';
 import LogoIcon from './assets/idea.svg'; // TODO: report for bad path
-import './styles.css';
-import { getEnvironmentVariables } from '../../config/environment';
-
-const log = getLogger('web:components:header');
+import { MainNav } from '../MainNav';
+import { ThemeSwitch } from '../ThemeSwitch';
 
 interface HeaderProps {
   title: string;
-  /** Shown at the header's right end, such as the network dropdown. */
-  children?: React.ReactNode;
+  /** Shown before the theme button, such as the network dropdown. */
+  children?: ReactNode;
 }
 
+/**
+ * The bar at the top of every page: logo and title (one link to the
+ * dashboard), page links, `children`, theme button.
+ */
 export function Header({ title, children }: HeaderProps) {
-  const handleClick: React.MouseEventHandler<HTMLHeadingElement> = (event) => {
-    // demo: a click handler on the header title
-    log.debug('title clicked', event);
-  };
-
-  const { APP_REACT_VERSION, BUILD_ENVIRONMENT } = getEnvironmentVariables();
-
   return (
-    <header className="Header" data-testid="app-header">
-      <img className="Header__logo" alt="Logo" src={LogoIcon} />
-      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- demo click handler */}
-      <div className="Header__title" onClick={handleClick}>
-        {title}
-        <span className="Header__version">
-          v{APP_REACT_VERSION} - {BUILD_ENVIRONMENT}
-        </span>
+    <header className="border-b" data-testid="app-header">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 gap-y-2 px-5 py-3">
+        <Link
+          to="/"
+          className="flex items-center gap-2 text-lg font-semibold no-underline"
+          activeOptions={{ exact: true }}
+        >
+          {/* empty alt: the title next to it already names the link */}
+          <img className="size-8" alt="" src={LogoIcon} />
+          {title}
+        </Link>
+        <MainNav />
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-2 text-sm">
+          {children}
+          <ThemeSwitch />
+        </div>
       </div>
-      <div className="Header__actions">{children}</div>
     </header>
   );
 }

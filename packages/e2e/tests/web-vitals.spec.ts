@@ -21,9 +21,10 @@ test.describe('web vitals', { tag: '@features' }, () => {
     await appPage.expectRegisteredRegionsVisible();
     await sentryStarted;
 
-    // INP needs a real interaction; Sentry sends CLS and INP only when the page
-    // is hidden.
-    await appPage.header.click();
+    // INP needs a real interaction, and one that stays on this page: a click on
+    // a link would add the next page's vitals. Sentry sends CLS and INP only
+    // when the page is hidden.
+    await appPage.homeTitle.click();
     await appPage.waitForFirstInputRecorded();
     await appPage.hide();
 

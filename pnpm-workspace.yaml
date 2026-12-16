@@ -24,6 +24,14 @@ catalog:
   # own version, so the installed @turbo/gen types must match it.
   turbo: 2.11.14
 
+  # Styling: tailwindcss and @tailwindcss/* are released together and must share one version.
+  tailwindcss: 4.3.5
+  '@tailwindcss/vite': 4.3.5
+  '@tailwindcss/postcss': 4.3.5
+  postcss: 8.5.35
+  # Icons (@repo/ui, @repo/web)
+  lucide-react: 1.91.0
+
   # Lint
   oxlint: 1.96.0
 
