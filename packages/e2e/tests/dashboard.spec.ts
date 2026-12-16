@@ -21,7 +21,7 @@ test.describe('dashboard', () => {
 
     await wallet.openWalletMenu();
 
-    await expect(wallet.header).toContainText('No Solana wallet found');
+    await expect(wallet.walletMenu).toContainText('No Solana wallet found');
   });
 
   test('shows the address and balance once the wallet connects, and the connect button after disconnecting', async ({

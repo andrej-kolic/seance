@@ -271,10 +271,16 @@ export function installFakeWallet({
     },
   } satisfies StandardEventsFeature;
 
+  // A white ghost on purple, made here because `page.addInitScript` sends only
+  // this function to the page.
+  const icon = `data:image/svg+xml;base64,${btoa(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#7c3aed"/><path d="M6 19v-8a6 6 0 0 1 12 0v8l-2-2-2 2-2-2-2 2-2-2z" fill="#fff"/><circle cx="10" cy="11" r="1.2"/><circle cx="14" cy="11" r="1.2"/></svg>',
+  )}` as const;
+
   const wallet = {
     version: '1.0.0',
     name,
-    icon: 'data:image/svg+xml;base64,PHN2Zy8+',
+    icon,
     chains,
 
     get accounts() {

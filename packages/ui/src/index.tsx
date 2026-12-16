@@ -1,9 +1,29 @@
 // component exports
+export { Alert, AlertDescription } from './shadcn/alert';
 export { Button } from './shadcn/button';
 export { Checkbox } from './shadcn/checkbox';
+export {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from './shadcn/field';
 export { Input } from './shadcn/input';
+export {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from './shadcn/item';
 export { NativeSelect, NativeSelectOption } from './shadcn/native-select';
+export {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+} from './shadcn/pagination';
+export { Popover, PopoverContent, PopoverTrigger } from './shadcn/popover';
 export { ToggleGroup, ToggleGroupItem } from './shadcn/toggle-group';
 export { Card } from './Card';
-export { Dialog } from './Dialog';
 export { DynamicList } from './DynamicList';

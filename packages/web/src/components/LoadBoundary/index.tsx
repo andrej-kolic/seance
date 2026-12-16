@@ -1,5 +1,6 @@
 import React from 'react';
 import { QueryErrorResetBoundary } from '@tanstack/react-query';
+import { Button } from '@repo/ui';
 import {
   ErrorBoundary,
   getErrorMessage,
@@ -16,9 +17,9 @@ function LoadError({ message }: LoadErrorProps) {
   return (
     <span role="alert">
       {message}: {getErrorMessage(error)}{' '}
-      <button type="button" onClick={resetBoundary}>
+      <Button variant="outline" size="sm" onClick={resetBoundary}>
         Try again
-      </button>
+      </Button>
     </span>
   );
 }

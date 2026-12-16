@@ -19,6 +19,8 @@ export class DashboardPage {
   readonly header: Locator;
   /** The header's Connect button, which opens the menu of wallets. */
   readonly connectButton: Locator;
+  /** The open menu of wallets, which is drawn outside the header. */
+  readonly walletMenu: Locator;
   readonly networkPicker: Locator;
   readonly balanceError: Locator;
   readonly tokens: Locator;
@@ -36,6 +38,7 @@ export class DashboardPage {
       name: 'Connect',
       exact: true,
     });
+    this.walletMenu = page.getByRole('dialog', { name: 'Wallets' });
     this.networkPicker = this.header.getByRole('combobox', {
       name: 'Network',
     });
@@ -88,13 +91,14 @@ export class DashboardPage {
 
   async connect(): Promise<void> {
     await this.openWalletMenu();
-    await this.header
+    await this.walletMenu
       .getByRole('button', { name: `Connect ${FAKE_WALLET_NAME}` })
       .click();
   }
 
   async disconnect(): Promise<void> {
-    await this.header.getByRole('button', { name: 'Disconnect' }).click();
+    await this.header.getByRole('button', { name: FAKE_WALLET_NAME }).click();
+    await this.page.getByRole('button', { name: 'Disconnect' }).click();
   }
 
   /** Picks `network`, such as `testnet`, in the network dropdown. */

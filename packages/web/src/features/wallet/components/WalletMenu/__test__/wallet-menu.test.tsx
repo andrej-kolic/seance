@@ -3,6 +3,9 @@ import {
   addFakeWallet,
   connect,
   CONNECT_BUTTON,
+  disconnect,
+  openAccountMenu,
+  openConnectMenu,
   removeFakeWallet,
   setUpWalletPage,
   walletKey,
@@ -17,6 +20,8 @@ import { networkStore } from '../../../../../lib/wallet/network';
 import { shortenBase58 } from '../../../../../utils/base58';
 
 setUpWalletPage();
+
+const MENU_BUTTON = { name: 'Connect' } as const;
 
 async function header() {
   return within(await screen.findByTestId('app-header'));
@@ -41,7 +46,7 @@ describe('header wallet menu', () => {
     await connect();
 
     expect(
-      await (await header()).findByText(FAKE_WALLET_NAME),
+      await (await header()).findByRole('img', { name: FAKE_WALLET_NAME }),
     ).toBeInTheDocument();
   });
 
@@ -54,7 +59,7 @@ describe('header wallet menu', () => {
     await router.navigate({ to: '/' });
 
     expect(await screen.findByText(walletKey().address)).toBeInTheDocument();
-    expect((await header()).queryByRole('button', CONNECT_BUTTON)).toBeNull();
+    expect((await header()).queryByRole('button', MENU_BUTTON)).toBeNull();
   });
 
   it('savesTheNetwork_whenPickedOnAPageOtherThanWallet', async () => {
@@ -71,12 +76,54 @@ describe('header wallet menu', () => {
   it('asksToInstallPhantom_whenNoWalletIsInstalled', async () => {
     renderAt('/about');
 
+    await openConnectMenu();
+
     expect(
       await screen.findByText(/No Solana wallet found/),
     ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Phantom' })).toHaveAttribute(
+      'href',
+      'https://phantom.com/download',
+    );
+  });
+
+  it('copiesTheFullAddressAndSaysSo_whenCopyAddressIsPicked', async () => {
+    const writeText = vi.fn<Clipboard['writeText']>(() => Promise.resolve());
+    // jsdom's navigator has no clipboard, so the test adds one.
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    onTestFinished(() => void Reflect.deleteProperty(navigator, 'clipboard'));
+    addFakeWallet();
+    renderAt('/about');
+    await connect();
+    await openAccountMenu();
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Copy address' }),
+    );
+
     expect(
-      screen.getByRole('link', { name: 'Phantom', hidden: true }),
-    ).toHaveAttribute('href', 'https://phantom.com/download');
+      await screen.findByRole('button', { name: 'Copied' }),
+    ).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith(walletKey().address);
+  });
+
+  // jsdom has no clipboard, like a page on plain http.
+  it('saysItCouldNotCopy_whenThereIsNoClipboard', async () => {
+    addFakeWallet();
+    renderAt('/about');
+    await connect();
+    await openAccountMenu();
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Copy address' }),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Could not copy' }),
+    ).toBeInTheDocument();
   });
 
   it('showsConnectButtonAgain_whenDisconnected', async () => {
@@ -84,10 +131,10 @@ describe('header wallet menu', () => {
     renderAt('/about');
     await connect();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+    await disconnect();
 
     expect(
-      await screen.findByRole('button', CONNECT_BUTTON),
+      await (await header()).findByRole('button', MENU_BUTTON),
     ).toBeInTheDocument();
     expect(
       (await header()).queryByText(shortenBase58(walletKey().address)),
@@ -100,9 +147,9 @@ describe('header wallet menu', () => {
 
     await connect();
 
-    expect(
-      await screen.findByRole('alert', { hidden: true }),
-    ).toHaveTextContent('Could not connect: User rejected the request.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not connect: User rejected the request.',
+    );
     expect(screen.getByRole('button', CONNECT_BUTTON)).toBeEnabled();
   });
 
@@ -110,16 +157,16 @@ describe('header wallet menu', () => {
     addFakeWallet({ refuseConnect: true });
     renderAt('/about');
     await connect();
-    const alert = await screen.findByRole('alert', { hidden: true });
-    const menu = alert.closest('[popover]');
-    if (!menu) throw new Error('The connect error is not in the menu.');
+    await screen.findByRole('alert');
 
-    // jsdom can't close a popover, so the test sends the event closing fires.
-    fireEvent(menu, Object.assign(new Event('toggle'), { newState: 'closed' }));
-
+    fireEvent.keyDown(document.body, { key: 'Escape' });
     await waitFor(() => {
-      expect(screen.queryByRole('alert', { hidden: true })).toBeNull();
+      expect(screen.queryByRole('button', CONNECT_BUTTON)).toBeNull();
     });
+    await openConnectMenu();
+
+    await screen.findByRole('button', CONNECT_BUTTON);
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('showsPlainMessage_whenWalletSharesNoAccount', async () => {
@@ -128,9 +175,9 @@ describe('header wallet menu', () => {
 
     await connect();
 
-    expect(
-      await screen.findByRole('alert', { hidden: true }),
-    ).toHaveTextContent('Could not connect: The wallet shared no account.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not connect: The wallet shared no account.',
+    );
   });
 
   it('showsLoading_whileWaitingForSavedWalletThatIsNotInstalled', async () => {
@@ -148,7 +195,7 @@ describe('header wallet menu', () => {
     renderAt('/about');
     await connect();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+    await disconnect();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Could not disconnect: The wallet is not responding.',
@@ -162,17 +209,21 @@ describe('header wallet menu', () => {
     addFakeWallet({ refuseDisconnect: true });
     renderAt('/about');
     await connect();
-    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+    await disconnect();
     await screen.findByRole('alert');
-    const removedWalletButton = screen.getByRole('button', CONNECT_BUTTON);
+    await openConnectMenu();
+    const removedWalletButton = await screen.findByRole(
+      'button',
+      CONNECT_BUTTON,
+    );
     removeFakeWallet();
     addFakeWallet({ refuseConnect: true });
     await waitFor(() => expect(removedWalletButton).not.toBeInTheDocument());
 
-    await connect();
+    fireEvent.click(await screen.findByRole('button', CONNECT_BUTTON));
 
     await waitFor(() =>
-      expect(screen.getByRole('alert', { hidden: true })).toHaveTextContent(
+      expect(screen.getByRole('alert')).toHaveTextContent(
         'Could not connect: User rejected the request.',
       ),
     );
@@ -186,22 +237,21 @@ describe('header wallet menu', () => {
     });
     onTestFinished(unregisterSecond);
     renderAt('/about');
+    await openConnectMenu();
     const [refusing, other] = await screen.findAllByRole(
       'button',
       CONNECT_BUTTON,
     );
     if (!refusing || !other) throw new Error('Expected two Connect buttons');
     fireEvent.click(refusing);
-    await screen.findByRole('alert', { hidden: true });
+    await screen.findByRole('alert');
 
     removeFakeWallet();
 
     await waitFor(() =>
       expect(screen.getAllByRole('button', CONNECT_BUTTON)).toHaveLength(1),
     );
-    expect(
-      screen.queryByRole('alert', { hidden: true }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('showsConnectButtonAgain_whenWalletWithoutDisconnectIsDisconnected', async () => {
@@ -209,10 +259,10 @@ describe('header wallet menu', () => {
     renderAt('/about');
     await connect();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+    await disconnect();
 
     expect(
-      await screen.findByRole('button', CONNECT_BUTTON),
+      await (await header()).findByRole('button', MENU_BUTTON),
     ).toBeInTheDocument();
   });
 });

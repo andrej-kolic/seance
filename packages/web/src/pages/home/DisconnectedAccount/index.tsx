@@ -1,15 +1,22 @@
 import { useId } from 'react';
-import { Button, Input, NativeSelect, NativeSelectOption } from '@repo/ui';
+import {
+  Button,
+  Field,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  NativeSelect,
+  NativeSelectOption,
+} from '@repo/ui';
 import { SectionCard } from '../../../components/SectionCard';
-import { accountSummaryClass } from '../../../features/account/account-summary-class';
-import { signFormClass } from '../../../features/sign/sign-form-class';
-import { sendFormClass } from '../../../features/transfer/send-form-class';
+import { BalanceCard } from '../../../features/account/components/BalanceCard';
 import { ConnectMenu } from '../../../features/wallet/components/ConnectMenu';
+import { DashboardLayout } from '../DashboardLayout';
 
 /**
  * The dashboard's sections before a wallet connects, with their controls
- * disabled, so a visitor sees what the app does; one Connect button above
- * them opens the wallet menu.
+ * disabled, so a visitor sees what the app does; the Connect button in
+ * the balance card opens the wallet menu.
  */
 export function DisconnectedAccount() {
   const assetField = useId();
@@ -18,55 +25,75 @@ export function DisconnectedAccount() {
   const messageField = useId();
 
   return (
-    <>
-      <ConnectMenu />
-
-      <dl className={accountSummaryClass}>
-        <dt>Wallet</dt>
-        <dd>Not connected</dd>
-        <dt>Balance</dt>
-        <dd>–</dd>
-      </dl>
-
-      <SectionCard title="Send">
-        <form className={sendFormClass}>
-          <label htmlFor={assetField}>Asset</label>
-          <NativeSelect id={assetField} disabled>
-            <NativeSelectOption>SOL</NativeSelectOption>
-          </NativeSelect>
-          <label htmlFor={recipientField}>Recipient address</label>
-          <Input id={recipientField} disabled />
-          <label htmlFor={amountField}>Amount in SOL</label>
-          <Input id={amountField} disabled />
-          <Button type="submit" disabled>
-            Send
-          </Button>
-        </form>
-      </SectionCard>
-
-      <SectionCard title="Sign a message">
-        <form className={signFormClass}>
-          <label htmlFor={messageField}>Message</label>
-          <Input
-            id={messageField}
-            className="max-w-sm"
-            value="Hello from Séance"
-            disabled
-            readOnly
-          />
-          <Button type="submit" disabled>
-            Sign
-          </Button>
-        </form>
-      </SectionCard>
-
-      <SectionCard title="Tokens">
-        <p>Connect a wallet to see its tokens.</p>
-      </SectionCard>
-
-      <SectionCard title="Recent transactions">
-        <p>Connect a wallet to see its recent transactions.</p>
-      </SectionCard>
-    </>
+    <DashboardLayout
+      summary={
+        <BalanceCard
+          balance="–"
+          account="Not connected"
+          action={<ConnectMenu />}
+        />
+      }
+      actions={
+        <>
+          <SectionCard title="Send">
+            <form>
+              <FieldGroup className="gap-5">
+                <Field>
+                  <FieldLabel htmlFor={assetField}>Asset</FieldLabel>
+                  <NativeSelect id={assetField} disabled>
+                    <NativeSelectOption>SOL</NativeSelectOption>
+                  </NativeSelect>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor={recipientField}>
+                    Recipient address
+                  </FieldLabel>
+                  <Input id={recipientField} disabled />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor={amountField}>Amount in SOL</FieldLabel>
+                  <Input id={amountField} disabled />
+                </Field>
+                <Field>
+                  <Button type="submit" disabled>
+                    Send
+                  </Button>
+                </Field>
+              </FieldGroup>
+            </form>
+          </SectionCard>
+          <SectionCard title="Sign a message">
+            <form>
+              <FieldGroup className="gap-5">
+                <Field>
+                  <FieldLabel htmlFor={messageField}>Message</FieldLabel>
+                  <Input
+                    id={messageField}
+                    value="Hello from Séance"
+                    disabled
+                    readOnly
+                  />
+                </Field>
+                <Field>
+                  <Button type="submit" disabled>
+                    Sign
+                  </Button>
+                </Field>
+              </FieldGroup>
+            </form>
+          </SectionCard>
+        </>
+      }
+      activity={
+        <>
+          <SectionCard title="Tokens">
+            <p>Connect a wallet to see its tokens.</p>
+          </SectionCard>
+          <SectionCard title="Recent transactions">
+            <p>Connect a wallet to see its recent transactions.</p>
+          </SectionCard>
+        </>
+      }
+    />
   );
 }

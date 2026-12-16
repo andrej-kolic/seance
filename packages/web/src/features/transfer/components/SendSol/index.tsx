@@ -1,5 +1,13 @@
 import { useId, useState } from 'react';
-import { Button, Input } from '@repo/ui';
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Field,
+  FieldGroup,
+  FieldLabel,
+  Input,
+} from '@repo/ui';
 import type { UiWalletAccount } from '../../../../lib/wallet/client';
 import { explorerTransactionUrl } from '@repo/core';
 import { useSendSol } from '../../hooks/use-send-sol';
@@ -7,7 +15,6 @@ import { shortenBase58 } from '../../../../utils/base58';
 import { TransferFee } from '../TransferFee';
 import { SendFailure } from '../SendFailure';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
-import { sendFormClass } from '../../send-form-class';
 
 interface SendSolProps {
   account: UiWalletAccount;
@@ -44,78 +51,86 @@ export function SendSol({ account }: SendSolProps) {
   } = useSendSol(account, recipient, amountText, () => setAmountText(''));
 
   return (
-    <form action={sendAction} className={sendFormClass}>
-      <label htmlFor={recipientId}>Recipient address</label>
-      <Input
-        id={recipientId}
-        value={recipient}
-        onChange={(event) => {
-          setRecipient(event.target.value);
-          clearResult();
-        }}
-        autoComplete="off"
-        spellCheck={false}
-        disabled={isSending}
-      />
+    <form action={sendAction}>
+      <FieldGroup className="gap-5">
+        <Field>
+          <FieldLabel htmlFor={recipientId}>Recipient address</FieldLabel>
+          <Input
+            id={recipientId}
+            value={recipient}
+            onChange={(event) => {
+              setRecipient(event.target.value);
+              clearResult();
+            }}
+            autoComplete="off"
+            spellCheck={false}
+            disabled={isSending}
+          />
+        </Field>
 
-      <label htmlFor={amountId}>Amount in SOL</label>
-      <Input
-        id={amountId}
-        value={amountText}
-        onChange={(event) => {
-          setAmountText(event.target.value);
-          clearResult();
-        }}
-        inputMode="decimal"
-        autoComplete="off"
-        disabled={isSending}
-      />
+        <Field>
+          <FieldLabel htmlFor={amountId}>Amount in SOL</FieldLabel>
+          <Input
+            id={amountId}
+            value={amountText}
+            onChange={(event) => {
+              setAmountText(event.target.value);
+              clearResult();
+            }}
+            inputMode="decimal"
+            autoComplete="off"
+            disabled={isSending}
+          />
+        </Field>
 
-      {transfer && <TransferFee fee={fee.data} isError={fee.isError} />}
+        {transfer && <TransferFee fee={fee.data} isError={fee.isError} />}
 
-      {refusalMessage && (
-        <p role="alert" className="text-destructive">
-          {refusalMessage}
-        </p>
-      )}
-
-      <Button
-        type="submit"
-        disabled={
-          !canSend ||
-          !transfer ||
-          refusalMessage !== null ||
-          isCheckingRecipient ||
-          isSending
-        }
-      >
-        {canSend ? 'Send' : 'Wallet cannot send transactions'}
-      </Button>
-
-      {error !== undefined && (
-        <SendFailure error={error} unconfirmed={unconfirmed} />
-      )}
-
-      {/* Kept even when empty: screen readers announce changes only to a
-          status element that is already on the page. */}
-      <output>
-        {isSending && 'Sending…'}
-
-        {signature !== undefined && (
-          <>
-            Sent{' '}
-            <a
-              className="font-mono"
-              href={explorerTransactionUrl(network, signature)}
-              title={signature}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {shortenBase58(signature)}
-            </a>
-          </>
+        {refusalMessage && (
+          <Alert variant="destructive">
+            <AlertDescription>{refusalMessage}</AlertDescription>
+          </Alert>
         )}
-      </output>
+
+        {error !== undefined && (
+          <SendFailure error={error} unconfirmed={unconfirmed} />
+        )}
+
+        <Field>
+          <Button
+            type="submit"
+            disabled={
+              !canSend ||
+              !transfer ||
+              refusalMessage !== null ||
+              isCheckingRecipient ||
+              isSending
+            }
+          >
+            {canSend ? 'Send' : 'Wallet cannot send transactions'}
+          </Button>
+
+          {/* Kept even when empty, taking no space: screen readers announce
+              changes only to a status element that is already on the page. */}
+          <output className="empty:sr-only">
+            {isSending && 'Sending…'}
+
+            {signature !== undefined && (
+              <>
+                Sent{' '}
+                <a
+                  className="font-mono"
+                  href={explorerTransactionUrl(network, signature)}
+                  title={signature}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {shortenBase58(signature)}
+                </a>
+              </>
+            )}
+          </output>
+        </Field>
+      </FieldGroup>
     </form>
   );
 }

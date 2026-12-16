@@ -18,7 +18,7 @@ export class NftsPage {
   constructor(page: Page) {
     this.page = page;
     this.nftsPage = page.getByTestId('nfts-page');
-    this.grid = this.nftsPage.getByRole('list');
+    this.grid = this.nftsPage.getByRole('list', { name: 'NFTs' });
     this.showHidden = this.nftsPage.getByRole('checkbox', {
       name: /Show hidden/,
     });

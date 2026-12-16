@@ -19,7 +19,7 @@ async function openConnected() {
 }
 
 function cardNames() {
-  const grid = screen.getByRole('list');
+  const grid = screen.getByRole('list', { name: 'NFTs' });
   return within(grid)
     .getAllByRole('link')
     .map((link) => link.textContent);

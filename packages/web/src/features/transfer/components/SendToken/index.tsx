@@ -1,5 +1,15 @@
 import { useId, useState } from 'react';
-import { Button, Checkbox, Input } from '@repo/ui';
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Checkbox,
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  Input,
+} from '@repo/ui';
 import { explorerTransactionUrl, type TokenHolding } from '@repo/core';
 import type { UiWalletAccount } from '../../../../lib/wallet/client';
 import { formatSol } from '../../../../utils/amount';
@@ -8,7 +18,6 @@ import { TransferFee } from '../TransferFee';
 import { SendFailure } from '../SendFailure';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import { useSendToken } from './hooks/use-send-token';
-import { sendFormClass } from '../../send-form-class';
 
 interface SendTokenProps {
   account: UiWalletAccount;
@@ -29,6 +38,7 @@ interface SendTokenProps {
 export function SendToken({ account, holding }: SendTokenProps) {
   const recipientId = useId();
   const amountId = useId();
+  const checkedId = useId();
   const [recipient, setRecipient] = useState('');
   const [recipientChecked, setRecipientChecked] = useState(false);
   const [amountText, setAmountText] = useState('');
@@ -54,109 +64,126 @@ export function SendToken({ account, holding }: SendTokenProps) {
   );
 
   return (
-    <form action={sendAction} className={sendFormClass}>
-      <label htmlFor={recipientId}>Recipient address</label>
-      <Input
-        id={recipientId}
-        value={recipient}
-        onChange={(event) => {
-          setRecipient(event.target.value);
-          setRecipientChecked(false);
-          clearResult();
-        }}
-        autoComplete="off"
-        spellCheck={false}
-        disabled={isSending}
-      />
+    <form action={sendAction}>
+      <FieldGroup className="gap-5">
+        <Field>
+          <FieldLabel htmlFor={recipientId}>Recipient address</FieldLabel>
+          <Input
+            id={recipientId}
+            value={recipient}
+            onChange={(event) => {
+              setRecipient(event.target.value);
+              setRecipientChecked(false);
+              clearResult();
+            }}
+            autoComplete="off"
+            spellCheck={false}
+            disabled={isSending}
+          />
+        </Field>
 
-      <label htmlFor={amountId}>Amount</label>
-      <Input
-        id={amountId}
-        value={amountText}
-        onChange={(event) => {
-          setAmountText(event.target.value);
-          clearResult();
-        }}
-        inputMode="decimal"
-        autoComplete="off"
-        disabled={isSending}
-      />
+        <Field>
+          <FieldLabel htmlFor={amountId}>Amount</FieldLabel>
+          <Input
+            id={amountId}
+            value={amountText}
+            onChange={(event) => {
+              setAmountText(event.target.value);
+              clearResult();
+            }}
+            inputMode="decimal"
+            autoComplete="off"
+            disabled={isSending}
+          />
+        </Field>
 
-      {transfer && <TransferFee fee={fee.data} isError={fee.isError} />}
-      {transfer && newAccountRent !== undefined && (
-        <p>Recipient&apos;s new token account: {formatSol(newAccountRent)}</p>
-      )}
+        {transfer && <TransferFee fee={fee.data} isError={fee.isError} />}
+        {transfer && newAccountRent !== undefined && (
+          <FieldDescription>
+            Recipient&apos;s new token account: {formatSol(newAccountRent)}
+          </FieldDescription>
+        )}
 
-      {refusalMessage && (
-        <p role="alert" className="text-destructive">
-          {refusalMessage}
-        </p>
-      )}
-      {recipientFailed && (
-        <p role="alert" className="text-destructive">
-          Could not check the recipient&apos;s address.
-        </p>
-      )}
-      {rentFailed && (
-        <p role="alert" className="text-destructive">
-          Could not load what the recipient&apos;s new token account costs.
-        </p>
-      )}
-      {isRecipientUnused && (
-        <>
-          <p role="alert" className="text-destructive">
-            This address has no SOL and no transactions. If it is mistyped, no
-            one can ever use the tokens you send to it.
-          </p>
-          <label className="col-span-full flex items-center gap-2">
-            <Checkbox
-              checked={recipientChecked}
-              onCheckedChange={setRecipientChecked}
-              disabled={isSending}
-            />
-            I checked the address
-          </label>
-        </>
-      )}
-
-      <Button
-        type="submit"
-        disabled={
-          !canSend ||
-          !transfer ||
-          refusalMessage !== null ||
-          isUnchecked ||
-          (isRecipientUnused && !recipientChecked) ||
-          isSending
-        }
-      >
-        {canSend ? 'Send' : 'Wallet cannot send transactions'}
-      </Button>
-
-      {error !== undefined && (
-        <SendFailure error={error} unconfirmed={unconfirmed} />
-      )}
-
-      {/* Kept even when empty: screen readers announce changes only to a
-          status element that is already on the page. */}
-      <output>
-        {isSending && 'Sending…'}
-
-        {signature !== undefined && (
+        {refusalMessage && (
+          <Alert variant="destructive">
+            <AlertDescription>{refusalMessage}</AlertDescription>
+          </Alert>
+        )}
+        {recipientFailed && (
+          <Alert variant="destructive">
+            <AlertDescription>
+              Could not check the recipient&apos;s address.
+            </AlertDescription>
+          </Alert>
+        )}
+        {rentFailed && (
+          <Alert variant="destructive">
+            <AlertDescription>
+              Could not load what the recipient&apos;s new token account costs.
+            </AlertDescription>
+          </Alert>
+        )}
+        {isRecipientUnused && (
           <>
-            Sent{' '}
-            <a
-              className="font-mono"
-              href={explorerTransactionUrl(network, signature)}
-              title={signature}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {shortenBase58(signature)}
-            </a>
+            <Alert variant="destructive">
+              <AlertDescription>
+                This address has no SOL and no transactions. If it is mistyped,
+                no one can ever use the tokens you send to it.
+              </AlertDescription>
+            </Alert>
+            <Field orientation="horizontal">
+              <Checkbox
+                id={checkedId}
+                checked={recipientChecked}
+                onCheckedChange={setRecipientChecked}
+                disabled={isSending}
+              />
+              <FieldLabel htmlFor={checkedId}>I checked the address</FieldLabel>
+            </Field>
           </>
         )}
-      </output>
+
+        {error !== undefined && (
+          <SendFailure error={error} unconfirmed={unconfirmed} />
+        )}
+
+        <Field>
+          <Button
+            type="submit"
+            disabled={
+              !canSend ||
+              !transfer ||
+              refusalMessage !== null ||
+              isUnchecked ||
+              (isRecipientUnused && !recipientChecked) ||
+              isSending
+            }
+          >
+            {canSend ? 'Send' : 'Wallet cannot send transactions'}
+          </Button>
+
+          {/* Kept even when empty, taking no space: screen readers announce
+              changes only to a status element that is already on the page. */}
+          <output className="empty:sr-only">
+            {isSending && 'Sending…'}
+
+            {signature !== undefined && (
+              <>
+                Sent{' '}
+                <a
+                  className="font-mono"
+                  href={explorerTransactionUrl(network, signature)}
+                  title={signature}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {shortenBase58(signature)}
+                </a>
+              </>
+            )}
+          </output>
+        </Field>
+      </FieldGroup>
     </form>
   );
 }

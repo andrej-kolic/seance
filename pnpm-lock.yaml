@@ -234,6 +234,9 @@ catalogs:
     browserslist-to-esbuild:
       specifier: 2.1.1
       version: 2.1.1
+    cn:
+      specifier: 0.5.2
+      version: 0.5.2
     jsdom:
       specifier: 31.0.1
       version: 31.0.1
@@ -849,7 +852,7 @@ importers:
         specifier: 0.7.1
         version: 0.7.1
       cn:
-        specifier: 0.5.2
+        specifier: 'catalog:'
         version: 0.5.2
       lucide-react:
         specifier: 'catalog:'
@@ -936,6 +939,9 @@ importers:
       '@tanstack/react-router':
         specifier: 1.171.0
         version: 1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
       lucide-react:
         specifier: 'catalog:'
         version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
