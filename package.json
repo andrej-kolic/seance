@@ -68,7 +68,7 @@
     "oxfmt": "0.82.0",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "7.0.2009",
-    "rulesync": "43.20.1",
+    "rulesync": "46.0.0",
     "syncpack": "15.5.0",
     "turbo": "catalog:",
     "typescript": "7.0.2"
