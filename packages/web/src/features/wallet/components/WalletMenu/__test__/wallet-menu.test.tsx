@@ -28,6 +28,34 @@ import { shortenBase58 } from '../../../../../utils/base58';
 
 setUpWalletPage();
 
+const OTHER_WALLET_NAME = 'Other wallet';
+const SWITCH_BUTTON = { name: `Switch to ${OTHER_WALLET_NAME}` } as const;
+
+/** Installs a second wallet with a key of its own, which it returns. */
+async function addOtherWallet(
+  options: Partial<Parameters<typeof installFakeWallet>[0]> = {},
+) {
+  const key = await createFakeWalletKey();
+  onTestFinished(
+    installFakeWallet({ key, name: OTHER_WALLET_NAME, ...options }),
+  );
+  return key;
+}
+
+/** A connect the wallet leaves unanswered until `refuse` runs. */
+function pendingAnswer() {
+  let refuse = () => {};
+  const connectAnswer = new Promise<void>((_resolve, reject) => {
+    refuse = () => reject(new Error('User rejected the request.'));
+  });
+  return { connectAnswer, refuse: () => refuse() };
+}
+
+async function closeMenu() {
+  fireEvent.keyDown(document.body, { key: 'Escape' });
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+}
+
 const MENU_BUTTON = { name: 'Connect' } as const;
 
 async function header() {
@@ -207,6 +235,25 @@ describe('header wallet menu', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('showsWhyOnReopening_whenWalletRefusesAfterMenuIsClosed', async () => {
+    const { connectAnswer, refuse } = pendingAnswer();
+    addFakeWallet({ connectAnswer });
+    renderAt('/about');
+    await connect();
+    await closeMenu();
+
+    await openConnectMenu();
+    expect(await screen.findByRole('button', CONNECT_BUTTON)).toBeDisabled();
+    await closeMenu();
+    await act(async () => refuse());
+    await openConnectMenu();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not connect: User rejected the request.',
+    );
+    expect(screen.getByRole('button', CONNECT_BUTTON)).toBeEnabled();
+  });
+
   it('showsPlainMessage_whenWalletSharesNoAccount', async () => {
     addFakeWallet({ shareNoAccount: true });
     renderAt('/about');
@@ -302,5 +349,92 @@ describe('header wallet menu', () => {
     expect(
       await (await header()).findByRole('button', MENU_BUTTON),
     ).toBeInTheDocument();
+  });
+
+  it('connectsTheOtherWalletAndClosesTheMenu_whenSwitchIsPicked', async () => {
+    addFakeWallet();
+    const otherKey = await addOtherWallet();
+    renderAt('/about');
+    await connect();
+    await openAccountMenu();
+
+    fireEvent.click(await screen.findByRole('button', SWITCH_BUTTON));
+
+    expect(
+      await (await header()).findByText(shortenBase58(otherKey.address)),
+    ).toBeInTheDocument();
+    expect(
+      (await header()).getByRole('img', { name: OTHER_WALLET_NAME }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Disconnect' })).toBeNull(),
+    );
+  });
+
+  it('keepsTheFirstWalletAndShowsWhy_whenTheOtherRefuses', async () => {
+    addFakeWallet();
+    await addOtherWallet({ refuseConnect: true });
+    renderAt('/about');
+    await connect();
+    await openAccountMenu();
+
+    fireEvent.click(await screen.findByRole('button', SWITCH_BUTTON));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not connect: User rejected the request.',
+    );
+    expect(
+      screen.getByText(shortenBase58(walletKey().address)),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', SWITCH_BUTTON)).toBeEnabled();
+  });
+
+  it('showsWhyOnReopening_whenTheOtherRefusesAfterTheMenuIsClosed', async () => {
+    const { connectAnswer, refuse } = pendingAnswer();
+    addFakeWallet();
+    await addOtherWallet({ connectAnswer });
+    renderAt('/about');
+    await connect();
+    await openAccountMenu();
+    fireEvent.click(await screen.findByRole('button', SWITCH_BUTTON));
+    await closeMenu();
+
+    await act(async () => refuse());
+    await openAccountMenu();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not connect: User rejected the request.',
+    );
+  });
+
+  it('connectsAThirdWallet_whenTheSecondNeverAnswers', async () => {
+    addFakeWallet();
+    await addOtherWallet({ connectAnswer: pendingAnswer().connectAnswer });
+    const thirdKey = await addOtherWallet({ name: 'Third wallet' });
+    renderAt('/about');
+    await connect();
+    await openAccountMenu();
+    fireEvent.click(await screen.findByRole('button', SWITCH_BUTTON));
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Switch to Third wallet' }),
+    );
+
+    expect(
+      await (await header()).findByText(shortenBase58(thirdKey.address)),
+    ).toBeInTheDocument();
+  });
+
+  it('showsNoSwitchRow_whenOnlyOneWalletIsInstalled', async () => {
+    addFakeWallet();
+    renderAt('/about');
+    await connect();
+
+    await openAccountMenu();
+
+    // Only the menu: the header has a "Switch to light theme" button.
+    const menu = within(await screen.findByRole('dialog', { name: 'Wallet' }));
+    expect(menu.getByRole('button', { name: 'Disconnect' })).toBeVisible();
+    expect(menu.queryByRole('button', { name: /^Switch to/ })).toBeNull();
   });
 });

@@ -2,10 +2,11 @@
 import {
   addFakeWallet,
   connect,
+  openAccountMenu,
   setUpWalletPage,
   walletKey,
 } from '../../../../../../test/wallet-page-setup';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import {
   address,
   getBase58Encoder,
@@ -14,7 +15,10 @@ import {
   signatureBytes,
   verifySignature,
 } from '@solana/kit';
-import { createFakeWalletKey } from '@repo/core/mocks/fake-wallet';
+import {
+  createFakeWalletKey,
+  installFakeWallet,
+} from '@repo/core/mocks/fake-wallet';
 import { renderAt } from '../../../../../app/__test__/render-at';
 
 setUpWalletPage();
@@ -87,6 +91,28 @@ describe('dashboard sign a message', () => {
     );
     expect(screen.getByText('1.5 SOL (devnet)')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign' })).toBeEnabled();
+  });
+
+  it('dropsTheRefusal_whenSwitchingToAnotherWalletWithTheSameAddress', async () => {
+    addFakeWallet({ refuseSign: true });
+    onTestFinished(
+      installFakeWallet({ key: walletKey(), name: 'Other wallet' }),
+    );
+    renderAt('/');
+    await connect();
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign' }));
+    await screen.findByText(/Could not sign/);
+
+    await openAccountMenu();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Switch to Other wallet' }),
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByText(/Could not sign/)).toBeNull(),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign' }));
+    expect(await screen.findByText('Verified')).toBeInTheDocument();
   });
 
   it('disablesSignButton_whenAccountCannotSignMessages', async () => {

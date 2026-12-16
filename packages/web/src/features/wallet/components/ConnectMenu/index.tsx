@@ -1,22 +1,9 @@
 import { useWallets } from '@solana/kit-plugin-wallet/react';
 import { Button, Popover, PopoverContent, PopoverTrigger } from '@repo/ui';
-import type { UiWallet } from '../../../../lib/wallet/client';
+import { useConnectWallet } from '../../../../lib/wallet/hooks/use-connect-wallet';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
+import { walletKey } from '../../wallet-key';
 import { ConnectButton } from '../ConnectButton';
-
-// Two wallets may share a name, so a React key comes from the wallet's handle:
-// the plugin reuses it until the wallet's accounts, chains or features change.
-const walletKeys = new WeakMap<UiWallet, number>();
-let nextWalletKey = 0;
-
-function walletKey(wallet: UiWallet): number {
-  let key = walletKeys.get(wallet);
-  if (key === undefined) {
-    key = nextWalletKey++;
-    walletKeys.set(wallet, key);
-  }
-  return key;
-}
 
 /**
  * A Connect button that opens a menu of the installed wallets, such as
@@ -26,11 +13,22 @@ function walletKey(wallet: UiWallet): number {
 export function ConnectMenu() {
   const walletClient = useWalletClient();
   const wallets = useWallets(walletClient);
+  // Here, not in the row: a wallet may refuse after the menu closes, and the
+  // reason must still show when it opens again.
+  const { attempt, connect, dismissError } = useConnectWallet();
 
   return (
-    <Popover>
+    <Popover
+      onOpenChange={(open) => {
+        if (!open) dismissError();
+      }}
+    >
       <PopoverTrigger render={<Button />}>Connect</PopoverTrigger>
-      <PopoverContent align="start" aria-label="Wallets">
+      <PopoverContent
+        align="start"
+        aria-label="Wallets"
+        className={wallets.length === 0 ? undefined : 'w-48 p-1.5'}
+      >
         {wallets.length === 0 ? (
           <p>
             No Solana wallet found. Install{' '}
@@ -44,10 +42,15 @@ export function ConnectMenu() {
             , then reload this page.
           </p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-1">
             {wallets.map((candidate) => (
               <li key={walletKey(candidate)}>
-                <ConnectButton wallet={candidate} />
+                <ConnectButton
+                  wallet={candidate}
+                  label="Connect"
+                  attempt={attempt}
+                  onConnect={connect}
+                />
               </li>
             ))}
           </ul>

@@ -16,11 +16,17 @@ import { DashboardLayout } from '../DashboardLayout';
 
 interface ConnectedAccountProps {
   account: UiWalletAccount;
+  walletName: string;
 }
 
 // Each part that holds state is keyed by the address, so another account
-// starts with empty forms and without the last signature or send.
-export function ConnectedAccount({ account }: ConnectedAccountProps) {
+// starts with empty forms and without the last signature or send. Signing is
+// keyed by the wallet too: two wallets may hold the same address, and one's
+// refusal must not show for the other.
+export function ConnectedAccount({
+  account,
+  walletName,
+}: ConnectedAccountProps) {
   const owner = accountAddress(account);
 
   return (
@@ -49,7 +55,10 @@ export function ConnectedAccount({ account }: ConnectedAccountProps) {
             <Send key={account.address} account={account} />
           </SectionCard>
           <SectionCard title="Sign a message">
-            <SignMessage key={account.address} account={account} />
+            <SignMessage
+              key={`${walletName}:${account.address}`}
+              account={account}
+            />
           </SectionCard>
         </>
       }

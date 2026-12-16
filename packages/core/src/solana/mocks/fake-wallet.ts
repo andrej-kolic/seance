@@ -101,6 +101,11 @@ interface FakeWalletOptions {
   name: string;
   /** Refuse every connect, as when the user clicks Cancel in Phantom. */
   refuseConnect?: boolean;
+  /**
+   * Wait for this before answering a connect, as Phantom waits for the user. If
+   * it rejects, the connect fails with its error.
+   */
+  connectAnswer?: Promise<void>;
   /** Approve every connect but share no account. */
   shareNoAccount?: boolean;
   /** Fail every disconnect. */
@@ -142,6 +147,7 @@ export function installFakeWallet({
   key,
   name,
   refuseConnect = false,
+  connectAnswer,
   shareNoAccount = false,
   refuseDisconnect = false,
   canDisconnect = true,
@@ -240,6 +246,9 @@ export function installFakeWallet({
     'standard:connect': {
       version: '1.0.0',
       connect: async () => {
+        // Awaiting `undefined` would still answer later, and tests that act
+        // right after a connect would reach the page before it connects.
+        if (connectAnswer) await connectAnswer;
         if (refuseConnect) throw new Error('User rejected the request.');
         if (!shareNoAccount) setAccounts([account]);
         return { accounts };
