@@ -1,5 +1,11 @@
 import { useId, useState } from 'react';
-import { NativeSelect, NativeSelectOption } from '@repo/ui';
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+  NativeSelect,
+  NativeSelectOption,
+} from '@repo/ui';
 import { useIsMutating, useQuery } from '@tanstack/react-query';
 import {
   accountQueries,
@@ -12,7 +18,6 @@ import {
 } from '../../../../lib/wallet/client';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import { shortenBase58 } from '../../../../utils/base58';
-import { sendFormClass } from '../../send-form-class';
 import { SendSol } from '../SendSol';
 import { SendToken } from '../SendToken';
 
@@ -55,9 +60,9 @@ export function Send({ account }: SendProps) {
   );
 
   return (
-    <div className="space-y-2">
-      <div className={sendFormClass}>
-        <label htmlFor={pickerId}>Asset</label>
+    <FieldGroup className="gap-5">
+      <Field>
+        <FieldLabel htmlFor={pickerId}>Asset</FieldLabel>
         <NativeSelect
           id={pickerId}
           value={holding ? picked : SOL}
@@ -71,12 +76,12 @@ export function Send({ account }: SendProps) {
             </NativeSelectOption>
           ))}
         </NativeSelect>
-      </div>
+      </Field>
       {holding ? (
         <SendToken key={holding.source} account={account} holding={holding} />
       ) : (
         <SendSol account={account} />
       )}
-    </div>
+    </FieldGroup>
   );
 }

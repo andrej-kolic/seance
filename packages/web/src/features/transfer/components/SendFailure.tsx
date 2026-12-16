@@ -1,5 +1,6 @@
 import type { Signature } from '@solana/kit';
 import { explorerTransactionUrl } from '@repo/core';
+import { Alert, AlertDescription } from '@repo/ui';
 import { shortenBase58 } from '../../../utils/base58';
 import { useWalletClient } from '../../../lib/wallet/hooks/use-wallet-client';
 
@@ -21,24 +22,26 @@ export function SendFailure({ error, unconfirmed }: SendFailureProps) {
   const { network } = useWalletClient().connection;
   if (unconfirmed === undefined) {
     return (
-      <p role="alert" className="text-destructive">
-        Could not send: {error}
-      </p>
+      <Alert variant="destructive">
+        <AlertDescription>Could not send: {error}</AlertDescription>
+      </Alert>
     );
   }
   return (
-    <p role="alert" className="text-destructive">
-      Could not confirm the transfer ({error}). It may still land: check{' '}
-      <a
-        className="font-mono"
-        href={explorerTransactionUrl(network, unconfirmed)}
-        title={unconfirmed}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {shortenBase58(unconfirmed)}
-      </a>{' '}
-      before sending again.
-    </p>
+    <Alert variant="destructive">
+      <AlertDescription>
+        Could not confirm the transfer ({error}). It may still land: check{' '}
+        <a
+          className="font-mono"
+          href={explorerTransactionUrl(network, unconfirmed)}
+          title={unconfirmed}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {shortenBase58(unconfirmed)}
+        </a>{' '}
+        before sending again.
+      </AlertDescription>
+    </Alert>
   );
 }

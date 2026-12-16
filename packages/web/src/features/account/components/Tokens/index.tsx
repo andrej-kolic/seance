@@ -5,6 +5,14 @@ import {
   accountQueries,
 } from '@repo/core';
 import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from '@repo/ui';
+import {
   accountAddress,
   type UiWalletAccount,
 } from '../../../../lib/wallet/client';
@@ -31,30 +39,38 @@ export function Tokens({ account }: TokensProps) {
   if (tokens.length === 0) return <p>No SPL tokens yet.</p>;
 
   return (
-    <ul className="space-y-2">
+    <ItemGroup>
       {tokens.map((holding) => {
         const { source, mint, info } = holding;
         const label = info?.name ?? shortenBase58(mint);
         const logoSrc = tokenLogoSrc(info?.logo);
         return (
-          <li key={source} className="flex flex-wrap gap-x-4 gap-y-2">
-            <a
-              className={info ? 'inline-flex items-center gap-2' : 'font-mono'}
-              href={explorerAddressUrl(connection.network, mint)}
-              title={mint}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {logoSrc && <img src={logoSrc} alt="" width={20} height={20} />}
-              {label}
-            </a>
-            <span className="wrap-anywhere">
+          <Item key={source} render={<li />} variant="outline" size="sm">
+            {logoSrc && (
+              <ItemMedia>
+                <img src={logoSrc} alt="" width={20} height={20} />
+              </ItemMedia>
+            )}
+            <ItemContent>
+              <ItemTitle>
+                <a
+                  className={info ? undefined : 'font-mono'}
+                  href={explorerAddressUrl(connection.network, mint)}
+                  title={mint}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {label}
+                </a>
+              </ItemTitle>
+            </ItemContent>
+            <ItemActions className="wrap-anywhere">
               {tokenAmountToString(holding)}
               {info && ` ${info.symbol}`}
-            </span>
-          </li>
+            </ItemActions>
+          </Item>
         );
       })}
-    </ul>
+    </ItemGroup>
   );
 }

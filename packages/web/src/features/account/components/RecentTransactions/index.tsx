@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Address } from '@solana/kit';
 import { explorerTransactionUrl, accountQueries } from '@repo/core';
+import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from '@repo/ui';
 import { shortenBase58 } from '../../../../utils/base58';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 
@@ -40,26 +41,32 @@ export function RecentTransactions({ address }: RecentTransactionsProps) {
   if (transactions.length === 0) return <p>No transactions yet.</p>;
 
   return (
-    <ol className="space-y-2">
+    <ItemGroup>
       {transactions.map(({ signature, time, failed }) => (
-        <li key={signature} className="flex flex-wrap gap-x-4 gap-y-2">
-          <a
-            className="font-mono"
-            href={explorerTransactionUrl(connection.network, signature)}
-            title={signature}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {shortenBase58(signature)}
-          </a>
-          {failed && <span className="text-destructive">failed</span>}
-          {time === null ? (
-            <span>time unknown</span>
-          ) : (
-            <TransactionTime time={time} />
-          )}
-        </li>
+        <Item key={signature} render={<li />} variant="outline" size="sm">
+          <ItemContent>
+            <ItemTitle>
+              <a
+                className="font-mono"
+                href={explorerTransactionUrl(connection.network, signature)}
+                title={signature}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {shortenBase58(signature)}
+              </a>
+              {failed && <span className="text-destructive">failed</span>}
+            </ItemTitle>
+          </ItemContent>
+          <ItemActions className="text-muted-foreground">
+            {time === null ? (
+              <span>time unknown</span>
+            ) : (
+              <TransactionTime time={time} />
+            )}
+          </ItemActions>
+        </Item>
       ))}
-    </ol>
+    </ItemGroup>
   );
 }

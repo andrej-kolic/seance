@@ -23,25 +23,23 @@ export function NetworkPicker() {
   const setNetwork = useNetwork((state) => state.setNetwork);
 
   return (
-    <label className="inline-flex items-center gap-2">
-      Network
-      <NativeSelect
-        value={network}
-        onChange={(event) => {
-          const picked = availableNetworks.find(
-            (candidate) => candidate === event.target.value,
-          );
-          if (picked) setNetwork(picked);
-        }}
-      >
-        {availableNetworks.map((candidate) => (
-          <NativeSelectOption key={candidate} value={candidate}>
-            {connections[candidate]?.mocked
-              ? `${LABELS[candidate]} (mock)`
-              : LABELS[candidate]}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </label>
+    <NativeSelect
+      aria-label="Network"
+      value={network}
+      onChange={(event) => {
+        const picked = availableNetworks.find(
+          (candidate) => candidate === event.target.value,
+        );
+        if (picked) setNetwork(picked);
+      }}
+    >
+      {availableNetworks.map((candidate) => (
+        <NativeSelectOption key={candidate} value={candidate}>
+          {connections[candidate]?.mocked
+            ? `${LABELS[candidate]} (mock)`
+            : LABELS[candidate]}
+        </NativeSelectOption>
+      ))}
+    </NativeSelect>
   );
 }

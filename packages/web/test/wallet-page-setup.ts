@@ -20,15 +20,12 @@ import {
 } from '@repo/core/mocks/handlers';
 import { networkStore } from '../src/lib/wallet/network';
 
-/** The name of the fake wallet's Connect button. */
-const CONNECT = `Connect ${FAKE_WALLET_NAME}`;
-
 /**
- * Finds the fake wallet's Connect button in the header's menu, as
- * `findByRole('button', CONNECT_BUTTON)`. jsdom hides a closed popover and
- * can't open one, so it matches the button while hidden; E2E opens the menu.
+ * Finds the fake wallet's Connect button in an open Connect menu, as
+ * `findByRole('button', CONNECT_BUTTON)`. A closed menu isn't on the page;
+ * `openConnectMenu` opens the header's.
  */
-export const CONNECT_BUTTON = { name: CONNECT, hidden: true } as const;
+export const CONNECT_BUTTON = { name: `Connect ${FAKE_WALLET_NAME}` } as const;
 
 let unregister: (() => void) | undefined;
 // A new key for each test:
@@ -82,12 +79,33 @@ export function removeFakeWallet(): void {
 }
 
 /**
- * Opens the header's Connect menu, then clicks the fake wallet's Connect
- * button once it shows. The header's menu, because the dashboard shows a
+ * Opens the header's Connect menu. The header's, because the dashboard shows a
  * second one before a wallet connects.
  */
-export async function connect(): Promise<void> {
+export async function openConnectMenu(): Promise<void> {
   const header = within(await screen.findByTestId('app-header'));
   fireEvent.click(await header.findByRole('button', { name: 'Connect' }));
-  fireEvent.click(await header.findByRole('button', CONNECT_BUTTON));
+}
+
+/**
+ * Opens the header's Connect menu, then clicks the fake wallet's Connect
+ * button once it shows.
+ */
+export async function connect(): Promise<void> {
+  await openConnectMenu();
+  fireEvent.click(await screen.findByRole('button', CONNECT_BUTTON));
+}
+
+/** Opens the menu of the connected wallet, in the header. */
+export async function openAccountMenu(): Promise<void> {
+  const header = within(await screen.findByTestId('app-header'));
+  fireEvent.click(
+    await header.findByRole('button', { name: new RegExp(FAKE_WALLET_NAME) }),
+  );
+}
+
+/** Picks Disconnect in the connected wallet's menu. */
+export async function disconnect(): Promise<void> {
+  await openAccountMenu();
+  fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
 }

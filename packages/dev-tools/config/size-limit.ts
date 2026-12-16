@@ -15,17 +15,17 @@ const sizeLimitConfig = [
   {
     name: 'JavaScript',
     path: ['dist/assets/*.js', `!${SENTRY_FILES}`],
-    // 224.07 kB with the shadcn/ui components, on Base UI (web-esbuild with
-    // the features profile, the largest); about 15% room, as
-    // docs/template/bundle-size.md asks.
-    limit: '258 kB',
+    // 255.69 kB with the shadcn/ui components, on Base UI, whose popover is
+    // 30 kB of it (web-esbuild with the features profile, the largest);
+    // about 15% room, as docs/template/bundle-size.md asks.
+    limit: '294 kB',
   },
   {
     name: 'CSS',
     path: 'dist/assets/*.css',
-    // 8.48 kB with Tailwind and the theme (web-esbuild with the features
+    // 10.02 kB with Tailwind and the theme (web-esbuild with the features
     // profile, the largest).
-    limit: '9.8 kB',
+    limit: '11.5 kB',
   },
   {
     name: 'Everything downloaded',
@@ -37,7 +37,7 @@ const sizeLimitConfig = [
       '!dist/assets/roboto-{cyrillic,greek,latin-ext,math,symbols,vietnamese}*.woff2',
       `!${SENTRY_FILES}`,
     ],
-    // 278.22 kB with the Roboto font, on web-esbuild with the features profile,
+    // 311.37 kB with the Roboto font, on web-esbuild with the features profile,
     // the largest.
     limit: '320 kB',
   },

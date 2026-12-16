@@ -6,13 +6,13 @@ import { ThemeSwitch } from '../ThemeSwitch';
 
 interface HeaderProps {
   title: string;
-  /** Shown before the theme button, such as the network dropdown. */
+  /** Shown after the theme button, such as the network dropdown. */
   children?: ReactNode;
 }
 
 /**
  * The bar at the top of every page: logo and title (one link to the
- * dashboard), page links, `children`, theme button.
+ * dashboard), page links, theme button, `children`.
  */
 export function Header({ title, children }: HeaderProps) {
   return (
@@ -28,9 +28,9 @@ export function Header({ title, children }: HeaderProps) {
           {title}
         </Link>
         <MainNav />
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-2 text-sm">
-          {children}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 text-sm">
           <ThemeSwitch />
+          {children}
         </div>
       </div>
     </header>

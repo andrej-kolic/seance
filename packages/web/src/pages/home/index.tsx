@@ -30,10 +30,7 @@ export function HomePage() {
       <h1>Dashboard</h1>
       {/* The header's wallet menu shows the wait for a saved wallet. */}
       {status === 'pending' || status === 'reconnecting' ? null : connected ? (
-        <ConnectedAccount
-          account={connected.account}
-          wallet={connected.wallet}
-        />
+        <ConnectedAccount account={connected.account} />
       ) : (
         <>
           <p>

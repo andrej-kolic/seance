@@ -3,6 +3,7 @@ import {
   addFakeWallet,
   connect,
   CONNECT_BUTTON,
+  disconnect,
   removeFakeWallet,
   setUpWalletPage,
   walletKey,
@@ -63,7 +64,7 @@ describe('/ dashboard', () => {
     const page = within(await screen.findByTestId('home-page'));
 
     fireEvent.click(await page.findByRole('button', { name: 'Connect' }));
-    fireEvent.click(await page.findByRole('button', CONNECT_BUTTON));
+    fireEvent.click(await screen.findByRole('button', CONNECT_BUTTON));
 
     expect(await page.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
   });
@@ -72,12 +73,12 @@ describe('/ dashboard', () => {
     addFakeWallet({ refuseDisconnect: true });
     renderAt('/');
     await connect();
-    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+    await disconnect();
     await screen.findByText(/^Could not disconnect/);
     const page = within(screen.getByTestId('home-page'));
 
     fireEvent.click(await page.findByRole('button', { name: 'Connect' }));
-    fireEvent.click(await page.findByRole('button', CONNECT_BUTTON));
+    fireEvent.click(await screen.findByRole('button', CONNECT_BUTTON));
     await page.findByText('1.5 SOL (devnet)');
     // The wallet goes away, so the header shows its Connect button again.
     removeFakeWallet();
@@ -296,10 +297,7 @@ describe('/ dashboard', () => {
       `https://explorer.solana.com/address/${USDC_MINT}?cluster=devnet`,
     );
     expect(usdcLink).toHaveAttribute('title', USDC_MINT);
-    expect(within(usdcLink).getByRole('presentation')).toHaveAttribute(
-      'src',
-      usdcLogo,
-    );
+    expect(list.querySelector('img')).toHaveAttribute('src', usdcLogo);
     expect(
       within(list).getByRole('link', { name: 'Es9v…wNYB' }),
     ).toHaveAttribute('title', OTHER_MINT);

@@ -2,7 +2,14 @@ import { useState, useTransition } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Address } from '@solana/kit';
 import { nftQueries } from '@repo/core';
-import { Button, Checkbox } from '@repo/ui';
+import {
+  Button,
+  Checkbox,
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+} from '@repo/ui';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import { NftCard } from '../NftCard';
 
@@ -48,6 +55,7 @@ export function NftGallery({ address }: NftGalleryProps) {
       ) : (
         <ul
           className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-4 aria-busy:opacity-50"
+          aria-label="NFTs"
           aria-busy={isTurning}
         >
           {shown.map((nft) => (
@@ -56,23 +64,35 @@ export function NftGallery({ address }: NftGalleryProps) {
         </ul>
       )}
 
-      <nav className="flex items-center gap-4" aria-label="NFT pages">
-        <Button
-          variant="outline"
-          disabled={page === 1 || isTurning}
-          onClick={() => turnTo(page - 1)}
-        >
-          Previous
-        </Button>
-        <span>Page {page}</span>
-        <Button
-          variant="outline"
-          disabled={!data.hasNextPage || isTurning}
-          onClick={() => turnTo(page + 1)}
-        >
-          Next
-        </Button>
-      </nav>
+      {/* Buttons, not the stock PaginationPrevious and PaginationNext: those
+          are links, and an NFT page has no address of its own. */}
+      <Pagination aria-label="NFT pages">
+        <PaginationContent>
+          <PaginationItem>
+            <Button
+              variant="ghost"
+              disabled={page === 1 || isTurning}
+              onClick={() => turnTo(page - 1)}
+            >
+              <ChevronLeft data-icon="inline-start" />
+              Previous
+            </Button>
+          </PaginationItem>
+          <PaginationItem className="px-3 text-sm text-muted-foreground">
+            Page {page}
+          </PaginationItem>
+          <PaginationItem>
+            <Button
+              variant="ghost"
+              disabled={!data.hasNextPage || isTurning}
+              onClick={() => turnTo(page + 1)}
+            >
+              Next
+              <ChevronRight data-icon="inline-end" />
+            </Button>
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
     </div>
   );
 }

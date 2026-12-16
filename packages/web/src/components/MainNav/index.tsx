@@ -8,7 +8,7 @@ const linkClass =
 export function MainNav() {
   return (
     <nav
-      className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium"
+      className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium max-sm:order-last max-sm:w-full"
       aria-label="Main"
     >
       <Link to="/" className={linkClass} activeOptions={{ exact: true }}>

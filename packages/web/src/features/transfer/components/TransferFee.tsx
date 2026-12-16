@@ -1,4 +1,5 @@
 import type { Lamports } from '@solana/kit';
+import { FieldDescription } from '@repo/ui';
 import { formatSol } from '../../../utils/amount';
 
 interface TransferFeeProps {
@@ -7,6 +8,13 @@ interface TransferFeeProps {
 }
 
 export function TransferFee({ fee, isError }: TransferFeeProps) {
-  if (isError) return <p>Could not estimate the network fee.</p>;
-  return <p>Network fee: {fee === undefined ? 'Loading…' : formatSol(fee)}</p>;
+  if (isError)
+    return (
+      <FieldDescription>Could not estimate the network fee.</FieldDescription>
+    );
+  return (
+    <FieldDescription>
+      Network fee: {fee === undefined ? 'Loading…' : formatSol(fee)}
+    </FieldDescription>
+  );
 }
