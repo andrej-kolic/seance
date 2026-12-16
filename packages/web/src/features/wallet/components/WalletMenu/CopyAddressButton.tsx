@@ -37,7 +37,7 @@ export function CopyAddressButton({ address }: CopyAddressButtonProps) {
       onClick={() => void copy()}
     >
       <Copy data-icon="inline-start" />
-      {LABELS[status]}
+      <span aria-live="polite">{LABELS[status]}</span>
     </Button>
   );
 }
