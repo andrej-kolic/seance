@@ -121,6 +121,12 @@ interface FakeWalletOptions {
    * lists it only on those. Every network by default.
    */
   chains?: readonly SolanaChain[];
+  /**
+   * Called at install with a function that switches the connected wallet to
+   * another account, as picking one in Phantom does. The wallet can't sign with
+   * that account: it holds only `key`.
+   */
+  onInstall?: (switchAccount: (next: FakeWalletKey) => void) => void;
 }
 
 /**
@@ -143,6 +149,7 @@ export function installFakeWallet({
   canSignMessages = true,
   canSignTransactions = true,
   chains = ['solana:devnet', 'solana:testnet', 'solana:mainnet'],
+  onInstall,
 }: FakeWalletOptions): () => void {
   const listeners = new Set<StandardEventsListeners['change']>();
   let accounts: readonly WalletAccount[] = [];
@@ -161,6 +168,16 @@ export function installFakeWallet({
       ...(canSignTransactions ? ['solana:signTransaction' as const] : []),
     ],
   };
+
+  onInstall?.((next) =>
+    setAccounts([
+      {
+        ...account,
+        address: next.address,
+        publicKey: new Uint8Array(next.publicKey),
+      },
+    ]),
+  );
 
   // Imported on the first signature, not here: a page without
   // `crypto.subtle`, such as `about:blank`, also runs the init script.

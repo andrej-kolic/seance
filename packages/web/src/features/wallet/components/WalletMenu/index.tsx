@@ -66,7 +66,10 @@ export function WalletMenu() {
           aria-label="Wallet"
           className="w-48 gap-1 p-1.5"
         >
-          <CopyAddressButton address={connected.account.address} />
+          <CopyAddressButton
+            key={connected.account.address}
+            address={connected.account.address}
+          />
           <form action={disconnectAction}>
             <Button
               type="submit"

@@ -10,8 +10,15 @@ import {
   setUpWalletPage,
   walletKey,
 } from '../../../../../../test/wallet-page-setup';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import {
+  createFakeWalletKey,
   FAKE_WALLET_NAME,
   installFakeWallet,
 } from '@repo/core/mocks/fake-wallet';
@@ -108,6 +115,37 @@ describe('header wallet menu', () => {
       await screen.findByRole('button', { name: 'Copied' }),
     ).toBeInTheDocument();
     expect(writeText).toHaveBeenCalledWith(walletKey().address);
+  });
+
+  it('offersToCopyAgain_whenTheAccountChangesWhileTheMenuIsOpen', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.resolve() },
+      configurable: true,
+    });
+    onTestFinished(() => void Reflect.deleteProperty(navigator, 'clipboard'));
+    const otherKey = await createFakeWalletKey();
+    let switchAccount: ((next: typeof otherKey) => void) | undefined;
+    addFakeWallet({
+      onInstall: (switchTo) => {
+        switchAccount = switchTo;
+      },
+    });
+    renderAt('/about');
+    await connect();
+    await openAccountMenu();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Copy address' }),
+    );
+    await screen.findByRole('button', { name: 'Copied' });
+
+    act(() => switchAccount?.(otherKey));
+
+    expect(
+      await screen.findByText(shortenBase58(otherKey.address)),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Copy address' }),
+    ).toBeInTheDocument();
   });
 
   // jsdom has no clipboard, like a page on plain http.
