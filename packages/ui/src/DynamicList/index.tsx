@@ -1,7 +1,6 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
+import { Button } from '../shadcn/button';
 import { useListObserver, type ListStatus } from './hooks';
-
-import './styles.css';
 
 export interface ListItem {
   id: string;
@@ -18,6 +17,19 @@ interface DynamicListProps {
   'data-testid'?: string;
 }
 
+interface TriggerLook {
+  readonly label: string;
+  readonly variant: ComponentProps<typeof Button>['variant'];
+}
+
+const TRIGGER_LOOKS: Record<ListStatus, TriggerLook> = {
+  idle: { label: 'Load more', variant: 'default' },
+  loading: { label: 'Abort load...', variant: 'secondary' },
+  aborted: { label: 'Retry', variant: 'outline' },
+  error: { label: 'Retry', variant: 'destructive' },
+  done: { label: 'No more items', variant: 'secondary' },
+};
+
 /**
  * Infinite-scroll list driven by IntersectionObserver: auto-calls fetchNext
  * when the trigger enters view.
@@ -33,34 +45,37 @@ export function DynamicList(props: DynamicListProps) {
     'data-testid': dataTestId,
   } = props;
 
+  const { label, variant } = TRIGGER_LOOKS[listStatus];
+
   const containerRef = useListObserver({ listStatus, fetchNext, abortFetch });
 
   return (
     <>
       {/* <div>status: {listStatus}</div> */}
 
-      <div className="DynamicList" ref={containerRef} data-testid={dataTestId}>
-        <ol>
+      <div
+        className="h-75 overflow-y-auto rounded-2xl p-3 ring-1 ring-foreground/10"
+        ref={containerRef}
+        data-testid={dataTestId}
+      >
+        <ol className="flex flex-col gap-2.5">
           {items.map((item: ListItem) => (
-            <li key={item.id} className="DynamicList__item">
+            <li
+              key={item.id}
+              data-list-item
+              className="rounded-xl bg-muted/40 p-5 data-visible:bg-muted"
+            >
               {item.content}
             </li>
           ))}
         </ol>
 
-        <button
-          className={[
-            'DynamicList__trigger',
-            listStatus === 'idle'
-              ? 'DynamicList__trigger--idle'
-              : listStatus === 'aborted'
-                ? 'DynamicList__trigger--aborted'
-                : listStatus === 'loading'
-                  ? 'DynamicList__trigger--loading'
-                  : listStatus === 'error'
-                    ? 'DynamicList__trigger--error'
-                    : 'DynamicList__trigger--done',
-          ].join(' ')}
+        <Button
+          data-list-trigger
+          className="mt-5"
+          size="lg"
+          variant={variant}
+          disabled={listStatus === 'done'}
           onClick={() => {
             if (
               listStatus === 'idle' ||
@@ -73,16 +88,8 @@ export function DynamicList(props: DynamicListProps) {
             }
           }}
         >
-          {listStatus === 'loading'
-            ? 'Abort load...'
-            : listStatus === 'idle'
-              ? 'Load more'
-              : listStatus === 'aborted'
-                ? 'Retry'
-                : listStatus === 'error'
-                  ? 'Retry'
-                  : 'No more items'}
-        </button>
+          {label}
+        </Button>
       </div>
     </>
   );

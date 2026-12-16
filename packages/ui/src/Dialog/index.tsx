@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef } from 'react';
-import './styles.css';
+import { Button } from '../shadcn/button';
 
 interface DialogProps {
   /** The heading at the top, which names the dialog, such as `Send SOL`. */
@@ -41,7 +41,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className="Dialog"
+      className="m-auto w-[min(40rem,calc(100vw-2rem))] grid-cols-[1fr_auto] items-center gap-4 rounded-4xl border bg-popover p-6 text-popover-foreground backdrop:bg-black/40 open:grid"
       aria-labelledby={titleId}
       onCancel={(event) => {
         if (!canClose) event.preventDefault();
@@ -59,23 +59,23 @@ export function Dialog({
         else if (dialog.isConnected) dialog.showModal();
       }}
     >
-      <h2 id={titleId} className="Dialog__title">
+      <h2 id={titleId} className="text-base font-medium">
         {title}
       </h2>
-      <div className="Dialog__content">{children}</div>
+      <div className="col-span-full">{children}</div>
       {/* Last in the DOM, and placed top right by CSS: showModal() focuses the
           first control, which is then the content's, such as a form's first
           field. https://www.w3.org/WAI/WCAG22/Techniques/html/H102
           It closes the element, not calling onClose, so the close event is
           the one place that reports a close. */}
-      <button
-        type="button"
-        className="Dialog__close"
+      <Button
+        variant="outline"
+        className="col-start-2 row-start-1"
         disabled={!canClose}
         onClick={() => ref.current?.close()}
       >
         Close
-      </button>
+      </Button>
     </dialog>
   );
 }

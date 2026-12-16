@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Button, Input } from '@repo/ui';
 import type { UiWalletAccount } from '../../../../lib/wallet/client';
 import { explorerTransactionUrl } from '@repo/core';
 import { useSendSol } from '../../hooks/use-send-sol';
@@ -6,7 +7,7 @@ import { shortenBase58 } from '../../../../utils/base58';
 import { TransferFee } from '../TransferFee';
 import { SendFailure } from '../SendFailure';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
-import '../../send-form.css';
+import { sendFormClass } from '../../send-form-class';
 
 interface SendSolProps {
   account: UiWalletAccount;
@@ -43,9 +44,9 @@ export function SendSol({ account }: SendSolProps) {
   } = useSendSol(account, recipient, amountText, () => setAmountText(''));
 
   return (
-    <form action={sendAction} className="SendForm">
+    <form action={sendAction} className={sendFormClass}>
       <label htmlFor={recipientId}>Recipient address</label>
-      <input
+      <Input
         id={recipientId}
         value={recipient}
         onChange={(event) => {
@@ -58,7 +59,7 @@ export function SendSol({ account }: SendSolProps) {
       />
 
       <label htmlFor={amountId}>Amount in SOL</label>
-      <input
+      <Input
         id={amountId}
         value={amountText}
         onChange={(event) => {
@@ -72,9 +73,13 @@ export function SendSol({ account }: SendSolProps) {
 
       {transfer && <TransferFee fee={fee.data} isError={fee.isError} />}
 
-      {refusalMessage && <p role="alert">{refusalMessage}</p>}
+      {refusalMessage && (
+        <p role="alert" className="text-destructive">
+          {refusalMessage}
+        </p>
+      )}
 
-      <button
+      <Button
         type="submit"
         disabled={
           !canSend ||
@@ -85,7 +90,7 @@ export function SendSol({ account }: SendSolProps) {
         }
       >
         {canSend ? 'Send' : 'Wallet cannot send transactions'}
-      </button>
+      </Button>
 
       {error !== undefined && (
         <SendFailure error={error} unconfirmed={unconfirmed} />
@@ -100,7 +105,7 @@ export function SendSol({ account }: SendSolProps) {
           <>
             Sent{' '}
             <a
-              className="SendForm__signature"
+              className="font-mono"
               href={explorerTransactionUrl(network, signature)}
               title={signature}
               target="_blank"

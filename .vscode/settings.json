@@ -21,6 +21,9 @@
   "[css]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
+  "[tailwindcss]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
   "[markdown]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
@@ -29,6 +32,10 @@
   },
   "[yaml]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  // Tailwind's own CSS mode: the built-in one warns on @source, @theme and @apply.
+  "files.associations": {
+    "*.css": "tailwindcss"
   },
   "editor.formatOnSaveMode": "file",
   "oxc.typeAware": true

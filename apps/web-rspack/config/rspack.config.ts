@@ -2,6 +2,7 @@ import path from 'node:path';
 import pkg from '../package.json' with { type: 'json' };
 import util from 'util';
 import { rspack, type Configuration } from '@rspack/core';
+import tailwindcss from '@tailwindcss/postcss';
 import { ReactRefreshRspackPlugin } from '@rspack/plugin-react-refresh';
 import {
   defineEnvironmentVariables,
@@ -78,7 +79,7 @@ const rspackConfig = (
     // infra deploy).
     output: {
       path: distPath,
-      // Absolute asset URLs, so a deep link like /about/x still loads
+      // Absolute asset URLs, so a deep link like /settings/x still loads
       // /assets/...; the app must be served from the domain root.
       publicPath: '/',
       filename: `assets/[name]${hash}.js`,
@@ -201,6 +202,8 @@ const rspackConfig = (
         },
         {
           test: /\.css$/i,
+          loader: 'postcss-loader',
+          options: { postcssOptions: { plugins: [tailwindcss()] } },
           type: 'css',
         },
         {

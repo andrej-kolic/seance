@@ -6,7 +6,7 @@
 import { useStore } from 'zustand';
 import { createSettingsStore, type SettingsState } from '@repo/core';
 
-export const settingsStore = createSettingsStore(localStorage);
+export const settingsStore = createSettingsStore(() => localStorage);
 
 /**
  * The part of the settings `selector` picks; the page re-renders when it

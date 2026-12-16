@@ -23,7 +23,7 @@ export function NftsPage() {
   const { network } = walletClient.connection;
 
   return (
-    <section className="NftsPage" aria-label="NFTs" data-testid="nfts-page">
+    <section className="space-y-4" aria-label="NFTs" data-testid="nfts-page">
       <h1>NFTs</h1>
       {/* The header's wallet menu shows the wait for a saved wallet. */}
       {status === 'pending' || status === 'reconnecting' ? null : !connected ? (

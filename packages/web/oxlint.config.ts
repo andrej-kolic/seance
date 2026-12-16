@@ -34,6 +34,12 @@ const config: OxlintConfig = defineConfig({
   },
   rules: {
     ...react.rules,
+    // The rule can't see that this component renders a form control, so a
+    // `<label>` around it would be reported as having none.
+    'jsx-a11y/label-has-associated-control': [
+      'error',
+      { controlComponents: ['Checkbox'] },
+    ],
     // Who may import what, so a demo's folders can be deleted without breaking
     // anything. Imports inside one page or one feature are always allowed.
     // docs/template/decisions/T0042-pages-built-from-feature-parts.md

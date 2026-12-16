@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router';
 export function NotFound() {
   return (
     <section
-      className="NotFound"
+      className="space-y-4"
       aria-label="Page not found"
       data-testid="not-found"
     >

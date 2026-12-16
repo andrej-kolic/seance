@@ -110,6 +110,7 @@ Decision records: a decision about the template repo goes in `docs/template/deci
 | [`docs/template/browser-validation.md`](docs/template/browser-validation.md)                       | Special setups: `--attach`, remote URL, SSH tunnel, Storybook                                 |
 | [`docs/template/app-url.md`](docs/template/app-url.md)                                             | URL resolution, ports, `TARGET_URL`, `dev-tools-app-target`                                   |
 | [`docs/template/core.md`](docs/template/core.md)                                                   | Add a feature to `@repo/core`: what may go in it, API, model, queries, mutations, mock, store |
+| [`docs/template/styling.md`](docs/template/styling.md)                                             | Style with Tailwind: add a shadcn component, theme colors and font, dark and light            |
 | [`docs/template/env.md`](docs/template/env.md)                                                     | Add an `APP_REACT_*` env variable; the build validates it; RPC variables: `docs/rpc.md`       |
 | [`docs/template/error-reporting.md`](docs/template/error-reporting.md)                             | Turn on Sentry error reporting: the DSN locally and in CI                                     |
 | [`docs/template/deploy.md`](docs/template/deploy.md)                                               | Deploy to AWS or Netlify, from your machine or from GitHub                                    |
@@ -143,7 +144,7 @@ The `concision`, `conversation-style`, `documentation`, `git`, `jsdoc`, `securit
 
 ## Starter sync
 
-Last sync from turborepo-react-starter: commit `55807af`, 2026-12-14T18:31:29+01:00. Steps: [`docs/template/sync.md`](docs/template/sync.md).
+Last sync from turborepo-react-starter: commit `6318543`, 2026-12-16T14:51:51+01:00. Steps: [`docs/template/sync.md`](docs/template/sync.md).
 
 ## Gotchas
 

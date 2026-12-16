@@ -1,14 +1,16 @@
 /**
  * About page (`/about`): the three sites that run Séance, and what each runs
- * on.
+ * on, then the template Séance is made from.
  */
+
+import { StarterOverview } from './StarterOverview';
 
 export function AboutPage() {
   return (
-    <section className="AboutPage" aria-label="About" data-testid="about-page">
+    <section className="space-y-4" aria-label="About" data-testid="about-page">
       <h1>About</h1>
       <p>Séance runs on three sites, each a build of the same code:</p>
-      <dl>
+      <dl className="[&_dd]:mb-4 [&_dd]:text-foreground/75">
         <dt>
           <a href="https://seance.andrejkolic.com">seance.andrejkolic.com</a>
         </dt>
@@ -36,6 +38,7 @@ export function AboutPage() {
           Phantom, so it works without the extension.
         </dd>
       </dl>
+      <StarterOverview />
     </section>
   );
 }

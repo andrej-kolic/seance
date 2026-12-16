@@ -1,20 +1,26 @@
 import { Link } from '@tanstack/react-router';
-import './styles.css';
 
-/** Links to each top-level page, shown under the header on all of them. */
+// TanStack Router sets data-status="active" on the link to the current page.
+const linkClass =
+  'text-muted-foreground no-underline hover:text-foreground data-[status=active]:text-foreground';
+
+/** Links to each top-level page, shown in the header on all of them. */
 export function MainNav() {
   return (
-    <nav className="MainNav" aria-label="Main">
-      <Link to="/" className="MainNav__link" activeOptions={{ exact: true }}>
+    <nav
+      className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium"
+      aria-label="Main"
+    >
+      <Link to="/" className={linkClass} activeOptions={{ exact: true }}>
         Dashboard
       </Link>
-      <Link to="/nfts" className="MainNav__link">
+      <Link to="/nfts" className={linkClass}>
         NFTs
       </Link>
-      <Link to="/settings" className="MainNav__link">
+      <Link to="/settings" className={linkClass}>
         Settings
       </Link>
-      <Link to="/about" className="MainNav__link">
+      <Link to="/about" className={linkClass}>
         About
       </Link>
     </nav>

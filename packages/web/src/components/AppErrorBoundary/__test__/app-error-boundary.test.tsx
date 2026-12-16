@@ -33,13 +33,17 @@ describe('AppErrorBoundary', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('showsFallbackWithMessage_whenChildThrows', () => {
+  it('showsFallbackWithMessage_whenChildThrows', async () => {
+    vi.stubEnv('BUILD_ENVIRONMENT', 'staging');
+    // The app reads this value once, on import, so import it after setting it.
+    vi.resetModules();
+    const { AppErrorBoundary: StagingBoundary } = await import('..');
     shouldThrow = true;
 
     render(
-      <AppErrorBoundary>
+      <StagingBoundary>
         <MaybeThrows />
-      </AppErrorBoundary>,
+      </StagingBoundary>,
     );
 
     expect(screen.getByRole('alert')).toHaveTextContent('render failed');

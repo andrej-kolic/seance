@@ -20,13 +20,17 @@ interface SendFailureProps {
 export function SendFailure({ error, unconfirmed }: SendFailureProps) {
   const { network } = useWalletClient().connection;
   if (unconfirmed === undefined) {
-    return <p role="alert">Could not send: {error}</p>;
+    return (
+      <p role="alert" className="text-destructive">
+        Could not send: {error}
+      </p>
+    );
   }
   return (
-    <p role="alert">
+    <p role="alert" className="text-destructive">
       Could not confirm the transfer ({error}). It may still land: check{' '}
       <a
-        className="SendForm__signature"
+        className="font-mono"
         href={explorerTransactionUrl(network, unconfirmed)}
         title={unconfirmed}
         target="_blank"

@@ -2,6 +2,7 @@
 
 Séance's own `data-testid` values, with the columns of the template's [registry](template/component-validation-contract.md#registry), which lists the rest.
 
-| `data-testid` | Component            | File                                    |
-| ------------- | -------------------- | --------------------------------------- |
-| `nfts-page`   | `NftsPage` (`/nfts`) | `packages/web/src/pages/nfts/index.tsx` |
+| `data-testid` | Component              | File                                     |
+| ------------- | ---------------------- | ---------------------------------------- |
+| `nfts-page`   | `NftsPage` (`/nfts`)   | `packages/web/src/pages/nfts/index.tsx`  |
+| `about-page`  | `AboutPage` (`/about`) | `packages/web/src/pages/about/index.tsx` |

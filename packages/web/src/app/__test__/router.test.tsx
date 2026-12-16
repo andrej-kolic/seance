@@ -3,10 +3,10 @@ import { renderAt } from './render-at';
 
 describe('router', () => {
   it('rendersPageInLayoutWithContextTitle_whenOpenedAtItsPath', async () => {
-    renderAt('/about');
+    renderAt('/settings');
 
     expect(
-      await screen.findByRole('heading', { name: 'About' }),
+      await screen.findByRole('heading', { name: 'Settings' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('banner')).toHaveTextContent('Test app');
     expect(
@@ -15,17 +15,17 @@ describe('router', () => {
   });
 
   it('showsLinkedPage_whenNavLinkClicked', async () => {
-    const router = renderAt('/about');
-    await screen.findByRole('heading', { name: 'About' });
+    const router = renderAt('/settings');
+    await screen.findByRole('heading', { name: 'Settings' });
 
-    fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Dashboard' }));
 
     expect(
-      await screen.findByRole('heading', { name: 'Settings' }),
+      await screen.findByRole('region', { name: 'Dashboard' }),
     ).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/settings');
+    expect(router.state.location.pathname).toBe('/');
     expect(
-      screen.queryByRole('heading', { name: 'About' }),
+      screen.queryByRole('heading', { name: 'Settings' }),
     ).not.toBeInTheDocument();
   });
 

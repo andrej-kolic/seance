@@ -1,11 +1,11 @@
 import type { SolanaNetwork } from '@repo/core';
+import { NativeSelect, NativeSelectOption } from '@repo/ui';
 import { connections } from '../../../../config/rpc';
 import {
   availableNetworks,
   useNetwork,
   useSelectedConnection,
 } from '../../../../lib/wallet/network';
-import './styles.css';
 
 const LABELS = {
   devnet: 'Devnet',
@@ -23,9 +23,9 @@ export function NetworkPicker() {
   const setNetwork = useNetwork((state) => state.setNetwork);
 
   return (
-    <label className="NetworkPicker">
+    <label className="inline-flex items-center gap-2">
       Network
-      <select
+      <NativeSelect
         value={network}
         onChange={(event) => {
           const picked = availableNetworks.find(
@@ -35,13 +35,13 @@ export function NetworkPicker() {
         }}
       >
         {availableNetworks.map((candidate) => (
-          <option key={candidate} value={candidate}>
+          <NativeSelectOption key={candidate} value={candidate}>
             {connections[candidate]?.mocked
               ? `${LABELS[candidate]} (mock)`
               : LABELS[candidate]}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
+      </NativeSelect>
     </label>
   );
 }

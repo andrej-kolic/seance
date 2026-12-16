@@ -1,6 +1,5 @@
 import { explorerAddressUrl, type Nft } from '@repo/core';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
-import './styles.css';
 
 interface NftCardProps {
   nft: Nft;
@@ -14,12 +13,12 @@ export function NftCard({ nft }: NftCardProps) {
   const { id, name, image, collection, likelySpam } = nft;
 
   return (
-    <li className="NftCard">
+    <li className="flex flex-col gap-1 text-sm wrap-anywhere">
       {image ? (
         // The name below says what it shows, so the image needs no alt text.
         // No referrer: the image's host doesn't learn which page loaded it.
         <img
-          className="NftCard__image"
+          className="aspect-square w-full rounded-2xl object-cover"
           src={image}
           alt=""
           loading="lazy"
@@ -27,7 +26,9 @@ export function NftCard({ nft }: NftCardProps) {
           referrerPolicy="no-referrer"
         />
       ) : (
-        <div className="NftCard__image NftCard__image--none">No image</div>
+        <div className="grid aspect-square w-full place-items-center rounded-2xl bg-muted text-muted-foreground">
+          No image
+        </div>
       )}
       <a
         href={explorerAddressUrl(network, id)}
@@ -37,8 +38,10 @@ export function NftCard({ nft }: NftCardProps) {
       >
         {name || 'Unnamed'}
       </a>
-      {collection && <span className="NftCard__collection">{collection}</span>}
-      {likelySpam && <span className="NftCard__spam">Likely spam</span>}
+      {collection && (
+        <span className="text-muted-foreground">{collection}</span>
+      )}
+      {likelySpam && <span className="text-destructive">Likely spam</span>}
     </li>
   );
 }

@@ -2,9 +2,9 @@ import { useState, useTransition } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Address } from '@solana/kit';
 import { nftQueries } from '@repo/core';
+import { Button, Checkbox } from '@repo/ui';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import { NftCard } from '../NftCard';
-import './styles.css';
 
 interface NftGalleryProps {
   address: Address;
@@ -33,13 +33,9 @@ export function NftGallery({ address }: NftGalleryProps) {
   if (page === 1 && data.nfts.length === 0) return <p>No NFTs yet.</p>;
 
   return (
-    <div className="NftGallery">
-      <label className="NftGallery__hidden">
-        <input
-          type="checkbox"
-          checked={showHidden}
-          onChange={(event) => setShowHidden(event.target.checked)}
-        />
+    <div className="space-y-4">
+      <label className="flex items-center gap-2">
+        <Checkbox checked={showHidden} onCheckedChange={setShowHidden} />
         Show hidden ({hiddenCount} likely spam on this page)
       </label>
 
@@ -50,29 +46,32 @@ export function NftGallery({ address }: NftGalleryProps) {
       ) : shown.length === 0 ? (
         <p>Every NFT on this page is hidden as likely spam.</p>
       ) : (
-        <ul className="NftGallery__grid" aria-busy={isTurning}>
+        <ul
+          className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-4 aria-busy:opacity-50"
+          aria-busy={isTurning}
+        >
           {shown.map((nft) => (
             <NftCard key={nft.id} nft={nft} />
           ))}
         </ul>
       )}
 
-      <nav className="NftGallery__pages" aria-label="NFT pages">
-        <button
-          type="button"
+      <nav className="flex items-center gap-4" aria-label="NFT pages">
+        <Button
+          variant="outline"
           disabled={page === 1 || isTurning}
           onClick={() => turnTo(page - 1)}
         >
           Previous
-        </button>
+        </Button>
         <span>Page {page}</span>
-        <button
-          type="button"
+        <Button
+          variant="outline"
           disabled={!data.hasNextPage || isTurning}
           onClick={() => turnTo(page + 1)}
         >
           Next
-        </button>
+        </Button>
       </nav>
     </div>
   );

@@ -43,8 +43,8 @@ async function dev() {
 
   const { hosts, port } = await ctx.serve({
     servedir: DEV_DIR,
-    // Serve index.html for paths with no file, so deep links like /about load
-    // the app.
+    // Serve index.html for paths with no file, so deep links like /settings
+    // load the app.
     fallback: path.join(DEV_DIR, 'index.html'),
     port: pkg.devPort,
   });

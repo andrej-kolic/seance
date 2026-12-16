@@ -1,11 +1,11 @@
 /**
  * Shared helper for the E2E tests that open the app's pages: the layout, the
- * home page and the about page.
+ * home page and the settings page.
  *
- * It knows how to find the pages' parts (main, header, error screens) and how
- * to do what a test needs (open a page, follow a menu link, click "Try again",
- * switch the tab away), so each test calls `appPage.openAboutByLink()` instead
- * of repeating how to find that link.
+ * It knows how to find the pages' parts (main, header, footer, error screens)
+ * and how to do what a test needs (open a page, follow a menu link, click "Try
+ * again", switch the tab away), so each test calls
+ * `appPage.openSettingsByLink()` instead of repeating how to find that link.
  */
 
 import {
@@ -19,8 +19,10 @@ export class AppPage {
   readonly page: Page;
   readonly main: Locator;
   readonly header: Locator;
+  readonly footer: Locator;
   readonly homePage: Locator;
-  readonly aboutPage: Locator;
+  readonly homeTitle: Locator;
+  readonly settingsPage: Locator;
   readonly routeError: Locator;
   readonly appError: Locator;
   readonly notFound: Locator;
@@ -29,8 +31,10 @@ export class AppPage {
     this.page = page;
     this.main = page.locator('main');
     this.header = page.getByTestId('app-header');
+    this.footer = page.getByTestId('app-footer');
     this.homePage = page.getByTestId('home-page');
-    this.aboutPage = page.getByTestId('about-page');
+    this.homeTitle = this.homePage.getByRole('heading', { level: 1 });
+    this.settingsPage = page.getByTestId('settings-page');
     this.routeError = page.getByTestId('route-error');
     this.appError = page.getByTestId('app-error');
     this.notFound = page.getByTestId('not-found');
@@ -58,39 +62,39 @@ export class AppPage {
     await expect(this.main).toBeVisible();
     await expect(this.header).toBeVisible();
     await expect(this.homePage).toBeVisible();
+    await expect(this.footer).toBeVisible();
   }
 
-  async openAboutByLink(): Promise<void> {
+  async openSettingsByLink(): Promise<void> {
     await this.page
       .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'About' })
+      .getByRole('link', { name: 'Settings' })
       .click();
   }
 
   /**
    * Checks that each way the app loads an asset worked on the current page: the
-   * header logo (imported in code) has decoded, and the page background (a CSS
-   * `url()`) and the favicon (a public file) are served as images, not as the
-   * app's index.html fallback.
+   * header logo (imported in code) has decoded, the Roboto font (a CSS `url()`)
+   * has loaded, and the favicon (a public file) is served as an image, not as
+   * the app's index.html fallback.
    */
   async expectAssetsLoaded(): Promise<void> {
-    const logo = this.header.getByRole('img', { name: 'Logo' });
+    const logo = this.header.locator('img').first();
     await expect
       .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
       .toBeGreaterThan(0);
 
-    const urls = await this.page.evaluate(() => ({
-      background: /url\("?([^")]+)"?\)/.exec(
-        getComputedStyle(document.body).backgroundImage,
-      )?.[1],
-      favicon:
-        document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.href,
-    }));
-    for (const url of [urls.background, urls.favicon]) {
-      expect(url, 'asset URL').toBeTruthy();
-      const response = await this.page.request.get(url ?? '');
-      expect(response.headers()['content-type'], url).toMatch(/^image\//);
-    }
+    const fontFaces = await this.page.evaluate(async () => {
+      const faces = await document.fonts.load('16px "Roboto Variable"');
+      return faces.length;
+    });
+    expect(fontFaces, 'loaded Roboto files').toBeGreaterThan(0);
+
+    const favicon = await this.page
+      .locator('link[rel="icon"]')
+      .evaluate((link: HTMLLinkElement) => link.href);
+    const response = await this.page.request.get(favicon);
+    expect(response.headers()['content-type'], favicon).toMatch(/^image\//);
   }
 
   async tryAgain(): Promise<void> {

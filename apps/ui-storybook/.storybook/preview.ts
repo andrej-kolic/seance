@@ -20,9 +20,9 @@ configureLogging({ level: 'debug', levels: parseLevels(storedLevels()) });
 
 const preview: Preview = {
   parameters: {
-    // Docs pages default to the light theme; `normal` is the light or dark
-    // theme, whichever the system prefers.
-    docs: { theme: themes.normal },
+    // Docs pages default to the light theme, where the dark theme's light text
+    // is hard to read.
+    docs: { theme: themes.dark },
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -41,10 +41,33 @@ const preview: Preview = {
     },
   },
 
-  initialGlobals: {
-    // 👇 Set the initial background color
-    backgrounds: { value: 'cfblue' },
+  globalTypes: {
+    theme: {
+      description: 'Theme of the components',
+      toolbar: {
+        title: 'Theme',
+        dynamicTitle: true,
+        items: [
+          { value: 'dark', title: 'Dark', icon: 'moon' },
+          { value: 'light', title: 'Light', icon: 'sun' },
+        ],
+      },
+    },
   },
+
+  // Dark first, like the web app.
+  initialGlobals: { theme: 'dark' },
+
+  decorators: [
+    (story, { globals }) => {
+      // The class that turns on the dark colors in @repo/ui/theme.css.
+      document.documentElement.classList.toggle(
+        'dark',
+        globals.theme === 'dark',
+      );
+      return story();
+    },
+  ],
 
   // INFO: uncomment to enable auto-generated documentation for all stories
   // tags: ["autodocs"],

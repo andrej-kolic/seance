@@ -7,7 +7,7 @@ import {
 import { LoadBoundary } from '../../../../components/LoadBoundary';
 import { Balance } from '../Balance';
 import { FaucetLink } from '../FaucetLink';
-import './styles.css';
+import { accountSummaryClass } from '../../account-summary-class';
 
 interface AccountSummaryProps {
   account: UiWalletAccount;
@@ -23,23 +23,21 @@ export function AccountSummary({ account, wallet }: AccountSummaryProps) {
   const owner = accountAddress(account);
 
   return (
-    <dl className="AccountSummary">
+    <dl className={accountSummaryClass}>
       <dt>Wallet</dt>
       <dd>{wallet.name}</dd>
       <dt>Address</dt>
-      <dd className="AccountSummary__address">{account.address}</dd>
+      <dd className="font-mono wrap-anywhere">{account.address}</dd>
       <dt>Balance</dt>
-      <dd className="AccountSummary__balance">
-        <span>
-          <LoadBoundary
-            message="Could not load the balance"
-            resetKeys={[account.address]}
-          >
-            <Suspense fallback="Loading…">
-              <Balance address={owner} />
-            </Suspense>
-          </LoadBoundary>
-        </span>
+      <dd>
+        <LoadBoundary
+          message="Could not load the balance"
+          resetKeys={[account.address]}
+        >
+          <Suspense fallback="Loading…">
+            <Balance address={owner} />
+          </Suspense>
+        </LoadBoundary>
       </dd>
       <FaucetLink address={owner} />
     </dl>

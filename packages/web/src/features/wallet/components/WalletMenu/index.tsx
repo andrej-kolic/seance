@@ -3,11 +3,11 @@ import {
   useConnectedWallet,
   useWalletStatus,
 } from '@solana/kit-plugin-wallet/react';
+import { Button } from '@repo/ui';
 import { shortenBase58 } from '../../../../utils/base58';
 import { useDisconnectWallet } from '../../../../lib/wallet/hooks/use-disconnect-wallet';
 import { ConnectMenu } from '../ConnectMenu';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
-import './styles.css';
 
 /**
  * The header's wallet part, on every page: the connected wallet's icon and
@@ -34,29 +34,31 @@ export function WalletMenu() {
   // 'pending' lasts one storage read; 'reconnecting' waits up to 3 s for a
   // saved wallet that is not installed.
   if (status === 'pending') return null;
-  if (status === 'reconnecting') return <p className="WalletMenu">Loading…</p>;
+  if (status === 'reconnecting') return <p>Loading…</p>;
 
   if (connected) {
     return (
-      <div className="WalletMenu">
+      <div className="inline-flex flex-wrap items-center gap-2">
         <img src={connected.wallet.icon} alt="" width={20} height={20} />
-        <span className="WalletMenu__name">{connected.wallet.name}</span>
-        <span className="WalletMenu__address" title={connected.account.address}>
+        <span className="font-semibold">{connected.wallet.name}</span>
+        <span className="font-mono" title={connected.account.address}>
           {shortenBase58(connected.account.address)}
         </span>
         <form action={disconnectAction}>
-          <button type="submit" disabled={isDisconnecting}>
+          <Button type="submit" variant="outline" disabled={isDisconnecting}>
             Disconnect
-          </button>
+          </Button>
         </form>
       </div>
     );
   }
 
   return (
-    <div className="WalletMenu">
+    <div className="inline-flex flex-wrap items-center gap-2">
       {shownError && (
-        <p role="alert">Could not disconnect: {shownError.message}</p>
+        <p role="alert" className="text-destructive">
+          Could not disconnect: {shownError.message}
+        </p>
       )}
       <ConnectMenu />
     </div>

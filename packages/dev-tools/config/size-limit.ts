@@ -15,23 +15,31 @@ const sizeLimitConfig = [
   {
     name: 'JavaScript',
     path: ['dist/assets/*.js', `!${SENTRY_FILES}`],
-    // 182.17 kB with the /nfts page, its spam and image rules and its Zod
-    // reply check (web-esbuild with the features profile, the largest); about
-    // 15% room, as docs/template/bundle-size.md asks.
-    limit: '210 kB',
+    // 224.07 kB with the shadcn/ui components, on Base UI (web-esbuild with
+    // the features profile, the largest); about 15% room, as
+    // docs/template/bundle-size.md asks.
+    limit: '258 kB',
   },
   {
     name: 'CSS',
     path: 'dist/assets/*.css',
-    // 3.68 kB with the Dialog, the wallet features' and the NFT grid's styles
-    // (web-esbuild with the features profile, the largest).
-    limit: '4.2 kB',
+    // 8.48 kB with Tailwind and the theme (web-esbuild with the features
+    // profile, the largest).
+    limit: '9.8 kB',
   },
   {
     name: 'Everything downloaded',
-    path: ['dist/**/*', '!dist/**/*.map', `!${SENTRY_FILES}`],
-    // 268 kB on web-esbuild with the features profile, the largest.
-    limit: '308 kB',
+    path: [
+      'dist/**/*',
+      '!dist/**/*.map',
+      // Every build has one Roboto file per alphabet, but a browser downloads
+      // only those a page's text uses: for English, just the Latin one.
+      '!dist/assets/roboto-{cyrillic,greek,latin-ext,math,symbols,vietnamese}*.woff2',
+      `!${SENTRY_FILES}`,
+    ],
+    // 278.22 kB with the Roboto font, on web-esbuild with the features profile,
+    // the largest.
+    limit: '320 kB',
   },
   // Only builds with APP_REACT_SENTRY_DSN have the file; size-limit fails a
   // check that finds none.
