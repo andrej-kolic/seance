@@ -16,7 +16,7 @@ export function AboutPage() {
         </dt>
         <dd>
           Production: Solana's public devnet and testnet, and mainnet through
-          Séance's own RPC proxy. Connects Phantom only.
+          Séance's own RPC proxy. Connects any Solana wallet the browser has.
         </dd>
         <dt>
           <a href="https://seance-staging.andrejkolic.com">

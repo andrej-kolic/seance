@@ -1,25 +1,51 @@
 import { Alert, AlertDescription, Button } from '@repo/ui';
 import type { UiWallet } from '../../../lib/wallet/client';
-import { useConnectWallet } from '../../../lib/wallet/hooks/use-connect-wallet';
+import type { ConnectAttempt } from '../../../lib/wallet/hooks/use-connect-wallet';
 
 interface ConnectButtonProps {
   wallet: UiWallet;
+  /** The words before the wallet's name. */
+  label: 'Connect' | 'Switch to';
+  /** The menu's last connect attempt, which may be for another wallet. */
+  attempt: ConnectAttempt | null;
+  onConnect: (wallet: UiWallet) => Promise<void>;
 }
 
-export function ConnectButton({ wallet }: ConnectButtonProps) {
-  const { error, connectAction, isConnecting } = useConnectWallet(wallet);
+/**
+ * A menu row that connects `wallet`, such as "Connect Phantom", or "Switch to
+ * Solflare" when another wallet is connected. When `wallet` refuses, the reason
+ * shows under the row. The menu holds the attempt, because this row is gone
+ * while the menu is closed.
+ */
+export function ConnectButton({
+  wallet,
+  label,
+  attempt,
+  onConnect,
+}: ConnectButtonProps) {
+  const ownAttempt = attempt?.wallet === wallet ? attempt : null;
 
   return (
-    <form action={connectAction} className="space-y-2">
-      <Button type="submit" variant="outline" disabled={isConnecting}>
-        <img src={wallet.icon} alt="" width={20} height={20} />
-        Connect {wallet.name}
+    <div>
+      <Button
+        type="button"
+        variant="ghost"
+        className="w-full justify-start"
+        disabled={ownAttempt?.error === null}
+        onClick={() => void onConnect(wallet)}
+      >
+        <img src={wallet.icon} alt="" width={16} height={16} />
+        <span className="truncate" title={wallet.name}>
+          {label} {wallet.name}
+        </span>
       </Button>
-      {error && (
+      {ownAttempt?.error != null && (
         <Alert variant="destructive">
-          <AlertDescription>Could not connect: {error}</AlertDescription>
+          <AlertDescription>
+            Could not connect: {ownAttempt.error}
+          </AlertDescription>
         </Alert>
       )}
-    </form>
+    </div>
   );
 }
