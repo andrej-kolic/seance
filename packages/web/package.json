@@ -25,7 +25,7 @@
     "@repo/commons": "workspace:*",
     "@repo/core": "workspace:*",
     "@repo/ui": "workspace:*",
-    "@sentry/react": "11.23.0",
+    "@sentry/react": "11.27.0",
     "@solana/kit": "catalog:",
     "@solana/kit-plugin-rpc": "0.23.0",
     "@solana/kit-plugin-wallet": "0.23.0",
@@ -36,7 +36,7 @@
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-error-boundary": "6.1.6",
+    "react-error-boundary": "6.1.7",
     "zustand": "catalog:"
   },
   "devDependencies": {
