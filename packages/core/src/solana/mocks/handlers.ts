@@ -51,14 +51,15 @@ function rpcHandler(
 }
 
 /**
- * A handler that answers `method` at `rpcUrl` with HTTP 500 and passes every
- * other method on to the fake RPC; with `once`, only the first such request.
+ * A handler that answers `method` at `rpcUrl` with HTTP 500, or `status`, and
+ * passes every other method on to the fake RPC; with `once`, only the first
+ * such request. `{ status: 429 }` refuses it as a rate-limited RPC does.
  * Add it with `server.use` or `network.use`, so it runs before the fake.
  */
 export function failRpcMethod(
   rpcUrl: string,
   method: string,
-  { once = false }: { once?: boolean } = {},
+  { once = false, status = 500 }: { once?: boolean; status?: number } = {},
 ) {
   let failed = false;
   // Not MSW's own `once`: it is used up by the first request of any method.
@@ -68,6 +69,6 @@ export function failRpcMethod(
     // Checked after the await, so of two overlapping requests only one fails.
     if (once && failed) return undefined;
     failed = true;
-    return new HttpResponse(null, { status: 500 });
+    return new HttpResponse(null, { status });
   });
 }

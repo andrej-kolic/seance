@@ -24,10 +24,19 @@ export { explorerAddressUrl, explorerTransactionUrl } from './solana/explorer';
 export { FEE_PER_SIGNATURE } from './solana/rules';
 export {
   getBalance,
-  getRecentTransactions,
   getTokenHoldings,
+  getTransactionPage,
+  getTransfer,
+  TRANSACTION_PAGE_SIZE,
   type RecentTransaction,
+  type TransactionCursor,
+  type TransactionPage,
 } from './account/api';
+export {
+  transferAmountToString,
+  type Transfer,
+  type TransferToken,
+} from './account/transfer';
 export { accountKeys, accountQueries } from './account/queries';
 export {
   tokenAmountToString,

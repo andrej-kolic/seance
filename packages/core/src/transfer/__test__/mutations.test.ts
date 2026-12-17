@@ -10,6 +10,7 @@ import {
   type Signature,
 } from '@solana/kit';
 import {
+  InfiniteQueryObserver,
   MutationObserver,
   QueryClient,
   QueryObserver,
@@ -94,9 +95,12 @@ describe('transferMutations.sendSol', () => {
     const recipientBalance = await watch(
       accountQueries.balance(DEVNET, RECIPIENT),
     );
-    const transactions = await watch(
-      accountQueries.recentTransactions(DEVNET, owner),
+    const transactions = new InfiniteQueryObserver(
+      client,
+      accountQueries.transactions(DEVNET, owner),
     );
+    onTestFinished(transactions.subscribe(() => {}));
+    await client.infiniteQuery(accountQueries.transactions(DEVNET, owner));
     resetBalances({ [owner]: lamports(1n), [RECIPIENT]: lamports(2n) });
     resetTransactions({ [owner]: [] });
 
@@ -108,7 +112,9 @@ describe('transferMutations.sendSol', () => {
     expect(sent).toBe(SIGNATURE);
     expect(ownBalance.getCurrentResult().data).toBe(1n);
     expect(recipientBalance.getCurrentResult().data).toBe(2n);
-    expect(transactions.getCurrentResult().data).toEqual([]);
+    expect(
+      transactions.getCurrentResult().data?.pages[0]?.transactions,
+    ).toEqual([]);
   });
 
   it('reloads the balance after a failed send too, since it may have landed', async () => {

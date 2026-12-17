@@ -18,14 +18,17 @@ import {
 } from '@repo/core/mocks/handlers';
 import { renderAt } from '../../../app/__test__/render-at';
 import { networkStore } from '../../../lib/wallet/network';
+import solLogo from '../../../features/account/token-logos/sol.svg';
 import usdcLogo from '../../../features/account/token-logos/usdc.svg';
 
 setUpWalletPage();
 
 const SIGNATURE_A =
   '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW';
-const SIGNATURE_B =
-  '4hTrm8LwQe9xk2FpVbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW5VERv8NMvzbJMEkV8xnrLkEa';
+
+// 64 zero bytes in base58: a valid signature.
+const SIGNATURE_C = '1'.repeat(64);
+const COUNTERPARTY = 'GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp';
 
 const USDC_MINT = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
 const OTHER_MINT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
@@ -182,11 +185,28 @@ describe('/ dashboard', () => {
     expect(networkStore.getState().network).toBe('testnet');
   });
 
-  it('listsRecentTransactionsWithExplorerLinks_whenWalletConnects', async () => {
+  it('listsRecentTransfersWithDirectionAmountAndExplorerLinks_whenWalletConnects', async () => {
     resetTransactions({
       [walletKey().address]: [
-        { signature: SIGNATURE_A, blockTime: 1_764_756_000 },
-        { signature: SIGNATURE_B, blockTime: null, failed: true },
+        {
+          signature: SIGNATURE_A,
+          blockTime: 1_764_756_000,
+          transfer: {
+            direction: 'sent',
+            amount: 4_100_000n,
+            counterparty: COUNTERPARTY,
+          },
+        },
+        {
+          signature: SIGNATURE_C,
+          blockTime: null,
+          failed: true,
+          transfer: {
+            direction: 'sent',
+            amount: 1n,
+            counterparty: COUNTERPARTY,
+          },
+        },
       ],
     });
     addFakeWallet();
@@ -197,26 +217,75 @@ describe('/ dashboard', () => {
     const list = await screen.findByRole('region', {
       name: 'Recent transactions',
     });
-    const rows = await within(list).findAllByRole('listitem');
+    // Wait past the skeleton rows, which show while the list loads.
+    const link = await within(list).findByRole('link', {
+      name: 'Sent to GDDM…RzMp',
+    });
+    const rows = within(list).getAllByRole('row');
     expect(rows).toHaveLength(2);
     const [first, second] = rows;
     if (!first || !second) throw new Error('Expected two rows');
-    expect(
-      within(first).getByRole('link', { name: '5VER…kQUW' }),
-    ).toHaveAttribute(
+    expect(link).toHaveAttribute(
       'href',
       `https://explorer.solana.com/tx/${SIGNATURE_A}?cluster=devnet`,
     );
+    expect(within(first).getByText('-0.0041 SOL')).toHaveClass(
+      'text-destructive',
+    );
+    expect(first.querySelector('img')).toHaveAttribute('src', solLogo);
     expect(first.querySelector('time')).toHaveAttribute(
       'datetime',
       '2025-12-03T10:00:00.000Z',
     );
     expect(first).not.toHaveTextContent('failed');
     expect(
-      within(second).getByRole('link', { name: '4hTr…LkEa' }),
+      await within(second).findByText('-0.000005 SOL'),
     ).toBeInTheDocument();
+    expect(second).toHaveTextContent('Transaction');
     expect(second).toHaveTextContent('failed');
-    expect(second).toHaveTextContent('time unknown');
+    expect(second).toHaveTextContent('unknown');
+  });
+
+  it('showsAGreenAmountWithTheTokenSymbol_whenTheAccountReceivedATokenOnlyItsTokenAccountLists', async () => {
+    resetTransactions({
+      [walletKey().address]: [
+        {
+          signature: SIGNATURE_A,
+          blockTime: 1_764_756_000,
+          transfer: {
+            direction: 'received',
+            amount: 12_500_000n,
+            counterparty: COUNTERPARTY,
+            token: { mint: USDC_MINT, decimals: 6 },
+          },
+        },
+      ],
+    });
+    addFakeWallet();
+    renderAt('/');
+
+    await connect();
+
+    const list = await screen.findByRole('region', {
+      name: 'Recent transactions',
+    });
+    expect(
+      await within(list).findByRole('link', {
+        name: 'Received from GDDM…RzMp',
+      }),
+    ).toBeInTheDocument();
+    expect(within(list).getByText('+12.5 USDC')).toHaveClass('text-green-700');
+  });
+
+  it('opensTheTransactionsPage_whenViewAllIsClicked', async () => {
+    addFakeWallet();
+    const router = renderAt('/');
+    await connect();
+
+    fireEvent.click(await screen.findByRole('link', { name: 'View all' }));
+
+    expect(await screen.findByTestId('transactions-page')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/transactions');
   });
 
   it('saysNoTransactionsYet_whenAccountHasNone', async () => {
@@ -245,9 +314,7 @@ describe('/ dashboard', () => {
 
     await pickNetwork('testnet');
 
-    expect(
-      await screen.findByRole('link', { name: '5VER…kQUW' }),
-    ).toHaveAttribute(
+    expect(await screen.findByTitle(SIGNATURE_A)).toHaveAttribute(
       'href',
       `https://explorer.solana.com/tx/${SIGNATURE_A}?cluster=testnet`,
     );
@@ -321,16 +388,21 @@ describe('/ dashboard', () => {
     addFakeWallet();
     renderAt('/');
     await connect();
+    // The transactions read the token accounts from the same load, so they
+    // fail with it.
+    const tokens = within(
+      await screen.findByRole('region', { name: 'Tokens' }),
+    );
 
-    const error = await screen.findByRole('alert');
+    const error = await tokens.findByRole('alert');
     expect(error).toHaveTextContent(
       'Could not load the tokens: HTTP error (500): Internal Server Error',
     );
     expect(await screen.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
     fireEvent.click(within(error).getByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByText('No SPL tokens yet.')).toBeInTheDocument();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(await tokens.findByText('No SPL tokens yet.')).toBeInTheDocument();
+    expect(tokens.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('listsDevnetAndTestnet_whenBuildHasNoMainnetAddress', async () => {

@@ -14,6 +14,9 @@ export function MainNav() {
       <Link to="/" className={linkClass} activeOptions={{ exact: true }}>
         Dashboard
       </Link>
+      <Link to="/transactions" className={linkClass}>
+        Transactions
+      </Link>
       <Link to="/nfts" className={linkClass}>
         NFTs
       </Link>

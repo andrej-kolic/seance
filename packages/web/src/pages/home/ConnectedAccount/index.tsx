@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { Link } from '@tanstack/react-router';
 import {
   accountAddress,
   type UiWalletAccount,
@@ -9,6 +10,7 @@ import { Balance } from '../../../features/account/components/Balance';
 import { BalanceCard } from '../../../features/account/components/BalanceCard';
 import { FaucetLink } from '../../../features/account/components/FaucetLink';
 import { RecentTransactions } from '../../../features/account/components/RecentTransactions';
+import { RecentTransactionsSkeleton } from '../../../features/account/components/RecentTransactionsSkeleton';
 import { Tokens } from '../../../features/account/components/Tokens';
 import { SignMessage } from '../../../features/sign/components/SignMessage';
 import { Send } from '../../../features/transfer/components/Send';
@@ -74,12 +76,19 @@ export function ConnectedAccount({
               </Suspense>
             </LoadBoundary>
           </SectionCard>
-          <SectionCard title="Recent transactions">
+          <SectionCard
+            title="Recent transactions"
+            action={
+              <Link to="/transactions" className="text-sm">
+                View all
+              </Link>
+            }
+          >
             <LoadBoundary
               message="Could not load the transactions"
               resetKeys={[account.address]}
             >
-              <Suspense fallback="Loading…">
+              <Suspense fallback={<RecentTransactionsSkeleton />}>
                 <RecentTransactions address={owner} />
               </Suspense>
             </LoadBoundary>

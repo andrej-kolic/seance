@@ -14,8 +14,12 @@
  */
 
 import {
+  address as toAddress,
   decompileTransactionMessage,
+  getAddressDecoder,
+  getAddressEncoder,
   getBase58Decoder,
+  getBase58Encoder,
   getBase64Encoder,
   getCompiledTransactionMessageDecoder,
   getPublicKeyFromAddress,
@@ -43,28 +47,163 @@ const SAMPLE_LAMPORTS = 1_500_000_000n;
 /** The RPC context of every reply: the fake chain never leaves slot 1. */
 export const CONTEXT = { slot: 1 } as const;
 
+/**
+ * What a transaction moved for the account a test lists it under: SOL, or
+ * the token in `token`, `amount` of it in its smallest unit. 0.5 SOL received:
+ *
+ * ```ts
+ * { direction: 'received', amount: 500_000_000n, counterparty: '2GE1…' }
+ * ```
+ */
+export interface FakeTransfer {
+  readonly direction: 'sent' | 'received';
+  readonly amount: bigint;
+  readonly counterparty: string;
+  /** Left out for SOL. */
+  readonly token?: { readonly mint: string; readonly decimals: number };
+}
+
 /** A transaction the fake RPC lists for an account, newest first. */
 export interface FakeTransaction {
   readonly signature: string;
   /** Seconds since 1970, or null for a transaction with no block time. */
   readonly blockTime: number | null;
   readonly failed?: boolean;
+  /** Left out for a transaction that moved nothing but its fee. */
+  readonly transfer?: FakeTransfer;
 }
 
-// A valid signature: 64 bytes, all `byte`, in base58.
-function sampleSignature(byte: number): string {
-  return getBase58Decoder().decode(new Uint8Array(64).fill(byte));
+// How much of a token one owner's sends changed, in the token's smallest
+// unit, such as { change: -250_000n, decimals: 6 } for 0.25 USDC sent.
+interface TokenChange {
+  change: bigint;
+  decimals: number;
 }
 
-const SAMPLE_TRANSACTIONS: readonly FakeTransaction[] = [
-  { signature: sampleSignature(1), blockTime: Date.UTC(2026, 11, 3, 9) / 1000 },
-  {
-    signature: sampleSignature(2),
-    blockTime: Date.UTC(2026, 11, 2, 15, 30) / 1000,
-    failed: true,
-  },
-  { signature: sampleSignature(3), blockTime: Date.UTC(2026, 11, 1, 8) / 1000 },
-];
+/**
+ * What a transaction changed, as `getTransaction` reports it: each account's
+ * change in lamports, the fee included, and each owner's change of each
+ * token, by mint. Every account in `lamports` or `tokens` is in the
+ * transaction, even with a change of 0n, as in a failed one.
+ */
+export interface TransactionRecord {
+  readonly signature: string;
+  readonly blockTime: number | null;
+  readonly failed: boolean;
+  readonly feePayer: string;
+  readonly fee: bigint;
+  readonly lamports: Readonly<Record<string, bigint>>;
+  readonly tokens: Readonly<
+    Record<string, Readonly<Record<string, TokenChange>>>
+  >;
+}
+
+// What `transaction`, listed for `account`, changed. The sender pays the fee.
+const FEE = BigInt(FEE_PER_SIGNATURE);
+
+function recordOf(
+  account: string,
+  transaction: FakeTransaction,
+): TransactionRecord {
+  const { signature, blockTime, transfer } = transaction;
+  const failed = transaction.failed ?? false;
+  const sender =
+    transfer?.direction === 'received' ? transfer.counterparty : account;
+  const lamports: Record<string, bigint> = { [sender]: -FEE };
+  const tokens: Record<string, Record<string, TokenChange>> = {};
+  if (transfer) {
+    const recipient =
+      transfer.direction === 'sent' ? transfer.counterparty : account;
+    const moved = failed ? 0n : transfer.amount;
+    if (transfer.token) {
+      const { mint, decimals } = transfer.token;
+      tokens[sender] = { [mint]: { change: -moved, decimals } };
+      tokens[recipient] = { [mint]: { change: moved, decimals } };
+    } else {
+      lamports[sender] = -FEE - moved;
+      lamports[recipient] = moved;
+    }
+  }
+  return {
+    signature,
+    blockTime,
+    failed,
+    feePayer: sender,
+    fee: FEE,
+    lamports,
+    tokens,
+  };
+}
+
+// Who sends to and receives from every account in the samples: a valid
+// address, 32 bytes of 9 in base58.
+const SAMPLE_COUNTERPARTY = getBase58Decoder().decode(
+  new Uint8Array(32).fill(9),
+);
+const SAMPLE_COUNT = 3;
+
+// A valid signature, 64 bytes in base58: `account`'s 32 bytes, then 32 times
+// `index`, so `sampleAt` can tell whose sample it is from the signature alone,
+// as `getTransaction` must.
+function sampleSignature(account: string, index: number): string {
+  const bytes = new Uint8Array(64).fill(index);
+  bytes.set(getAddressEncoder().encode(toAddress(account)));
+  return getBase58Decoder().decode(bytes);
+}
+
+// `account`'s three sample transactions, newest first: 0.5 SOL received,
+// a failed send of 0.1 SOL, and 12.5 devnet USDC received.
+function sampleTransactions(account: string): readonly FakeTransaction[] {
+  return [
+    {
+      signature: sampleSignature(account, 1),
+      blockTime: Date.UTC(2026, 11, 3, 9) / 1000,
+      transfer: {
+        direction: 'received',
+        amount: 500_000_000n,
+        counterparty: SAMPLE_COUNTERPARTY,
+      },
+    },
+    {
+      signature: sampleSignature(account, 2),
+      blockTime: Date.UTC(2026, 11, 2, 15, 30) / 1000,
+      failed: true,
+      transfer: {
+        direction: 'sent',
+        amount: 100_000_000n,
+        counterparty: SAMPLE_COUNTERPARTY,
+      },
+    },
+    {
+      signature: sampleSignature(account, 3),
+      blockTime: Date.UTC(2026, 11, 1, 8) / 1000,
+      transfer: {
+        direction: 'received',
+        amount: 12_500_000n,
+        counterparty: SAMPLE_COUNTERPARTY,
+        token: { mint: DEVNET_USDC_MINT, decimals: 6 },
+      },
+    },
+  ];
+}
+
+// The sample transaction whose signature is `signature`, or undefined when
+// it isn't one.
+function sampleAt(signature: string) {
+  const bytes = getBase58Encoder().encode(signature);
+  const index = bytes[32];
+  if (
+    bytes.length !== 64 ||
+    index === undefined ||
+    index < 1 ||
+    index > SAMPLE_COUNT ||
+    bytes.subarray(32).some((byte) => byte !== index)
+  )
+    return undefined;
+  const account = getAddressDecoder().decode(bytes.subarray(0, 32));
+  const transaction = sampleTransactions(account)[index - 1];
+  return transaction && recordOf(account, transaction);
+}
 
 type Transactions = Readonly<Record<string, readonly FakeTransaction[]>>;
 
@@ -82,7 +221,7 @@ let networkBalances: Readonly<Partial<Record<SolanaNetwork, Balances>>> = {};
 // account's change in lamports, and its transactions, newest first.
 let sentLamports: Partial<Record<SolanaNetwork, Record<string, bigint>>> = {};
 let sentTransactions: Partial<
-  Record<SolanaNetwork, Record<string, FakeTransaction[]>>
+  Record<SolanaNetwork, Record<string, TransactionRecord[]>>
 > = {};
 
 /**
@@ -104,9 +243,16 @@ export function resetBalances(
 /**
  * Gives each address in `accounts` its transactions on every network, and
  * each address in `byNetwork[network]` its transactions on that network only,
- * which wins. Every other address has three sample transactions. Tests call it
+ * which wins. Every other address has three sample transactions: 0.5 SOL
+ * received, a failed send of 0.1 SOL and 12.5 USDC received. Tests call it
  * before each test.
- * @example resetTransactions({}, { testnet: { [address]: [] } })
+ * @example
+ * resetTransactions({
+ *   [address]: [{
+ *     signature, blockTime: 1_764_756_000,
+ *     transfer: { direction: 'sent', amount: 4_100_000n, counterparty },
+ *   }],
+ * }, { testnet: { [address]: [] } })
  */
 export function resetTransactions(
   accounts: Transactions = {},
@@ -117,17 +263,45 @@ export function resetTransactions(
   sentTransactions = {};
 }
 
-/** `account`'s transactions on `network`, newest first. */
+/**
+ * The transactions that list `account` on `network`, newest first: those it
+ * sent or received since the last reset, then the ones it was given.
+ */
 export function transactionsOf(
   network: SolanaNetwork,
   account: string,
-): readonly FakeTransaction[] {
+): readonly TransactionRecord[] {
+  const given =
+    networkTransactions[network]?.[account] ??
+    transactions[account] ??
+    sampleTransactions(account);
   return [
     ...(sentTransactions[network]?.[account] ?? []),
-    ...(networkTransactions[network]?.[account] ??
-      transactions[account] ??
-      SAMPLE_TRANSACTIONS),
+    ...given.map((transaction) => recordOf(account, transaction)),
   ];
+}
+
+/**
+ * The transaction `signature` on `network`, or undefined when the fake has
+ * none: one sent since the last reset, one a test gave, or a sample.
+ */
+export function transactionAt(
+  network: SolanaNetwork,
+  signature: string,
+): TransactionRecord | undefined {
+  for (const listed of Object.values(sentTransactions[network] ?? {})) {
+    const sent = listed.find((record) => record.signature === signature);
+    if (sent) return sent;
+  }
+  for (const given of [networkTransactions[network] ?? {}, transactions]) {
+    for (const [account, listed] of Object.entries(given)) {
+      const found = listed.find(
+        (transaction) => transaction.signature === signature,
+      );
+      if (found) return recordOf(account, found);
+    }
+  }
+  return sampleAt(signature);
 }
 
 /**
@@ -168,13 +342,6 @@ type Tokens = Readonly<Record<string, readonly FakeToken[]>>;
 
 let tokens: Tokens = {};
 let networkTokens: Readonly<Partial<Record<SolanaNetwork, Tokens>>> = {};
-
-// How much of a token one owner's sends changed, in the token's smallest
-// unit, such as { change: -250_000n, decimals: 6 } for 0.25 USDC sent.
-interface TokenChange {
-  change: bigint;
-  decimals: number;
-}
 
 // The token changes of the sends since the last reset, per network, owner and
 // mint: { devnet: { [owner]: { [mint]: TokenChange } } }.
@@ -267,6 +434,14 @@ export function tokenAccountAt(network: SolanaNetwork, address: string) {
     : undefined;
 }
 
+/**
+ * Returns the owner and mint of the token account at `address`, or undefined
+ * when the fake hasn't listed or created it.
+ */
+export function tokenAccountOwner(address: string) {
+  return tokenAccounts.get(address);
+}
+
 /** `account`'s balance on `network`, in lamports. */
 export function balanceOf(network: SolanaNetwork, account: string): bigint {
   return (
@@ -279,7 +454,7 @@ export function balanceOf(network: SolanaNetwork, account: string): bigint {
 /** Whether a transaction with `signature` was sent on `network`. */
 export function isSent(network: SolanaNetwork, signature: string): boolean {
   return Object.values(sentTransactions[network] ?? {}).some((listed) =>
-    listed.some((transaction) => transaction.signature === signature),
+    listed.some((record) => record.signature === signature),
   );
 }
 
@@ -540,8 +715,8 @@ type SendResult =
  * payer's signature and refuses what a real network refuses (see
  * `TransactionError`). Otherwise it charges the fee, moves the SOL of each
  * system transfer and the tokens of each token transfer, creates token
- * accounts, and lists the transaction for every account and token owner
- * involved. It ignores other instructions.
+ * accounts, and records the transaction for every account and token owner
+ * involved, so `transactionAt` finds it. It ignores other instructions.
  */
 export async function applyTransaction(
   network: SolanaNetwork,
@@ -573,9 +748,14 @@ export async function applyTransaction(
   const result = plan(network, new Uint8Array(messageBytes));
   if ('error' in result) return result;
 
-  const sent: FakeTransaction = {
+  const sent: TransactionRecord = {
     signature,
     blockTime: Math.floor(Date.now() / 1000),
+    failed: false,
+    feePayer,
+    fee: feeOf(new Uint8Array(messageBytes)),
+    lamports: result.changes,
+    tokens: result.tokenChanges,
   };
   const networkLamports = (sentLamports[network] ??= {});
   for (const [account, lamports] of Object.entries(result.changes))

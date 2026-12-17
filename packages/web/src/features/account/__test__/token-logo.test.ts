@@ -1,9 +1,11 @@
+import sol from '../token-logos/sol.svg';
 import usdc from '../token-logos/usdc.svg';
 import { tokenLogoSrc } from '../token-logo';
 
 describe('tokenLogoSrc', () => {
-  it('returnsTheBundledFile_forUsdc', () => {
+  it('returnsTheBundledFile_forUsdcAndSol', () => {
     expect(tokenLogoSrc('usdc')).toBe(usdc);
+    expect(tokenLogoSrc('sol')).toBe(sol);
   });
 
   it('returnsUndefined_forANameWithNoFile', () => {

@@ -13,6 +13,7 @@ export {
   Item,
   ItemActions,
   ItemContent,
+  ItemDescription,
   ItemGroup,
   ItemMedia,
   ItemTitle,
@@ -24,6 +25,15 @@ export {
   PaginationItem,
 } from './shadcn/pagination';
 export { Popover, PopoverContent, PopoverTrigger } from './shadcn/popover';
+export { Skeleton } from './shadcn/skeleton';
+export {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from './shadcn/table';
 export { ToggleGroup, ToggleGroupItem } from './shadcn/toggle-group';
 export { Card } from './Card';
 export { DynamicList } from './DynamicList';

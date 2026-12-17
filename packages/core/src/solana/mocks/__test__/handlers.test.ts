@@ -36,9 +36,10 @@ import {
   it,
 } from 'vitest';
 import {
+  firstTransactionCursor,
   getBalance,
-  getRecentTransactions,
   getTokenHoldings,
+  getTransactionPage,
 } from '../../../account/api';
 import { getRentExemptMinimum, getTokenRecipient } from '../../../transfer/api';
 import { tokenTransferInstructionPlan } from '../../../transfer/token-transfer';
@@ -63,6 +64,19 @@ const server = createServer({
 });
 const RECIPIENT = address('GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp');
 
+// The first page of `account`'s transactions, its token accounts' included,
+// as the page lists them.
+async function listedTransactions(account: Address) {
+  const tokenAccounts = (await getTokenHoldings(DEVNET, account)).map(
+    ({ source }) => source,
+  );
+  const page = await getTransactionPage(
+    DEVNET,
+    firstTransactionCursor([account, ...tokenAccounts]),
+  );
+  return page.transactions;
+}
+
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 beforeEach(() => {
   resetBalances();
@@ -79,10 +93,8 @@ describe('failRpcMethod', () => {
     );
 
     expect(await getBalance(DEVNET, ACCOUNT)).toBe(1_500_000_000n);
-    await expect(getRecentTransactions(DEVNET, ACCOUNT)).rejects.toThrow(
-      SolanaError,
-    );
-    expect(await getRecentTransactions(DEVNET, ACCOUNT)).toHaveLength(3);
+    await expect(listedTransactions(ACCOUNT)).rejects.toThrow(SolanaError);
+    expect(await listedTransactions(ACCOUNT)).toHaveLength(3);
   });
 });
 
@@ -204,7 +216,7 @@ describe('the mocked RPC on a send', () => {
       1_500_000_000n + 1_000_000n,
     );
     for (const account of [sender.address, RECIPIENT]) {
-      const listed = await getRecentTransactions(DEVNET, account);
+      const listed = await listedTransactions(account);
       expect(listed[0]).toMatchObject({ signature, failed: false });
     }
   });
@@ -225,7 +237,7 @@ describe('the mocked RPC on a send', () => {
     resetTransactions();
 
     expect(await getBalance(DEVNET, sender.address)).toBe(1_500_000_000n);
-    expect(await getRecentTransactions(DEVNET, sender.address)).toHaveLength(3);
+    expect(await listedTransactions(sender.address)).toHaveLength(3);
   });
 
   it('reports the signature confirmed', async () => {
@@ -262,7 +274,7 @@ describe('the mocked RPC on a send', () => {
     );
     expect(await getBalance(DEVNET, sender.address)).toBe(1_000_000n);
     expect(await getBalance(DEVNET, RECIPIENT)).toBe(1_500_000_000n);
-    expect(await getRecentTransactions(DEVNET, sender.address)).toHaveLength(3);
+    expect(await listedTransactions(sender.address)).toHaveLength(3);
   });
 
   it('refuses a send whose fee payer cannot pay the fee', async () => {
@@ -405,7 +417,7 @@ describe('the mocked RPC on a token send', () => {
       isUnused: false,
     });
     for (const account of [sender.address, RECIPIENT]) {
-      const listed = await getRecentTransactions(DEVNET, account);
+      const listed = await listedTransactions(account);
       expect(listed[0]).toMatchObject({ signature, failed: false });
     }
   });

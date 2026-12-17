@@ -65,7 +65,7 @@ test.describe('dashboard', () => {
     await expect(wallet.balance('1.5 SOL (devnet)')).toBeVisible();
   });
 
-  test('lists recent transactions with explorer links, marking a failed one', async ({
+  test('lists recent transfers with direction, amount and explorer links, marking a failed one', async ({
     page,
   }) => {
     const signature =
@@ -73,21 +73,47 @@ test.describe('dashboard', () => {
     const wallet = new DashboardPage(page);
     const { address } = await wallet.addFakeWallet();
     resetTransactions({
-      [address]: [{ signature, blockTime: 1_764_756_000, failed: true }],
+      [address]: [
+        {
+          signature,
+          blockTime: 1_764_756_000,
+          failed: true,
+          transfer: {
+            direction: 'sent',
+            amount: 4_100_000n,
+            counterparty: RECIPIENT,
+          },
+        },
+      ],
     });
     await wallet.goto();
 
     await wallet.connect();
 
-    const rows = wallet.transactions.getByRole('listitem');
+    const rows = wallet.transactions.getByRole('row');
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('failed');
-    await expect(
-      rows.first().getByRole('link', { name: '5VER…kQUW' }),
-    ).toHaveAttribute(
+    await expect(rows.first()).toContainText('-0.000005 SOL');
+    await expect(rows.first().getByTitle(signature)).toHaveAttribute(
       'href',
       `https://explorer.solana.com/tx/${signature}?cluster=devnet`,
     );
+  });
+
+  test('opens every transaction as a table from "View all"', async ({
+    page,
+  }) => {
+    const wallet = new DashboardPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
+    await wallet.connect();
+
+    await wallet.transactions.getByRole('link', { name: 'View all' }).click();
+
+    const table = page.getByTestId('transactions-page').getByRole('table');
+    await expect(table.getByRole('row')).toHaveCount(4);
+    await expect(table).toContainText('Received USDC');
+    await expect(table).toContainText('+12.5 USDC');
   });
 
   test('lists the tokens by name or mint with explorer links and amounts, a 0 balance included', async ({
