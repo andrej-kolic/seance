@@ -39,6 +39,11 @@ export const pages = [
     testId: 'nfts-page',
   },
   {
+    path: '/tokens',
+    source: 'src/pages/tokens/index.tsx',
+    testId: 'tokens-page',
+  },
+  {
     path: '/transactions',
     source: 'src/pages/transactions/index.tsx',
     testId: 'transactions-page',

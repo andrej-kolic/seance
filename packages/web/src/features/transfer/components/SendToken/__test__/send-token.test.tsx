@@ -25,7 +25,7 @@ const USDC_MINT = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
 function usdcRow() {
   const tokens = screen.getByRole('region', { name: 'Tokens' });
   const [row] = within(tokens)
-    .getAllByRole('listitem')
+    .getAllByRole('row')
     // By the link's full mint, because the row names the token only on devnet.
     .filter((item) =>
       within(item)

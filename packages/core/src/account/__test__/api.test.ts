@@ -386,6 +386,20 @@ describe('getTokenHoldings', () => {
     ]);
   });
 
+  it('returns the tokens the app knows first, even when an unknown mint sorts before them', async () => {
+    const earlyMint = address('11111111111111111111111111111111');
+    resetTokens({
+      [ACCOUNT]: [
+        { mint: earlyMint, amount: 1n, decimals: 0 },
+        { mint: USDC_MINT, amount: 1_000_000n, decimals: 6 },
+      ],
+    });
+
+    const listed = await getTokenHoldings(DEVNET, ACCOUNT);
+
+    expect(listed.map(({ mint }) => mint)).toEqual([USDC_MINT, earlyMint]);
+  });
+
   it('returns the tokens the mock was given for the account on that network', async () => {
     resetTokens({}, { testnet: { [ACCOUNT]: [] } });
 

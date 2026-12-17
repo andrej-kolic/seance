@@ -108,7 +108,9 @@ test.describe('dashboard', () => {
     await wallet.goto();
     await wallet.connect();
 
-    await wallet.transactions.getByRole('link', { name: 'View all' }).click();
+    await wallet.transactions
+      .getByRole('link', { name: 'View all transactions' })
+      .click();
 
     const table = page.getByTestId('transactions-page').getByRole('table');
     await expect(table.getByRole('row')).toHaveCount(4);
@@ -136,14 +138,29 @@ test.describe('dashboard', () => {
 
     await wallet.connect();
 
-    const rows = wallet.tokens.getByRole('listitem');
-    await expect(rows).toHaveText(['USD Coin12.5 USDC', 'Es9v…wNYB0']);
+    const rows = wallet.tokens.getByRole('row');
+    // The unknown token's logo is the letter E, the first of its mint.
+    await expect(rows).toHaveText(['USD Coin12.5 USDC', 'EEs9v…wNYB0']);
     await expect(
       rows.first().getByRole('link', { name: 'USD Coin' }),
     ).toHaveAttribute(
       'href',
       `https://explorer.solana.com/address/${usdc}?cluster=devnet`,
     );
+  });
+
+  test('opens every token as a table from "View all"', async ({ page }) => {
+    const wallet = new DashboardPage(page);
+    await wallet.addFakeWallet();
+    await wallet.goto();
+    await wallet.connect();
+
+    await wallet.tokens.getByRole('link', { name: 'View all tokens' }).click();
+
+    const table = page.getByTestId('tokens-page').getByRole('table');
+    // The header row and the 2 tokens every mocked account holds.
+    await expect(table.getByRole('row')).toHaveCount(3);
+    await expect(table).toContainText('12.5 USDC');
   });
 
   test('says the account has no tokens', async ({ page }) => {
@@ -177,7 +194,7 @@ test.describe('dashboard', () => {
 
     await error.getByRole('button', { name: 'Try again' }).click();
     await expect(error).toBeHidden();
-    await expect(wallet.tokens.getByRole('listitem')).toHaveCount(2);
+    await expect(wallet.tokens.getByRole('row')).toHaveCount(2);
   });
 
   test('shows the balance on the network the user picks, and keeps the pick after a reload', async ({
