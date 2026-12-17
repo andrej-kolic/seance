@@ -13,6 +13,7 @@ import {
   SOLANA_ERROR__JSON_RPC__METHOD_NOT_FOUND,
 } from '@solana/kit';
 import { getTransferSolInstruction } from '@solana-program/system';
+import { TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockConnection } from '../connection';
 import { resetBalances, resetTransactions } from '../handlers';
@@ -48,6 +49,23 @@ describe('mockConnection', () => {
     });
 
     expect(reply.result.total).toBe(4);
+  });
+
+  it('lists 5 transactions under every account and gives it 7 tokens', async () => {
+    const { rpc } = mockConnection('devnet');
+
+    const signatures = await rpc.getSignaturesForAddress(ACCOUNT).send();
+    const { value: tokens } = await rpc
+      .getTokenAccountsByOwner(
+        ACCOUNT,
+        { programId: TOKEN_PROGRAM_ADDRESS },
+        { encoding: 'jsonParsed' },
+      )
+      .send();
+
+    // The 3 token receipts among the 8 are listed under the token accounts.
+    expect(signatures).toHaveLength(5);
+    expect(tokens).toHaveLength(7);
   });
 
   it('rejects a method the fake RPC does not answer with "Method not found"', async () => {

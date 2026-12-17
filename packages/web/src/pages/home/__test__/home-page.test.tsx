@@ -10,6 +10,8 @@ import {
 } from '../../../../test/wallet-page-setup';
 import { RPC_URLS, server } from '../../../../test/rpc-server';
 import { fireEvent, screen, within } from '@testing-library/react';
+import { getBase58Decoder } from '@solana/kit';
+import { http } from 'msw';
 import {
   failRpcMethod,
   resetBalances,
@@ -219,7 +221,7 @@ describe('/ dashboard', () => {
     });
     // Wait past the skeleton rows, which show while the list loads.
     const link = await within(list).findByRole('link', {
-      name: 'Sent to GDDM…RzMp',
+      name: 'To GDDM…RzMp',
     });
     const rows = within(list).getAllByRole('row');
     expect(rows).toHaveLength(2);
@@ -229,7 +231,7 @@ describe('/ dashboard', () => {
       'href',
       `https://explorer.solana.com/tx/${SIGNATURE_A}?cluster=devnet`,
     );
-    expect(within(first).getByText('-0.0041 SOL')).toHaveClass(
+    expect(within(first).getByTitle('-0.0041 SOL')).toHaveClass(
       'text-destructive',
     );
     expect(first.querySelector('img')).toHaveAttribute('src', solLogo);
@@ -239,7 +241,7 @@ describe('/ dashboard', () => {
     );
     expect(first).not.toHaveTextContent('failed');
     expect(
-      await within(second).findByText('-0.000005 SOL'),
+      await within(second).findByTitle('-0.000005 SOL'),
     ).toBeInTheDocument();
     expect(second).toHaveTextContent('Transaction');
     expect(second).toHaveTextContent('failed');
@@ -271,10 +273,10 @@ describe('/ dashboard', () => {
     });
     expect(
       await within(list).findByRole('link', {
-        name: 'Received from GDDM…RzMp',
+        name: 'From GDDM…RzMp',
       }),
     ).toBeInTheDocument();
-    expect(within(list).getByText('+12.5 USDC')).toHaveClass('text-green-700');
+    expect(within(list).getByTitle('+12.5 USDC')).toHaveClass('text-green-700');
   });
 
   it('opensTheTransactionsPage_whenViewAllIsClicked', async () => {
@@ -282,7 +284,12 @@ describe('/ dashboard', () => {
     const router = renderAt('/');
     await connect();
 
-    fireEvent.click(await screen.findByRole('link', { name: 'View all' }));
+    const transactions = within(
+      await screen.findByRole('region', { name: 'Recent transactions' }),
+    );
+    fireEvent.click(
+      transactions.getByRole('link', { name: 'View all transactions' }),
+    );
 
     expect(await screen.findByTestId('transactions-page')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/transactions');
@@ -353,10 +360,12 @@ describe('/ dashboard', () => {
     await connect();
 
     const list = await screen.findByRole('region', { name: 'Tokens' });
-    const rows = await within(list).findAllByRole('listitem');
+    const table = await within(list).findByRole('table', { busy: false });
+    const rows = within(table).getAllByRole('row');
+    // The unknown token's logo is the letter E, the first of its mint.
     expect(rows.map((row) => row.textContent)).toEqual([
       'USD Coin12.5 USDC',
-      'Es9v…wNYB0',
+      'EEs9v…wNYB0',
     ]);
     const usdcLink = within(list).getByRole('link', { name: 'USD Coin' });
     expect(usdcLink).toHaveAttribute(
@@ -368,6 +377,57 @@ describe('/ dashboard', () => {
     expect(
       within(list).getByRole('link', { name: 'Es9v…wNYB' }),
     ).toHaveAttribute('title', OTHER_MINT);
+  });
+
+  it('showsTheFirst5TokensAndViewAllOpensEvery6_whenTheAccountHolds6', async () => {
+    resetTokens({
+      [walletKey().address]: Array.from({ length: 6 }, (_, index) => ({
+        mint: getBase58Decoder().decode(new Uint8Array(32).fill(index + 1)),
+        amount: 1n,
+        decimals: 0,
+      })),
+    });
+    addFakeWallet();
+    renderAt('/');
+    await connect();
+    const tokens = within(
+      await screen.findByRole('region', { name: 'Tokens' }),
+    );
+
+    const card = await tokens.findByRole('table', { busy: false });
+    expect(within(card).getAllByRole('row')).toHaveLength(5);
+    fireEvent.click(tokens.getByRole('link', { name: 'View all tokens' }));
+
+    const page = within(await screen.findByTestId('tokens-page'));
+    const table = await page.findByRole('table', { busy: false });
+    const [, body] = within(table).getAllByRole('rowgroup');
+    if (!body) throw new Error('Expected a table body');
+    expect(within(body).getAllByRole('row')).toHaveLength(6);
+  });
+
+  it('shows5GreyRowsInTheTokensCard_whileTheTokensLoad', async () => {
+    server.use(
+      http.post(RPC_URLS.devnet, async ({ request }) => {
+        const body: unknown = await request.clone().json();
+        if (typeof body !== 'object' || body === null) return undefined;
+        if (!('method' in body) || body.method !== 'getTokenAccountsByOwner')
+          return undefined;
+        return new Promise<never>(() => {});
+      }),
+    );
+    addFakeWallet();
+    renderAt('/');
+    await connect();
+    const tokens = within(
+      await screen.findByRole('region', { name: 'Tokens' }),
+    );
+
+    const table = await tokens.findByRole('table', {
+      name: 'Loading tokens',
+      busy: true,
+    });
+
+    expect(within(table).getAllByRole('row')).toHaveLength(5);
   });
 
   it('saysNoSplTokensYet_whenAccountHasNone', async () => {

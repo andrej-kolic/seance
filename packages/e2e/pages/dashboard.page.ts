@@ -132,7 +132,7 @@ export class DashboardPage {
    * its shortened mint when the app doesn't know it, such as `Es9v…wNYB`.
    */
   tokenRow(label: string): Locator {
-    return this.tokens.getByRole('listitem').filter({ hasText: label });
+    return this.tokens.getByRole('row').filter({ hasText: label });
   }
 
   /**

@@ -12,6 +12,7 @@ import { FaucetLink } from '../../../features/account/components/FaucetLink';
 import { RecentTransactions } from '../../../features/account/components/RecentTransactions';
 import { RecentTransactionsSkeleton } from '../../../features/account/components/RecentTransactionsSkeleton';
 import { Tokens } from '../../../features/account/components/Tokens';
+import { TokensSkeleton } from '../../../features/account/components/TokensSkeleton';
 import { SignMessage } from '../../../features/sign/components/SignMessage';
 import { Send } from '../../../features/transfer/components/Send';
 import { DashboardLayout } from '../DashboardLayout';
@@ -66,12 +67,23 @@ export function ConnectedAccount({
       }
       activity={
         <>
-          <SectionCard title="Tokens">
+          <SectionCard
+            title="Tokens"
+            action={
+              <Link
+                to="/tokens"
+                className="text-sm"
+                aria-label="View all tokens"
+              >
+                View all
+              </Link>
+            }
+          >
             <LoadBoundary
               message="Could not load the tokens"
               resetKeys={[account.address]}
             >
-              <Suspense fallback="Loading…">
+              <Suspense fallback={<TokensSkeleton />}>
                 <Tokens account={account} />
               </Suspense>
             </LoadBoundary>
@@ -79,7 +91,11 @@ export function ConnectedAccount({
           <SectionCard
             title="Recent transactions"
             action={
-              <Link to="/transactions" className="text-sm">
+              <Link
+                to="/transactions"
+                className="text-sm"
+                aria-label="View all transactions"
+              >
                 View all
               </Link>
             }

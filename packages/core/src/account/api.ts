@@ -213,8 +213,9 @@ export async function getTransfer(
 /**
  * Returns the tokens of the Token program, the program that keeps track of
  * SPL tokens such as USDC, that the account at `accountAddress` holds, one
- * per token, sorted by mint address, with the name, symbol and logo of each
- * token that the app knows on the connection's network. For 12.5 devnet USDC:
+ * per token, with the name, symbol and logo of each token that the app knows
+ * on the connection's network. The tokens the app knows come first, then the
+ * rest, each group sorted by mint address. For 12.5 devnet USDC:
  *
  * ```ts
  * {
@@ -259,11 +260,19 @@ export async function getTokenHoldings(
           ...(info && { info }),
         };
       })
-      // The RPC returns the tokens in no fixed order, so without sorting, a
-      // list on screen could change order each time it reloads.
       // oxlint-disable-next-line unicorn/no-array-sort -- sorts the new array `map` made; core's TypeScript lib has no `toSorted`
-      .sort((a, b) => compareMints(a.mint, b.mint))
+      .sort(compareHoldings)
   );
+}
+
+// Known tokens first, so a client that shows only the first few, such as the
+// dashboard's 5, shows USDC before any airdropped spam; the app has no prices
+// to sort by value as wallets do. Within each group by mint, because the RPC
+// returns the tokens in no fixed order, and a list on screen must not change
+// order each time it reloads.
+function compareHoldings(a: TokenHolding, b: TokenHolding): number {
+  if (Boolean(a.info) !== Boolean(b.info)) return a.info ? -1 : 1;
+  return compareMints(a.mint, b.mint);
 }
 
 // Compares by character code instead of with `localeCompare`, so the order is

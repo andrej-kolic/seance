@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as NftsRouteImport } from './routes/nfts'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TokensRouteImport } from './routes/tokens'
 import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as WalletRouteImport } from './routes/wallet'
 
@@ -36,6 +37,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/settings.lazy').then((d) => d.Route))
+const TokensRoute = TokensRouteImport.update({
+  id: '/tokens',
+  path: '/tokens',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/tokens.lazy').then((d) => d.Route))
 const TransactionsRoute = TransactionsRouteImport.update({
   id: '/transactions',
   path: '/transactions',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/nfts': typeof NftsRoute
   '/settings': typeof SettingsRoute
+  '/tokens': typeof TokensRoute
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/nfts': typeof NftsRoute
   '/settings': typeof SettingsRoute
+  '/tokens': typeof TokensRoute
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
 }
@@ -69,21 +77,36 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/nfts': typeof NftsRoute
   '/settings': typeof SettingsRoute
+  '/tokens': typeof TokensRoute
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/about' | '/nfts' | '/settings' | '/transactions' | '/wallet'
+    | '/'
+    | '/about'
+    | '/nfts'
+    | '/settings'
+    | '/tokens'
+    | '/transactions'
+    | '/wallet'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/nfts' | '/settings' | '/transactions' | '/wallet'
+  to:
+    | '/'
+    | '/about'
+    | '/nfts'
+    | '/settings'
+    | '/tokens'
+    | '/transactions'
+    | '/wallet'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/nfts'
     | '/settings'
+    | '/tokens'
     | '/transactions'
     | '/wallet'
   fileRoutesById: FileRoutesById
@@ -93,6 +116,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   NftsRoute: typeof NftsRoute
   SettingsRoute: typeof SettingsRoute
+  TokensRoute: typeof TokensRoute
   TransactionsRoute: typeof TransactionsRoute
   WalletRoute: typeof WalletRoute
 }
@@ -127,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tokens': {
+      id: '/tokens'
+      path: '/tokens'
+      fullPath: '/tokens'
+      preLoaderRoute: typeof TokensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/transactions': {
       id: '/transactions'
       path: '/transactions'
@@ -149,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   NftsRoute: NftsRoute,
   SettingsRoute: SettingsRoute,
+  TokensRoute: TokensRoute,
   TransactionsRoute: TransactionsRoute,
   WalletRoute: WalletRoute,
 }

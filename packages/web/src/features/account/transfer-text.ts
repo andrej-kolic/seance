@@ -11,8 +11,9 @@ export function assetName(transfer: Transfer): string {
 }
 
 /**
- * What a dashboard row says `transfer` did: "Sent to 2GE1…Pyd9",
- * "Received from 8DfH…m8hU", "Sent SOL" when no other account is known, and
+ * What a dashboard row says `transfer` did: "To 2GE1…Pyd9", "From 8DfH…m8hU",
+ * short enough for one line in the card, whose badge and signed amount show
+ * the direction; "Sent SOL" when no other account is known, and
  * "Transaction" for anything but a plain transfer or while it loads
  * (`undefined`).
  */
@@ -22,8 +23,8 @@ export function transferTitle(transfer: Transfer | null | undefined): string {
   if (counterparty === null)
     return `${kind === 'sent' ? 'Sent' : 'Received'} ${assetName(transfer)}`;
   return kind === 'sent'
-    ? `Sent to ${shortenBase58(counterparty)}`
-    : `Received from ${shortenBase58(counterparty)}`;
+    ? `To ${shortenBase58(counterparty)}`
+    : `From ${shortenBase58(counterparty)}`;
 }
 
 /**
@@ -41,6 +42,14 @@ export function transferAction(transfer: Transfer | null | undefined): string {
  * fee, and "0 SOL" for one that changed nothing.
  */
 export function signedAmount(transfer: Transfer): string {
+  return `${signedNumber(transfer)} ${assetName(transfer)}`;
+}
+
+/**
+ * The amount of `transfer` with its sign but without its asset: "+12.5",
+ * "-0.0041", or "0".
+ */
+export function signedNumber(transfer: Transfer): string {
   const sign = transfer.change > 0n ? '+' : transfer.change < 0n ? '-' : '';
-  return `${sign}${transferAmountToString(transfer)} ${assetName(transfer)}`;
+  return `${sign}${transferAmountToString(transfer)}`;
 }

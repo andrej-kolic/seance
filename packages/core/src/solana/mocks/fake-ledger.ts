@@ -2,7 +2,8 @@
  * The fake Solana RPC's chain, one per network: each account's balance,
  * transactions and tokens, and the transfers sent to it. On every network,
  * every account starts with 1.5 SOL, three sample transactions and two sample
- * tokens, so any wallet that connects shows some. `resetBalances`,
+ * tokens, so any wallet that connects shows some; after `turnOnDemoSamples`,
+ * eight transactions and seven tokens. `resetBalances`,
  * `resetTransactions` and `resetTokens` give an account other ones.
  * A transaction sent to it charges the fee, moves the SOL of each system
  * transfer and the tokens of each token transfer, creates the recipient's
@@ -140,7 +141,20 @@ function recordOf(
 const SAMPLE_COUNTERPARTY = getBase58Decoder().decode(
   new Uint8Array(32).fill(9),
 );
-const SAMPLE_COUNT = 3;
+
+// Whether every account gets the demo samples instead of the test samples.
+let demoSamples = false;
+
+/**
+ * Gives every account the demo samples from now on: eight transactions and
+ * seven tokens instead of three and two, so the app on the mock fills the
+ * dashboard's cards past their 5 rows and `/transactions` shows "Load more".
+ * The in-app mock turns them on; tests keep the smaller samples, whose rows
+ * they count. Resets keep them.
+ */
+export function turnOnDemoSamples(): void {
+  demoSamples = true;
+}
 
 // A valid signature, 64 bytes in base58: `account`'s 32 bytes, then 32 times
 // `index`, so `sampleAt` can tell whose sample it is from the signature alone,
@@ -151,10 +165,11 @@ function sampleSignature(account: string, index: number): string {
   return getBase58Decoder().decode(bytes);
 }
 
-// `account`'s three sample transactions, newest first: 0.5 SOL received,
-// a failed send of 0.1 SOL, and 12.5 devnet USDC received.
+// `account`'s sample transactions, newest first: 0.5 SOL received, a failed
+// send of 0.1 SOL, and 12.5 devnet USDC received; the demo samples add five
+// older ones, two of them the demo tokens received.
 function sampleTransactions(account: string): readonly FakeTransaction[] {
-  return [
+  const samples: readonly FakeTransaction[] = [
     {
       signature: sampleSignature(account, 1),
       blockTime: Date.UTC(2026, 11, 3, 9) / 1000,
@@ -185,6 +200,49 @@ function sampleTransactions(account: string): readonly FakeTransaction[] {
       },
     },
   ];
+  if (!demoSamples) return samples;
+  const demo: readonly FakeTransfer[] = [
+    {
+      direction: 'sent',
+      amount: 50_000_000n,
+      counterparty: SAMPLE_COUNTERPARTY,
+    },
+    demoTokenReceived(DEMO_WHOLE_TOKEN),
+    {
+      direction: 'received',
+      amount: 1_000_000_000n,
+      counterparty: SAMPLE_COUNTERPARTY,
+    },
+    demoTokenReceived(DEMO_SIX_DECIMAL_TOKEN),
+    {
+      direction: 'sent',
+      amount: 200_000_000n,
+      counterparty: SAMPLE_COUNTERPARTY,
+    },
+  ];
+  return [
+    ...samples,
+    ...demo.map((transfer, at) => ({
+      signature: sampleSignature(account, samples.length + at + 1),
+      // A day apart, from noon on 30 November 2026 back.
+      blockTime: Date.UTC(2026, 10, 30 - at, 12) / 1000,
+      transfer,
+    })),
+  ];
+}
+
+// The whole of `token` received from the sample counterparty.
+function demoTokenReceived({
+  mint,
+  amount,
+  decimals,
+}: FakeToken): FakeTransfer {
+  return {
+    direction: 'received',
+    amount,
+    counterparty: SAMPLE_COUNTERPARTY,
+    token: { mint, decimals },
+  };
 }
 
 // The sample transaction whose signature is `signature`, or undefined when
@@ -196,7 +254,6 @@ function sampleAt(signature: string) {
     bytes.length !== 64 ||
     index === undefined ||
     index < 1 ||
-    index > SAMPLE_COUNT ||
     bytes.subarray(32).some((byte) => byte !== index)
   )
     return undefined;
@@ -244,8 +301,8 @@ export function resetBalances(
  * Gives each address in `accounts` its transactions on every network, and
  * each address in `byNetwork[network]` its transactions on that network only,
  * which wins. Every other address has three sample transactions: 0.5 SOL
- * received, a failed send of 0.1 SOL and 12.5 USDC received. Tests call it
- * before each test.
+ * received, a failed send of 0.1 SOL and 12.5 USDC received, or eight after
+ * `turnOnDemoSamples`. Tests call it before each test.
  * @example
  * resetTransactions({
  *   [address]: [{
@@ -331,12 +388,33 @@ const DEVNET_USDC_MINT = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
 // them: 0.25 here, not 250.
 const SAMPLE_TOKENS: readonly FakeToken[] = [
   { mint: DEVNET_USDC_MINT, amount: 12_500_000n, decimals: 6 },
-  {
-    mint: getBase58Decoder().decode(new Uint8Array(32).fill(7)),
-    amount: 250_000_000n,
-    decimals: 9,
-  },
+  { mint: sampleMint(7), amount: 250_000_000n, decimals: 9 },
 ];
+
+// The five tokens the demo samples add, none of which the app knows, with
+// decimals from 0 to 9: amounts 1500000, 42.5, 0.001, 3.75 and 7.
+const DEMO_WHOLE_TOKEN: FakeToken = {
+  mint: sampleMint(10),
+  amount: 1_500_000n,
+  decimals: 0,
+};
+const DEMO_SIX_DECIMAL_TOKEN: FakeToken = {
+  mint: sampleMint(11),
+  amount: 42_500_000n,
+  decimals: 6,
+};
+const DEMO_TOKENS: readonly FakeToken[] = [
+  DEMO_WHOLE_TOKEN,
+  DEMO_SIX_DECIMAL_TOKEN,
+  { mint: sampleMint(12), amount: 1_000_000n, decimals: 9 },
+  { mint: sampleMint(13), amount: 375n, decimals: 2 },
+  { mint: sampleMint(14), amount: 7_000n, decimals: 3 },
+];
+
+// A valid mint address: 32 bytes of `byte` in base58.
+function sampleMint(byte: number): string {
+  return getBase58Decoder().decode(new Uint8Array(32).fill(byte));
+}
 
 type Tokens = Readonly<Record<string, readonly FakeToken[]>>;
 
@@ -360,8 +438,8 @@ const tokenAccounts = new Map<
  * Sets the tokens that the fake chain lists for each account. An address in
  * `accounts` gets its tokens on every network. An address in
  * `byNetwork[network]` gets its tokens on that network only, and those win.
- * Every other address keeps the two sample tokens. Tests call it before each
- * test.
+ * Every other address keeps the two sample tokens, or seven after
+ * `turnOnDemoSamples`. Tests call it before each test.
  * @example
  * // The account holds no tokens on any network.
  * resetTokens({ [address]: [] });
@@ -390,7 +468,9 @@ export function tokensOf(
   account: string,
 ): readonly FakeToken[] {
   const given =
-    networkTokens[network]?.[account] ?? tokens[account] ?? SAMPLE_TOKENS;
+    networkTokens[network]?.[account] ??
+    tokens[account] ??
+    (demoSamples ? [...SAMPLE_TOKENS, ...DEMO_TOKENS] : SAMPLE_TOKENS);
   const sent = sentTokens[network]?.[account] ?? {};
   const received = Object.entries(sent)
     .filter(([mint]) => !given.some((token) => token.mint === mint))

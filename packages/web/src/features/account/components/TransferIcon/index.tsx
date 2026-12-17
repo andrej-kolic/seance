@@ -1,11 +1,6 @@
 import type { Transfer } from '@repo/core';
-import {
-  ArrowDownLeft,
-  ArrowLeftRight,
-  ArrowUpRight,
-  Coins,
-} from 'lucide-react';
-import { tokenLogoSrc } from '../../token-logo';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react';
+import { TokenLogo } from '../TokenLogo';
 
 interface TransferIconProps {
   /** Undefined while the transfer loads, null when the RPC doesn't have it. */
@@ -14,15 +9,14 @@ interface TransferIconProps {
 
 /**
  * The logo of what `transfer` moved, SOL's or the token's, with a ↗ badge
- * when sent and a ↙ badge when received. A token without a logo shows a coin;
- * anything but a plain transfer shows ⇄. It is decoration: the row's text
+ * when sent and a ↙ badge when received. A token without a logo shows the
+ * first letter of its symbol or mint, as in the Tokens card; anything but a
+ * plain transfer shows ⇄. It is decoration: the row's text
  * says the same.
  */
 export function TransferIcon({ transfer }: TransferIconProps) {
   const kind = transfer?.kind ?? 'other';
-  const logoSrc = tokenLogoSrc(
-    transfer?.token ? transfer.token.info?.logo : 'sol',
-  );
+  const token = transfer?.token;
   const Badge =
     kind === 'sent' ? ArrowUpRight : kind === 'received' ? ArrowDownLeft : null;
 
@@ -33,10 +27,13 @@ export function TransferIcon({ transfer }: TransferIconProps) {
     >
       {kind === 'other' ? (
         <ArrowLeftRight className="size-4" />
-      ) : logoSrc ? (
-        <img src={logoSrc} alt="" width={32} height={32} />
+      ) : token ? (
+        <TokenLogo
+          logo={token.info?.logo}
+          name={token.info?.symbol ?? token.mint}
+        />
       ) : (
-        <Coins className="size-4" />
+        <TokenLogo logo="sol" name="SOL" />
       )}
       {Badge && (
         <span className="absolute -right-1 -bottom-1 rounded-full border bg-background p-0.5">

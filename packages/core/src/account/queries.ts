@@ -136,7 +136,10 @@ export const accountQueries = {
       ...retryWhenRateLimited,
     }) satisfies QueryExecuteOptions<Transfer | null>,
 
-  /** The tokens that `address` holds, sorted by mint address. */
+  /**
+   * The tokens that `address` holds, the ones the app knows first, then each
+   * group sorted by mint address.
+   */
   tokens: (connection: SolanaConnection, address: Address) =>
     ({
       queryKey: accountKeys.tokens(connection.network, address),
