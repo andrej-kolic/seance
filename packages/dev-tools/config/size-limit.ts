@@ -37,9 +37,10 @@ const sizeLimitConfig = [
       '!dist/assets/roboto-{cyrillic,greek,latin-ext,math,symbols,vietnamese}*.woff2',
       `!${SENTRY_FILES}`,
     ],
-    // 311.37 kB with the Roboto font, on web-esbuild with the features profile,
-    // the largest.
-    limit: '320 kB',
+    // 320.44 kB with the Roboto font and the /tokens page, on web-esbuild with
+    // the features profile, the largest; about 15% room, as
+    // docs/template/bundle-size.md asks.
+    limit: '368 kB',
   },
   // Only builds with APP_REACT_SENTRY_DSN have the file; size-limit fails a
   // check that finds none.
