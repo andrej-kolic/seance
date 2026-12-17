@@ -26,7 +26,7 @@ const swap: Transfer = {
 
 describe('transferTitle', () => {
   it('namesTheShortenedCounterparty_forATransfer', () => {
-    expect(transferTitle(solSent)).toBe('Sent to GDDM…RzMp');
+    expect(transferTitle(solSent)).toBe('To GDDM…RzMp');
   });
 
   it('namesTheAsset_whenNoCounterpartyIsKnown', () => {

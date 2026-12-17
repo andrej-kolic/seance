@@ -221,7 +221,7 @@ describe('/ dashboard', () => {
     });
     // Wait past the skeleton rows, which show while the list loads.
     const link = await within(list).findByRole('link', {
-      name: 'Sent to GDDM…RzMp',
+      name: 'To GDDM…RzMp',
     });
     const rows = within(list).getAllByRole('row');
     expect(rows).toHaveLength(2);
@@ -231,7 +231,7 @@ describe('/ dashboard', () => {
       'href',
       `https://explorer.solana.com/tx/${SIGNATURE_A}?cluster=devnet`,
     );
-    expect(within(first).getByText('-0.0041 SOL')).toHaveClass(
+    expect(within(first).getByTitle('-0.0041 SOL')).toHaveClass(
       'text-destructive',
     );
     expect(first.querySelector('img')).toHaveAttribute('src', solLogo);
@@ -241,7 +241,7 @@ describe('/ dashboard', () => {
     );
     expect(first).not.toHaveTextContent('failed');
     expect(
-      await within(second).findByText('-0.000005 SOL'),
+      await within(second).findByTitle('-0.000005 SOL'),
     ).toBeInTheDocument();
     expect(second).toHaveTextContent('Transaction');
     expect(second).toHaveTextContent('failed');
@@ -273,10 +273,10 @@ describe('/ dashboard', () => {
     });
     expect(
       await within(list).findByRole('link', {
-        name: 'Received from GDDM…RzMp',
+        name: 'From GDDM…RzMp',
       }),
     ).toBeInTheDocument();
-    expect(within(list).getByText('+12.5 USDC')).toHaveClass('text-green-700');
+    expect(within(list).getByTitle('+12.5 USDC')).toHaveClass('text-green-700');
   });
 
   it('opensTheTransactionsPage_whenViewAllIsClicked', async () => {

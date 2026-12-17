@@ -67,7 +67,9 @@ function TransactionRow({ address, transaction, now }: TransactionRowProps) {
         {isPending ? (
           <Skeleton className="ml-auto h-4 w-20" />
         ) : transfer ? (
-          <TransferAmount transfer={transfer} />
+          // One line, so an unknown token's amount such as "+1500000 gBxS…ULE5"
+          // neither wraps the row nor widens the card much.
+          <TransferAmount transfer={transfer} oneLine />
         ) : (
           isError && 'unavailable'
         )}
@@ -94,7 +96,7 @@ interface RecentTransactionsProps {
 
 // Shows the account's 5 newest transactions as a table without a header,
 // with fewer columns than the transactions page to fit the card: the logo of
-// what it moved with a sent or received badge and "Sent to 2GE1…Pyd9" linked
+// what it moved with a sent or received badge and "To 2GE1…Pyd9" linked
 // to Explorer, with a "failed" mark when it failed; the amount
 // ("+12.5 USDC"); and how long ago ("8d ago", the full date on hover). While
 // the list loads, the component suspends, and when loading fails, it throws,
