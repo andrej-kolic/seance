@@ -78,7 +78,9 @@ export const accountQueries = {
    * The transactions of `address` and of its token accounts, newest first,
    * 5 a page: `fetchNextPage` adds the next 5. The first page loads the
    * tokens through `tokens` to learn the token accounts, or takes them from
-   * its cache. Each row's details come from `transfer`.
+   * its cache. Each row's details come from `transfer`. A page asks every
+   * address at once, which public devnet may refuse with HTTP 429, so a
+   * refused page retries as `transfer` does.
    */
   transactions: (connection: SolanaConnection, address: Address) => {
     const firstPage: TransactionCursor | null = null;
@@ -103,7 +105,7 @@ export const accountQueries = {
       },
       initialPageParam: firstPage,
       getNextPageParam: (lastPage) => lastPage.next,
-      retry: false,
+      ...retryWhenRateLimited,
     } satisfies InfiniteQueryExecuteOptions<
       TransactionPage,
       Error,

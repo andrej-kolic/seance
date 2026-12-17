@@ -128,6 +128,31 @@ describe('accountQueries', () => {
     expect(after.pages[0]?.transactions).toHaveLength(1);
   });
 
+  it('retries a page the RPC refused with 429, and shows it once it loads', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    onTestFinished(() => void vi.useRealTimers());
+    server.use(
+      failRpcMethod(RPC_URL, 'getSignaturesForAddress', {
+        once: true,
+        status: 429,
+      }),
+    );
+    const observer = new InfiniteQueryObserver(
+      client,
+      accountQueries.transactions(DEVNET, ACCOUNT),
+    );
+    onTestFinished(observer.subscribe(() => {}));
+    await vi.waitFor(() =>
+      expect(observer.getCurrentResult().failureCount).toBe(1),
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+
+    await vi.waitFor(() =>
+      expect(observer.getCurrentResult().status).toBe('success'),
+    );
+  });
+
   it('keeps a loaded transfer fresh, so it never reloads', async () => {
     const [sample] =
       (await client.infiniteQuery(accountQueries.transactions(DEVNET, ACCOUNT)))
