@@ -221,6 +221,38 @@ describe('getTransactionPage', () => {
     ]);
   });
 
+  it('pages to tokens received that are all older than the first page', async () => {
+    const usdcReceived = (signatureIndex: number, blockTime: number) => ({
+      signature: signatureNumber(signatureIndex),
+      blockTime,
+      transfer: {
+        direction: 'received' as const,
+        amount: 1n,
+        counterparty: COUNTERPARTY,
+        token: { mint: USDC_MINT, decimals: 6 },
+      },
+    });
+    const given = [
+      ...transactionsFrom(1, 6, 1000),
+      usdcReceived(7, 500),
+      usdcReceived(8, 499),
+    ];
+    resetTransactions({ [ACCOUNT]: given });
+
+    const pages = [await firstPage()];
+    for (let next = pages[0]?.next; next; next = pages.at(-1)?.next)
+      pages.push(await getTransactionPage(DEVNET, next));
+
+    expect(pages.map(({ transactions }) => transactions.length)).toEqual([
+      5, 3,
+    ]);
+    expect(
+      pages.flatMap(({ transactions }) =>
+        transactions.map(({ signature }) => signature),
+      ),
+    ).toEqual(given.map(({ signature }) => signature));
+  });
+
   it('throws when the RPC replies with an HTTP error', async () => {
     server.use(failRpcMethod(RPC_URL, 'getSignaturesForAddress'));
 
