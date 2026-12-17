@@ -1,5 +1,9 @@
-import { address } from '@solana/kit';
-import { QueryClient, QueryObserver } from '@tanstack/query-core';
+import { address, getBase58Decoder, signature } from '@solana/kit';
+import {
+  InfiniteQueryObserver,
+  QueryClient,
+  QueryObserver,
+} from '@tanstack/query-core';
 import {
   afterAll,
   afterEach,
@@ -63,18 +67,108 @@ describe('accountQueries', () => {
     );
   });
 
-  it('keeps the same transactions when a reload finds no change', async () => {
-    const options = accountQueries.recentTransactions(DEVNET, ACCOUNT);
-    const loaded = await client.query(options);
-
-    await client.refetchQueries(
-      { queryKey: options.queryKey },
-      { throwOnError: true },
+  it('loads the transactions of the wallet and its token accounts, 5 a page', async () => {
+    resetTransactions({
+      [ACCOUNT]: Array.from({ length: 7 }, (_, at) => ({
+        signature: signature(
+          getBase58Decoder().decode(new Uint8Array(64).fill(at + 1)),
+        ),
+        blockTime: 1000 - at,
+      })),
+    });
+    const observer = new InfiniteQueryObserver(
+      client,
+      accountQueries.transactions(DEVNET, ACCOUNT),
+    );
+    onTestFinished(observer.subscribe(() => {}));
+    await vi.waitFor(() =>
+      expect(observer.getCurrentResult().status).toBe('success'),
     );
 
-    expect(loaded.length).toBeGreaterThan(0);
-    expect(client.getQueryState(options.queryKey)?.dataUpdateCount).toBe(2);
-    expect(client.getQueryData(options.queryKey)).toBe(loaded);
+    await observer.fetchNextPage();
+
+    const { data, hasNextPage } = observer.getCurrentResult();
+    expect(data?.pages.map(({ transactions }) => transactions.length)).toEqual([
+      5, 2,
+    ]);
+    expect(hasNextPage).toBe(false);
+    expect(
+      client.getQueryData(accountKeys.tokens('devnet', ACCOUNT)),
+    ).toHaveLength(2);
+  });
+
+  it('keeps a loaded transfer fresh, so it never reloads', async () => {
+    const [sample] =
+      (await client.infiniteQuery(accountQueries.transactions(DEVNET, ACCOUNT)))
+        .pages[0]?.transactions ?? [];
+    if (!sample) throw new Error('Expected a sample transaction');
+    const observer = new QueryObserver(
+      client,
+      accountQueries.transfer(DEVNET, ACCOUNT, sample.signature),
+    );
+    onTestFinished(observer.subscribe(() => {}));
+
+    await vi.waitFor(() =>
+      expect(observer.getCurrentResult().data).toMatchObject({
+        kind: 'received',
+      }),
+    );
+    expect(observer.getCurrentResult().isStale).toBe(false);
+  });
+
+  it('retries a transfer the RPC refused with 429, and shows it once it loads', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    onTestFinished(() => void vi.useRealTimers());
+    server.use(
+      failRpcMethod(RPC_URL, 'getTransaction', { once: true, status: 429 }),
+    );
+    const observer = new QueryObserver(
+      client,
+      accountQueries.transfer(DEVNET, ACCOUNT, signature('1'.repeat(64))),
+    );
+    onTestFinished(observer.subscribe(() => {}));
+    await vi.waitFor(() =>
+      expect(observer.getCurrentResult().failureCount).toBe(1),
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+
+    await vi.waitFor(() =>
+      expect(observer.getCurrentResult()).toMatchObject({
+        status: 'success',
+        data: null,
+      }),
+    );
+  });
+
+  it('shows a transfer failure other than 429 at once', async () => {
+    server.use(failRpcMethod(RPC_URL, 'getTransaction', { once: true }));
+    const observer = new QueryObserver(
+      client,
+      accountQueries.transfer(DEVNET, ACCOUNT, signature('1'.repeat(64))),
+    );
+    onTestFinished(observer.subscribe(() => {}));
+
+    await vi.waitFor(() =>
+      expect(observer.getCurrentResult().status).toBe('error'),
+    );
+  });
+
+  it('reloads a transfer the RPC did not have yet', async () => {
+    const missing = signature('1'.repeat(64));
+    const observer = new QueryObserver(
+      client,
+      accountQueries.transfer(DEVNET, ACCOUNT, missing),
+    );
+    onTestFinished(observer.subscribe(() => {}));
+
+    await vi.waitFor(() =>
+      expect(observer.getCurrentResult().status).toBe('success'),
+    );
+    expect(observer.getCurrentResult()).toMatchObject({
+      data: null,
+      isStale: true,
+    });
   });
 
   it('sends no request for a typed address that is not an address yet', () => {

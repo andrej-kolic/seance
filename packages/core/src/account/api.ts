@@ -1,6 +1,7 @@
 /**
- * The account's Solana RPC calls: its balance, recent transactions and
- * tokens, one function each, the network's connection first.
+ * The account's Solana RPC calls: its balance, a page of its transactions,
+ * what one transaction did to it, and its tokens, one function each, the
+ * network's connection first.
  * Why `@solana/kit`:
  * docs/decisions/0004-wallets-connect-through-kit-plugin-wallet.md
  *
@@ -21,10 +22,9 @@ import type { SolanaConnection } from '../solana/connection';
 import { sendRpc } from '../solana/rpc';
 import type { TokenHolding } from './token-holding';
 import { getTokenInfo } from './token-info';
+import { transferOf, type Transfer } from './transfer';
 
 const log = getLogger('core:account:api');
-
-const RECENT_TRANSACTIONS_LIMIT = 10;
 
 const send = <T>(label: string, request: PendingRpcRequest<T>) =>
   sendRpc(log, label, request);
@@ -68,28 +68,146 @@ export interface RecentTransaction {
 }
 
 /**
- * The newest transactions that touched the account at `accountAddress`, newest
- * first, at most 10 of them. Empty for an account the chain has never seen.
+ * Where the next page of transactions starts: for each address still to read,
+ * the oldest signature already shown, or null to start at the newest. An
+ * address with no older transactions is left out.
+ * @example
+ * [{ address: '9WzD…', before: '5VER…' }, { address: 'Bp3k…', before: null }]
+ */
+export type TransactionCursor = readonly {
+  readonly address: Address;
+  readonly before: Signature | null;
+}[];
+
+/** One page of an account's transactions, newest first. */
+export interface TransactionPage {
+  readonly transactions: readonly RecentTransaction[];
+  /** Null when there are no older transactions. */
+  readonly next: TransactionCursor | null;
+}
+
+/** How many transactions a page holds. */
+export const TRANSACTION_PAGE_SIZE = 5;
+
+interface SignatureRow {
+  readonly signature: Signature;
+  readonly slot: bigint;
+  readonly blockTime: bigint | null;
+  readonly err: unknown;
+}
+
+// Newest first: by slot, then by time, a row without a time last.
+function newestFirst(a: SignatureRow, b: SignatureRow): number {
+  if (a.slot !== b.slot) return a.slot > b.slot ? -1 : 1;
+  const aTime = a.blockTime ?? -1n;
+  const bTime = b.blockTime ?? -1n;
+  if (aTime === bTime) return 0;
+  return aTime > bTime ? -1 : 1;
+}
+
+/**
+ * The cursor of a page that reads `addresses` from their newest transaction:
+ * the account's address and the addresses of its token accounts. A token
+ * transfer names the recipient's token account, not its wallet, so the
+ * wallet's own list misses every token it received.
+ */
+export function firstTransactionCursor(
+  addresses: readonly Address[],
+): TransactionCursor {
+  return addresses.map((address) => ({ address, before: null }));
+}
+
+/**
+ * The next 5 transactions of the addresses in `cursor`, newest first, each
+ * once, and the cursor of the page after it. Each address costs one
+ * `getSignaturesForAddress` request.
+ * @throws when a request fails or the RPC replies with an error
+ */
+export async function getTransactionPage(
+  connection: SolanaConnection,
+  cursor: TransactionCursor,
+): Promise<TransactionPage> {
+  log.debug('loading transactions', cursor.length);
+  const lists = await Promise.all(
+    cursor.map(async ({ address, before }) => ({
+      address,
+      before,
+      rows: await send(
+        'getSignaturesForAddress',
+        connection.rpc.getSignaturesForAddress(address, {
+          limit: TRANSACTION_PAGE_SIZE,
+          ...(before !== null && { before }),
+        }),
+      ),
+    })),
+  );
+
+  const bySignature = new Map<Signature, SignatureRow>();
+  for (const { rows } of lists)
+    for (const row of rows) bySignature.set(row.signature, row);
+  const page = [...bySignature.values()]
+    // oxlint-disable-next-line unicorn/no-array-sort -- sorts the new array the spread made; core's TypeScript lib has no `toSorted`
+    .sort(newestFirst)
+    .slice(0, TRANSACTION_PAGE_SIZE);
+  const shown = new Set(page.map(({ signature }) => signature));
+
+  // Each address continues after its newest rows that this page shows; the
+  // rest it returned are read again for the next page.
+  const next = lists.flatMap(({ address, before, rows }) => {
+    const firstLeft = rows.findIndex(({ signature }) => !shown.has(signature));
+    const count = firstLeft < 0 ? rows.length : firstLeft;
+    if (count === rows.length && rows.length < TRANSACTION_PAGE_SIZE) return [];
+    return [{ address, before: rows[count - 1]?.signature ?? before }];
+  });
+  log.debug('loaded transactions', page.length);
+  return {
+    transactions: page.map(({ signature, blockTime, err }) => ({
+      signature,
+      // The RPC gives the time in seconds since 1970.
+      time: blockTime === null ? null : Number(blockTime) * 1000,
+      failed: err !== null,
+    })),
+    next: next.length === 0 ? null : next,
+  };
+}
+
+/**
+ * What the transaction `signature` did to the account at `accountAddress`:
+ * sent or received, how much of SOL or which token, and to or from whom.
+ * Null when the RPC no longer has the transaction.
  * @throws when the request fails or the RPC replies with an error
  */
-export async function getRecentTransactions(
+export async function getTransfer(
   connection: SolanaConnection,
   accountAddress: Address,
-): Promise<RecentTransaction[]> {
-  log.debug('loading recent transactions');
-  const rows = await send(
-    'getSignaturesForAddress',
-    connection.rpc.getSignaturesForAddress(accountAddress, {
-      limit: RECENT_TRANSACTIONS_LIMIT,
+  signature: Signature,
+): Promise<Transfer | null> {
+  log.debug('loading transfer');
+  const transaction = await send(
+    'getTransaction',
+    connection.rpc.getTransaction(signature, {
+      encoding: 'jsonParsed',
+      // Without it, the RPC refuses every transaction in the newer format.
+      maxSupportedTransactionVersion: 0,
     }),
   );
-  log.debug('loaded recent transactions', rows.length);
-  return rows.map(({ signature, blockTime, err }) => ({
-    signature,
-    // The RPC gives the time in seconds since 1970.
-    time: blockTime === null ? null : Number(blockTime) * 1000,
-    failed: err !== null,
-  }));
+  log.debug('loaded transfer');
+  const meta = transaction?.meta;
+  if (!transaction || !meta) return null;
+  return transferOf(
+    accountAddress,
+    {
+      accountKeys: transaction.transaction.message.accountKeys.map(
+        ({ pubkey }) => pubkey,
+      ),
+      fee: meta.fee,
+      preBalances: meta.preBalances,
+      postBalances: meta.postBalances,
+      preTokenBalances: meta.preTokenBalances ?? [],
+      postTokenBalances: meta.postTokenBalances ?? [],
+    },
+    (mint) => getTokenInfo(connection.network, mint),
+  );
 }
 
 /**

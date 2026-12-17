@@ -25,6 +25,7 @@ export {
   resetTransactions,
   type FakeToken,
   type FakeTransaction,
+  type FakeTransfer,
 } from '../solana/mocks/fake-ledger';
 
 /** Where each fake API answers: the addresses the API functions are given. */

@@ -1,9 +1,10 @@
 /**
  * The fake RPC's methods that read an account from the fake chain in
- * `./fake-ledger.ts`: its balance, transactions, tokens and owner.
+ * `./fake-ledger.ts`: its balance, transactions, tokens and owner, and what
+ * one transaction changed.
  */
 
-import { address, isAddress } from '@solana/kit';
+import { address, isAddress, isSignature } from '@solana/kit';
 import * as z from 'zod';
 import { SYSTEM_PROGRAM_ADDRESS } from '@solana-program/system';
 import {
@@ -18,13 +19,17 @@ import {
   rememberTokenAccount,
   TOKEN_ACCOUNT_RENT,
   tokenAccountAt,
+  tokenAccountOwner,
   tokensOf,
+  transactionAt,
   transactionsOf,
   type FakeToken,
+  type TransactionRecord,
 } from './fake-ledger';
 import { rpcMethod, type RpcMethods } from './json-rpc';
 
 const addressSchema = z.string().refine(isAddress);
+const signatureSchema = z.string().refine(isSignature);
 
 /**
  * Returns the address where a wallet keeps the token `mint` for `owner`, which
@@ -120,6 +125,116 @@ function accountInfo(network: SolanaNetwork, accountAddress: string) {
       };
 }
 
+// The transactions that `getSignaturesForAddress` lists for `account`,
+// newest first: for a token account, its owner's that changed its token; for
+// any other account, those it is in, without the tokens it only received.
+function signaturesOf(
+  network: SolanaNetwork,
+  account: string,
+): readonly TransactionRecord[] {
+  const tokenAccount = tokenAccountOwner(account);
+  if (tokenAccount)
+    return transactionsOf(network, tokenAccount.owner).filter(
+      ({ tokens }) => tokens[tokenAccount.owner]?.[tokenAccount.mint],
+    );
+  return transactionsOf(network, account).filter(
+    ({ feePayer, lamports }) => feePayer === account || account in lamports,
+  );
+}
+
+// A balance before and after a change, which never goes below 0: -5n gives
+// [5n, 0n], and 5n gives [0n, 5n].
+function beforeAndAfter(change: bigint): readonly [bigint, bigint] {
+  const before = change < 0n ? -change : 0n;
+  return [before, before + change];
+}
+
+// The token balance row of the token account at `accountIndex`, as
+// `preTokenBalances` and `postTokenBalances` list it.
+function tokenBalance(
+  accountIndex: number,
+  owner: string,
+  mint: string,
+  amount: bigint,
+  decimals: number,
+) {
+  return {
+    accountIndex,
+    mint,
+    owner,
+    programId: TOKEN_PROGRAM_ADDRESS,
+    uiTokenAmount: {
+      amount: amount.toString(),
+      decimals,
+      uiAmount: Number(amount) / 10 ** decimals,
+      uiAmountString: uiAmountString(amount, decimals),
+    },
+  };
+}
+
+// Builds the reply a real RPC gives to `getTransaction` with the `jsonParsed`
+// encoding for `record`: the wallets first, the fee payer first of all, then
+// a token account per owner and token. It lists no instructions, which the
+// page doesn't read.
+async function parsedTransaction(record: TransactionRecord) {
+  const wallets = [
+    ...new Set([record.feePayer, ...Object.keys(record.lamports)]),
+  ];
+  const tokenRows = Object.entries(record.tokens).flatMap(([owner, byMint]) =>
+    Object.entries(byMint).map(([mint, { change, decimals }]) => ({
+      owner,
+      mint,
+      change,
+      decimals,
+    })),
+  );
+  const tokenAccountKeys = await Promise.all(
+    tokenRows.map(({ owner, mint }) => tokenAccountAddress(owner, mint)),
+  );
+  const solBalances = wallets.map((wallet) =>
+    beforeAndAfter(record.lamports[wallet] ?? 0n),
+  );
+  const tokenBalances = tokenRows.map(({ owner, mint, change, decimals }, at) =>
+    beforeAndAfter(change).map((amount) =>
+      tokenBalance(wallets.length + at, owner, mint, amount, decimals),
+    ),
+  );
+  const err = record.failed ? { InstructionError: [0, { Custom: 1 }] } : null;
+  return {
+    slot: 1,
+    blockTime: record.blockTime,
+    version: 0,
+    meta: {
+      err,
+      status: err ? { Err: err } : { Ok: null },
+      fee: Number(record.fee),
+      preBalances: solBalances.map(([before]) => Number(before)),
+      postBalances: solBalances.map(([, after]) => Number(after)),
+      preTokenBalances: tokenBalances.map(([before]) => before),
+      postTokenBalances: tokenBalances.map(([, after]) => after),
+      innerInstructions: [],
+      logMessages: [],
+      loadedAddresses: { writable: [], readonly: [] },
+      rewards: [],
+      computeUnitsConsumed: 150,
+    },
+    transaction: {
+      signatures: [record.signature],
+      message: {
+        accountKeys: [...wallets, ...tokenAccountKeys].map((pubkey, at) => ({
+          pubkey,
+          signer: at === 0,
+          writable: true,
+          source: 'transaction',
+        })),
+        instructions: [],
+        recentBlockhash: '11111111111111111111111111111111',
+        addressTableLookups: [],
+      },
+    },
+  };
+}
+
 /** The fake RPC's methods that read an account. */
 export const ACCOUNT_METHODS = {
   // Params: the address, then an optional config.
@@ -131,16 +246,29 @@ export const ACCOUNT_METHODS = {
     }),
   ),
 
-  // Params: the address, then an optional config whose `limit` the fake
-  // applies; it ignores the rest, such as `before`.
+  // Params: the address, then an optional config whose `limit` and `before`
+  // the fake applies; it ignores the rest. Like a real RPC, a wallet's list
+  // leaves out the tokens it received, which name its token account: those
+  // are in the token account's list.
   getSignaturesForAddress: rpcMethod(
     z.tuple([
       addressSchema,
-      z.looseObject({ limit: z.int().min(1).max(1000).optional() }).optional(),
+      z
+        .looseObject({
+          limit: z.int().min(1).max(1000).optional(),
+          before: signatureSchema.optional(),
+        })
+        .optional(),
     ]),
-    (network, [account, config]) =>
-      transactionsOf(network, account)
-        .slice(0, config?.limit ?? 1000)
+    (network, [account, config]) => {
+      const listed = signaturesOf(network, account);
+      const start =
+        config?.before === undefined
+          ? 0
+          : listed.findIndex(({ signature }) => signature === config.before) +
+            1;
+      return listed
+        .slice(start, start + (config?.limit ?? 1000))
         .map(({ signature, blockTime, failed }) => ({
           signature,
           slot: 1,
@@ -149,7 +277,25 @@ export const ACCOUNT_METHODS = {
           memo: null,
           blockTime,
           confirmationStatus: 'finalized',
-        })),
+        }));
+    },
+  ),
+
+  // Params: the signature, then a config. The fake answers only the
+  // `jsonParsed` encoding with version 0, the one that the page asks for:
+  // ['5VER…', { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]
+  getTransaction: rpcMethod(
+    z.tuple([
+      signatureSchema,
+      z.looseObject({
+        encoding: z.literal('jsonParsed'),
+        maxSupportedTransactionVersion: z.literal(0),
+      }),
+    ]),
+    async (network, [signature]) => {
+      const record = transactionAt(network, signature);
+      return record ? parsedTransaction(record) : null;
+    },
   ),
 
   // Params: the owner, then its tokens of one program or of one mint. The

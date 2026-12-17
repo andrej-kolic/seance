@@ -1,8 +1,12 @@
+import sol from './token-logos/sol.svg';
 import usdc from './token-logos/usdc.svg';
 
 // A Map, not an object, so a name such as `constructor` finds nothing
 // instead of a property every object inherits.
-const LOGO_FILES: ReadonlyMap<string, string> = new Map([['usdc', usdc]]);
+const LOGO_FILES: ReadonlyMap<string, string> = new Map([
+  ['sol', sol],
+  ['usdc', usdc],
+]);
 
 /**
  * Returns the address of the image this app ships for a `TokenInfo` logo
