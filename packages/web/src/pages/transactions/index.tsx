@@ -11,6 +11,7 @@ import {
 } from '@solana/kit-plugin-wallet/react';
 import { LoadBoundary } from '../../components/LoadBoundary';
 import { TransactionTable } from '../../features/account/components/TransactionTable';
+import { TransactionTableSkeleton } from '../../features/account/components/TransactionTableSkeleton';
 import { accountAddress } from '../../lib/wallet/client';
 import { useWalletClient } from '../../lib/wallet/hooks/use-wallet-client';
 
@@ -34,7 +35,7 @@ export function TransactionsPage() {
           message="Could not load the transactions"
           resetKeys={[connected.account.address]}
         >
-          <Suspense fallback="Loading…">
+          <Suspense fallback={<TransactionTableSkeleton />}>
             <TransactionTable address={accountAddress(connected.account)} />
           </Suspense>
         </LoadBoundary>

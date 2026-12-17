@@ -7,6 +7,7 @@ import {
 } from '@repo/core';
 import {
   Button,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -36,20 +37,35 @@ interface TransactionRowProps {
 }
 
 // One row: "Sent SOL", "9 Dec, 18:16", "-0.0041 SOL", "Success", and the
-// shortened signature with a copy button and an Explorer link.
+// shortened signature with a copy button and an Explorer link. While its
+// details load, grey bars stand for the logo, "Sent SOL" and the amount, so
+// the row doesn't read as a swap.
 function TransactionRow({ address, transaction }: TransactionRowProps) {
   const { connection } = useWalletClient();
   const { signature, time, failed } = transaction;
-  const { data: transfer, isError } = useQuery(
-    accountQueries.transfer(connection, address, signature),
-  );
+  const {
+    data: transfer,
+    isError,
+    isPending,
+  } = useQuery(accountQueries.transfer(connection, address, signature));
 
   return (
-    <TableRow>
+    <TableRow aria-busy={isPending}>
       <TableCell>
         <span className="flex items-center gap-2">
-          <TransferIcon transfer={transfer} />
-          {transferAction(transfer)}
+          {isPending ? (
+            <>
+              <Skeleton className="size-8 shrink-0 rounded-full" />
+              <Skeleton className="h-4 w-24">
+                <span className="sr-only">Loading</span>
+              </Skeleton>
+            </>
+          ) : (
+            <>
+              <TransferIcon transfer={transfer} />
+              {transferAction(transfer)}
+            </>
+          )}
         </span>
       </TableCell>
       <TableCell>
@@ -62,7 +78,9 @@ function TransactionRow({ address, transaction }: TransactionRowProps) {
         )}
       </TableCell>
       <TableCell>
-        {transfer ? (
+        {isPending ? (
+          <Skeleton className="h-4 w-20" />
+        ) : transfer ? (
           <TransferAmount transfer={transfer} />
         ) : (
           isError && 'unavailable'
