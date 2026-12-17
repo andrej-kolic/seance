@@ -93,8 +93,9 @@ export const accountQueries = {
             ...(
               await client.query({
                 ...accountQueries.tokens(connection, address),
-                // The cached tokens, if any: a list reload needs no new ones.
-                staleTime: 'static',
+                // The cached tokens, if any, unless they were invalidated, as
+                // after a send: a new token account then joins the list.
+                staleTime: Infinity,
               })
             ).map(({ source }) => source),
           ]);

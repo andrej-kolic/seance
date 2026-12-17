@@ -15,6 +15,7 @@ import {
   onTestFinished,
   vi,
 } from 'vitest';
+import { USDC_MINT } from '../../__test__/usdc';
 import { createServer } from '../../mocks/msw-node';
 import { accountKeys, accountQueries } from '../queries';
 import {
@@ -28,6 +29,7 @@ import { realConnection } from '../../solana/connection';
 const RPC_URL = 'http://localhost/rpc/devnet';
 const DEVNET = realConnection('devnet', RPC_URL);
 const ACCOUNT = address('9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM');
+const COUNTERPARTY = address('GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp');
 const server = createServer({ rpcUrls: { devnet: RPC_URL } });
 let client: QueryClient;
 
@@ -95,6 +97,35 @@ describe('accountQueries', () => {
     expect(
       client.getQueryData(accountKeys.tokens('devnet', ACCOUNT)),
     ).toHaveLength(2);
+  });
+
+  it('lists a new token account once the tokens are invalidated', async () => {
+    resetTokens({ [ACCOUNT]: [] });
+    resetTransactions({
+      [ACCOUNT]: [
+        {
+          signature: signature('1'.repeat(64)),
+          blockTime: 1000,
+          transfer: {
+            direction: 'received',
+            amount: 1n,
+            counterparty: COUNTERPARTY,
+            token: { mint: USDC_MINT, decimals: 6 },
+          },
+        },
+      ],
+    });
+    const query = accountQueries.transactions(DEVNET, ACCOUNT);
+    const before = await client.infiniteQuery(query);
+    resetTokens({ [ACCOUNT]: [{ mint: USDC_MINT, amount: 1n, decimals: 6 }] });
+
+    await client.invalidateQueries({
+      queryKey: accountKeys.tokens('devnet', ACCOUNT),
+    });
+    const after = await client.infiniteQuery(query);
+
+    expect(before.pages[0]?.transactions).toHaveLength(0);
+    expect(after.pages[0]?.transactions).toHaveLength(1);
   });
 
   it('keeps a loaded transfer fresh, so it never reloads', async () => {
