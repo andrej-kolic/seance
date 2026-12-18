@@ -5,12 +5,19 @@ import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client'
 import { walletKey } from '../../wallet-key';
 import { ConnectButton } from '../ConnectButton';
 
+interface ConnectMenuProps {
+  /** The button's text, such as `Connect wallet`; default `Connect`. */
+  label?: string;
+}
+
 /**
  * A Connect button that opens a menu of the installed wallets, such as
  * "Connect Phantom" and "Connect Demo wallet", or a link to install Phantom
- * when there is none. The header and the dashboard each show one.
+ * when there is none. The header shows one; the dashboard, before a wallet
+ * connects, shows one labelled "Connect wallet" in the balance card and in
+ * place of each form's button.
  */
-export function ConnectMenu() {
+export function ConnectMenu({ label = 'Connect' }: ConnectMenuProps) {
   const walletClient = useWalletClient();
   const wallets = useWallets(walletClient);
   // Here, not in the row: a wallet may refuse after the menu closes, and the
@@ -23,7 +30,7 @@ export function ConnectMenu() {
         if (!open) dismissError();
       }}
     >
-      <PopoverTrigger render={<Button />}>Connect</PopoverTrigger>
+      <PopoverTrigger render={<Button />}>{label}</PopoverTrigger>
       <PopoverContent
         align="start"
         aria-label="Wallets"

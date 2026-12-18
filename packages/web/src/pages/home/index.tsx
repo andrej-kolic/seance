@@ -3,7 +3,8 @@
  * the wallet connected in the header, on the network picked there; it signs
  * a message and sends SOL and tokens from it. On devnet and testnet it links
  * to the web faucet for SOL. Before a wallet connects, it shows a short intro
- * and the same sections disabled, with a Connect button.
+ * and the same sections with their fields disabled, and a "Connect wallet"
+ * button in the balance card and in place of each form's button.
  */
 
 import {

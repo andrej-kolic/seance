@@ -42,18 +42,55 @@ async function pickNetwork(network: string) {
 }
 
 describe('/ dashboard', () => {
-  it('showsDisabledSectionsAndItsOwnConnectButton_whenNoWalletIsConnected', async () => {
+  it('showsConnectButtonsInPlaceOfSendAndSignAndSaysWhatTheListsWillShow_whenNoWalletIsConnected', async () => {
     addFakeWallet();
     renderAt('/');
 
     const page = within(await screen.findByTestId('home-page'));
+    const balance = within(
+      await page.findByRole('region', { name: 'Balance' }),
+    );
 
     expect(
-      await page.findByRole('button', { name: 'Connect' }),
+      balance.getByRole('button', { name: 'Connect wallet' }),
+    ).toBeEnabled();
+    expect(balance.getByText('Not connected')).toBeInTheDocument();
+    const send = within(page.getByRole('region', { name: 'Send' }));
+    const sign = within(page.getByRole('region', { name: 'Sign a message' }));
+    expect(send.getByRole('button', { name: 'Connect wallet' })).toBeEnabled();
+    expect(sign.getByRole('button', { name: 'Connect wallet' })).toBeEnabled();
+    expect(
+      send.queryByRole('button', { name: 'Send' }),
+    ).not.toBeInTheDocument();
+    expect(
+      sign.queryByRole('button', { name: 'Sign' }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(page.getByRole('region', { name: 'Tokens' })).getByText(
+        'Connect a wallet to see up to 5 of its tokens and the amount of each.',
+      ),
     ).toBeInTheDocument();
-    expect(page.getByText('Not connected')).toBeInTheDocument();
-    expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();
-    expect(page.getByRole('button', { name: 'Sign' })).toBeDisabled();
+    expect(
+      within(
+        page.getByRole('region', { name: 'Recent transactions' }),
+      ).getByText(
+        'Connect a wallet to see its 5 latest transactions: what each sent or received, how much, and when.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('showsTheConnectedSections_whenConnectingFromTheSendFormsButton', async () => {
+    addFakeWallet();
+    renderAt('/');
+    const page = within(await screen.findByTestId('home-page'));
+
+    const send = within(await page.findByRole('region', { name: 'Send' }));
+
+    fireEvent.click(send.getByRole('button', { name: 'Connect wallet' }));
+    fireEvent.click(await screen.findByRole('button', CONNECT_BUTTON));
+
+    expect(await page.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
+    expect(page.getByRole('button', { name: 'Send' })).toBeInTheDocument();
   });
 
   it('opensTheDashboard_whenASavedLinkPointsToTheOldWalletPage', async () => {
@@ -63,26 +100,32 @@ describe('/ dashboard', () => {
     expect(router.state.location.pathname).toBe('/');
   });
 
-  it('showsTheConnectedSections_whenConnectingFromTheDashboardsButton', async () => {
+  it('showsTheConnectedSections_whenConnectingFromTheBalanceCardsButton', async () => {
     addFakeWallet();
     renderAt('/');
     const page = within(await screen.findByTestId('home-page'));
+    const balance = within(
+      await page.findByRole('region', { name: 'Balance' }),
+    );
 
-    fireEvent.click(await page.findByRole('button', { name: 'Connect' }));
+    fireEvent.click(balance.getByRole('button', { name: 'Connect wallet' }));
     fireEvent.click(await screen.findByRole('button', CONNECT_BUTTON));
 
     expect(await page.findByText('1.5 SOL (devnet)')).toBeInTheDocument();
   });
 
-  it('dropsTheHeadersDisconnectError_whenConnectingFromTheDashboardsButton', async () => {
+  it('dropsTheHeadersDisconnectError_whenConnectingFromTheBalanceCardsButton', async () => {
     addFakeWallet({ refuseDisconnect: true });
     renderAt('/');
     await connect();
     await disconnect();
     await screen.findByText(/^Could not disconnect/);
     const page = within(screen.getByTestId('home-page'));
+    const balance = within(
+      await page.findByRole('region', { name: 'Balance' }),
+    );
 
-    fireEvent.click(await page.findByRole('button', { name: 'Connect' }));
+    fireEvent.click(balance.getByRole('button', { name: 'Connect wallet' }));
     fireEvent.click(await screen.findByRole('button', CONNECT_BUTTON));
     await page.findByText('1.5 SOL (devnet)');
     // The wallet goes away, so the header shows its Connect button again.

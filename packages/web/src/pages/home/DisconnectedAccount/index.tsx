@@ -1,6 +1,6 @@
 import { useId } from 'react';
+import { TRANSACTION_PAGE_SIZE } from '@repo/core';
 import {
-  Button,
   Field,
   FieldGroup,
   FieldLabel,
@@ -10,13 +10,16 @@ import {
 } from '@repo/ui';
 import { SectionCard } from '../../../components/SectionCard';
 import { BalanceCard } from '../../../features/account/components/BalanceCard';
+import { SHOWN_TOKENS } from '../../../features/account/token-rows';
 import { ConnectMenu } from '../../../features/wallet/components/ConnectMenu';
 import { DashboardLayout } from '../DashboardLayout';
 
 /**
- * The dashboard's sections before a wallet connects, with their controls
- * disabled, so a visitor sees what the app does; the Connect button in
- * the balance card opens the wallet menu.
+ * The dashboard's sections before a wallet connects, so a visitor sees what
+ * the app does: the form fields are disabled, and in place of the Send and
+ * Sign buttons and in the balance card, a "Connect wallet" button opens the
+ * wallet menu; each card's title says what connecting unlocks there. The
+ * Tokens and Recent transactions cards say what they will list.
  */
 export function DisconnectedAccount() {
   const assetField = useId();
@@ -30,7 +33,7 @@ export function DisconnectedAccount() {
         <BalanceCard
           balance="–"
           account="Not connected"
-          action={<ConnectMenu />}
+          action={<ConnectMenu label="Connect wallet" />}
         />
       }
       actions={
@@ -55,9 +58,7 @@ export function DisconnectedAccount() {
                   <Input id={amountField} disabled />
                 </Field>
                 <Field>
-                  <Button type="submit" disabled>
-                    Send
-                  </Button>
+                  <ConnectMenu label="Connect wallet" />
                 </Field>
               </FieldGroup>
             </form>
@@ -75,9 +76,7 @@ export function DisconnectedAccount() {
                   />
                 </Field>
                 <Field>
-                  <Button type="submit" disabled>
-                    Sign
-                  </Button>
+                  <ConnectMenu label="Connect wallet" />
                 </Field>
               </FieldGroup>
             </form>
@@ -87,10 +86,16 @@ export function DisconnectedAccount() {
       activity={
         <>
           <SectionCard title="Tokens">
-            <p>Connect a wallet to see its tokens.</p>
+            <p>
+              Connect a wallet to see up to {SHOWN_TOKENS} of its tokens and the
+              amount of each.
+            </p>
           </SectionCard>
           <SectionCard title="Recent transactions">
-            <p>Connect a wallet to see its recent transactions.</p>
+            <p>
+              Connect a wallet to see its {TRANSACTION_PAGE_SIZE} latest
+              transactions: what each sent or received, how much, and when.
+            </p>
           </SectionCard>
         </>
       }
