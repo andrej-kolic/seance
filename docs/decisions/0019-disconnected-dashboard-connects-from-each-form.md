@@ -5,12 +5,11 @@
 
 ## Context
 
-With no wallet connected, the dashboard greyed out the Send and Sign buttons without saying why, and the Tokens and Recent transactions cards said only "Connect a wallet to see its tokens."
+With no wallet connected, the dashboard greyed out the Send and Sign buttons without saying why.
 
 ## Decision
 
 - The Balance card's button and, in place of the Send and Sign buttons, the forms' buttons read "Connect wallet" and open the wallet menu; the form fields stay disabled ([`DisconnectedAccount`](../../packages/web/src/pages/home/DisconnectedAccount/index.tsx)).
-- The Tokens and Recent transactions cards say what they will list, such as "Connect a wallet to see up to 5 of its tokens and the amount of each."
 - The rest as in 0015.
 
 ## Rejected

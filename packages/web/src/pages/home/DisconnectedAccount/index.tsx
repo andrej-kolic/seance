@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { TRANSACTION_PAGE_SIZE } from '@repo/core';
 import {
   Field,
   FieldGroup,
@@ -10,7 +9,6 @@ import {
 } from '@repo/ui';
 import { SectionCard } from '../../../components/SectionCard';
 import { BalanceCard } from '../../../features/account/components/BalanceCard';
-import { SHOWN_TOKENS } from '../../../features/account/token-rows';
 import { ConnectMenu } from '../../../features/wallet/components/ConnectMenu';
 import { DashboardLayout } from '../DashboardLayout';
 
@@ -19,7 +17,7 @@ import { DashboardLayout } from '../DashboardLayout';
  * the app does: the form fields are disabled, and in place of the Send and
  * Sign buttons and in the balance card, a "Connect wallet" button opens the
  * wallet menu; each card's title says what connecting unlocks there. The
- * Tokens and Recent transactions cards say what they will list.
+ * Tokens and Recent transactions cards say only to connect a wallet.
  */
 export function DisconnectedAccount() {
   const assetField = useId();
@@ -86,16 +84,10 @@ export function DisconnectedAccount() {
       activity={
         <>
           <SectionCard title="Tokens">
-            <p>
-              Connect a wallet to see up to {SHOWN_TOKENS} of its tokens and the
-              amount of each.
-            </p>
+            <p>Connect a wallet to see its tokens.</p>
           </SectionCard>
           <SectionCard title="Recent transactions">
-            <p>
-              Connect a wallet to see its {TRANSACTION_PAGE_SIZE} latest
-              transactions: what each sent or received, how much, and when.
-            </p>
+            <p>Connect a wallet to see its transactions.</p>
           </SectionCard>
         </>
       }

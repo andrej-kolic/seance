@@ -67,15 +67,13 @@ describe('/ dashboard', () => {
     ).not.toBeInTheDocument();
     expect(
       within(page.getByRole('region', { name: 'Tokens' })).getByText(
-        'Connect a wallet to see up to 5 of its tokens and the amount of each.',
+        'Connect a wallet to see its tokens.',
       ),
     ).toBeInTheDocument();
     expect(
       within(
         page.getByRole('region', { name: 'Recent transactions' }),
-      ).getByText(
-        'Connect a wallet to see its 5 latest transactions: what each sent or received, how much, and when.',
-      ),
+      ).getByText('Connect a wallet to see its transactions.'),
     ).toBeInTheDocument();
   });
 
