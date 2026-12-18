@@ -1,6 +1,6 @@
 # The dashboard at `/` replaces `/wallet`, with its own Connect button
 
-- Status: accepted, supersedes [0011-header-picks-network-and-wallet-on-every-page](0011-header-picks-network-and-wallet-on-every-page.md)
+- Status: superseded by [0019-disconnected-dashboard-connects-from-each-form](0019-disconnected-dashboard-connects-from-each-form.md)
 - Date: 2026-12-14
 
 ## Context
