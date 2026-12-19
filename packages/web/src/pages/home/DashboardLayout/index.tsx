@@ -3,15 +3,16 @@ import type { ReactNode } from 'react';
 interface DashboardLayoutProps {
   /** The full-width card on top: the balance. */
   summary: ReactNode;
-  /** The left column: what the user can do, such as Send. */
+  /** The first row of cards: what the user can do, such as Send. */
   actions: ReactNode;
-  /** The right column: what the account holds and did, such as Tokens. */
+  /** The row below: what the account holds and did, such as Tokens. */
   activity: ReactNode;
 }
 
 /**
- * The dashboard's grid, with or without a wallet connected. On a narrow screen
- * it is one column: `summary`, `actions`, `activity`.
+ * The dashboard's grid, with or without a wallet connected: `summary` on top,
+ * then a row of two `actions` cards, stretched to the same height, then the
+ * `activity` cards in two columns. On a narrow screen it is one column.
  */
 export function DashboardLayout({
   summary,
@@ -19,10 +20,12 @@ export function DashboardLayout({
   activity,
 }: DashboardLayoutProps) {
   return (
-    <div className="grid items-start gap-6 md:grid-cols-2">
-      <div className="min-w-0 md:col-span-2">{summary}</div>
-      <div className="min-w-0 space-y-6">{actions}</div>
-      <div className="min-w-0 space-y-6">{activity}</div>
+    <div className="space-y-6">
+      <div className="min-w-0">{summary}</div>
+      <div className="grid gap-6 *:min-w-0 md:grid-cols-2">{actions}</div>
+      <div className="grid items-start gap-6 *:min-w-0 md:grid-cols-2">
+        {activity}
+      </div>
     </div>
   );
 }

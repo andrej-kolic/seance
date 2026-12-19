@@ -20,15 +20,18 @@ export function SectionCard({ title, action, children }: SectionCardProps) {
   const headingId = useId();
 
   return (
-    <section aria-labelledby={headingId}>
-      <Card>
+    // Full height, so cards side by side in a grid row are as tall as the
+    // tallest; a card in a column of its own keeps its content's height. The
+    // content fills the card, so a form can push its button to the bottom.
+    <section aria-labelledby={headingId} className="h-full">
+      <Card className="h-full">
         <CardHeader>
           <CardTitle>
             <h2 id={headingId}>{title}</h2>
           </CardTitle>
           {action && <CardAction>{action}</CardAction>}
         </CardHeader>
-        <CardContent>{children}</CardContent>
+        <CardContent className="flex-1">{children}</CardContent>
       </Card>
     </section>
   );
