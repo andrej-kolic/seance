@@ -4,7 +4,9 @@ import type { Address } from '@solana/kit';
 import { nftQueries, type Nft } from '@repo/core';
 import { Button, Checkbox } from '@repo/ui';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
+import { NFT_GRID_CLASS } from '../../nft-grid';
 import { NftCard } from '../NftCard';
+import { NftCardSkeletons } from '../NftCardSkeletons';
 
 // An NFT the account receives while the next page loads pushes the RPC's
 // pages along by one, so the same NFT can end one page and start the next;
@@ -20,8 +22,9 @@ interface NftGalleryProps {
 // Shows the NFTs `address` holds as a grid of cards, 24 at first, and a
 // "Load more" button that adds the next 24 while there may be more. NFTs that
 // look like spam stay hidden until "Show hidden" is ticked; the checkbox says
-// how many of those loaded so far it hides. While the first page loads, the
-// component suspends, and when it fails, it throws, so it needs a Suspense
+// how many of those loaded so far it hides. While more load, grey cards fill
+// the grid below the last one. While the first page loads, the component
+// suspends, and when it fails, it throws, so it needs a Suspense
 // boundary and an error boundary around it.
 export function NftGallery({ address }: NftGalleryProps) {
   const { connection } = useWalletClient();
@@ -49,17 +52,18 @@ export function NftGallery({ address }: NftGalleryProps) {
         Show hidden ({hiddenCount} likely spam)
       </label>
 
-      {shown.length === 0 ? (
+      {shown.length === 0 && !isFetchingNextPage ? (
         <p>Every NFT loaded so far is hidden as likely spam.</p>
       ) : (
-        // 2, 3 or 4 columns, never 5: a page of 24 then fills whole rows.
         <ul
-          className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4"
+          className={NFT_GRID_CLASS}
           aria-label="NFTs"
+          aria-busy={isFetchingNextPage}
         >
           {shown.map((nft) => (
             <NftCard key={nft.id} nft={nft} />
           ))}
+          {isFetchingNextPage && <NftCardSkeletons />}
         </ul>
       )}
 

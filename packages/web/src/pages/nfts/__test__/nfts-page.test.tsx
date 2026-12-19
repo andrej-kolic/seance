@@ -7,10 +7,24 @@ import {
 } from '../../../../test/wallet-page-setup';
 import { RPC_URLS, server } from '../../../../test/rpc-server';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { http } from 'msw';
 import { failRpcMethod, resetNfts } from '@repo/core/mocks/handlers';
 import { renderAt } from '../../../app/__test__/render-at';
 
 setUpWalletPage();
+
+// Leaves every later `getAssetsByOwner` unanswered, so its page stays loading.
+function holdNfts() {
+  server.use(
+    http.post(RPC_URLS.devnet, async ({ request }) => {
+      const body: unknown = await request.clone().json();
+      if (typeof body !== 'object' || body === null) return undefined;
+      if (!('method' in body) || body.method !== 'getAssetsByOwner')
+        return undefined;
+      return new Promise<never>(() => {});
+    }),
+  );
+}
 
 async function openConnected() {
   addFakeWallet();
@@ -77,6 +91,31 @@ describe('/nfts', () => {
     );
     expect(candle).toHaveTextContent('No image');
     expect(candle?.querySelector('img')).toBeNull();
+  });
+
+  it('shows12GreyCards_whileTheFirstNftsLoad', async () => {
+    holdNfts();
+    await openConnected();
+
+    const grid = await screen.findByRole('list', {
+      name: 'Loading NFTs',
+      busy: true,
+    });
+
+    expect(grid.querySelectorAll('li')).toHaveLength(12);
+  });
+
+  it('adds12GreyCards_belowTheNfts_whileMoreLoad', async () => {
+    resetNfts({ [walletKey().address]: geese(25) });
+    await openConnected();
+    await screen.findByText('Goose #0');
+    holdNfts();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+
+    const grid = await screen.findByRole('list', { name: 'NFTs', busy: true });
+    expect(grid.querySelectorAll('li')).toHaveLength(24 + 12);
+    expect(screen.getByRole('button', { name: 'Loading…' })).toBeDisabled();
   });
 
   it('loadsMore_belowTheNftsAlreadyShown', async () => {

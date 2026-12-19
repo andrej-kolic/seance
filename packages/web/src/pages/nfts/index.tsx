@@ -13,6 +13,7 @@ import {
 import { hasNfts } from '@repo/core';
 import { LoadBoundary } from '../../components/LoadBoundary';
 import { NftGallery } from '../../features/nfts/components/NftGallery';
+import { NftGallerySkeleton } from '../../features/nfts/components/NftGallerySkeleton';
 import { accountAddress } from '../../lib/wallet/client';
 import { useWalletClient } from '../../lib/wallet/hooks/use-wallet-client';
 
@@ -33,7 +34,7 @@ export function NftsPage() {
           message="Could not load the NFTs"
           resetKeys={[connected.account.address]}
         >
-          <Suspense fallback="Loading…">
+          <Suspense fallback={<NftGallerySkeleton />}>
             {/* Keyed, so another account starts with its spam hidden. A
                 network switch needs no key: its new wallet client
                 reconnects, which unmounts the gallery and this boundary. */}
