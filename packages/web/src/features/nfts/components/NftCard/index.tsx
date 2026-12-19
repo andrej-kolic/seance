@@ -29,7 +29,7 @@ export function NftCard({ nft }: NftCardProps) {
           rounded-2xl; the image's corners must match the card's. */}
       <Card
         size="sm"
-        className="relative h-full rounded-2xl pt-0 *:[img:first-child]:rounded-t-2xl transition-shadow hover:shadow-lg hover:ring-foreground/20 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+        className="relative h-full rounded-2xl pt-0 *:[img:first-child]:rounded-t-2xl transition-shadow hover:shadow-xl dark:shadow-lg dark:shadow-white/8 hover:ring-foreground/20 has-focus-visible:ring-2 has-focus-visible:ring-ring"
       >
         {image ? (
           // The name below says what it shows, so the image needs no alt text.
