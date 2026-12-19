@@ -4,6 +4,11 @@ import { RPC_URLS } from '../lib/rpc-urls';
 import { NftsPage } from '../pages/nfts.page';
 import { DashboardPage } from '../pages/dashboard.page';
 
+// `count` NFTs named "Goose #0", "Goose #1" and so on.
+function geese(count: number) {
+  return Array.from({ length: count }, (_, i) => ({ name: `Goose #${i}` }));
+}
+
 test.describe('nfts', () => {
   test('lists the NFTs with likely spam hidden, and shows it on Show hidden', async ({
     page,
@@ -24,27 +29,21 @@ test.describe('nfts', () => {
     await expect(nfts.card('Airdrop Pass')).toContainText('Likely spam');
   });
 
-  test('turns to the next page and back', async ({ page }) => {
+  test('loads more NFTs below the first 24', async ({ page }) => {
     const wallet = new DashboardPage(page);
     const nfts = new NftsPage(page);
     const { address } = await wallet.addFakeWallet();
-    resetNfts({
-      [address]: Array.from({ length: 13 }, (_, i) => ({
-        name: `Goose #${i}`,
-      })),
-    });
+    resetNfts({ [address]: geese(25) });
     await nfts.goto();
     await wallet.connect();
     await expect(nfts.card('Goose #0')).toBeVisible();
+    await expect(nfts.card('Goose #24')).toBeHidden();
 
-    await nfts.next.click();
+    await nfts.loadMore.click();
 
-    await expect(nfts.card('Goose #12')).toBeVisible();
-    await expect(nfts.next).toBeDisabled();
-
-    await nfts.previous.click();
-
+    await expect(nfts.card('Goose #24')).toBeVisible();
     await expect(nfts.card('Goose #0')).toBeVisible();
+    await expect(nfts.loadMore).toBeHidden();
   });
 
   test('asks for devnet or mainnet on testnet', async ({ page }) => {
@@ -83,26 +82,23 @@ test.describe('nfts', () => {
   );
 
   test(
-    'starts on page 1 after a network switch',
+    'shows only the first 24 after a network switch',
     { tag: '@features' },
     async ({ page }) => {
       const wallet = new DashboardPage(page);
       const nfts = new NftsPage(page);
       const { address } = await wallet.addFakeWallet();
-      resetNfts({
-        [address]: Array.from({ length: 13 }, (_, i) => ({
-          name: `Goose #${i}`,
-        })),
-      });
+      resetNfts({ [address]: geese(25) });
       await nfts.goto();
       await wallet.connect();
-      await nfts.next.click();
-      await expect(nfts.card('Goose #12')).toBeVisible();
+      await nfts.loadMore.click();
+      await expect(nfts.card('Goose #24')).toBeVisible();
 
       await wallet.pickNetwork('mainnet');
 
       await expect(nfts.card('Goose #0')).toBeVisible();
-      await expect(nfts.previous).toBeDisabled();
+      await expect(nfts.card('Goose #24')).toBeHidden();
+      await expect(nfts.loadMore).toBeVisible();
     },
   );
 });

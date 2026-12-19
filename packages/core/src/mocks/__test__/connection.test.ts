@@ -48,7 +48,7 @@ describe('mockConnection', () => {
       },
     });
 
-    expect(reply.result.total).toBe(4);
+    expect(reply.result.total).toBe(12);
   });
 
   it('lists 5 transactions under every account and gives it 7 tokens', async () => {

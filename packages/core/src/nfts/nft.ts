@@ -35,15 +35,18 @@ export interface Nft {
 
 /**
  * One page of an account's NFTs. `hasNextPage` is true when the page is full,
- * so the next one may hold more: `{ nfts: [12 NFTs], hasNextPage: true }`.
+ * so the next one may hold more: `{ nfts: [24 NFTs], hasNextPage: true }`.
  */
 export interface NftPage {
   readonly nfts: readonly Nft[];
   readonly hasNextPage: boolean;
 }
 
-/** How many NFTs one page holds. */
-export const NFTS_PER_PAGE = 12;
+/**
+ * How many NFTs one page holds: 24 fills whole rows of a grid of 2, 3, 4 or 6
+ * columns.
+ */
+export const NFTS_PER_PAGE = 24;
 
 // Testnet's public RPC has no DAS methods (checked 2026-12-09).
 const NFT_NETWORKS: ReadonlySet<SolanaNetwork> = new Set(['devnet', 'mainnet']);

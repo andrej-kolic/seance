@@ -6,7 +6,7 @@ import {
   walletKey,
 } from '../../../../test/wallet-page-setup';
 import { RPC_URLS, server } from '../../../../test/rpc-server';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { failRpcMethod, resetNfts } from '@repo/core/mocks/handlers';
 import { renderAt } from '../../../app/__test__/render-at';
 
@@ -16,6 +16,11 @@ async function openConnected() {
   addFakeWallet();
   renderAt('/nfts');
   await connect();
+}
+
+// `count` NFTs named "Goose #0", "Goose #1" and so on.
+function geese(count: number) {
+  return Array.from({ length: count }, (_, i) => ({ name: `Goose #${i}` }));
 }
 
 function cardNames() {
@@ -38,15 +43,15 @@ describe('/nfts', () => {
     await openConnected();
 
     expect(await screen.findByText('Séance Ghost #1')).toBeInTheDocument();
-    expect(cardNames()).toEqual([
+    expect(cardNames().slice(0, 4)).toEqual([
       'Séance Ghost #1',
       'Séance Ghost #2',
       'Candle',
+      'Séance Ghost #3',
     ]);
+    expect(cardNames()).not.toContain('Airdrop Pass');
     expect(
-      screen.getByRole('checkbox', {
-        name: 'Show hidden (1 likely spam on this page)',
-      }),
+      screen.getByRole('checkbox', { name: 'Show hidden (1 likely spam)' }),
     ).not.toBeChecked();
   });
 
@@ -74,42 +79,68 @@ describe('/nfts', () => {
     expect(candle?.querySelector('img')).toBeNull();
   });
 
-  it('turnsToTheNextAndPreviousPage', async () => {
-    resetNfts({
-      [walletKey().address]: Array.from({ length: 13 }, (_, i) => ({
-        name: `Goose #${i}`,
-      })),
-    });
+  it('loadsMore_belowTheNftsAlreadyShown', async () => {
+    resetNfts({ [walletKey().address]: geese(25) });
     await openConnected();
     expect(await screen.findByText('Goose #0')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+    expect(screen.queryByText('Goose #24')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
 
-    expect(await screen.findByText('Goose #12')).toBeInTheDocument();
-    expect(screen.getByText('Page 2')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
-
-    expect(await screen.findByText('Goose #0')).toBeInTheDocument();
+    expect(await screen.findByText('Goose #24')).toBeInTheDocument();
+    expect(cardNames()).toHaveLength(25);
+    expect(
+      screen.queryByRole('button', { name: 'Load more' }),
+    ).not.toBeInTheDocument();
   });
 
-  it('saysNoMoreNfts_whenThePageAfterAFullOneIsEmpty', async () => {
-    resetNfts({
-      [walletKey().address]: Array.from({ length: 12 }, (_, i) => ({
-        name: `Goose #${i}`,
-      })),
-    });
+  it('dropsLoadMore_whenThePageAfterAFullOneIsEmpty', async () => {
+    resetNfts({ [walletKey().address]: geese(24) });
     await openConnected();
     await screen.findByText('Goose #0');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
 
-    expect(await screen.findByText('No more NFTs.')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: /Load more|Loading/ }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(cardNames()).toHaveLength(24);
+  });
+
+  it('countsTheSpamOfEveryLoadedPage', async () => {
+    resetNfts({
+      [walletKey().address]: [...geese(24), { name: 'Claim You BOME' }],
+    });
+    await openConnected();
     expect(
-      screen.queryByText('Every NFT on this page is hidden as likely spam.'),
-    ).not.toBeInTheDocument();
+      await screen.findByRole('checkbox', {
+        name: 'Show hidden (0 likely spam)',
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+
+    expect(
+      await screen.findByRole('checkbox', {
+        name: 'Show hidden (1 likely spam)',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('showsTheError_whenLoadingMoreFails', async () => {
+    resetNfts({ [walletKey().address]: geese(25) });
+    await openConnected();
+    await screen.findByText('Goose #0');
+    server.use(failRpcMethod(RPC_URLS.devnet, 'getAssetsByOwner'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not load more NFTs.',
+    );
+    expect(screen.getByText('Goose #0')).toBeInTheDocument();
   });
 
   it('saysSo_whenTheAccountHasNoNfts', async () => {
@@ -125,7 +156,7 @@ describe('/nfts', () => {
 
     expect(
       await screen.findByText(
-        'Every NFT on this page is hidden as likely spam.',
+        'Every NFT loaded so far is hidden as likely spam.',
       ),
     ).toBeInTheDocument();
   });

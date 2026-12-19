@@ -76,7 +76,7 @@ interface AppTargetFixtures {
    * `resetTransactions` gives one others the same way. Every account also
    * holds two sample tokens, and `resetTokens` gives one others the same way:
    * `resetTokens({ [address]: [] })` leaves it with none. Every account
-   * holds four sample NFTs on devnet and mainnet, and `resetNfts` gives one
+   * holds 30 sample NFTs on devnet and mainnet, and `resetNfts` gives one
    * others: `resetNfts({ [address]: [] })` leaves it with none. To fail one RPC
    * method, call `network.use(failRpcMethod(url, method))`.
    */

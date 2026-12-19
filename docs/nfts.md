@@ -13,7 +13,7 @@ Anyone can send an account an NFT, so `nft.ts` treats its metadata as hostile:
 
 ## Test it
 
-Unit tests, E2E tests and local dev answer `getAssetsByOwner` from the mocked RPC in [`nfts/mocks.ts`](../packages/core/src/nfts/mocks.ts), on devnet and mainnet; on testnet it replies "Method not found", as the real testnet does. Every account holds four sample NFTs: two "Séance Ghost" NFTs with images, "Candle", whose image is on a host the page may not load, and the spam "Airdrop Pass".
+Unit tests, E2E tests and local dev answer `getAssetsByOwner` from the mocked RPC in [`nfts/mocks.ts`](../packages/core/src/nfts/mocks.ts), on devnet and mainnet; on testnet it replies "Method not found", as the real testnet does. Every account holds 30 sample NFTs, more than the page's first 24, so it shows "Load more": two "Séance Ghost" NFTs with images, "Candle", whose image is on a host the page may not load, the spam "Airdrop Pass", then "Séance Ghost #3" to "#28".
 
 - `resetNfts({ [address]: [{ name: 'Saga Goose #292' }] })`, from `@repo/core/mocks/handlers`, gives one others, in that order; `resetNfts({ [address]: [] })` leaves it with none. A `FakeNft` also takes `image`, `collection`, `compressed` and `attributes`.
 - `network.use(failRpcMethod(url, 'getAssetsByOwner'))` fails the request with HTTP 500, as for the [wallet's methods](wallet.md#test-it).
