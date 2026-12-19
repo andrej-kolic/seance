@@ -51,6 +51,20 @@ describe('createSettingsStore', () => {
     });
   });
 
+  it('keeps the valid saved settings when another one is not valid', () => {
+    const { storage } = memoryStorage({
+      settings: JSON.stringify({
+        state: { username: 'Ana', theme: 'blue' },
+        version: 0,
+      }),
+    });
+
+    expect(createSettingsStore(() => storage).getState()).toMatchObject({
+      username: 'Ana',
+      theme: 'dark',
+    });
+  });
+
   it('keeps the dark theme when the saved settings have none', () => {
     const { storage } = memoryStorage({
       settings: JSON.stringify({ state: { username: 'Ana' }, version: 0 }),

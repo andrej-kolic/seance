@@ -24,14 +24,24 @@ export interface SettingsState extends Settings {
   setTheme: (theme: Settings['theme']) => void;
 }
 
+function validSettings(saved: unknown) {
+  const fields = z.record(z.string(), z.unknown()).catch({}).parse(saved);
+  const valid: Partial<Settings> = {};
+  for (const key of settingsSchema.keyof().options) {
+    const result = settingsSchema.shape[key].safeParse(fields[key]);
+    if (result.success) Object.assign(valid, { [key]: result.data });
+  }
+  return valid;
+}
+
 /**
  * A settings store saved under the key `settings` to the storage `getStorage`
  * returns: `localStorage` on the web, AsyncStorage on React Native, a file for
  * a CLI. With async storage, saved settings load after the store is made.
  * When `getStorage` throws, as `() => localStorage` does in a browser that
  * blocks storage, the store still works but its settings are not saved.
- * Saved settings with a wrong type, such as `username: 42`, are ignored and the
- * defaults kept; a missing one keeps its default.
+ * Each saved setting is checked on its own: one with a wrong value, such as
+ * `theme: 'blue'`, or a missing one keeps its default, and the others load.
  * React reads it with Zustand's `useStore`, other code with `getState()`.
  */
 export function createSettingsStore(getStorage: () => StateStorage) {
@@ -50,10 +60,7 @@ export function createSettingsStore(getStorage: () => StateStorage) {
           username: state.username,
           theme: state.theme,
         }),
-        merge: (saved, current) => {
-          const result = settingsSchema.partial().safeParse(saved);
-          return result.success ? { ...current, ...result.data } : current;
-        },
+        merge: (saved, current) => ({ ...current, ...validSettings(saved) }),
       },
     ),
   );
