@@ -1,6 +1,7 @@
 import { Alert, AlertDescription, Button } from '@repo/ui';
 import type { UiWallet } from '../../../lib/wallet/client';
 import type { ConnectAttempt } from '../../../lib/wallet/hooks/use-connect-wallet';
+import { walletKey } from '../wallet-key';
 
 interface ConnectButtonProps {
   wallet: UiWallet;
@@ -23,7 +24,8 @@ export function ConnectButton({
   attempt,
   onConnect,
 }: ConnectButtonProps) {
-  const ownAttempt = attempt?.wallet === wallet ? attempt : null;
+  const ownAttempt =
+    attempt && walletKey(attempt.wallet) === walletKey(wallet) ? attempt : null;
 
   return (
     <div>

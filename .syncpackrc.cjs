@@ -14,6 +14,17 @@ const config = {
 
   semverGroups: [
     {
+      label: 'ui-registry takes the wallet plugin range, to share its copy',
+      // @solana/kit-plugin-wallet records its wallets in this package's
+      // module-level registry. An exact pin can make pnpm install a second
+      // copy, such as 1.1.1 for web and 1.2.0 for the plugin, and web's
+      // getWalletForHandle then finds no wallet and throws. The range must
+      // match the plugin's, `^1.1.1` in @solana/kit-plugin-wallet 0.23.0.
+      dependencies: ['@wallet-standard/ui-registry'],
+      packages: ['@repo/web'],
+      range: '^',
+    },
+    {
       dependencies: ['**'],
       packages: ['**'],
       range: '',
