@@ -20,7 +20,7 @@ Unit tests, E2E tests and local dev answer `getAssetsByOwner` from the mocked RP
 
 ## Get demo NFTs on devnet
 
-To see the page with a real wallet, mint the three demo NFTs in [`demo-nfts`](demo-nfts) to the wallet's devnet address. Each is a Metaplex Core NFT whose metadata link is its file's raw GitHub address at a fixed commit, such as `https://raw.githubusercontent.com/andrej-kolic/seance/<commit>/docs/demo-nfts/ghost.json`, so the link works only after that commit is pushed, and never changes. The images are `data:` SVGs inside the files, so they need no hosting.
+To see the page with a real wallet, mint the demo NFTs in [`demo-nfts`](demo-nfts) to the wallet's devnet address: a ghost, a moon and a candle, and the ghost on other backgrounds in `ghost-<color>.json`. `collection.json` is the metadata of their "Séance" collection: create it once with `createCollection`, and pass it as `collection` to `create`, or the card shows no collection. Each is a Metaplex Core NFT whose metadata link is its file's raw GitHub address at a fixed commit, such as `https://raw.githubusercontent.com/andrej-kolic/seance/<commit>/docs/demo-nfts/ghost.json`, so the link works only after that commit is pushed, and never changes. The images are `data:` SVGs inside the files, so they need no hosting.
 
 1. Make a payer key with `generateSigner` or `solana-keygen new`, and fund its address at <https://faucet.solana.com>; one devnet SOL pays for many NFTs. It signs and pays, so the wallet's own key stays in the wallet.
 2. In a folder outside the repo, install `@metaplex-foundation/umi`, `@metaplex-foundation/umi-bundle-defaults` and `@metaplex-foundation/mpl-core`, and run, once per file, with the name from that file:
