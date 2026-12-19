@@ -108,6 +108,11 @@ interface FakeWalletOptions {
   connectAnswer?: Promise<void>;
   /** Approve every connect but share no account. */
   shareNoAccount?: boolean;
+  /**
+   * Approve every connect but share an account whose public key does not
+   * match its address, which `@solana/kit-plugin-wallet` drops.
+   */
+  shareForgedAccount?: boolean;
   /** Fail every disconnect. */
   refuseDisconnect?: boolean;
   /** Leave out `standard:disconnect`, which the standard makes optional. */
@@ -149,6 +154,7 @@ export function installFakeWallet({
   refuseConnect = false,
   connectAnswer,
   shareNoAccount = false,
+  shareForgedAccount = false,
   refuseDisconnect = false,
   canDisconnect = true,
   refuseSign = false,
@@ -250,7 +256,11 @@ export function installFakeWallet({
         // right after a connect would reach the page before it connects.
         if (connectAnswer) await connectAnswer;
         if (refuseConnect) throw new Error('User rejected the request.');
-        if (!shareNoAccount) setAccounts([account]);
+        if (shareForgedAccount) {
+          setAccounts([{ ...account, publicKey: new Uint8Array(32) }]);
+        } else if (!shareNoAccount) {
+          setAccounts([account]);
+        }
         return { accounts };
       },
     },

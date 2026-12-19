@@ -265,6 +265,17 @@ describe('header wallet menu', () => {
     );
   });
 
+  it('showsWhy_whenWalletSharesAnAccountThePluginDrops', async () => {
+    addFakeWallet({ shareForgedAccount: true });
+    renderAt('/about');
+
+    await connect();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not connect: The wallet shared no account.',
+    );
+  });
+
   it('showsLoading_whileWaitingForSavedWalletThatIsNotInstalled', async () => {
     localStorage.setItem(
       'kit-wallet',

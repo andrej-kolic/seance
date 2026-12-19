@@ -1,18 +1,22 @@
+import { getWalletForHandle } from '@wallet-standard/ui-registry';
 import type { UiWallet } from '../../lib/wallet/client';
 
-const walletKeys = new WeakMap<UiWallet, number>();
+const walletKeys = new WeakMap<object, number>();
 let nextWalletKey = 0;
 
 /**
- * A React key for `wallet` in a list of wallets. Two wallets may share a name,
- * so the key comes from the wallet's handle: the plugin reuses it until the
- * wallet's accounts, chains or features change.
+ * A number that names the installed wallet behind `wallet`, for a React key
+ * or to tell whether two `UiWallet`s are the same wallet. It stays the same
+ * when the plugin hands out a new `UiWallet` because the wallet's accounts,
+ * chains or features changed, as a failed connect can. The wallet's name
+ * would not do: two wallets may share one.
  */
 export function walletKey(wallet: UiWallet): number {
-  let key = walletKeys.get(wallet);
+  const installed = getWalletForHandle(wallet);
+  let key = walletKeys.get(installed);
   if (key === undefined) {
     key = nextWalletKey++;
-    walletKeys.set(wallet, key);
+    walletKeys.set(installed, key);
   }
   return key;
 }
