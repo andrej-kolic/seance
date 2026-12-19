@@ -1,17 +1,19 @@
 import { getEnvironmentVariables } from '../../config/environment';
 
 /**
- * The bar at the bottom of every page: which build is running, such as
- * `v0.2.0 · staging`, and a link to the source.
+ * The bar at the bottom of every page: which build is running and which
+ * bundler app serves it, such as `v0.2.0 · staging · web-vite`, and a link to
+ * the source.
  */
 export function Footer() {
-  const { APP_REACT_VERSION, BUILD_ENVIRONMENT } = getEnvironmentVariables();
+  const { APP_REACT_VERSION, BUILD_ENVIRONMENT, BUNDLER } =
+    getEnvironmentVariables();
 
   return (
     <footer className="border-t" data-testid="app-footer">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-4 text-sm text-muted-foreground">
         <span>
-          v{APP_REACT_VERSION} · {BUILD_ENVIRONMENT}
+          v{APP_REACT_VERSION} · {BUILD_ENVIRONMENT} · {BUNDLER}
         </span>
         <a
           href="https://github.com/andrej-kolic/seance"

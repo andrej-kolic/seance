@@ -31,7 +31,7 @@ test.describe('app smoke', () => {
     },
   );
 
-  test('shows the build version and environment in the footer', async ({
+  test('shows the build version, environment and bundler in the footer', async ({
     page,
   }) => {
     const appPage = new AppPage(page);
@@ -41,7 +41,9 @@ test.describe('app smoke', () => {
     // .env.
     const environments = environmentSchema.shape.BUILD_ENVIRONMENT.options;
     await expect(appPage.footer).toContainText(
-      new RegExp(String.raw`v\d+\.\d+\.\d+\S* · (${environments.join('|')})`),
+      new RegExp(
+        String.raw`v\d+\.\d+\.\d+\S* · (${environments.join('|')}) · web-\w+`,
+      ),
     );
   });
 });
