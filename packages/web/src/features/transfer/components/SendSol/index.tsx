@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import {
   Alert,
   AlertDescription,
@@ -18,19 +18,22 @@ import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client'
 
 interface SendSolProps {
   account: UiWalletAccount;
+  /** The picker of what to send, shown beside the amount. */
+  asset: ReactNode;
 }
 
 /**
- * The send form: recipient and amount fields, the network fee and a Send
- * button. Send is disabled, with the reason shown, when the network would
- * refuse the transfer, and while the recipient's balance it needs to check
- * that is loading. The wallet asks the user to approve the transfer, and
- * once it's confirmed, the form links to it on Solana Explorer; when only
- * the wait for that confirmation fails, the alert links to it. The fields
- * are locked while sending. A successful send clears the amount, so a second
- * click can't repeat it. Editing a field hides the result.
+ * The send form: `asset` beside the amount field, a recipient field, the
+ * network fee and a Send button. Send is disabled, with the reason shown,
+ * when the network would refuse the transfer, and while the recipient's
+ * balance it needs to check that is loading. The wallet asks the user to
+ * approve the transfer, and once it's confirmed, the form links to it on
+ * Solana Explorer; when only the wait for that confirmation fails, the alert
+ * links to it. The fields are locked while sending. A successful send clears
+ * the amount, so a second click can't repeat it. Editing a field hides the
+ * result.
  */
-export function SendSol({ account }: SendSolProps) {
+export function SendSol({ account, asset }: SendSolProps) {
   const recipientId = useId();
   const amountId = useId();
   const [recipient, setRecipient] = useState('');
@@ -53,6 +56,24 @@ export function SendSol({ account }: SendSolProps) {
   return (
     <form action={sendAction}>
       <FieldGroup className="gap-5">
+        <div className="grid grid-cols-2 gap-4">
+          {asset}
+          <Field>
+            <FieldLabel htmlFor={amountId}>Amount in SOL</FieldLabel>
+            <Input
+              id={amountId}
+              value={amountText}
+              onChange={(event) => {
+                setAmountText(event.target.value);
+                clearResult();
+              }}
+              inputMode="decimal"
+              autoComplete="off"
+              disabled={isSending}
+            />
+          </Field>
+        </div>
+
         <Field>
           <FieldLabel htmlFor={recipientId}>Recipient address</FieldLabel>
           <Input
@@ -64,21 +85,6 @@ export function SendSol({ account }: SendSolProps) {
             }}
             autoComplete="off"
             spellCheck={false}
-            disabled={isSending}
-          />
-        </Field>
-
-        <Field>
-          <FieldLabel htmlFor={amountId}>Amount in SOL</FieldLabel>
-          <Input
-            id={amountId}
-            value={amountText}
-            onChange={(event) => {
-              setAmountText(event.target.value);
-              clearResult();
-            }}
-            inputMode="decimal"
-            autoComplete="off"
             disabled={isSending}
           />
         </Field>

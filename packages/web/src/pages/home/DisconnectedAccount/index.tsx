@@ -6,6 +6,7 @@ import {
   Input,
   NativeSelect,
   NativeSelectOption,
+  Textarea,
 } from '@repo/ui';
 import { SectionCard } from '../../../components/SectionCard';
 import { BalanceCard } from '../../../features/account/components/BalanceCard';
@@ -39,21 +40,23 @@ export function DisconnectedAccount() {
           <SectionCard title="Send">
             <form>
               <FieldGroup className="gap-5">
-                <Field>
-                  <FieldLabel htmlFor={assetField}>Asset</FieldLabel>
-                  <NativeSelect id={assetField} disabled>
-                    <NativeSelectOption>SOL</NativeSelectOption>
-                  </NativeSelect>
-                </Field>
+                <div className="grid grid-cols-2 gap-4">
+                  <Field>
+                    <FieldLabel htmlFor={assetField}>Asset</FieldLabel>
+                    <NativeSelect id={assetField} disabled>
+                      <NativeSelectOption>SOL</NativeSelectOption>
+                    </NativeSelect>
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor={amountField}>Amount in SOL</FieldLabel>
+                    <Input id={amountField} disabled />
+                  </Field>
+                </div>
                 <Field>
                   <FieldLabel htmlFor={recipientField}>
                     Recipient address
                   </FieldLabel>
                   <Input id={recipientField} disabled />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor={amountField}>Amount in SOL</FieldLabel>
-                  <Input id={amountField} disabled />
                 </Field>
                 <Field>
                   <ConnectMenu label="Connect wallet" />
@@ -62,18 +65,20 @@ export function DisconnectedAccount() {
             </form>
           </SectionCard>
           <SectionCard title="Sign a message">
-            <form>
-              <FieldGroup className="gap-5">
+            <form className="h-full">
+              <FieldGroup className="h-full gap-5">
                 <Field>
                   <FieldLabel htmlFor={messageField}>Message</FieldLabel>
-                  <Input
+                  <Textarea
                     id={messageField}
+                    rows={3}
+                    className="field-sizing-fixed"
                     value="Hello from Séance"
                     disabled
                     readOnly
                   />
                 </Field>
-                <Field>
+                <Field className="mt-auto">
                   <ConnectMenu label="Connect wallet" />
                 </Field>
               </FieldGroup>

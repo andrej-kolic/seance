@@ -339,4 +339,14 @@ describe('dashboard send a token', () => {
       within(sendSection()).getByRole('textbox', { name: 'Recipient address' }),
     ).toHaveValue('');
   });
+
+  it('keepsFocusOnTheAssetPicker_whenAnotherAssetIsPicked', async () => {
+    await openUsdcForm();
+
+    assetPicker().focus();
+    pickAsset('SOL');
+
+    expect(assetPicker()).toHaveFocus();
+    expect(assetPicker()).toHaveValue('SOL');
+  });
 });

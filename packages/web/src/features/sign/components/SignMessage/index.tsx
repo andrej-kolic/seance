@@ -6,7 +6,7 @@ import {
   Field,
   FieldGroup,
   FieldLabel,
-  Input,
+  Textarea,
 } from '@repo/ui';
 import type { UiWalletAccount } from '../../../../lib/wallet/client';
 import { useSignMessage } from '../../hooks/use-sign-message';
@@ -19,9 +19,11 @@ interface SignMessageProps {
 }
 
 /**
- * A message field and a Sign button: the wallet shows the text in its approval
- * popup, and the page checks the signature it returns. The result shows only
- * while the field holds the text that was signed.
+ * A message field three rows tall, where longer text scrolls, and a Sign
+ * button: the wallet shows the text in its approval popup, and the page
+ * checks the signature it returns. The result shows only while the field
+ * holds the text that was signed, above the button, which stays at the
+ * bottom of the card.
  */
 export function SignMessage({ account }: SignMessageProps) {
   const fieldId = useId();
@@ -33,25 +35,18 @@ export function SignMessage({ account }: SignMessageProps) {
   const canSign = account.features.includes('solana:signMessage');
 
   return (
-    <form action={signAction}>
-      <FieldGroup className="gap-5">
+    <form action={signAction} className="h-full">
+      <FieldGroup className="h-full gap-5">
         <Field>
           <FieldLabel htmlFor={fieldId}>Message</FieldLabel>
-          <Input
+          <Textarea
             id={fieldId}
+            rows={3}
+            className="field-sizing-fixed"
             name="message"
             value={message}
             onChange={(event) => setMessage(event.target.value)}
           />
-        </Field>
-
-        <Field>
-          <Button
-            type="submit"
-            disabled={!canSign || isSigning || message === ''}
-          >
-            {canSign ? 'Sign' : 'Wallet cannot sign messages'}
-          </Button>
         </Field>
 
         {result && 'error' in result && (
@@ -74,6 +69,15 @@ export function SignMessage({ account }: SignMessageProps) {
             )}
           </p>
         )}
+
+        <Field className="mt-auto">
+          <Button
+            type="submit"
+            disabled={!canSign || isSigning || message === ''}
+          >
+            {canSign ? 'Sign' : 'Wallet cannot sign messages'}
+          </Button>
+        </Field>
       </FieldGroup>
     </form>
   );

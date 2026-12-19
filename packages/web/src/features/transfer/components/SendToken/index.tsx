@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import {
   Alert,
   AlertDescription,
@@ -22,20 +22,23 @@ import { useSendToken } from './hooks/use-send-token';
 interface SendTokenProps {
   account: UiWalletAccount;
   holding: TokenHolding;
+  /** The picker of what to send, shown beside the amount. */
+  asset: ReactNode;
 }
 
 /**
- * The form that sends `holding`'s token: recipient and amount fields, the
- * network fee, the cost of the recipient's new token account when it has
- * none, and a Send button. Like `SendSol`, Send is disabled, with the reason
- * shown, when the send would be refused or lose the tokens, and while the
- * recipient check or the cost of the recipient's new token account loads.
- * When the recipient address was never used, Send also waits until the user
- * ticks that they checked it. Once the send is confirmed, the form links to it
- * on Solana Explorer, as its alert does when only the wait for that
- * confirmation fails, and a successful send clears the amount.
+ * The form that sends `holding`'s token: `asset` beside the amount field, a
+ * recipient field, the network fee, the cost of the recipient's new token
+ * account when it has none, and a Send button. Like `SendSol`, Send is
+ * disabled, with the reason shown, when the send would be refused or lose
+ * the tokens, and while the recipient check or the cost of the recipient's
+ * new token account loads. When the recipient address was never used, Send
+ * also waits until the user ticks that they checked it. Once the send is
+ * confirmed, the form links to it on Solana Explorer, as its alert does when
+ * only the wait for that confirmation fails, and a successful send clears
+ * the amount.
  */
-export function SendToken({ account, holding }: SendTokenProps) {
+export function SendToken({ account, holding, asset }: SendTokenProps) {
   const recipientId = useId();
   const amountId = useId();
   const checkedId = useId();
@@ -66,6 +69,24 @@ export function SendToken({ account, holding }: SendTokenProps) {
   return (
     <form action={sendAction}>
       <FieldGroup className="gap-5">
+        <div className="grid grid-cols-2 gap-4">
+          {asset}
+          <Field>
+            <FieldLabel htmlFor={amountId}>Amount</FieldLabel>
+            <Input
+              id={amountId}
+              value={amountText}
+              onChange={(event) => {
+                setAmountText(event.target.value);
+                clearResult();
+              }}
+              inputMode="decimal"
+              autoComplete="off"
+              disabled={isSending}
+            />
+          </Field>
+        </div>
+
         <Field>
           <FieldLabel htmlFor={recipientId}>Recipient address</FieldLabel>
           <Input
@@ -78,21 +99,6 @@ export function SendToken({ account, holding }: SendTokenProps) {
             }}
             autoComplete="off"
             spellCheck={false}
-            disabled={isSending}
-          />
-        </Field>
-
-        <Field>
-          <FieldLabel htmlFor={amountId}>Amount</FieldLabel>
-          <Input
-            id={amountId}
-            value={amountText}
-            onChange={(event) => {
-              setAmountText(event.target.value);
-              clearResult();
-            }}
-            inputMode="decimal"
-            autoComplete="off"
             disabled={isSending}
           />
         </Field>
