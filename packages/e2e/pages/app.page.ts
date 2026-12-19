@@ -1,6 +1,6 @@
 /**
  * Shared helper for the E2E tests that open the app's pages: the layout, the
- * home page and the settings page.
+ * home page, the architecture page and the settings page.
  *
  * It knows how to find the pages' parts (main, header, footer, error screens)
  * and how to do what a test needs (open a page, follow a menu link, click "Try
@@ -22,6 +22,7 @@ export class AppPage {
   readonly footer: Locator;
   readonly homePage: Locator;
   readonly homeTitle: Locator;
+  readonly architecturePage: Locator;
   readonly settingsPage: Locator;
   readonly routeError: Locator;
   readonly appError: Locator;
@@ -34,6 +35,7 @@ export class AppPage {
     this.footer = page.getByTestId('app-footer');
     this.homePage = page.getByTestId('home-page');
     this.homeTitle = this.homePage.getByRole('heading', { level: 1 });
+    this.architecturePage = page.getByTestId('architecture-page');
     this.settingsPage = page.getByTestId('settings-page');
     this.routeError = page.getByTestId('route-error');
     this.appError = page.getByTestId('app-error');
@@ -65,10 +67,18 @@ export class AppPage {
     await expect(this.footer).toBeVisible();
   }
 
+  async openArchitectureByLink(): Promise<void> {
+    await this.openFromMenu('Architecture');
+  }
+
   async openSettingsByLink(): Promise<void> {
+    await this.openFromMenu('Settings');
+  }
+
+  private async openFromMenu(name: string): Promise<void> {
     await this.page
       .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Settings' })
+      .getByRole('link', { name })
       .click();
   }
 

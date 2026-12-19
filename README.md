@@ -50,6 +50,8 @@ pnpm dev:ui     # Storybook for @repo/ui
 
 ## What's inside
 
+![Diagram of Séance: three bundler apps wrap @repo/web, which signs with the browser's wallet, loads data through @repo/core and builds screens from @repo/ui; @repo/core calls the Solana RPC, or the mocked RPC in development](docs/images/architecture.png)
+
 Apps (`apps/`):
 
 - `web-vite`, `web-rspack`, `web-esbuild`: the same app on three bundlers

@@ -23,6 +23,9 @@ export function MainNav() {
       <Link to="/nfts" className={linkClass}>
         NFTs
       </Link>
+      <Link to="/architecture" className={linkClass}>
+        Architecture
+      </Link>
       <Link to="/settings" className={linkClass}>
         Settings
       </Link>

@@ -23,9 +23,10 @@ const sizeLimitConfig = [
   {
     name: 'CSS',
     path: 'dist/assets/*.css',
-    // 10.02 kB with Tailwind and the theme (web-esbuild with the features
-    // profile, the largest).
-    limit: '11.5 kB',
+    // 10.89 kB with Tailwind, the theme and the /architecture page's grid
+    // (web-esbuild with the features profile, the largest); about 15% room, as
+    // docs/template/bundle-size.md asks.
+    limit: '12.5 kB',
   },
   {
     name: 'Everything downloaded',
