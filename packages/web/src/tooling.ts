@@ -54,6 +54,11 @@ export const pages = [
     testId: 'architecture-page',
   },
   {
+    path: '/docs/environments',
+    source: 'src/pages/docs-environments/index.tsx',
+    testId: 'environments-page',
+  },
+  {
     path: '/settings',
     source: 'src/pages/settings/index.tsx',
     testId: 'settings-page',

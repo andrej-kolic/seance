@@ -19,6 +19,7 @@ import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsArchitectureRouteImport } from './routes/docs/architecture'
+import { Route as DocsEnvironmentsRouteImport } from './routes/docs/environments'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -72,6 +73,13 @@ const DocsArchitectureRoute = DocsArchitectureRouteImport.update({
 } as any).lazy(() =>
   import('./routes/docs/architecture.lazy').then((d) => d.Route),
 )
+const DocsEnvironmentsRoute = DocsEnvironmentsRouteImport.update({
+  id: '/environments',
+  path: '/environments',
+  getParentRoute: () => DocsRouteRoute,
+} as any).lazy(() =>
+  import('./routes/docs/environments.lazy').then((d) => d.Route),
+)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -83,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
   '/docs/architecture': typeof DocsArchitectureRoute
+  '/docs/environments': typeof DocsEnvironmentsRoute
   '/docs/': typeof DocsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -94,6 +103,7 @@ export interface FileRoutesByTo {
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
   '/docs/architecture': typeof DocsArchitectureRoute
+  '/docs/environments': typeof DocsEnvironmentsRoute
   '/docs': typeof DocsIndexRoute
 }
 export interface FileRoutesById {
@@ -107,6 +117,7 @@ export interface FileRoutesById {
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
   '/docs/architecture': typeof DocsArchitectureRoute
+  '/docs/environments': typeof DocsEnvironmentsRoute
   '/docs/': typeof DocsIndexRoute
 }
 export interface FileRouteTypes {
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/wallet'
     | '/docs/architecture'
+    | '/docs/environments'
     | '/docs/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -132,6 +144,7 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/wallet'
     | '/docs/architecture'
+    | '/docs/environments'
     | '/docs'
   id:
     | '__root__'
@@ -144,6 +157,7 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/wallet'
     | '/docs/architecture'
+    | '/docs/environments'
     | '/docs/'
   fileRoutesById: FileRoutesById
 }
@@ -230,16 +244,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsArchitectureRouteImport
       parentRoute: typeof DocsRouteRoute
     }
+    '/docs/environments': {
+      id: '/docs/environments'
+      path: '/environments'
+      fullPath: '/docs/environments'
+      preLoaderRoute: typeof DocsEnvironmentsRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
   }
 }
 
 interface DocsRouteRouteChildren {
   DocsArchitectureRoute: typeof DocsArchitectureRoute
+  DocsEnvironmentsRoute: typeof DocsEnvironmentsRoute
   DocsIndexRoute: typeof DocsIndexRoute
 }
 
 const DocsRouteRouteChildren: DocsRouteRouteChildren = {
   DocsArchitectureRoute: DocsArchitectureRoute,
+  DocsEnvironmentsRoute: DocsEnvironmentsRoute,
   DocsIndexRoute: DocsIndexRoute,
 }
 

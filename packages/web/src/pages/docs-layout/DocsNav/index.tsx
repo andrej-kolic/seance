@@ -17,6 +17,9 @@ export function DocsNav() {
       <Link to="/docs/architecture" className={linkClass}>
         Architecture
       </Link>
+      <Link to="/docs/environments" className={linkClass}>
+        Environments
+      </Link>
     </nav>
   );
 }

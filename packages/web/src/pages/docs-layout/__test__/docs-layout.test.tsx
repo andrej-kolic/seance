@@ -10,7 +10,10 @@ describe('docs layout', () => {
     const router = renderAt('/docs');
 
     const links = within(await findMenu()).getAllByRole('link');
-    expect(links.map((link) => link.textContent)).toEqual(['Architecture']);
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Architecture',
+      'Environments',
+    ]);
     expect(links[0]).toHaveAttribute('aria-current', 'page');
     expect(
       await screen.findByRole('region', { name: 'Architecture' }),
