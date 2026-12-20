@@ -23,8 +23,8 @@ export function MainNav() {
       <Link to="/nfts" className={linkClass}>
         NFTs
       </Link>
-      <Link to="/architecture" className={linkClass}>
-        Architecture
+      <Link to="/docs" className={linkClass}>
+        Docs
       </Link>
       <Link to="/about" className={linkClass}>
         About

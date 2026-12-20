@@ -11,12 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as ArchitectureRouteImport } from './routes/architecture'
+import { Route as DocsRouteRouteImport } from './routes/docs/route'
 import { Route as NftsRouteImport } from './routes/nfts'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TokensRouteImport } from './routes/tokens'
 import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as DocsIndexRouteImport } from './routes/docs/index'
+import { Route as DocsArchitectureRouteImport } from './routes/docs/architecture'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,11 +30,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/about.lazy').then((d) => d.Route))
-const ArchitectureRoute = ArchitectureRouteImport.update({
-  id: '/architecture',
-  path: '/architecture',
+const DocsRouteRoute = DocsRouteRouteImport.update({
+  id: '/docs',
+  path: '/docs',
   getParentRoute: () => rootRouteImport,
-} as any).lazy(() => import('./routes/architecture.lazy').then((d) => d.Route))
+} as any).lazy(() => import('./routes/docs/route.lazy').then((d) => d.Route))
 const NftsRoute = NftsRouteImport.update({
   id: '/nfts',
   path: '/nfts',
@@ -58,75 +60,97 @@ const WalletRoute = WalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocsIndexRoute = DocsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DocsRouteRoute,
+} as any)
+const DocsArchitectureRoute = DocsArchitectureRouteImport.update({
+  id: '/architecture',
+  path: '/architecture',
+  getParentRoute: () => DocsRouteRoute,
+} as any).lazy(() =>
+  import('./routes/docs/architecture.lazy').then((d) => d.Route),
+)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/docs': typeof DocsRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/architecture': typeof ArchitectureRoute
   '/nfts': typeof NftsRoute
   '/settings': typeof SettingsRoute
   '/tokens': typeof TokensRoute
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
+  '/docs/architecture': typeof DocsArchitectureRoute
+  '/docs/': typeof DocsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/architecture': typeof ArchitectureRoute
   '/nfts': typeof NftsRoute
   '/settings': typeof SettingsRoute
   '/tokens': typeof TokensRoute
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
+  '/docs/architecture': typeof DocsArchitectureRoute
+  '/docs': typeof DocsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/docs': typeof DocsRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/architecture': typeof ArchitectureRoute
   '/nfts': typeof NftsRoute
   '/settings': typeof SettingsRoute
   '/tokens': typeof TokensRoute
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
+  '/docs/architecture': typeof DocsArchitectureRoute
+  '/docs/': typeof DocsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/docs'
     | '/about'
-    | '/architecture'
     | '/nfts'
     | '/settings'
     | '/tokens'
     | '/transactions'
     | '/wallet'
+    | '/docs/architecture'
+    | '/docs/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/architecture'
     | '/nfts'
     | '/settings'
     | '/tokens'
     | '/transactions'
     | '/wallet'
+    | '/docs/architecture'
+    | '/docs'
   id:
     | '__root__'
     | '/'
+    | '/docs'
     | '/about'
-    | '/architecture'
     | '/nfts'
     | '/settings'
     | '/tokens'
     | '/transactions'
     | '/wallet'
+    | '/docs/architecture'
+    | '/docs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DocsRouteRoute: typeof DocsRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
-  ArchitectureRoute: typeof ArchitectureRoute
   NftsRoute: typeof NftsRoute
   SettingsRoute: typeof SettingsRoute
   TokensRoute: typeof TokensRoute
@@ -150,11 +174,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/architecture': {
-      id: '/architecture'
-      path: '/architecture'
-      fullPath: '/architecture'
-      preLoaderRoute: typeof ArchitectureRouteImport
+    '/docs': {
+      id: '/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof DocsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nfts': {
@@ -192,13 +216,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/docs/': {
+      id: '/docs/'
+      path: '/'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof DocsIndexRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
+    '/docs/architecture': {
+      id: '/docs/architecture'
+      path: '/architecture'
+      fullPath: '/docs/architecture'
+      preLoaderRoute: typeof DocsArchitectureRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
   }
 }
 
+interface DocsRouteRouteChildren {
+  DocsArchitectureRoute: typeof DocsArchitectureRoute
+  DocsIndexRoute: typeof DocsIndexRoute
+}
+
+const DocsRouteRouteChildren: DocsRouteRouteChildren = {
+  DocsArchitectureRoute: DocsArchitectureRoute,
+  DocsIndexRoute: DocsIndexRoute,
+}
+
+const DocsRouteRouteWithChildren = DocsRouteRoute._addFileChildren(
+  DocsRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DocsRouteRoute: DocsRouteRouteWithChildren,
   AboutRoute: AboutRoute,
-  ArchitectureRoute: ArchitectureRoute,
   NftsRoute: NftsRoute,
   SettingsRoute: SettingsRoute,
   TokensRoute: TokensRoute,

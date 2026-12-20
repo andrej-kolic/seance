@@ -1,6 +1,6 @@
 /**
- * Architecture page (`/architecture`): a diagram of how Séance's parts
- * connect, and why it is built this way.
+ * Architecture page (`/docs/architecture`): a diagram of how Séance's
+ * parts connect, and why it is built this way.
  *
  * This file holds the content: texts, links and grid layout. `DiagramBox` and
  * `DiagramArrow` come from the template unchanged and draw any content.

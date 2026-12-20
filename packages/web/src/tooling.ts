@@ -49,8 +49,8 @@ export const pages = [
     testId: 'transactions-page',
   },
   {
-    path: '/architecture',
-    source: 'src/pages/architecture/index.tsx',
+    path: '/docs/architecture',
+    source: 'src/pages/docs-architecture/index.tsx',
     testId: 'architecture-page',
   },
   {

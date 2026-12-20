@@ -67,8 +67,8 @@ export class AppPage {
     await expect(this.footer).toBeVisible();
   }
 
-  async openArchitectureByLink(): Promise<void> {
-    await this.openFromMenu('Architecture');
+  async openDocsByLink(): Promise<void> {
+    await this.openFromMenu('Docs');
   }
 
   async openSettingsByLink(): Promise<void> {
