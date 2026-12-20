@@ -49,18 +49,23 @@ export const pages = [
     testId: 'transactions-page',
   },
   {
-    path: '/architecture',
-    source: 'src/pages/architecture/index.tsx',
+    path: '/docs/architecture',
+    source: 'src/pages/docs-architecture/index.tsx',
     testId: 'architecture-page',
+  },
+  {
+    path: '/docs/environments',
+    source: 'src/pages/docs-environments/index.tsx',
+    testId: 'environments-page',
+  },
+  {
+    path: '/docs/template',
+    source: 'src/pages/docs-template/index.tsx',
+    testId: 'template-page',
   },
   {
     path: '/settings',
     source: 'src/pages/settings/index.tsx',
     testId: 'settings-page',
-  },
-  {
-    path: '/about',
-    source: 'src/pages/about/index.tsx',
-    testId: 'about-page',
   },
 ] as const;

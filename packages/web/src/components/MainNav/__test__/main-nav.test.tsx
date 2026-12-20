@@ -16,20 +16,18 @@ describe('MainNav', () => {
       'Tokens',
       'Transactions',
       'NFTs',
-      'Architecture',
-      'Settings',
-      'About',
+      'Docs',
     ]);
   });
 
-  it('opensArchitecturePage_whenItsLinkClicked', async () => {
+  it('opensFirstDocsPage_whenDocsLinkClicked', async () => {
     const { menu, router } = await openMenu();
 
-    fireEvent.click(menu.getByRole('link', { name: 'Architecture' }));
+    fireEvent.click(menu.getByRole('link', { name: 'Docs' }));
 
     expect(
       await screen.findByRole('region', { name: 'Architecture' }),
     ).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/architecture');
+    expect(router.state.location.pathname).toBe('/docs/architecture');
   });
 });

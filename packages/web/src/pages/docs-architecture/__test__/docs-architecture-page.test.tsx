@@ -2,11 +2,11 @@ import { screen, within } from '@testing-library/react';
 import { renderAt } from '../../../app/__test__/render-at';
 
 async function openPage() {
-  renderAt('/architecture');
+  renderAt('/docs/architecture');
   return within(await screen.findByRole('region', { name: 'Architecture' }));
 }
 
-describe('/architecture', () => {
+describe('/docs/architecture', () => {
   it('saysWhatEachArrowConnects_forScreenReaders', async () => {
     const page = await openPage();
 

@@ -3,8 +3,8 @@
  * home page, the architecture page and the settings page.
  *
  * It knows how to find the pages' parts (main, header, footer, error screens)
- * and how to do what a test needs (open a page, follow a menu link, click "Try
- * again", switch the tab away), so each test calls
+ * and how to do what a test needs (open a page, follow a header link, click
+ * "Try again", switch the tab away), so each test calls
  * `appPage.openSettingsByLink()` instead of repeating how to find that link.
  */
 
@@ -67,12 +67,12 @@ export class AppPage {
     await expect(this.footer).toBeVisible();
   }
 
-  async openArchitectureByLink(): Promise<void> {
-    await this.openFromMenu('Architecture');
+  async openDocsByLink(): Promise<void> {
+    await this.openFromMenu('Docs');
   }
 
   async openSettingsByLink(): Promise<void> {
-    await this.openFromMenu('Settings');
+    await this.header.getByRole('link', { name: 'Settings' }).click();
   }
 
   private async openFromMenu(name: string): Promise<void> {

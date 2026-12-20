@@ -31,16 +31,18 @@ test.describe('app smoke', () => {
     },
   );
 
-  test('opens the architecture page from the menu', async ({ page }) => {
+  test('opens the architecture page from the Docs link in the menu', async ({
+    page,
+  }) => {
     const appPage = new AppPage(page);
     await appPage.goto();
 
-    await appPage.openArchitectureByLink();
+    await appPage.openDocsByLink();
 
     await expect(
       appPage.architecturePage.getByRole('heading', { level: 1 }),
     ).toBeVisible();
-    expect(new URL(page.url()).pathname).toBe('/architecture');
+    expect(new URL(page.url()).pathname).toBe('/docs/architecture');
   });
 
   test('shows the build version, environment and bundler in the footer', async ({
