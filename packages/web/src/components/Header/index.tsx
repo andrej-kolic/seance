@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { buttonVariants } from '@repo/ui/shadcn/button';
 import { Link } from '@tanstack/react-router';
+import { Settings } from 'lucide-react';
 import LogoIcon from './assets/idea.svg'; // TODO: report for bad path
 import { MainNav } from '../MainNav';
 import { ThemeSwitch } from '../ThemeSwitch';
@@ -12,7 +14,8 @@ interface HeaderProps {
 
 /**
  * The bar at the top of every page: logo and title (one link to the
- * dashboard), page links, theme button, `children`.
+ * dashboard), page links, theme button, a gear button that opens the
+ * settings page, `children`.
  */
 export function Header({ title, children }: HeaderProps) {
   return (
@@ -30,6 +33,13 @@ export function Header({ title, children }: HeaderProps) {
         <MainNav />
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2 text-sm">
           <ThemeSwitch />
+          <Link
+            to="/settings"
+            aria-label="Settings"
+            className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+          >
+            <Settings />
+          </Link>
           {children}
         </div>
       </div>
