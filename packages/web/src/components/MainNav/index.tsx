@@ -26,9 +26,6 @@ export function MainNav() {
       <Link to="/docs" className={linkClass}>
         Docs
       </Link>
-      <Link to="/about" className={linkClass}>
-        About
-      </Link>
     </nav>
   );
 }

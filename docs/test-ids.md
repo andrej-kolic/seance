@@ -9,4 +9,4 @@ Séance's own `data-testid` values, with the columns of the template's [registry
 | `transactions-page` | `TransactionsPage` (`/transactions`)      | `packages/web/src/pages/transactions/index.tsx`      |
 | `architecture-page` | `ArchitecturePage` (`/docs/architecture`) | `packages/web/src/pages/docs-architecture/index.tsx` |
 | `environments-page` | `EnvironmentsPage` (`/docs/environments`) | `packages/web/src/pages/docs-environments/index.tsx` |
-| `about-page`        | `AboutPage` (`/about`)                    | `packages/web/src/pages/about/index.tsx`             |
+| `template-page`     | `TemplatePage` (`/docs/template`)         | `packages/web/src/pages/docs-template/index.tsx`     |

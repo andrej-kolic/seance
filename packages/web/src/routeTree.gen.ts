@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as DocsRouteRouteImport } from './routes/docs/route'
 import { Route as NftsRouteImport } from './routes/nfts'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -20,17 +19,13 @@ import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsArchitectureRouteImport } from './routes/docs/architecture'
 import { Route as DocsEnvironmentsRouteImport } from './routes/docs/environments'
+import { Route as DocsTemplateRouteImport } from './routes/docs/template'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/index.lazy').then((d) => d.Route))
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() => import('./routes/about.lazy').then((d) => d.Route))
 const DocsRouteRoute = DocsRouteRouteImport.update({
   id: '/docs',
   path: '/docs',
@@ -80,11 +75,15 @@ const DocsEnvironmentsRoute = DocsEnvironmentsRouteImport.update({
 } as any).lazy(() =>
   import('./routes/docs/environments.lazy').then((d) => d.Route),
 )
+const DocsTemplateRoute = DocsTemplateRouteImport.update({
+  id: '/template',
+  path: '/template',
+  getParentRoute: () => DocsRouteRoute,
+} as any).lazy(() => import('./routes/docs/template.lazy').then((d) => d.Route))
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/docs': typeof DocsRouteRouteWithChildren
-  '/about': typeof AboutRoute
   '/nfts': typeof NftsRoute
   '/settings': typeof SettingsRoute
   '/tokens': typeof TokensRoute
@@ -92,11 +91,11 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof WalletRoute
   '/docs/architecture': typeof DocsArchitectureRoute
   '/docs/environments': typeof DocsEnvironmentsRoute
+  '/docs/template': typeof DocsTemplateRoute
   '/docs/': typeof DocsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/nfts': typeof NftsRoute
   '/settings': typeof SettingsRoute
   '/tokens': typeof TokensRoute
@@ -104,13 +103,13 @@ export interface FileRoutesByTo {
   '/wallet': typeof WalletRoute
   '/docs/architecture': typeof DocsArchitectureRoute
   '/docs/environments': typeof DocsEnvironmentsRoute
+  '/docs/template': typeof DocsTemplateRoute
   '/docs': typeof DocsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/docs': typeof DocsRouteRouteWithChildren
-  '/about': typeof AboutRoute
   '/nfts': typeof NftsRoute
   '/settings': typeof SettingsRoute
   '/tokens': typeof TokensRoute
@@ -118,6 +117,7 @@ export interface FileRoutesById {
   '/wallet': typeof WalletRoute
   '/docs/architecture': typeof DocsArchitectureRoute
   '/docs/environments': typeof DocsEnvironmentsRoute
+  '/docs/template': typeof DocsTemplateRoute
   '/docs/': typeof DocsIndexRoute
 }
 export interface FileRouteTypes {
@@ -125,7 +125,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/docs'
-    | '/about'
     | '/nfts'
     | '/settings'
     | '/tokens'
@@ -133,11 +132,11 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/docs/architecture'
     | '/docs/environments'
+    | '/docs/template'
     | '/docs/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/about'
     | '/nfts'
     | '/settings'
     | '/tokens'
@@ -145,12 +144,12 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/docs/architecture'
     | '/docs/environments'
+    | '/docs/template'
     | '/docs'
   id:
     | '__root__'
     | '/'
     | '/docs'
-    | '/about'
     | '/nfts'
     | '/settings'
     | '/tokens'
@@ -158,13 +157,13 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/docs/architecture'
     | '/docs/environments'
+    | '/docs/template'
     | '/docs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DocsRouteRoute: typeof DocsRouteRouteWithChildren
-  AboutRoute: typeof AboutRoute
   NftsRoute: typeof NftsRoute
   SettingsRoute: typeof SettingsRoute
   TokensRoute: typeof TokensRoute
@@ -179,13 +178,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs': {
@@ -251,18 +243,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsEnvironmentsRouteImport
       parentRoute: typeof DocsRouteRoute
     }
+    '/docs/template': {
+      id: '/docs/template'
+      path: '/template'
+      fullPath: '/docs/template'
+      preLoaderRoute: typeof DocsTemplateRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
   }
 }
 
 interface DocsRouteRouteChildren {
   DocsArchitectureRoute: typeof DocsArchitectureRoute
   DocsEnvironmentsRoute: typeof DocsEnvironmentsRoute
+  DocsTemplateRoute: typeof DocsTemplateRoute
   DocsIndexRoute: typeof DocsIndexRoute
 }
 
 const DocsRouteRouteChildren: DocsRouteRouteChildren = {
   DocsArchitectureRoute: DocsArchitectureRoute,
   DocsEnvironmentsRoute: DocsEnvironmentsRoute,
+  DocsTemplateRoute: DocsTemplateRoute,
   DocsIndexRoute: DocsIndexRoute,
 }
 
@@ -273,7 +274,6 @@ const DocsRouteRouteWithChildren = DocsRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DocsRouteRoute: DocsRouteRouteWithChildren,
-  AboutRoute: AboutRoute,
   NftsRoute: NftsRoute,
   SettingsRoute: SettingsRoute,
   TokensRoute: TokensRoute,

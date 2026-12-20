@@ -59,13 +59,13 @@ export const pages = [
     testId: 'environments-page',
   },
   {
+    path: '/docs/template',
+    source: 'src/pages/docs-template/index.tsx',
+    testId: 'template-page',
+  },
+  {
     path: '/settings',
     source: 'src/pages/settings/index.tsx',
     testId: 'settings-page',
-  },
-  {
-    path: '/about',
-    source: 'src/pages/about/index.tsx',
-    testId: 'about-page',
   },
 ] as const;

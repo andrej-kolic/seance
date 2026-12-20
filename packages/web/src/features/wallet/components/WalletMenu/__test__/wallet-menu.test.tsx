@@ -65,7 +65,7 @@ async function header() {
 describe('header wallet menu', () => {
   it('connectsFromAPageOtherThanWallet_andShowsTheShortAddress', async () => {
     addFakeWallet();
-    renderAt('/about');
+    renderAt('/settings');
 
     await connect();
 
@@ -76,7 +76,7 @@ describe('header wallet menu', () => {
 
   it('showsTheWalletName_whenConnected', async () => {
     addFakeWallet();
-    renderAt('/about');
+    renderAt('/settings');
 
     await connect();
 
@@ -87,7 +87,7 @@ describe('header wallet menu', () => {
 
   it('keepsTheConnection_whenMovingToTheDashboard', async () => {
     addFakeWallet();
-    const router = renderAt('/about');
+    const router = renderAt('/settings');
     await connect();
     await (await header()).findByText(shortenBase58(walletKey().address));
 
@@ -98,7 +98,7 @@ describe('header wallet menu', () => {
   });
 
   it('savesTheNetwork_whenPickedOnAPageOtherThanWallet', async () => {
-    renderAt('/about');
+    renderAt('/settings');
 
     fireEvent.change(
       await (await header()).findByRole('combobox', { name: 'Network' }),
@@ -109,7 +109,7 @@ describe('header wallet menu', () => {
   });
 
   it('asksToInstallPhantom_whenNoWalletIsInstalled', async () => {
-    renderAt('/about');
+    renderAt('/settings');
 
     await openConnectMenu();
 
@@ -131,7 +131,7 @@ describe('header wallet menu', () => {
     });
     onTestFinished(() => void Reflect.deleteProperty(navigator, 'clipboard'));
     addFakeWallet();
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
     await openAccountMenu();
 
@@ -158,7 +158,7 @@ describe('header wallet menu', () => {
         switchAccount = switchTo;
       },
     });
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
     await openAccountMenu();
     fireEvent.click(
@@ -179,7 +179,7 @@ describe('header wallet menu', () => {
   // jsdom has no clipboard, like a page on plain http.
   it('saysItCouldNotCopy_whenThereIsNoClipboard', async () => {
     addFakeWallet();
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
     await openAccountMenu();
 
@@ -194,7 +194,7 @@ describe('header wallet menu', () => {
 
   it('showsConnectButtonAgain_whenDisconnected', async () => {
     addFakeWallet();
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
 
     await disconnect();
@@ -209,7 +209,7 @@ describe('header wallet menu', () => {
 
   it('showsWhyAndKeepsConnectButton_whenWalletRefuses', async () => {
     addFakeWallet({ refuseConnect: true });
-    renderAt('/about');
+    renderAt('/settings');
 
     await connect();
 
@@ -221,7 +221,7 @@ describe('header wallet menu', () => {
 
   it('dropsConnectError_whenMenuIsClosed', async () => {
     addFakeWallet({ refuseConnect: true });
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
     await screen.findByRole('alert');
 
@@ -238,7 +238,7 @@ describe('header wallet menu', () => {
   it('showsWhyOnReopening_whenWalletRefusesAfterMenuIsClosed', async () => {
     const { connectAnswer, refuse } = pendingAnswer();
     addFakeWallet({ connectAnswer });
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
     await closeMenu();
 
@@ -256,7 +256,7 @@ describe('header wallet menu', () => {
 
   it('showsPlainMessage_whenWalletSharesNoAccount', async () => {
     addFakeWallet({ shareNoAccount: true });
-    renderAt('/about');
+    renderAt('/settings');
 
     await connect();
 
@@ -267,7 +267,7 @@ describe('header wallet menu', () => {
 
   it('showsWhy_whenWalletSharesAnAccountThePluginDrops', async () => {
     addFakeWallet({ shareForgedAccount: true });
-    renderAt('/about');
+    renderAt('/settings');
 
     await connect();
 
@@ -281,14 +281,14 @@ describe('header wallet menu', () => {
       'kit-wallet',
       `${FAKE_WALLET_NAME}:${walletKey().address}`,
     );
-    renderAt('/about');
+    renderAt('/settings');
 
     expect(await screen.findByText('Loading…')).toBeInTheDocument();
   });
 
   it('showsWhyAndForgetsAccount_whenDisconnectFails', async () => {
     addFakeWallet({ refuseDisconnect: true });
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
 
     await disconnect();
@@ -303,7 +303,7 @@ describe('header wallet menu', () => {
 
   it('showsOnlyConnectError_whenConnectFailsAfterFailedDisconnect', async () => {
     addFakeWallet({ refuseDisconnect: true });
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
     await disconnect();
     await screen.findByRole('alert');
@@ -332,7 +332,7 @@ describe('header wallet menu', () => {
       name: FAKE_WALLET_NAME,
     });
     onTestFinished(unregisterSecond);
-    renderAt('/about');
+    renderAt('/settings');
     await openConnectMenu();
     const [refusing, other] = await screen.findAllByRole(
       'button',
@@ -352,7 +352,7 @@ describe('header wallet menu', () => {
 
   it('showsConnectButtonAgain_whenWalletWithoutDisconnectIsDisconnected', async () => {
     addFakeWallet({ canDisconnect: false });
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
 
     await disconnect();
@@ -365,7 +365,7 @@ describe('header wallet menu', () => {
   it('connectsTheOtherWalletAndClosesTheMenu_whenSwitchIsPicked', async () => {
     addFakeWallet();
     const otherKey = await addOtherWallet();
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
     await openAccountMenu();
 
@@ -385,7 +385,7 @@ describe('header wallet menu', () => {
   it('keepsTheFirstWalletAndShowsWhy_whenTheOtherRefuses', async () => {
     addFakeWallet();
     await addOtherWallet({ refuseConnect: true });
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
     await openAccountMenu();
 
@@ -404,7 +404,7 @@ describe('header wallet menu', () => {
     const { connectAnswer, refuse } = pendingAnswer();
     addFakeWallet();
     await addOtherWallet({ connectAnswer });
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
     await openAccountMenu();
     fireEvent.click(await screen.findByRole('button', SWITCH_BUTTON));
@@ -422,7 +422,7 @@ describe('header wallet menu', () => {
     addFakeWallet();
     await addOtherWallet({ connectAnswer: pendingAnswer().connectAnswer });
     const thirdKey = await addOtherWallet({ name: 'Third wallet' });
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
     await openAccountMenu();
     fireEvent.click(await screen.findByRole('button', SWITCH_BUTTON));
@@ -438,7 +438,7 @@ describe('header wallet menu', () => {
 
   it('showsNoSwitchRow_whenOnlyOneWalletIsInstalled', async () => {
     addFakeWallet();
-    renderAt('/about');
+    renderAt('/settings');
     await connect();
 
     await openAccountMenu();

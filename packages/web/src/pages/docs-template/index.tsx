@@ -1,4 +1,9 @@
-import { useId } from 'react';
+/**
+ * Template page (`/docs/template`): the template Séance is made from, and one
+ * card per main feature, each linking to its section of
+ * `docs/template/features.md`.
+ */
+
 import {
   Card,
   CardDescription,
@@ -29,7 +34,7 @@ const templateUrl = 'https://github.com/andrej-kolic/turborepo-react-starter';
 // longer text has one copy.
 const featuresUrl = `${templateUrl}/blob/main/docs/template/features.md`;
 
-// Shortened from "Why this starter" in the root README.md: change both.
+// Shortened from "Why this starter" in the template's README.md.
 const features: Feature[] = [
   {
     icon: Package,
@@ -69,23 +74,20 @@ const features: Feature[] = [
   },
 ];
 
-/**
- * The template Séance is made from: what it is, and one card per main feature,
- * each linking to its section of `docs/template/features.md`.
- */
-export function StarterOverview() {
-  const headingId = useId();
-
+export function TemplatePage() {
   return (
-    <section className="space-y-8 pt-10" aria-labelledby={headingId}>
-      <div className="flex flex-col items-center gap-4 text-center">
-        <h2 id={headingId} className="text-2xl font-bold text-balance">
-          <a href={templateUrl}>Turborepo React starter</a>
-        </h2>
-        <p className="max-w-xl text-lg text-balance text-foreground/75">
-          Séance is made from this template. Start with a working React app:{' '}
-          <span className="whitespace-nowrap">bundler-independent</span>, tested
-          in CI and ready to deploy.
+    <section
+      className="space-y-6 sm:pt-4"
+      aria-label="Template"
+      data-testid="template-page"
+    >
+      <div className="space-y-3">
+        <h1 className="sm:text-4xl">Template</h1>
+        <p className="max-w-xl text-lg text-foreground/75">
+          Séance is made from the{' '}
+          <a href={templateUrl}>Turborepo React starter</a>: a working React
+          app, <span className="whitespace-nowrap">bundler-independent</span>,
+          tested in CI and ready to deploy.
         </p>
       </div>
 
@@ -99,9 +101,9 @@ export function StarterOverview() {
                   aria-hidden
                 />
                 <CardTitle>
-                  <h3>
+                  <h2>
                     <a href={`${featuresUrl}#${section}`}>{title}</a>
-                  </h3>
+                  </h2>
                 </CardTitle>
                 <CardDescription>{text}</CardDescription>
               </CardHeader>

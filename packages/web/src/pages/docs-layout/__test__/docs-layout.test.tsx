@@ -13,6 +13,7 @@ describe('docs layout', () => {
     expect(links.map((link) => link.textContent)).toEqual([
       'Architecture',
       'Environments',
+      'Template',
     ]);
     expect(links[0]).toHaveAttribute('aria-current', 'page');
     expect(

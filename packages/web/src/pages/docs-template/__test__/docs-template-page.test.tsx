@@ -1,12 +1,12 @@
 import { screen, within } from '@testing-library/react';
 import { renderAt } from '../../../app/__test__/render-at';
 
-describe('/about feature cards', () => {
+describe('/docs/template', () => {
   it('linksEachCardTitle_toItsSectionOfFeaturesMd', async () => {
-    renderAt('/about');
-    const page = await screen.findByRole('region', { name: 'About' });
+    renderAt('/docs/template');
+    const page = await screen.findByRole('region', { name: 'Template' });
     const links = within(page)
-      .getAllByRole('heading', { level: 3 })
+      .getAllByRole('heading', { level: 2 })
       .map((heading) => {
         const link = within(heading).getByRole('link');
         return [link.textContent, link.getAttribute('href')];

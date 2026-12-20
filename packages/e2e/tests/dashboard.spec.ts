@@ -224,7 +224,7 @@ test.describe('dashboard', () => {
     const wallet = new DashboardPage(page);
     const { address } = await wallet.addFakeWallet();
     resetBalances({}, { testnet: { [address]: 750_000_000n } });
-    await page.goto('/about');
+    await page.goto('/settings');
     await wallet.connect();
     await wallet.pickNetwork('testnet');
 

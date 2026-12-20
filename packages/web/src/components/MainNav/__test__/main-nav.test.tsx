@@ -17,7 +17,6 @@ describe('MainNav', () => {
       'Transactions',
       'NFTs',
       'Docs',
-      'About',
     ]);
   });
 
