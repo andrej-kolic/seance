@@ -12,6 +12,21 @@ test(
   async ({ page }) => {
     const wallet = new DashboardPage(page);
     await wallet.goto();
+    // On a mocked network the intro says the data is fake instead of linking
+    // to the development site.
+    await expect(
+      page.getByText('Fake data: connect “Demo wallet” to try it.'),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Try the demo' })).toHaveCount(
+      0,
+    );
+    await wallet.openWalletMenu();
+    // The menu lists the Demo wallet itself, so it doesn't link to the
+    // development site.
+    await expect(
+      wallet.walletMenu.getByRole('link', { name: 'No wallet? Try the demo' }),
+    ).toHaveCount(0);
+    await wallet.page.keyboard.press('Escape');
 
     await wallet.connect();
 

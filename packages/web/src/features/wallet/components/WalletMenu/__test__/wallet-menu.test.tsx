@@ -122,6 +122,30 @@ describe('header wallet menu', () => {
     );
   });
 
+  // Tests run on real network addresses, served by MSW, so the link shows.
+  it('linksToTheDemoSite_whenNoWalletIsInstalledOnARealNetwork', async () => {
+    renderAt('/settings');
+
+    await openConnectMenu();
+
+    expect(
+      await screen.findByRole('link', { name: 'No wallet? Try the demo' }),
+    ).toHaveAttribute('href', 'https://seance-dev.andrejkolic.com');
+  });
+
+  it('linksToTheDemoSiteBelowTheWallets_onARealNetwork', async () => {
+    addFakeWallet();
+    renderAt('/settings');
+
+    await openConnectMenu();
+
+    const menu = within(await screen.findByRole('dialog', { name: 'Wallets' }));
+    expect(await menu.findByRole('button', CONNECT_BUTTON)).toBeVisible();
+    expect(
+      menu.getByRole('link', { name: 'No wallet? Try the demo' }),
+    ).toHaveAttribute('href', 'https://seance-dev.andrejkolic.com');
+  });
+
   it('copiesTheFullAddressAndSaysSo_whenCopyAddressIsPicked', async () => {
     const writeText = vi.fn<Clipboard['writeText']>(() => Promise.resolve());
     // jsdom's navigator has no clipboard, so the test adds one.

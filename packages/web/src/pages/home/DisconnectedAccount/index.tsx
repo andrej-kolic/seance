@@ -32,7 +32,7 @@ export function DisconnectedAccount() {
         <BalanceCard
           balance="–"
           account="Not connected"
-          action={<ConnectMenu label="Connect wallet" />}
+          action={<ConnectMenu label="Connect wallet" align="end" />}
         />
       }
       actions={

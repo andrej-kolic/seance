@@ -54,7 +54,7 @@ export function WalletMenu() {
           </AlertDescription>
         </Alert>
       )}
-      <ConnectMenu />
+      <ConnectMenu align="end" />
     </div>
   );
 }

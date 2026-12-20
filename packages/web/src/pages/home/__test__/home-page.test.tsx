@@ -42,6 +42,39 @@ async function pickNetwork(network: string) {
 }
 
 describe('/ dashboard', () => {
+  // Tests run on real network addresses, served by MSW.
+  it('linksToTheDemoSite_whenNoWalletIsConnectedOnARealNetwork', async () => {
+    renderAt('/');
+
+    const page = within(await screen.findByTestId('home-page'));
+
+    expect(
+      await page.findByRole('link', {
+        name: 'Try the demo with a built-in wallet and fake data',
+      }),
+    ).toHaveAttribute('href', 'https://seance-dev.andrejkolic.com');
+    expect(page.queryByText(/Fake data/)).toBeNull();
+  });
+
+  it('saysItStartsOnDevnetAndLinksToDocsAndSource_whenNoWalletIsConnected', async () => {
+    renderAt('/');
+
+    const page = within(await screen.findByTestId('home-page'));
+
+    expect(
+      await page.findByText(
+        /It starts on devnet, where SOL is free test money\./,
+      ),
+    ).toBeInTheDocument();
+    expect(page.getByRole('link', { name: 'Docs' })).toHaveAttribute(
+      'href',
+      '/docs',
+    );
+    expect(
+      page.getByRole('link', { name: 'Source on GitHub' }),
+    ).toHaveAttribute('href', 'https://github.com/andrej-kolic/seance');
+  });
+
   it('showsConnectButtonsInPlaceOfSendAndSignAndSaysWhatTheListsWillShow_whenNoWalletIsConnected', async () => {
     addFakeWallet();
     renderAt('/');
