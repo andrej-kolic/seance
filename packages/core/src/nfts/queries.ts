@@ -28,7 +28,8 @@ export const nftQueries = {
   /**
    * The NFTs that `address` holds, a page at a time: `fetchNextPage` adds
    * the next page while the last one was full. Only networks where
-   * `hasNfts` is true answer it.
+   * `hasNfts` is true answer it. Loaded pages stay fresh for 5 minutes, so
+   * returning to the window within that time sends no request.
    */
   list: (connection: SolanaConnection, address: Address) =>
     ({
@@ -38,6 +39,9 @@ export const nftQueries = {
       initialPageParam: 1,
       getNextPageParam: (lastPage, _pages, lastPageParam) =>
         lastPage.hasNextPage ? lastPageParam + 1 : undefined,
+      // A reload fetches every loaded page again, and each mainnet page
+      // costs Helius credits (docs/decisions/0012-nfts-through-das.md).
+      staleTime: 5 * 60 * 1000,
       // As the wallet's queries: show a failed load's error at once.
       retry: false,
     }) satisfies InfiniteQueryExecuteOptions<
