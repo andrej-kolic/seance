@@ -1,6 +1,6 @@
 /**
  * NFT page (`/nfts`): shows the NFTs of the wallet connected in the header,
- * on the network picked there, a page at a time, with likely spam hidden
+ * on the network picked there, 24 at a time, with likely spam hidden
  * until "Show hidden" is ticked. Testnet has no NFT API, so there it asks
  * for devnet or mainnet.
  */
@@ -13,6 +13,7 @@ import {
 import { hasNfts } from '@repo/core';
 import { LoadBoundary } from '../../components/LoadBoundary';
 import { NftGallery } from '../../features/nfts/components/NftGallery';
+import { NftGallerySkeleton } from '../../features/nfts/components/NftGallerySkeleton';
 import { accountAddress } from '../../lib/wallet/client';
 import { useWalletClient } from '../../lib/wallet/hooks/use-wallet-client';
 
@@ -33,10 +34,10 @@ export function NftsPage() {
           message="Could not load the NFTs"
           resetKeys={[connected.account.address]}
         >
-          <Suspense fallback="Loading…">
-            {/* Keyed, so another account starts on page 1. A network switch
-                needs no key: its new wallet client reconnects, which
-                unmounts the gallery and this boundary. */}
+          <Suspense fallback={<NftGallerySkeleton />}>
+            {/* Keyed, so another account starts with its spam hidden. A
+                network switch needs no key: its new wallet client
+                reconnects, which unmounts the gallery and this boundary. */}
             <NftGallery
               key={connected.account.address}
               address={accountAddress(connected.account)}

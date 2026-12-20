@@ -39,14 +39,17 @@ describe('getNfts', () => {
   it('returnsTheSampleNfts_withSpamFlaggedAndUnsafeImagesLeftOut', async () => {
     const { nfts, hasNextPage } = await getNfts(DEVNET, ACCOUNT, 1);
 
+    expect(nfts).toHaveLength(24);
     expect(
-      nfts.map(({ name, image, collection, compressed, likelySpam }) => ({
-        name,
-        hasImage: image !== null,
-        collection,
-        compressed,
-        likelySpam,
-      })),
+      nfts
+        .slice(0, 4)
+        .map(({ name, image, collection, compressed, likelySpam }) => ({
+          name,
+          hasImage: image !== null,
+          collection,
+          compressed,
+          likelySpam,
+        })),
     ).toEqual([
       {
         name: 'Séance Ghost #1',
@@ -77,20 +80,20 @@ describe('getNfts', () => {
         likelySpam: true,
       },
     ]);
-    expect(hasNextPage).toBe(false);
+    expect(hasNextPage).toBe(true);
   });
 
-  it('pagesBy12_andSaysWhenThereMayBeANextPage', async () => {
+  it('pagesBy24_andSaysWhenThereMayBeANextPage', async () => {
     resetNfts({
-      [ACCOUNT]: Array.from({ length: 13 }, (_, i) => ({ name: `#${i}` })),
+      [ACCOUNT]: Array.from({ length: 25 }, (_, i) => ({ name: `#${i}` })),
     });
 
     const first = await getNfts(DEVNET, ACCOUNT, 1);
     const second = await getNfts(DEVNET, ACCOUNT, 2);
 
-    expect(first.nfts).toHaveLength(12);
+    expect(first.nfts).toHaveLength(24);
     expect(first.hasNextPage).toBe(true);
-    expect(second.nfts.map(({ name }) => name)).toEqual(['#12']);
+    expect(second.nfts.map(({ name }) => name)).toEqual(['#24']);
     expect(second.hasNextPage).toBe(false);
   });
 
@@ -118,7 +121,7 @@ describe('getNfts', () => {
       params: {
         ownerAddress: ACCOUNT,
         page: 2,
-        limit: 12,
+        limit: 24,
         options: { showCollectionMetadata: true },
       },
     });

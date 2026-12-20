@@ -13,14 +13,14 @@ Anyone can send an account an NFT, so `nft.ts` treats its metadata as hostile:
 
 ## Test it
 
-Unit tests, E2E tests and local dev answer `getAssetsByOwner` from the mocked RPC in [`nfts/mocks.ts`](../packages/core/src/nfts/mocks.ts), on devnet and mainnet; on testnet it replies "Method not found", as the real testnet does. Every account holds four sample NFTs: two "Séance Ghost" NFTs with images, "Candle", whose image is on a host the page may not load, and the spam "Airdrop Pass".
+Unit tests, E2E tests and local dev answer `getAssetsByOwner` from the mocked RPC in [`nfts/mocks.ts`](../packages/core/src/nfts/mocks.ts), on devnet and mainnet; on testnet it replies "Method not found", as the real testnet does. Every account holds 30 sample NFTs, more than the page's first 24, so it shows "Load more": two "Séance Ghost" NFTs with images, "Candle", whose image is on a host the page may not load, the spam "Airdrop Pass", then "Séance Ghost #3" to "#28".
 
 - `resetNfts({ [address]: [{ name: 'Saga Goose #292' }] })`, from `@repo/core/mocks/handlers`, gives one others, in that order; `resetNfts({ [address]: [] })` leaves it with none. A `FakeNft` also takes `image`, `collection`, `compressed` and `attributes`.
 - `network.use(failRpcMethod(url, 'getAssetsByOwner'))` fails the request with HTTP 500, as for the [wallet's methods](wallet.md#test-it).
 
 ## Get demo NFTs on devnet
 
-To see the page with a real wallet, mint the three demo NFTs in [`demo-nfts`](demo-nfts) to the wallet's devnet address. Each is a Metaplex Core NFT whose metadata link is its file's raw GitHub address at a fixed commit, such as `https://raw.githubusercontent.com/andrej-kolic/seance/<commit>/docs/demo-nfts/ghost.json`, so the link works only after that commit is pushed, and never changes. The images are `data:` SVGs inside the files, so they need no hosting.
+To see the page with a real wallet, mint the demo NFTs in [`demo-nfts`](demo-nfts) to the wallet's devnet address: a ghost, a moon and a candle, and the ghost on other backgrounds in `ghost-<color>.json`. `collection.json` is the metadata of their "Séance" collection: create it once with `createCollection`, and pass it as `collection` to `create`, or the card shows no collection. Each is a Metaplex Core NFT whose metadata link is its file's raw GitHub address at a fixed commit, such as `https://raw.githubusercontent.com/andrej-kolic/seance/<commit>/docs/demo-nfts/ghost.json`, so the link works only after that commit is pushed, and never changes. The images are `data:` SVGs inside the files, so they need no hosting.
 
 1. Make a payer key with `generateSigner` or `solana-keygen new`, and fund its address at <https://faucet.solana.com>; one devnet SOL pays for many NFTs. It signs and pays, so the wallet's own key stays in the wallet.
 2. In a folder outside the repo, install `@metaplex-foundation/umi`, `@metaplex-foundation/umi-bundle-defaults` and `@metaplex-foundation/mpl-core`, and run, once per file, with the name from that file:

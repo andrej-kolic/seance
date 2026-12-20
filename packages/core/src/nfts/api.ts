@@ -16,8 +16,9 @@ const log = getLogger('core:nfts:api');
 
 /**
  * Page `page` of the NFTs that the account at `accountAddress` holds, counted
- * from 1, 12 to a page, in the order the RPC gives them; see `Nft`. Only an
- * RPC with the DAS API answers: on testnet it fails (`hasNfts`).
+ * from 1, 24 to a page (`NFTS_PER_PAGE`), in the order the RPC gives them;
+ * see `Nft`. Only an RPC with the DAS API answers: on testnet it fails
+ * (`hasNfts`).
  * @throws when the request fails, the RPC replies with an error, or its reply
  *   is not a page of DAS assets
  */

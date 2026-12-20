@@ -3,8 +3,8 @@
  * fake Solana RPC's methods. On a network where `hasNfts` is false, testnet,
  * it replies "Method not found", as the real testnet does.
  *
- * Every account holds the four sample NFTs below until a test gives it
- * others with `resetNfts`.
+ * Every account holds the 30 sample NFTs below until a test gives it others
+ * with `resetNfts`: more than one page, so a client shows its "Load more".
  */
 
 import {
@@ -47,6 +47,14 @@ function colorImage(color: string): string {
   )}`;
 }
 
+// 26 more ghosts after the four samples, so the samples fill more than one
+// page of 24: "Séance Ghost #3" … "Séance Ghost #28", each its own color.
+const MORE_GHOSTS: readonly FakeNft[] = Array.from({ length: 26 }, (_, i) => ({
+  name: `Séance Ghost #${i + 3}`,
+  image: colorImage(`hsl(${(i * 37) % 360} 60% 45%)`),
+  collection: 'Séance Ghosts',
+}));
+
 const SAMPLE_NFTS: readonly FakeNft[] = [
   {
     name: 'Séance Ghost #1',
@@ -67,14 +75,16 @@ const SAMPLE_NFTS: readonly FakeNft[] = [
     compressed: true,
     attributes: [{ trait_type: 'Amount', value: '2500 JUP ($1473.84)' }],
   },
+  ...MORE_GHOSTS,
 ];
 
 let nfts: Readonly<Record<string, readonly FakeNft[]>> = {};
 
 /**
  * Gives each address in `accounts` its NFTs, in the order listed; every other
- * address holds the four samples: a ghost, a compressed ghost, "Candle" with
- * an image the page may not load, and the spam "Airdrop Pass".
+ * address holds the 30 samples: a ghost, a compressed ghost, "Candle" with an
+ * image the page may not load, the spam "Airdrop Pass", then "Séance Ghost
+ * #3" to "#28".
  * `resetNfts({ [address]: [] })` leaves one with none. Tests call it with no
  * argument before each test to put back the samples.
  */
