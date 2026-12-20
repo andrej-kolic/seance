@@ -12,6 +12,13 @@ test(
   async ({ page }) => {
     const wallet = new DashboardPage(page);
     await wallet.goto();
+    await wallet.openWalletMenu();
+    // The menu lists the Demo wallet itself, so it doesn't link to the
+    // development site.
+    await expect(
+      wallet.walletMenu.getByRole('link', { name: 'No wallet? Try the demo' }),
+    ).toHaveCount(0);
+    await wallet.page.keyboard.press('Escape');
 
     await wallet.connect();
 
