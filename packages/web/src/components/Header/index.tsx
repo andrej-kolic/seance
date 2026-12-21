@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { buttonVariants } from '@repo/ui/shadcn/button';
 import { Link } from '@tanstack/react-router';
 import { Settings } from 'lucide-react';
-import LogoIcon from './assets/idea.svg'; // TODO: report for bad path
+import LogoIcon from './assets/flame.svg'; // TODO: report for bad path
 import { MainNav } from '../MainNav';
 import { ThemeSwitch } from '../ThemeSwitch';
 

@@ -1,10 +1,37 @@
-# Seance
+<div align="center">
 
-A monorepo starter for a React app with multi-bundler support, agent tooling, ready-made stack, integrated toolchain and deployment setup.
+<img src="packages/web/public/images/favicon.svg" alt="" width="96" />
 
-## Why this starter
+# Séance
 
-Everything below works out of the box.
+A Solana wallet dashboard: connect a wallet to see what it holds, send SOL and tokens, and sign messages.
+
+**[Try the demo](https://seance-dev.andrejkolic.com)** · **[Open the app](https://seance.andrejkolic.com)**
+
+The demo has a built-in wallet and fake data. The app uses your own wallet on the real Solana networks, starting on devnet, where SOL is free test money.
+
+</div>
+
+## What Séance does
+
+- **Wallets**: connect Phantom, Solflare or another installed Solana wallet, and switch between them from the header.
+- **Networks**: pick devnet, testnet or mainnet.
+- **Dashboard**: see the address, SOL balance, tokens and recent transactions on one page.
+- **Send**: send SOL or a token, with the network fee shown first.
+- **Sign**: sign a text message with the wallet.
+- **Tokens**: list every token the wallet holds.
+- **Transactions**: see what each transaction sent or received, and load older ones.
+- **NFTs**: browse the wallet's NFTs on devnet and mainnet, with likely spam hidden.
+
+The E2E tests run against a mocked Solana network, so they need no wallet. More: [wallet](docs/wallet.md) · [NFTs](docs/nfts.md) · [mocked network](docs/rpc.md)
+
+<!-- docs/template/features.md links to this anchor. -->
+
+<a id="why-this-starter"></a>
+
+## How it's built
+
+Séance is built on [`turborepo-react-starter`](https://github.com/andrej-kolic/turborepo-react-starter), a monorepo starter for React apps. Everything below comes from it and works out of the box.
 
 - **Bundler-independent app**\
   One app in `@repo/web`, wrapped by Vite, Rspack and esbuild. [T0006-bundler-independent-app](docs/template/decisions/T0006-bundler-independent-app.md)
