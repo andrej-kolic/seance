@@ -23,7 +23,11 @@ A Solana wallet dashboard: connect a wallet to see what it holds, send SOL and t
 
 The E2E tests run against a mocked Solana network, so they need no wallet. More: [wallet](docs/wallet.md) · [NFTs](docs/nfts.md) · [mocked network](docs/rpc.md)
 
-## Why this starter
+<!-- docs/template/features.md links to this anchor. -->
+
+<a id="why-this-starter"></a>
+
+## How it's built
 
 Séance is built on [`turborepo-react-starter`](https://github.com/andrej-kolic/turborepo-react-starter), a monorepo starter for React apps. Everything below comes from it and works out of the box.
 
