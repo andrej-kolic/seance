@@ -56,7 +56,7 @@ describe('/ dashboard', () => {
     expect(page.queryByText(/Fake data/)).toBeNull();
   });
 
-  it('saysItStartsOnDevnetAndLinksToDocsAndSource_whenNoWalletIsConnected', async () => {
+  it('saysItStartsOnDevnetAndLinksToArchitectureAndSource_whenNoWalletIsConnected', async () => {
     renderAt('/');
 
     const page = within(await screen.findByTestId('home-page'));
@@ -66,9 +66,9 @@ describe('/ dashboard', () => {
         /It starts on devnet, where SOL is free test money\./,
       ),
     ).toBeInTheDocument();
-    expect(page.getByRole('link', { name: 'Docs' })).toHaveAttribute(
+    expect(page.getByRole('link', { name: 'Architecture' })).toHaveAttribute(
       'href',
-      '/docs',
+      '/docs/architecture',
     );
     expect(
       page.getByRole('link', { name: 'Source on GitHub' }),

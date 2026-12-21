@@ -1,0 +1,24 @@
+# Séance
+
+> A Solana wallet dashboard: connect a wallet to see what it holds, send SOL and tokens, and sign messages. A frontend-only React and TypeScript monorepo; the site itself needs JavaScript, so read the source and docs on GitHub.
+
+- [Source on GitHub](https://github.com/andrej-kolic/seance)
+- [Demo](https://seance-dev.andrejkolic.com): built-in wallet and fake data, no wallet extension needed
+
+## Architecture
+
+- [README](https://raw.githubusercontent.com/andrej-kolic/seance/main/README.md): what the app does, how it is built, and what each package holds
+- [Architecture diagram](https://raw.githubusercontent.com/andrej-kolic/seance/main/docs/images/architecture.png): how the apps, packages, wallet and Solana RPC connect
+- [Architecture page source](https://raw.githubusercontent.com/andrej-kolic/seance/main/packages/web/src/pages/docs-architecture/index.tsx): the same diagram as text, and why it is built this way
+- [Shared logic](https://raw.githubusercontent.com/andrej-kolic/seance/main/docs/template/core.md): what goes in `@repo/core` and how a feature is added
+
+## Decisions
+
+- [Séance's decision records](https://github.com/andrej-kolic/seance/tree/main/docs/decisions): wallets, networks, RPC, transactions and NFTs
+- [Template decision records](https://github.com/andrej-kolic/seance/tree/main/docs/template/decisions): bundlers, packages, testing and CI
+
+## Features
+
+- [Wallet](https://raw.githubusercontent.com/andrej-kolic/seance/main/docs/wallet.md)
+- [NFTs](https://raw.githubusercontent.com/andrej-kolic/seance/main/docs/nfts.md)
+- [Solana RPC and the mocked network](https://raw.githubusercontent.com/andrej-kolic/seance/main/docs/rpc.md)
