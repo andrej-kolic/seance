@@ -63,8 +63,9 @@ export function HomePage() {
                 </a>
               </p>
             )}
-            <p className="text-sm text-muted-foreground">
-              How it&apos;s built: <Link to="/docs">Docs</Link> ·{' '}
+            <p>
+              How it&apos;s built:{' '}
+              <Link to="/docs/architecture">Architecture</Link> ·{' '}
               <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
                 Source on GitHub
               </a>
