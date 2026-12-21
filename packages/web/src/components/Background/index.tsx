@@ -23,7 +23,7 @@ export function Background() {
           patternUnits="userSpaceOnUse"
         >
           <path
-            className="fill-none stroke-violet/25"
+            className="fill-none stroke-border"
             d="M28 0L56 16V48L28 64L0 48V16ZM28 64V96"
           />
         </pattern>
