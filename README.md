@@ -6,7 +6,9 @@
 
 A Solana wallet dashboard: connect a wallet to see what it holds, send SOL and tokens, and sign messages.
 
-**[Try the demo](https://seance-dev.andrejkolic.com)**: click "Connect", then "Connect Demo wallet". It needs no browser extension, and all its data is fake.
+**[Try the demo](https://seance-dev.andrejkolic.com)** · **[Open the app](https://seance.andrejkolic.com)**
+
+The demo has a built-in wallet and fake data. The app uses your own wallet on the real Solana networks, starting on devnet, where SOL is free test money.
 
 </div>
 
