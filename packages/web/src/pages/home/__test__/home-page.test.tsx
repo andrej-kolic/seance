@@ -305,9 +305,7 @@ describe('/ dashboard', () => {
       'href',
       `https://explorer.solana.com/tx/${SIGNATURE_A}?cluster=devnet`,
     );
-    expect(within(first).getByTitle('-0.0041 SOL')).toHaveClass(
-      'text-destructive',
-    );
+    expect(within(first).getByTitle('-0.0041 SOL')).toHaveClass('text-coral');
     expect(first.querySelector('img')).toHaveAttribute('src', solLogo);
     expect(first.querySelector('time')).toHaveAttribute(
       'datetime',
@@ -322,7 +320,7 @@ describe('/ dashboard', () => {
     expect(second).toHaveTextContent('unknown');
   });
 
-  it('showsAGreenAmountWithTheTokenSymbol_whenTheAccountReceivedATokenOnlyItsTokenAccountLists', async () => {
+  it('showsATealAmountWithTheTokenSymbol_whenTheAccountReceivedATokenOnlyItsTokenAccountLists', async () => {
     resetTransactions({
       [walletKey().address]: [
         {
@@ -350,7 +348,7 @@ describe('/ dashboard', () => {
         name: 'From GDDM…RzMp',
       }),
     ).toBeInTheDocument();
-    expect(within(list).getByTitle('+12.5 USDC')).toHaveClass('text-green-700');
+    expect(within(list).getByTitle('+12.5 USDC')).toHaveClass('text-primary');
   });
 
   it('opensTheTransactionsPage_whenViewAllIsClicked', async () => {

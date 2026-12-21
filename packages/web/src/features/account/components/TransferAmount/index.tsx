@@ -11,8 +11,9 @@ interface TransferAmountProps {
 }
 
 /**
- * The signed amount of `transfer`, green when the account gained it
- * ("+12.5 USDC") and red when it lost it ("-0.0041 SOL").
+ * The signed amount of `transfer`, teal when the account gained it
+ * ("+12.5 USDC") and coral when it lost it ("-0.0041 SOL"). Red stays for
+ * errors, such as a failed transaction.
  */
 export function TransferAmount({
   transfer,
@@ -20,9 +21,9 @@ export function TransferAmount({
 }: TransferAmountProps) {
   const color =
     transfer.change > 0n
-      ? 'text-green-700 dark:text-green-400'
+      ? 'text-primary'
       : transfer.change < 0n
-        ? 'text-destructive'
+        ? 'text-coral'
         : '';
   if (!oneLine)
     return (
