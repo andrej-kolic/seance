@@ -9,14 +9,14 @@ import type { Address, Lamports } from '@solana/kit';
 import type { TokenHolding } from '../account/token-holding';
 import type { SolanaConnection } from '../solana/connection';
 import type { SolanaNetwork } from '../solana/networks';
-import type { SolTransfer } from './sol-transfer';
+import { retryWhenRateLimited } from '../solana/rate-limit';
+import type { SolRecipient, SolTransfer } from './sol-transfer';
 import type { TokenRecipient, TokenTransfer } from './token-transfer';
 
 /** Query keys, so every client caches and invalidates the same entries. */
 export const transferKeys = {
-  /** Every token recipient check on `network`, for any recipient and mint. */
-  tokenRecipients: (network: SolanaNetwork) =>
-    ['token-recipient', network] as const,
+  /** Every recipient check on `network`, for SOL and for any token. */
+  recipients: (network: SolanaNetwork) => ['recipient', network] as const,
 };
 
 // import(): a client's startup code may import these definitions, and a
@@ -67,6 +67,25 @@ export const transferQueries = {
     }) satisfies QueryExecuteOptions<Lamports>,
 
   /**
+   * What the network says about `recipient` as the receiver of SOL: its
+   * balance, whether it is a wallet and whether it was ever used. While
+   * `recipient` is null, it sends no request. A send waits for this check, so
+   * one that public devnet refuses with HTTP 429 retries.
+   */
+  solRecipient: (connection: SolanaConnection, recipient: Address | null) =>
+    ({
+      queryKey: [
+        ...transferKeys.recipients(connection.network),
+        'sol',
+        recipient,
+      ],
+      queryFn: recipient
+        ? async () => (await api()).getSolRecipient(connection, recipient)
+        : skipToken,
+      ...retryWhenRateLimited,
+    }) satisfies QueryExecuteOptions<SolRecipient>,
+
+  /**
    * The network fee of sending `transfer` of `holding`'s token from the
    * address `from`. While `transfer` is null, it sends no request.
    */
@@ -104,7 +123,7 @@ export const transferQueries = {
    * What the network says about `recipient` as the receiver of the token
    * `mint`: whether it is a token account instead of a wallet, and whether it
    * has its token account for the mint. While `recipient` is null, it sends no
-   * request.
+   * request. It retries as `solRecipient` does.
    */
   tokenRecipient: (
     connection: SolanaConnection,
@@ -113,7 +132,7 @@ export const transferQueries = {
   ) =>
     ({
       queryKey: [
-        ...transferKeys.tokenRecipients(connection.network),
+        ...transferKeys.recipients(connection.network),
         recipient,
         mint,
       ],
@@ -121,7 +140,7 @@ export const transferQueries = {
         ? async () =>
             (await api()).getTokenRecipient(connection, recipient, mint)
         : skipToken,
-      retry: false,
+      ...retryWhenRateLimited,
     }) satisfies QueryExecuteOptions<TokenRecipient>,
 
   /**

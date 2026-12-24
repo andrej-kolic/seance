@@ -16,6 +16,7 @@ import {
   createTransactionMessage,
   getBase64Decoder,
   getCompiledTransactionMessageEncoder,
+  lamports,
   pipe,
   setTransactionMessageFeePayer,
   setTransactionMessageLifetimeUsingBlockhash,
@@ -34,7 +35,7 @@ import type { TokenHolding } from '../account/token-holding';
 import type { SolanaConnection } from '../solana/connection';
 import { TOKEN_ACCOUNT_SIZE } from '../solana/rules';
 import { sendRpc } from '../solana/rpc';
-import { solTransferInstructionPlan } from './sol-transfer';
+import { solTransferInstructionPlan, type SolRecipient } from './sol-transfer';
 import {
   tokenTransferInstructionPlan,
   type TokenRecipient,
@@ -133,6 +134,58 @@ async function getMessageFee(
   return fee;
 }
 
+// Asks the RPC what the account at `recipient` is, and, only when it has none,
+// whether the address was ever in a transaction.
+async function checkRecipient(
+  { rpc }: SolanaConnection,
+  recipient: Address,
+): Promise<SolRecipient> {
+  // Only the owner, balance and data size are needed, so the reply leaves out
+  // the data.
+  const { value: info } = await send(
+    'getAccountInfo',
+    rpc.getAccountInfo(recipient, {
+      encoding: 'base64',
+      dataSlice: { offset: 0, length: 0 },
+    }),
+  );
+  // The RPC returns no account for an address that holds no SOL.
+  if (info === null) {
+    const signatures = await send(
+      'getSignaturesForAddress',
+      rpc.getSignaturesForAddress(recipient, { limit: 1 }),
+    );
+    return {
+      balance: lamports(0n),
+      isWallet: true,
+      isUnused: signatures.length === 0,
+    };
+  }
+  return {
+    balance: info.lamports,
+    // A wallet is an account of the System program that stores no data. A
+    // nonce account is the System program's too, but stores data.
+    isWallet: info.owner === SYSTEM_PROGRAM_ADDRESS && info.space === 0n,
+    isUnused: false,
+  };
+}
+
+/**
+ * Checks the address `recipient` before a SOL send. For a wallet that was
+ * never used, it returns
+ * `{ balance: 0n, isWallet: true, isUnused: true }`.
+ * @throws when a request fails or the RPC replies with an error
+ */
+export async function getSolRecipient(
+  connection: SolanaConnection,
+  recipient: Address,
+): Promise<SolRecipient> {
+  log.debug('checking SOL recipient');
+  const checked = await checkRecipient(connection, recipient);
+  log.debug('checked SOL recipient');
+  return checked;
+}
+
 /**
  * Checks the address `recipient` before a send of the token `mint`. For a
  * wallet that was never used, it returns:
@@ -148,7 +201,7 @@ async function getMessageFee(
  * @throws when a request fails or the RPC replies with an error
  */
 export async function getTokenRecipient(
-  { rpc }: SolanaConnection,
+  connection: SolanaConnection,
   recipient: Address,
   mint: Address,
 ): Promise<TokenRecipient> {
@@ -158,42 +211,25 @@ export async function getTokenRecipient(
     mint,
     tokenProgram: TOKEN_PROGRAM_ADDRESS,
   });
-  const [{ value: info }, { value: held }, signatures] = await Promise.all([
-    // Only the owner and the data's size are needed, so the reply leaves out
-    // the data.
-    send(
-      'getAccountInfo',
-      rpc.getAccountInfo(recipient, {
-        encoding: 'base64',
-        dataSlice: { offset: 0, length: 0 },
-      }),
-    ),
+  const [{ isWallet, isUnused }, { value: held }] = await Promise.all([
+    checkRecipient(connection, recipient),
     // Not getAccountInfo on `tokenAccount`: a fake RPC can't tell whose
     // account an address is, but it can list an owner's accounts.
     send(
       'getTokenAccountsByOwner',
-      rpc.getTokenAccountsByOwner(
+      connection.rpc.getTokenAccountsByOwner(
         recipient,
         { mint },
         { encoding: 'jsonParsed' },
       ),
     ),
-    send(
-      'getSignaturesForAddress',
-      rpc.getSignaturesForAddress(recipient, { limit: 1 }),
-    ),
   ]);
   log.debug('checked token recipient');
   return {
     tokenAccount,
-    // A wallet is an account of the System program that stores no data. A
-    // nonce account is the System program's too, but stores data.
-    isWallet:
-      info === null ||
-      (info.owner === SYSTEM_PROGRAM_ADDRESS && info.space === 0n),
+    isWallet,
     hasTokenAccount: held.some(({ pubkey }) => pubkey === tokenAccount),
-    // The RPC returns no account for an address that holds no SOL.
-    isUnused: info === null && signatures.length === 0,
+    isUnused,
   };
 }
 

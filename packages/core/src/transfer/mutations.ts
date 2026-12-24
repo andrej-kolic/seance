@@ -56,6 +56,10 @@ function refetchAfterSend(
     queryClient.invalidateQueries({
       queryKey: accountKeys.transactions(network, owner),
     }),
+    // The send may have opened the recipient's account or token account.
+    queryClient.invalidateQueries({
+      queryKey: transferKeys.recipients(network),
+    }),
   ];
 }
 
@@ -81,8 +85,10 @@ export const transferMutationKeys = {
 export const transferMutations = {
   /**
    * Sends a SOL transfer from `owner`, the address `client.payer` signs for,
-   * and resolves with its signature once the network confirms it. Then the
-   * balances of both sides and `owner`'s recent transactions reload.
+   * and resolves with its signature once the network confirms it. Then
+   * `owner`'s balance and recent transactions reload, and so does every
+   * recipient check on the network, since the send changed the recipient's
+   * balance.
    */
   sendSol: (client: SendClient, owner: Address) =>
     ({
@@ -105,22 +111,10 @@ export const transferMutations = {
       },
       // Also after a failure: a send that timed out may still have landed.
       // Without throwOnError, so a failed reload never fails a confirmed send.
-      onSettled: (
-        _signature,
-        _error,
-        { destination },
-        _onMutateResult,
-        context,
-      ) =>
-        Promise.all([
-          ...refetchAfterSend(context.client, client.connection.network, owner),
-          context.client.invalidateQueries({
-            queryKey: accountKeys.balance(
-              client.connection.network,
-              destination,
-            ),
-          }),
-        ]),
+      onSettled: (_signature, _error, _transfer, _onMutateResult, context) =>
+        Promise.all(
+          refetchAfterSend(context.client, client.connection.network, owner),
+        ),
     }) satisfies MutationOptions<Signature, Error, SolTransfer>,
 
   /**
@@ -156,9 +150,6 @@ export const transferMutations = {
           ...refetchAfterSend(context.client, client.connection.network, owner),
           context.client.invalidateQueries({
             queryKey: accountKeys.tokens(client.connection.network, owner),
-          }),
-          context.client.invalidateQueries({
-            queryKey: transferKeys.tokenRecipients(client.connection.network),
           }),
         ]),
     }) satisfies MutationOptions<Signature, Error, TokenTransfer>,

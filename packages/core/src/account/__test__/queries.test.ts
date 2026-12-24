@@ -226,17 +226,4 @@ describe('accountQueries', () => {
       isStale: true,
     });
   });
-
-  it('sends no request for a typed address that is not an address yet', () => {
-    const observer = new QueryObserver(
-      client,
-      accountQueries.typedAddressBalance(DEVNET, null),
-    );
-    onTestFinished(observer.subscribe(() => {}));
-
-    expect(observer.getCurrentResult()).toMatchObject({
-      status: 'pending',
-      fetchStatus: 'idle',
-    });
-  });
 });

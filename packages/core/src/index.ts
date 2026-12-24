@@ -46,6 +46,7 @@ export type { TokenInfo } from './account/token-info';
 export { faucetUrl } from './account/faucet';
 export {
   getRentExemptMinimum,
+  getSolRecipient,
   getSolTransferFee,
   getTokenAccountRent,
   getTokenRecipient,
@@ -60,9 +61,9 @@ export {
 export { parseSolAmount } from './transfer/amount';
 export {
   parseSolTransfer,
-  solRecipientUnchecked,
   solTransferInstructionPlan,
   solTransferRefusal,
+  type SolRecipient,
   type SolTransfer,
   type SolTransferFacts,
   type SolTransferRefusal,

@@ -8,7 +8,7 @@ import { useWalletClient } from '../../../../../lib/wallet/hooks/use-wallet-clie
 /**
  * Loads what the network says about the address in the recipient field as the
  * receiver of the token `mint`, on the wallet client's network. Like
- * `useSolRecipientBalance`, it waits until the field hasn't changed for
+ * `useSolRecipient`, it waits until the field hasn't changed for
  * `TYPING_PAUSE_MS`, and sends no request while the field doesn't hold a valid
  * address.
  */
@@ -32,9 +32,9 @@ export function useTokenRecipient(recipientText: string, mint: Address) {
      */
     recipient: isSettled ? data : undefined,
     /**
-     * True when the request about the recipient failed. False while the field
-     * is still changing, even after a failed request.
+     * True when the request about the recipient failed and there is no earlier
+     * answer. False while the field is still changing.
      */
-    failed: isSettled && isError,
+    failed: isSettled && data === undefined && isError,
   };
 }

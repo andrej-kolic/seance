@@ -6,7 +6,7 @@ import {
   walletKey,
 } from '../../../../../../test/wallet-page-setup';
 import { RPC_URLS, server } from '../../../../../../test/rpc-server';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { ws } from 'msw';
 import {
   failRpcMethod,
@@ -222,6 +222,44 @@ describe('dashboard send a token', () => {
       "Could not check the recipient's address.",
     );
     expect(within(form).getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
+  it('saysItChecksTheRecipient_untilTheCheckLoads', async () => {
+    const form = await openUsdcForm();
+
+    fillTransfer(form, RECIPIENT, '1');
+
+    const status = within(form).getByRole('status');
+    expect(status).toHaveTextContent("Checking the recipient's address…");
+    await vi.waitFor(() => expect(status).toBeEmptyDOMElement());
+    await vi.waitFor(() =>
+      expect(within(form).getByRole('button', { name: 'Send' })).toBeEnabled(),
+    );
+  });
+
+  it('keepsTheLoadedCheck_whenItsReloadFails', async () => {
+    const form = await openUsdcForm();
+    fillTransfer(form, RECIPIENT, '1');
+    const send = within(form).getByRole('button', { name: 'Send' });
+    await vi.waitFor(() => expect(send).toBeEnabled());
+    const failedReplies: number[] = [];
+    const countFailedReplies = ({ response }: { response: Response }) => {
+      if (response.status === 500) failedReplies.push(response.status);
+    };
+    server.events.on('response:mocked', countFailedReplies);
+    try {
+      server.use(failRpcMethod(RPC_URLS.devnet, 'getAccountInfo'));
+
+      // The queries reload when the window becomes visible again.
+      act(() => void window.dispatchEvent(new Event('visibilitychange')));
+      await vi.waitFor(() => expect(failedReplies).not.toHaveLength(0));
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+      expect(within(form).queryByRole('alert')).not.toBeInTheDocument();
+      expect(send).toBeEnabled();
+    } finally {
+      server.events.removeListener('response:mocked', countFailedReplies);
+    }
   });
 
   it('keepsSendDisabled_whenTheNewTokenAccountRentFails', async () => {

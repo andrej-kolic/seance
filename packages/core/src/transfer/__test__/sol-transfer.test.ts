@@ -8,9 +8,9 @@ import {
 import { getTransferSolInstruction } from '@solana-program/system';
 import {
   parseSolTransfer,
-  solRecipientUnchecked,
   solTransferInstructionPlan,
   solTransferRefusal,
+  type SolRecipient,
   type SolTransfer,
 } from '../sol-transfer';
 
@@ -21,6 +21,10 @@ const FEE = lamports(5000n);
 
 function transferOf(amount: bigint): SolTransfer {
   return { destination: RECIPIENT, amount: lamports(amount) };
+}
+
+function walletWith(balance: bigint): SolRecipient {
+  return { balance: lamports(balance), isWallet: true, isUnused: false };
 }
 
 describe('parseSolTransfer', () => {
@@ -59,7 +63,7 @@ describe('solTransferRefusal', () => {
       balance: lamports(10_000_000n),
       fee: FEE,
       rentExemptMinimum: MINIMUM,
-      recipientBalance: lamports(0n),
+      recipient: walletWith(0n),
     };
 
     expect(
@@ -72,6 +76,17 @@ describe('solTransferRefusal', () => {
         facts,
       ),
     ).toBeNull();
+  });
+
+  it('refusesTheRecipient_whenItIsNotAWallet', () => {
+    expect(
+      solTransferRefusal(SENDER, transferOf(1_000_000n), {
+        balance: lamports(10_000_000n),
+        fee: FEE,
+        rentExemptMinimum: MINIMUM,
+        recipient: { ...walletWith(2_039_280n), isWallet: false },
+      }),
+    ).toEqual({ reason: 'recipient-not-wallet' });
   });
 
   it('refusesForFunds_whenAmountAndFeeExceedBalance', () => {
@@ -114,7 +129,7 @@ describe('solTransferRefusal', () => {
     expect(
       solTransferRefusal(SENDER, transferOf(890_879n), {
         rentExemptMinimum: MINIMUM,
-        recipientBalance: lamports(0n),
+        recipient: walletWith(0n),
       }),
     ).toEqual({
       reason: 'recipient-below-minimum',
@@ -126,7 +141,7 @@ describe('solTransferRefusal', () => {
   it('givesTheSmallestAmount_whenRecipientHoldsLessThanTheMinimum', () => {
     const facts = {
       rentExemptMinimum: MINIMUM,
-      recipientBalance: lamports(100_000n),
+      recipient: walletWith(100_000n),
     };
 
     expect(solTransferRefusal(SENDER, transferOf(790_879n), facts)).toEqual({
@@ -145,7 +160,7 @@ describe('solTransferRefusal', () => {
         balance: lamports(1_000_000n),
         fee: FEE,
         rentExemptMinimum: MINIMUM,
-        recipientBalance: lamports(1_000_000n),
+        recipient: walletWith(1_000_000n),
       }),
     ).toBeNull();
     expect(
@@ -172,42 +187,8 @@ describe('solTransferRefusal', () => {
       solTransferRefusal(SENDER, transferOf(1n), {
         balance: lamports(10_000n),
         fee: FEE,
-        recipientBalance: lamports(0n),
+        recipient: walletWith(0n),
       }),
     ).toBeNull();
-  });
-});
-
-describe('solRecipientUnchecked', () => {
-  it('returnsTrue_whileRecipientBalanceLoadsAndAmountIsBelowTheMinimum', () => {
-    expect(
-      solRecipientUnchecked(SENDER, transferOf(890_879n), {
-        rentExemptMinimum: MINIMUM,
-      }),
-    ).toBe(true);
-  });
-
-  it('returnsFalse_whenTheAmountAloneReachesTheMinimumOrTheBalanceIsKnown', () => {
-    expect(
-      solRecipientUnchecked(SENDER, transferOf(890_880n), {
-        rentExemptMinimum: MINIMUM,
-      }),
-    ).toBe(false);
-    expect(
-      solRecipientUnchecked(SENDER, transferOf(1n), {
-        rentExemptMinimum: MINIMUM,
-        recipientBalance: lamports(0n),
-      }),
-    ).toBe(false);
-  });
-
-  it('returnsFalse_whenSenderSendsToItself', () => {
-    expect(
-      solRecipientUnchecked(
-        SENDER,
-        { destination: SENDER, amount: lamports(1n) },
-        { rentExemptMinimum: MINIMUM },
-      ),
-    ).toBe(false);
   });
 });

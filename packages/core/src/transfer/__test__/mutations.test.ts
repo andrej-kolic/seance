@@ -88,12 +88,12 @@ async function sendClient(
 }
 
 describe('transferMutations.sendSol', () => {
-  it('resolves with the signature and reloads both balances and the transactions', async () => {
+  it('resolves with the signature and reloads the balance, the transactions and the recipient check', async () => {
     const wallet = await sendClient();
     const owner = wallet.payer.address;
     const ownBalance = await watch(accountQueries.balance(DEVNET, owner));
-    const recipientBalance = await watch(
-      accountQueries.balance(DEVNET, RECIPIENT),
+    const recipientCheck = await watch(
+      transferQueries.solRecipient(DEVNET, RECIPIENT),
     );
     const transactions = new InfiniteQueryObserver(
       client,
@@ -111,7 +111,7 @@ describe('transferMutations.sendSol', () => {
 
     expect(sent).toBe(SIGNATURE);
     expect(ownBalance.getCurrentResult().data).toBe(1n);
-    expect(recipientBalance.getCurrentResult().data).toBe(2n);
+    expect(recipientCheck.getCurrentResult().data?.balance).toBe(2n);
     expect(
       transactions.getCurrentResult().data?.pages[0]?.transactions,
     ).toEqual([]);

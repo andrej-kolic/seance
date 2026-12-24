@@ -83,6 +83,9 @@ export function useSendToken(
      * `tokenTransferUnchecked`).
      */
     isUnchecked: transfer !== null && tokenTransferUnchecked(facts),
+    /** True while the recipient check loads, not after it fails. */
+    isCheckingRecipient:
+      transfer !== null && recipientFacts === undefined && !recipientFailed,
     /** True when the recipient check failed to load. */
     recipientFailed: transfer !== null && recipientFailed,
     /**

@@ -21,6 +21,14 @@ The dashboard's "Recent transactions" card shows the newest 5, and its "View all
 - **A row's details are their own query.** `accountQueries.transfer` loads one transaction with `getTransaction` (`jsonParsed`, `maxSupportedTransactionVersion: 0`) and never reloads it, since a finished transaction never changes; without that, a window focus would reload every loaded row. A send reloads the list, not the rows. Public devnet refuses more than about 10 `getTransaction` requests at once with HTTP 429, so a refused row retries after 1, 2, then 4 seconds; any other error shows at once.
 - **Direction and amount come from balances.** [`transfer.ts`](../packages/core/src/account/transfer.ts) compares the account's balances before and after, as Solana's [exchange guide](https://solana.com/docs/defi/exchange) does for deposits: one token gained or lost is a token transfer, else a SOL change is a SOL transfer, without the fee, and anything else, such as a swap, is `other`, with the net SOL change, fee included. The counterparty is the account whose balance of the same asset moved the most the other way.
 
+## The recipient check
+
+Before a send, both forms ask the network about the recipient's address, because the network accepts sends that lose the SOL or the tokens:
+
+- **Not a wallet**, such as a token's mint, a token account or a program: the form refuses the send. Solana's [address guide](https://solana.com/docs/payments/send-payments/verify-address) says SOL is safe only in a wallet. This also refuses a smart wallet that a program owns.
+- **Never used**, with no SOL and no transactions: the form warns that the address may be mistyped, and Send stays disabled until the user ticks "I checked the address".
+- **The check fails**: Send stays disabled. A request refused with HTTP 429 retries after 1, 2, then 4 seconds.
+
 ## Token accounts
 
 A wallet holds each token in its own token account, at an address computed from the wallet's address and the token. The wallet owns that account: only the wallet's key can move the tokens. A sender types only the recipient's wallet address. If the recipient has no token account for the token, the send creates one. The created account belongs to the recipient, not the sender: only the recipient's wallet can move its tokens. The sender pays its deposit, 0.00203928 SOL on mainnet, and only the recipient can get it back, by closing the account.
@@ -35,13 +43,13 @@ In the mocked RPC, every account holds 1.5 SOL on every network until a test set
 - a send that would leave an account with more than 0 but less than 0.00089088 SOL, the least a real network lets an account hold;
 - the same signed send a second time.
 
-The mocked RPC creates token accounts and charges their deposit as a real network does. It finds a token account by its address only after it has seen that account: after a send created it, or after the page listed its owner's tokens. Before that, `getAccountInfo` on the address returns a wallet with 1.5 SOL, as for any address without a balance of its own, so the token send form doesn't refuse it.
+The mocked RPC creates token accounts and charges their deposit as a real network does. It finds a token account by its address only after it has seen that account: after a send created it, or after the page listed its owner's tokens. Before that, `getAccountInfo` on the address returns a wallet with 1.5 SOL, as for any address without a balance of its own, so the send forms don't refuse it.
 
 - `resetBalances({ [address]: lamports })`, from `@repo/core/mocks/handlers`, gives one another balance, and `resetBalances({}, { testnet: { [address]: lamports } })` gives it one on that network only, as [`tests/dashboard.spec.ts`](../packages/e2e/tests/dashboard.spec.ts) does.
 - Every account also has three sample transactions: 0.5 SOL received, a failed send of 0.1 SOL and 12.5 USDC received. `resetTransactions` gives one others the same way, each with an optional `transfer`: its direction, amount, counterparty and, for a token, its mint and decimals. `getTransaction` answers for each, and, like a real RPC, a token received is listed only under the recipient's token account.
 - Every account also holds two sample tokens: 12.5 devnet USDC and 0.25 of a token with 9 decimals. `resetTokens` gives one others the same way, and `resetTokens({ [address]: [] })` leaves it with none, so a token send to it creates its token account.
 - The mock inside the app, which `pnpm dev:app` and a mocked deploy run, gives every account bigger samples, so the dashboard's cards fill past 5 rows and `/transactions` shows "Load more": 8 transactions, the 3 above and 5 older ones, and 7 tokens, the 2 above and 5 the app doesn't know. Tests keep the smaller ones, whose rows they count; `turnOnDemoSamples` in [`fake-ledger.ts`](../packages/core/src/solana/mocks/fake-ledger.ts) switches them.
-- An address with no SOL and no transactions, `resetBalances({ [address]: 0n })` with `resetTransactions({ [address]: [] })`, makes the token send form warn that the address may be mistyped, and keep Send disabled until the user ticks "I checked the address".
+- An address with no SOL and no transactions, `resetBalances({ [address]: 0n })` with `resetTransactions({ [address]: [] })`, makes the SOL and token send forms warn that the address may be mistyped, and keep Send disabled until the user ticks "I checked the address".
 - `tokenAccountAddress(owner, mint)` returns the address of `owner`'s token account for `mint`, such as to paste a token account as the recipient.
 - `network.use(failRpcMethod(url, method))` fails one RPC method, `{ once: true }` only its first request. To change another address's replies, use `RPC_URLS` from `packages/e2e/lib/rpc-urls.ts` in place of [e2e.md](template/e2e.md#add-a-test)'s `API_URL`:
 

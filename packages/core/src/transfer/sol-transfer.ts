@@ -51,6 +51,22 @@ export function solTransferInstructionPlan(
 }
 
 /**
+ * What the network says about the recipient of a SOL transfer:
+ * - `balance`: the SOL it holds, 0 for an address with no account.
+ * - `isWallet`: the address is a wallet, or holds nothing yet. False for an
+ *   account that a program owns or that stores data, such as a token's mint,
+ *   a token account or a program: only that program can move SOL sent to it.
+ * - `isUnused`: the address holds no SOL and has no transactions, as a
+ *   mistyped address does. A send to it still lands, and no one can use the
+ *   SOL, so a client asks the user to check the address first.
+ */
+export interface SolRecipient {
+  readonly balance: Lamports;
+  readonly isWallet: boolean;
+  readonly isUnused: boolean;
+}
+
+/**
  * What a client knows from the network when it checks a transfer. A value is
  * missing while it is still loading.
  */
@@ -58,11 +74,14 @@ export interface SolTransferFacts {
   readonly balance?: Lamports;
   readonly fee?: Lamports;
   readonly rentExemptMinimum?: Lamports;
-  readonly recipientBalance?: Lamports;
+  readonly recipient?: SolRecipient;
 }
 
 /**
- * Why a real network would refuse a transfer:
+ * Why a transfer would be refused, or would lose the SOL:
+ * - `recipient-not-wallet`: the recipient is not a wallet (see
+ *   `SolRecipient`). A real network accepts the send, so nothing else would
+ *   stop it.
  * - `insufficient-funds`: the balance can't cover the amount and the fee.
  * - `sender-below-minimum`: the sender would be left with some SOL, but less
  *   than `minimum`. Sending `sendAll` instead would empty the account; it is
@@ -72,6 +91,7 @@ export interface SolTransferFacts {
  *   is all of `minimum` for an empty account.
  */
 export type SolTransferRefusal =
+  | Readonly<{ reason: 'recipient-not-wallet' }>
   | Readonly<{ reason: 'insufficient-funds' }>
   | Readonly<{
       reason: 'sender-below-minimum';
@@ -85,11 +105,11 @@ export type SolTransferRefusal =
     }>;
 
 /**
- * Checks whether a real network would accept `transfer` from the address
- * `sender`. Returns why it would be refused, or null if it would go through.
- * Until the fee loads, the check uses `FEE_PER_SIGNATURE`. Until a balance or
- * the minimum loads, the checks that need it are skipped; see
- * `solRecipientUnchecked`.
+ * Checks `transfer` from the address `sender` against what a real network
+ * would do. Returns why it would be refused or lose the SOL, or null if it
+ * would go through. Until the fee loads, the check uses `FEE_PER_SIGNATURE`.
+ * Until a balance, the recipient check or the minimum loads, the checks that
+ * need it are skipped.
  */
 export function solTransferRefusal(
   sender: Address,
@@ -98,10 +118,11 @@ export function solTransferRefusal(
     balance,
     fee = FEE_PER_SIGNATURE,
     rentExemptMinimum,
-    recipientBalance,
+    recipient,
   }: SolTransferFacts,
 ): SolTransferRefusal | null {
   const { amount, destination } = transfer;
+  if (recipient?.isWallet === false) return { reason: 'recipient-not-wallet' };
   if (balance !== undefined && amount + fee > balance)
     return { reason: 'insufficient-funds' };
 
@@ -120,32 +141,17 @@ export function solTransferRefusal(
   }
   if (
     !toSelf &&
-    recipientBalance !== undefined &&
-    !rentAllows(recipientBalance, recipientBalance + amount, rentExemptMinimum)
+    recipient !== undefined &&
+    !rentAllows(
+      recipient.balance,
+      recipient.balance + amount,
+      rentExemptMinimum,
+    )
   )
     return {
       reason: 'recipient-below-minimum',
       minimum: rentExemptMinimum,
-      smallestAmount: lamports(rentExemptMinimum - recipientBalance),
+      smallestAmount: lamports(rentExemptMinimum - recipient.balance),
     };
   return null;
-}
-
-/**
- * Whether `solTransferRefusal` can't tell yet if the recipient would end below
- * the minimum, because the recipient's balance is still loading. It can't
- * only when the amount is less than the minimum: a larger amount brings any
- * account to it.
- */
-export function solRecipientUnchecked(
-  sender: Address,
-  transfer: SolTransfer,
-  { rentExemptMinimum, recipientBalance }: SolTransferFacts,
-): boolean {
-  return (
-    transfer.destination !== sender &&
-    recipientBalance === undefined &&
-    rentExemptMinimum !== undefined &&
-    transfer.amount < rentExemptMinimum
-  );
 }
