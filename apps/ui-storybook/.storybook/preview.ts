@@ -2,7 +2,8 @@ import { configureLogging, parseLevels } from '@repo/commons';
 import type { Preview } from '@storybook/react-vite';
 import { themes } from 'storybook/theming';
 
-import '@repo/ui/theme.css';
+// The app's styles: @repo/ui's theme plus the classes of web's components.
+import '@repo/web/styles.css';
 
 // The same localStorage entry as the web app, so one way of setting levels
 // works in both: localStorage.logLevels = 'ui:dynamic-list=info', then reload.

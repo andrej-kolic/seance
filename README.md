@@ -62,7 +62,7 @@ See [all features](docs/template/features.md).
 cp .env.example .env
 pnpm install
 pnpm dev:app    # app on the bundler set by BUNDLER in .env (default web-vite)
-pnpm dev:ui     # Storybook for @repo/ui
+pnpm dev:ui     # Storybook for @repo/ui and components of @repo/web
 ```
 
 | Task        | Command                                            |
@@ -82,7 +82,7 @@ pnpm dev:ui     # Storybook for @repo/ui
 Apps (`apps/`):
 
 - `web-vite`, `web-rspack`, `web-esbuild`: the same app on three bundlers
-- `ui-storybook`: Storybook for `@repo/ui`
+- `ui-storybook`: Storybook for `@repo/ui` and components of `@repo/web`, which get fake data
 
 Packages (`packages/`) export source with no build step of their own, except `commons`:
 
