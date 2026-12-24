@@ -144,7 +144,10 @@ export function SendToken({ account, holding, asset }: SendTokenProps) {
 
         {/* Kept even when empty, taking no space: screen readers announce
             changes only to a status element that is already on the page. */}
-        <output className="empty:sr-only">
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- React resets
+            the form after a send, which replaces an <output>'s text and crashes
+            the page */}
+        <div role="status" className="empty:sr-only">
           {isCheckingRecipient && "Checking the recipient's address…"}
           {isSending && 'Sending…'}
 
@@ -162,7 +165,7 @@ export function SendToken({ account, holding, asset }: SendTokenProps) {
               </a>
             </>
           )}
-        </output>
+        </div>
 
         <Field>
           <Button

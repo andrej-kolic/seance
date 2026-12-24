@@ -262,6 +262,21 @@ describe('dashboard send a token', () => {
     }
   });
 
+  it('showsTheResult_whenTheFormResetsWhileSending', async () => {
+    const form = await openUsdcForm();
+    fillTransfer(form, RECIPIENT, '1');
+    const send = within(form).getByRole('button', { name: 'Send' });
+    await vi.waitFor(() => expect(send).toBeEnabled());
+    fireEvent.click(send);
+    const sending = await within(form).findByText('Sending…');
+
+    // React resets a form after its action, sometimes only once "Sending…"
+    // shows.
+    sending.closest('form')?.reset();
+
+    expect(await within(form).findByRole('link')).toBeInTheDocument();
+  });
+
   it('keepsSendDisabled_whenTheNewTokenAccountRentFails', async () => {
     resetTokens({ [RECIPIENT]: [] });
     server.use(

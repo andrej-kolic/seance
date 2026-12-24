@@ -442,6 +442,25 @@ describe('dashboard send SOL', () => {
     ).toBeInTheDocument();
   });
 
+  it('showsTheResult_whenTheFormResetsWhileSending', async () => {
+    addFakeWallet();
+    renderAt('/');
+    await connect();
+    await screen.findByText('1.5 SOL (devnet)');
+    await fillTransfer(RECIPIENT, '0.25');
+    await clickSend();
+    const sending = await within(sendSection()).findByText('Sending…');
+
+    // React resets a form after its action, sometimes only once "Sending…"
+    // shows.
+    sending.closest('form')?.reset();
+
+    expect(await within(sendSection()).findByRole('link')).toBeInTheDocument();
+    expect(within(sendSection()).getByRole('status')).toHaveTextContent(
+      /^Sent/,
+    );
+  });
+
   it('saysFeeIsUnknown_whenFeeFailsToLoad', async () => {
     server.use(failRpcMethod(RPC_URLS.devnet, 'getFeeForMessage'));
     addFakeWallet();
