@@ -52,7 +52,11 @@ describe('solTransferRefusalMessage', () => {
     expect(
       solTransferRefusalMessage(SENDER, transferOf(890_879n), {
         rentExemptMinimum: MINIMUM,
-        recipientBalance: lamports(0n),
+        recipient: {
+          balance: lamports(0n),
+          isWallet: true,
+          isUnused: false,
+        },
       }),
     ).toBe(
       "The recipient's account is empty: send at least 0.00089088 SOL to open it.",
@@ -77,7 +81,11 @@ describe('solTransferRefusalMessage', () => {
     expect(
       solTransferRefusalMessage(SENDER, transferOf(1n), {
         rentExemptMinimum: MINIMUM,
-        recipientBalance: lamports(100_000n),
+        recipient: {
+          balance: lamports(100_000n),
+          isWallet: true,
+          isUnused: false,
+        },
       }),
     ).toBe(
       "The recipient's account holds less than 0.00089088 SOL: send at least 0.00079088 SOL.",

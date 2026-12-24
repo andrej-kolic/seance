@@ -3,7 +3,6 @@ import {
   Alert,
   AlertDescription,
   Button,
-  Checkbox,
   Field,
   FieldDescription,
   FieldGroup,
@@ -16,6 +15,7 @@ import { formatSol } from '../../../../utils/amount';
 import { shortenBase58 } from '../../../../utils/base58';
 import { TransferFee } from '../TransferFee';
 import { SendFailure } from '../SendFailure';
+import { UnusedRecipientWarning } from '../UnusedRecipientWarning';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import { useSendToken } from './hooks/use-send-token';
 
@@ -41,7 +41,6 @@ interface SendTokenProps {
 export function SendToken({ account, holding, asset }: SendTokenProps) {
   const recipientId = useId();
   const amountId = useId();
-  const checkedId = useId();
   const [recipient, setRecipient] = useState('');
   const [recipientChecked, setRecipientChecked] = useState(false);
   const [amountText, setAmountText] = useState('');
@@ -52,6 +51,7 @@ export function SendToken({ account, holding, asset }: SendTokenProps) {
     newAccountRent,
     refusalMessage,
     isUnchecked,
+    isCheckingRecipient,
     recipientFailed,
     rentFailed,
     isRecipientUnused,
@@ -130,28 +130,42 @@ export function SendToken({ account, holding, asset }: SendTokenProps) {
           </Alert>
         )}
         {isRecipientUnused && (
-          <>
-            <Alert variant="destructive">
-              <AlertDescription>
-                This address has no SOL and no transactions. If it is mistyped,
-                no one can ever use the tokens you send to it.
-              </AlertDescription>
-            </Alert>
-            <Field orientation="horizontal">
-              <Checkbox
-                id={checkedId}
-                checked={recipientChecked}
-                onCheckedChange={setRecipientChecked}
-                disabled={isSending}
-              />
-              <FieldLabel htmlFor={checkedId}>I checked the address</FieldLabel>
-            </Field>
-          </>
+          <UnusedRecipientWarning
+            asset="tokens"
+            checked={recipientChecked}
+            onCheckedChange={setRecipientChecked}
+            disabled={isSending}
+          />
         )}
 
         {error !== undefined && (
           <SendFailure error={error} unconfirmed={unconfirmed} />
         )}
+
+        {/* Kept even when empty, taking no space: screen readers announce
+            changes only to a status element that is already on the page. */}
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- React resets
+            the form after a send, which replaces an <output>'s text and crashes
+            the page */}
+        <div role="status" className="empty:sr-only">
+          {isCheckingRecipient && "Checking the recipient's address…"}
+          {isSending && 'Sending…'}
+
+          {signature !== undefined && (
+            <>
+              Sent{' '}
+              <a
+                className="font-mono"
+                href={explorerTransactionUrl(network, signature)}
+                title={signature}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {shortenBase58(signature)}
+              </a>
+            </>
+          )}
+        </div>
 
         <Field>
           <Button
@@ -167,27 +181,6 @@ export function SendToken({ account, holding, asset }: SendTokenProps) {
           >
             {canSend ? 'Send' : 'Wallet cannot send transactions'}
           </Button>
-
-          {/* Kept even when empty, taking no space: screen readers announce
-              changes only to a status element that is already on the page. */}
-          <output className="empty:sr-only">
-            {isSending && 'Sending…'}
-
-            {signature !== undefined && (
-              <>
-                Sent{' '}
-                <a
-                  className="font-mono"
-                  href={explorerTransactionUrl(network, signature)}
-                  title={signature}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {shortenBase58(signature)}
-                </a>
-              </>
-            )}
-          </output>
         </Field>
       </FieldGroup>
     </form>

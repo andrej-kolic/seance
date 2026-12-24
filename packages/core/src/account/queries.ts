@@ -7,11 +7,10 @@
  * cached answer always belongs to the network it was loaded from.
  */
 
-import {
-  skipToken,
-  type InfiniteData,
-  type InfiniteQueryExecuteOptions,
-  type QueryExecuteOptions,
+import type {
+  InfiniteData,
+  InfiniteQueryExecuteOptions,
+  QueryExecuteOptions,
 } from '@tanstack/query-core';
 import type { Address, Lamports, Signature } from '@solana/kit';
 import type { SolanaConnection } from '../solana/connection';
@@ -24,7 +23,7 @@ import type { Transfer } from './transfer';
 /** Query keys, so every client caches and invalidates the same entries. */
 export const accountKeys = {
   /** The balance of `address`, such as `['balance', 'devnet', '7xKX…']`. */
-  balance: (network: SolanaNetwork, address: Address | null) =>
+  balance: (network: SolanaNetwork, address: Address) =>
     ['balance', network, address] as const,
   /** The pages of `address`'s transactions, newest first. */
   transactions: (network: SolanaNetwork, address: Address) =>
@@ -53,24 +52,6 @@ export const accountQueries = {
       // Show a failed load's error right away instead of retrying, as route
       // loaders do. Why:
       // docs/template/decisions/T0026-server-state-with-tanstack-query.md
-      retry: false,
-    }) satisfies QueryExecuteOptions<Lamports>,
-
-  /**
-   * The balance of the address a user typed, such as a recipient's, which is
-   * null while the text is not an address: then it sends no request. It reads
-   * the same cache entry as `balance`, so invalidating an address's balance
-   * reloads it in both queries.
-   */
-  typedAddressBalance: (
-    connection: SolanaConnection,
-    address: Address | null,
-  ) =>
-    ({
-      queryKey: accountKeys.balance(connection.network, address),
-      queryFn: address
-        ? async () => (await api()).getBalance(connection, address)
-        : skipToken,
       retry: false,
     }) satisfies QueryExecuteOptions<Lamports>,
 

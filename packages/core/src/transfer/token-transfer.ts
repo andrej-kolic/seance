@@ -179,9 +179,9 @@ export function newTokenAccountRent({
 /**
  * Whether a token send must wait: true while `facts` has no recipient answer,
  * or, when the send creates the recipient's token account, no rent, because
- * either is still loading or failed to load. Unlike a SOL send, a failed
- * recipient check doesn't let the send go: no network refuses a send to a
- * token account, so nothing else would stop tokens that no one could use.
+ * either is still loading or failed to load. A failed recipient check
+ * doesn't let the send go: no network refuses a send to a token
+ * account, so nothing else would stop tokens that no one could use.
  * Without the rent, the form could neither show what the new account costs
  * nor check that the SOL balance pays for it.
  */

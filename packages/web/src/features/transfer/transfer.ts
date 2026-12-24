@@ -18,9 +18,9 @@ export const TYPING_PAUSE_MS = 300;
 
 /**
  * Returns the message for the form that says why a real network would refuse
- * `transfer` from the address `sender`, such as "Not enough SOL for this
- * amount and the network fee.", or null if it would go through (see
- * `solTransferRefusal` in @repo/core).
+ * `transfer` from the address `sender` or the SOL would be lost, such as
+ * "Not enough SOL for this amount and the network fee.", or null if it
+ * would go through (see `solTransferRefusal` in @repo/core).
  */
 export function solTransferRefusalMessage(
   sender: Address,
@@ -31,6 +31,8 @@ export function solTransferRefusalMessage(
   switch (refusal?.reason) {
     case undefined:
       return null;
+    case 'recipient-not-wallet':
+      return "This address is not a wallet, such as a token or a program: SOL sent to it could be lost for good. Paste the wallet's address.";
     case 'insufficient-funds':
       return 'Not enough SOL for this amount and the network fee.';
     case 'sender-below-minimum':

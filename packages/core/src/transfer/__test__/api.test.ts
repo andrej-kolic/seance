@@ -17,6 +17,7 @@ import {
   getRentExemptMinimum,
   getSolTransferFee,
   getTokenAccountRent,
+  getSolRecipient,
   getTokenRecipient,
   getTokenTransferFee,
 } from '../api';
@@ -33,6 +34,7 @@ const RPC_URL = 'http://localhost/rpc/devnet';
 const DEVNET = realConnection('devnet', RPC_URL);
 const ACCOUNT = address('9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM');
 const RECIPIENT = address('GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp');
+const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const server = createServer({ rpcUrls: { devnet: RPC_URL } });
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
@@ -113,6 +115,50 @@ describe('getTokenTransferFee', () => {
         amount: 1n,
       }),
     ).toBe(5000n);
+  });
+});
+
+describe('getSolRecipient', () => {
+  it('returns the balance of a wallet that was used', async () => {
+    expect(await getSolRecipient(DEVNET, RECIPIENT)).toEqual({
+      balance: 1_500_000_000n,
+      isWallet: true,
+      isUnused: false,
+    });
+  });
+
+  it('marks an address with no SOL as unused only without transactions', async () => {
+    resetBalances({ [RECIPIENT]: 0n });
+
+    expect(await getSolRecipient(DEVNET, RECIPIENT)).toEqual({
+      balance: 0n,
+      isWallet: true,
+      isUnused: false,
+    });
+
+    resetTransactions({ [RECIPIENT]: [] });
+
+    expect(await getSolRecipient(DEVNET, RECIPIENT)).toMatchObject({
+      isUnused: true,
+    });
+  });
+
+  it("marks a token's mint as not a wallet", async () => {
+    server.use(replyToGetAccountInfo({ owner: TOKEN_PROGRAM, space: 82 }));
+
+    expect(await getSolRecipient(DEVNET, USDC_MINT)).toMatchObject({
+      isWallet: false,
+      isUnused: false,
+    });
+  });
+
+  it('throws when the RPC replies with an HTTP error', async () => {
+    resetBalances({ [RECIPIENT]: 0n });
+    server.use(failRpcMethod(RPC_URL, 'getSignaturesForAddress'));
+
+    await expect(getSolRecipient(DEVNET, RECIPIENT)).rejects.toThrow(
+      SolanaError,
+    );
   });
 });
 

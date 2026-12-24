@@ -8,11 +8,17 @@ import {
 import { RPC_URLS, server } from '../../../../../../test/rpc-server';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { ws } from 'msw';
-import { failRpcMethod, resetBalances } from '@repo/core/mocks/handlers';
+import {
+  failRpcMethod,
+  resetBalances,
+  resetTransactions,
+  tokenAccountAddress,
+} from '@repo/core/mocks/handlers';
 import { renderAt } from '../../../../../app/__test__/render-at';
 
 setUpWalletPage();
 
+const USDC_MINT = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
 const RECIPIENT = 'GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp';
 
 // The dashboard's Send section; it starts with SOL picked.
@@ -31,6 +37,13 @@ async function fillTransfer(recipient: string, amount: string) {
   });
 }
 
+// Clicks Send once the recipient check enables it.
+async function clickSend() {
+  const send = within(sendSection()).getByRole('button', { name: 'Send' });
+  await vi.waitFor(() => expect(send).toBeEnabled());
+  fireEvent.click(send);
+}
+
 describe('dashboard send SOL', () => {
   it('showsFeeAndLinkedSignatureAndNewBalance_whenWalletSendsSol', async () => {
     addFakeWallet();
@@ -42,9 +55,7 @@ describe('dashboard send SOL', () => {
     expect(
       await within(sendSection()).findByText('Network fee: 0.000005 SOL'),
     ).toBeInTheDocument();
-    fireEvent.click(
-      within(sendSection()).getByRole('button', { name: 'Send' }),
-    );
+    await clickSend();
 
     const link = await within(sendSection()).findByRole('link');
     expect(within(sendSection()).getByRole('status')).toHaveTextContent(
@@ -72,9 +83,7 @@ describe('dashboard send SOL', () => {
     await connect();
     await screen.findByText('1.5 SOL (devnet)');
     await fillTransfer(RECIPIENT, '0.25');
-    fireEvent.click(
-      within(sendSection()).getByRole('button', { name: 'Send' }),
-    );
+    await clickSend();
     expect(await within(sendSection()).findByRole('link')).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Network' }), {
@@ -92,9 +101,7 @@ describe('dashboard send SOL', () => {
     await screen.findByText('1.5 SOL (devnet)');
 
     await fillTransfer(RECIPIENT, '0.25');
-    fireEvent.click(
-      within(sendSection()).getByRole('button', { name: 'Send' }),
-    );
+    await clickSend();
     expect(await within(sendSection()).findByRole('link')).toBeInTheDocument();
 
     expect(
@@ -111,9 +118,7 @@ describe('dashboard send SOL', () => {
     await connect();
     await screen.findByText('1.5 SOL (devnet)');
     await fillTransfer(RECIPIENT, '0.25');
-    fireEvent.click(
-      within(sendSection()).getByRole('button', { name: 'Send' }),
-    );
+    await clickSend();
     expect(await within(sendSection()).findByRole('link')).toBeInTheDocument();
 
     fireEvent.change(
@@ -159,7 +164,7 @@ describe('dashboard send SOL', () => {
     ).toBeDisabled();
   });
 
-  it('keepsSendDisabled_whileTheNewRecipientsBalanceLoads', async () => {
+  it('keepsSendDisabled_whileTheNewRecipientIsChecked', async () => {
     const emptyRecipient = 'So11111111111111111111111111111111111111112';
     resetBalances({ [emptyRecipient]: 0n });
     addFakeWallet();
@@ -168,33 +173,117 @@ describe('dashboard send SOL', () => {
     await fillTransfer(emptyRecipient, '0.0005');
     await within(sendSection()).findByRole('alert');
 
-    // RECIPIENT holds 1.5 SOL, but until its balance loads, the form can't
+    // RECIPIENT holds 1.5 SOL, but until the check loads, the form can't
     // tell whether 0.0005 SOL would leave it below the minimum.
     await fillTransfer(RECIPIENT, '0.0005');
 
     const send = within(sendSection()).getByRole('button', { name: 'Send' });
+    const status = within(sendSection()).getByRole('status');
     expect(within(sendSection()).queryByRole('alert')).not.toBeInTheDocument();
+    expect(status).toHaveTextContent("Checking the recipient's address…");
     expect(send).toBeDisabled();
     await vi.waitFor(() => expect(send).toBeEnabled());
+    expect(status).toBeEmptyDOMElement();
   });
 
-  it('enablesSend_whenTheRecipientsBalanceFailsToLoad', async () => {
-    const emptyRecipient = 'So11111111111111111111111111111111111111112';
-    resetBalances({ [emptyRecipient]: 0n });
+  it('keepsSendDisabledUntilTheAddressIsTicked_whenRecipientWasNeverUsed', async () => {
+    resetBalances({ [RECIPIENT]: 0n });
+    resetTransactions({ [RECIPIENT]: [] });
     addFakeWallet();
     renderAt('/');
     await connect();
-    // The alert shows that the minimum has loaded, so the form waits for the
-    // recipient's balance below.
-    await fillTransfer(emptyRecipient, '0.0005');
-    await within(sendSection()).findByRole('alert');
-    server.use(failRpcMethod(RPC_URLS.devnet, 'getBalance'));
 
-    await fillTransfer(RECIPIENT, '0.0005');
+    await fillTransfer(RECIPIENT, '0.25');
 
     const send = within(sendSection()).getByRole('button', { name: 'Send' });
     expect(send).toBeDisabled();
+    expect(await within(sendSection()).findByRole('alert')).toHaveTextContent(
+      'This address has no SOL and no transactions. If it is mistyped, no one can ever use the SOL you send to it.',
+    );
+    expect(send).toBeDisabled();
+    fireEvent.click(
+      within(sendSection()).getByRole('checkbox', {
+        name: 'I checked the address',
+      }),
+    );
     await vi.waitFor(() => expect(send).toBeEnabled());
+  });
+
+  it('asksToCheckAgain_whenTheRecipientChangesAfterTheTick', async () => {
+    const otherUnused = 'So11111111111111111111111111111111111111112';
+    resetBalances({ [RECIPIENT]: 0n, [otherUnused]: 0n });
+    resetTransactions({ [RECIPIENT]: [], [otherUnused]: [] });
+    addFakeWallet();
+    renderAt('/');
+    await connect();
+    await fillTransfer(RECIPIENT, '0.25');
+    const checkbox = { name: 'I checked the address' };
+    fireEvent.click(
+      await within(sendSection()).findByRole('checkbox', checkbox),
+    );
+
+    await fillTransfer(otherUnused, '0.25');
+
+    expect(
+      await within(sendSection()).findByRole('checkbox', checkbox),
+    ).not.toBeChecked();
+    expect(
+      within(sendSection()).getByRole('button', { name: 'Send' }),
+    ).toBeDisabled();
+  });
+
+  it('showsNoWarning_whenRecipientHasNoSolButPastTransactions', async () => {
+    resetBalances({ [RECIPIENT]: 0n });
+    addFakeWallet();
+    renderAt('/');
+    await connect();
+
+    await fillTransfer(RECIPIENT, '0.25');
+
+    const send = within(sendSection()).getByRole('button', { name: 'Send' });
+    await vi.waitFor(() => expect(send).toBeEnabled());
+    expect(within(sendSection()).queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it.each(['getAccountInfo', 'getSignaturesForAddress'] as const)(
+    'keepsSendDisabled_whenTheRecipientChecks_%s_Fails',
+    async (method) => {
+      resetBalances({ [RECIPIENT]: 0n });
+      addFakeWallet();
+      renderAt('/');
+      await connect();
+      await screen.findByText('1.5 SOL (devnet)');
+      server.use(failRpcMethod(RPC_URLS.devnet, method));
+
+      await fillTransfer(RECIPIENT, '0.25');
+
+      expect(await within(sendSection()).findByRole('alert')).toHaveTextContent(
+        "Could not check the recipient's address.",
+      );
+      expect(
+        within(sendSection()).getByRole('button', { name: 'Send' }),
+      ).toBeDisabled();
+    },
+  );
+
+  it('refusesAndDisablesSend_whenRecipientIsNotAWallet', async () => {
+    addFakeWallet();
+    renderAt('/');
+    await connect();
+    // The mocked RPC knows a token account once the page listed its tokens.
+    await within(sendSection()).findByRole('option', { name: 'USDC' });
+
+    await fillTransfer(
+      await tokenAccountAddress(walletKey().address, USDC_MINT),
+      '0.25',
+    );
+
+    expect(await within(sendSection()).findByRole('alert')).toHaveTextContent(
+      "This address is not a wallet, such as a token or a program: SOL sent to it could be lost for good. Paste the wallet's address.",
+    );
+    expect(
+      within(sendSection()).getByRole('button', { name: 'Send' }),
+    ).toBeDisabled();
   });
 
   it('locksTheAssetPicker_whileSending', async () => {
@@ -204,9 +293,7 @@ describe('dashboard send SOL', () => {
     await screen.findByText('1.5 SOL (devnet)');
     await fillTransfer(RECIPIENT, '0.25');
 
-    fireEvent.click(
-      within(sendSection()).getByRole('button', { name: 'Send' }),
-    );
+    await clickSend();
 
     await within(sendSection()).findByText('Sending…');
     expect(
@@ -221,9 +308,7 @@ describe('dashboard send SOL', () => {
     await screen.findByText('1.5 SOL (devnet)');
     await fillTransfer(RECIPIENT, '0.25');
 
-    fireEvent.click(
-      within(sendSection()).getByRole('button', { name: 'Send' }),
-    );
+    await clickSend();
 
     await within(sendSection()).findByText('Sending…');
     expect(
@@ -291,7 +376,7 @@ describe('dashboard send SOL', () => {
     await fillTransfer(RECIPIENT, '0.0000000001');
     expect(send).toBeDisabled();
     await fillTransfer(RECIPIENT, '1');
-    expect(send).toBeEnabled();
+    await vi.waitFor(() => expect(send).toBeEnabled());
   });
 
   it('showsWhyAndKeepsBalance_whenWalletRefusesToSignTransfer', async () => {
@@ -301,9 +386,7 @@ describe('dashboard send SOL', () => {
     await screen.findByText('1.5 SOL (devnet)');
 
     await fillTransfer(RECIPIENT, '0.25');
-    fireEvent.click(
-      within(sendSection()).getByRole('button', { name: 'Send' }),
-    );
+    await clickSend();
 
     expect(await within(sendSection()).findByRole('alert')).toHaveTextContent(
       'Could not send: User rejected the request.',
@@ -319,9 +402,7 @@ describe('dashboard send SOL', () => {
     await screen.findByText('1.5 SOL (devnet)');
 
     await fillTransfer(RECIPIENT, '0.25');
-    fireEvent.click(
-      within(sendSection()).getByRole('button', { name: 'Send' }),
-    );
+    await clickSend();
 
     expect(await within(sendSection()).findByRole('alert')).toHaveTextContent(
       'Could not send: HTTP error (500): Internal Server Error',
@@ -345,9 +426,7 @@ describe('dashboard send SOL', () => {
     await screen.findByText('1.5 SOL (devnet)');
 
     await fillTransfer(RECIPIENT, '0.25');
-    fireEvent.click(
-      within(sendSection()).getByRole('button', { name: 'Send' }),
-    );
+    await clickSend();
 
     const alert = await within(sendSection()).findByRole('alert');
     expect(alert).toHaveTextContent(
@@ -361,6 +440,25 @@ describe('dashboard send SOL', () => {
     expect(
       await screen.findByText('1.249995 SOL (devnet)'),
     ).toBeInTheDocument();
+  });
+
+  it('showsTheResult_whenTheFormResetsWhileSending', async () => {
+    addFakeWallet();
+    renderAt('/');
+    await connect();
+    await screen.findByText('1.5 SOL (devnet)');
+    await fillTransfer(RECIPIENT, '0.25');
+    await clickSend();
+    const sending = await within(sendSection()).findByText('Sending…');
+
+    // React resets a form after its action, sometimes only once "Sending…"
+    // shows.
+    sending.closest('form')?.reset();
+
+    expect(await within(sendSection()).findByRole('link')).toBeInTheDocument();
+    expect(within(sendSection()).getByRole('status')).toHaveTextContent(
+      /^Sent/,
+    );
   });
 
   it('saysFeeIsUnknown_whenFeeFailsToLoad', async () => {
