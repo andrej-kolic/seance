@@ -142,6 +142,28 @@ export function SendToken({ account, holding, asset }: SendTokenProps) {
           <SendFailure error={error} unconfirmed={unconfirmed} />
         )}
 
+        {/* Kept even when empty, taking no space: screen readers announce
+            changes only to a status element that is already on the page. */}
+        <output className="empty:sr-only">
+          {isCheckingRecipient && "Checking the recipient's address…"}
+          {isSending && 'Sending…'}
+
+          {signature !== undefined && (
+            <>
+              Sent{' '}
+              <a
+                className="font-mono"
+                href={explorerTransactionUrl(network, signature)}
+                title={signature}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {shortenBase58(signature)}
+              </a>
+            </>
+          )}
+        </output>
+
         <Field>
           <Button
             type="submit"
@@ -156,28 +178,6 @@ export function SendToken({ account, holding, asset }: SendTokenProps) {
           >
             {canSend ? 'Send' : 'Wallet cannot send transactions'}
           </Button>
-
-          {/* Kept even when empty, taking no space: screen readers announce
-              changes only to a status element that is already on the page. */}
-          <output className="empty:sr-only">
-            {isCheckingRecipient && "Checking the recipient's address…"}
-            {isSending && 'Sending…'}
-
-            {signature !== undefined && (
-              <>
-                Sent{' '}
-                <a
-                  className="font-mono"
-                  href={explorerTransactionUrl(network, signature)}
-                  title={signature}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {shortenBase58(signature)}
-                </a>
-              </>
-            )}
-          </output>
         </Field>
       </FieldGroup>
     </form>
