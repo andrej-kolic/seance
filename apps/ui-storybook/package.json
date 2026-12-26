@@ -18,7 +18,12 @@
   "license": "MIT",
   "dependencies": {
     "@repo/commons": "workspace:*",
+    "@repo/core": "workspace:*",
     "@repo/ui": "workspace:*",
+    "@repo/web": "workspace:*",
+    "@solana/kit": "catalog:",
+    "@solana/react": "catalog:",
+    "@tanstack/react-query": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
