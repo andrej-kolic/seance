@@ -52,7 +52,9 @@ async function fillForm(canvasElement: HTMLElement, amount: string) {
 }
 
 const fillAndSend: Story['play'] = async ({ canvasElement }) => {
-  await fillForm(canvasElement, '0.1');
+  // Little, because every view of a story spends from the same 1.5 SOL until
+  // the browser reloads.
+  await fillForm(canvasElement, '0.001');
   const send = within(canvasElement).getByRole('button', { name: 'Send' });
   // Disabled until the recipient check, which waits for a pause in typing.
   await waitFor(() => expect(send).toBeEnabled(), { timeout: 5000 });
