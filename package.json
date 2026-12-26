@@ -62,16 +62,16 @@
     "@repo/typescript-config": "workspace:*",
     "dotenv-cli": "11.1.0",
     "husky": "9.1.7",
-    "knip": "6.53.0",
-    "lint-staged": "17.7.0",
-    "modern-web-guidance": "1.0.3",
-    "oxfmt": "0.82.0",
+    "knip": "6.57.0",
+    "lint-staged": "17.7.1",
+    "modern-web-guidance": "1.0.5",
+    "oxfmt": "0.84.0",
     "oxlint": "catalog:",
-    "oxlint-tsgolint": "7.0.2009",
+    "oxlint-tsgolint": "7.1.2000",
     "rulesync": "43.20.1",
-    "syncpack": "15.5.0",
+    "syncpack": "15.6.0",
     "turbo": "catalog:",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": ">=24.15.0"

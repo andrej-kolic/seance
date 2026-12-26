@@ -28,20 +28,20 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@chromatic-com/storybook": "5.6.1",
+    "@chromatic-com/storybook": "5.6.2",
     "@repo/client-types": "workspace:*",
     "@repo/dev-tools": "workspace:*",
     "@repo/oxlint-config": "workspace:*",
-    "@storybook/addon-docs": "11.0.3",
-    "@storybook/addon-links": "11.0.3",
-    "@storybook/react-vite": "11.0.3",
+    "@storybook/addon-docs": "11.1.0",
+    "@storybook/addon-links": "11.1.0",
+    "@storybook/react-vite": "11.1.0",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "browserslist-to-esbuild": "catalog:",
     "serve": "catalog:",
-    "storybook": "11.0.3",
+    "storybook": "11.1.0",
     "tsx": "catalog:",
     "vite": "catalog:"
   }
