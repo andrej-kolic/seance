@@ -1,4 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import type { Decorator } from '@storybook/react-vite';
 import {
   address,
@@ -20,12 +25,20 @@ import {
   type Transfer,
 } from '@repo/core';
 import { mockConnection } from '@repo/core/mocks/connection';
-import { createWalletClient } from '@repo/web/lib/wallet/client.ts';
+import {
+  DEMO_WALLET_KEY,
+  FAKE_WALLET_NAME,
+  installFakeWallet,
+} from '@repo/core/mocks/fake-wallet';
+import {
+  createWalletClient,
+  type UiWalletAccount,
+  type WalletClient,
+} from '@repo/web/lib/wallet/client.ts';
+import { useWalletClient } from '@repo/web/lib/wallet/hooks/use-wallet-client.ts';
 
-/** The account whose data `withFakeData` provides. */
-export const FAKE_ACCOUNT = address(
-  'GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp',
-);
+/** The account whose data `withFakeData` provides, and its wallet connects. */
+export const FAKE_ACCOUNT = address(DEMO_WALLET_KEY.address);
 
 /** One transaction of `FAKE_ACCOUNT`. */
 export interface FakeTransaction extends RecentTransaction {
@@ -33,8 +46,18 @@ export interface FakeTransaction extends RecentTransaction {
   readonly transfer?: Transfer;
 }
 
+type FakeWalletOptions = Partial<
+  Omit<Parameters<typeof installFakeWallet>[0], 'name'>
+>;
+
 interface FakeData {
-  readonly transactions: readonly FakeTransaction[];
+  /** Left out, the component asks the fake RPC for them. */
+  readonly transactions?: readonly FakeTransaction[];
+  /**
+   * Connects a wallet that behaves this way, such as `{ refuseSign: true }`;
+   * `{}` approves everything. Left out, no wallet is connected.
+   */
+  readonly wallet?: FakeWalletOptions;
   /**
    * How the RPC treats a request for anything not given here: it never
    * answers, so the component keeps loading, or it refuses.
@@ -60,23 +83,53 @@ function createFakeClients({ transactions, rpc }: FakeData) {
     // Without it, a component reloads the data given here when it mounts.
     defaultOptions: { queries: { staleTime: Infinity } },
   });
-  // Typed, because the key alone doesn't tell TypeScript what it holds.
-  const loadedPages: InfiniteData<TransactionPage, TransactionCursor | null> = {
-    pages: [{ transactions, next: null }],
-    pageParams: [null],
-  };
-  queryClient.setQueryData(
-    accountKeys.transactions(connection.network, FAKE_ACCOUNT),
-    loadedPages,
-  );
-  for (const { signature, transfer } of transactions) {
-    if (transfer)
-      queryClient.setQueryData(
-        accountKeys.transfer(connection.network, FAKE_ACCOUNT, signature),
-        transfer,
-      );
+  if (transactions) {
+    // Typed, because the key alone doesn't tell TypeScript what it holds.
+    const loadedPages: InfiniteData<TransactionPage, TransactionCursor | null> =
+      {
+        pages: [{ transactions, next: null }],
+        pageParams: [null],
+      };
+    queryClient.setQueryData(
+      accountKeys.transactions(connection.network, FAKE_ACCOUNT),
+      loadedPages,
+    );
+    for (const { signature, transfer } of transactions) {
+      if (transfer)
+        queryClient.setQueryData(
+          accountKeys.transfer(connection.network, FAKE_ACCOUNT, signature),
+          transfer,
+        );
+    }
   }
   return { queryClient, walletClient: createWalletClient(connection) };
+}
+
+let walletCount = 0;
+
+// Returns a function that removes the wallet from the page.
+function connectFakeWallet(
+  walletClient: WalletClient,
+  options: FakeWalletOptions,
+): () => void {
+  // A docs page renders every story at once, and each client lists the wallets
+  // of them all, so the name tells this story's wallet from the others.
+  walletCount += 1;
+  const name = `${FAKE_WALLET_NAME} ${walletCount}`;
+  const uninstall = installFakeWallet({
+    key: DEMO_WALLET_KEY,
+    ...options,
+    name,
+  });
+  const wallet = walletClient.wallet
+    .getState()
+    .wallets.find((listed) => listed.name === name);
+  if (!wallet) {
+    uninstall();
+    throw new Error(`The wallet client does not list "${name}".`);
+  }
+  void walletClient.wallet.connect(wallet);
+  return uninstall;
 }
 
 function FakeDataProvider({
@@ -88,6 +141,11 @@ function FakeDataProvider({
 }) {
   const [{ queryClient, walletClient }] = useState(() =>
     createFakeClients(data),
+  );
+  const { wallet } = data;
+  useEffect(
+    () => (wallet ? connectFakeWallet(walletClient, wallet) : undefined),
+    [walletClient, wallet],
   );
   return (
     <QueryClientProvider client={queryClient}>
@@ -107,5 +165,17 @@ export function withFakeData(data: FakeData): Decorator {
     <FakeDataProvider data={data}>
       <Story />
     </FakeDataProvider>
+  );
+}
+
+/**
+ * The account of the wallet `withFakeData` connects, for a component that takes
+ * it as a prop; `undefined` until the wallet has connected.
+ */
+export function useFakeWalletAccount(): UiWalletAccount | undefined {
+  const { wallet } = useWalletClient();
+  return useSyncExternalStore(
+    wallet.subscribe,
+    () => wallet.getState().connected?.account,
   );
 }
