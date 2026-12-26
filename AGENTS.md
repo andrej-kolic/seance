@@ -144,7 +144,7 @@ The `concision`, `conversation-style`, `documentation`, `git`, `jsdoc`, `securit
 
 ## Starter sync
 
-Last sync from turborepo-react-starter: commit `85370f4`, 2026-12-20T19:05:27+01:00. Steps: [`docs/template/sync.md`](docs/template/sync.md).
+Last sync from turborepo-react-starter: commit `1f1ab18`, 2026-12-26T16:06:01+01:00. Steps: [`docs/template/sync.md`](docs/template/sync.md).
 
 ## Gotchas
 
