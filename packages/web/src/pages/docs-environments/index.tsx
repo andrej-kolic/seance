@@ -12,8 +12,9 @@ import {
   CardTitle,
 } from '@repo/ui/shadcn/card';
 import { getEnvironmentVariables } from '../../config/environment';
+import { REPO_URL } from '../../config/links';
 
-const docsUrl = 'https://github.com/andrej-kolic/seance/blob/main/docs';
+const docsUrl = `${REPO_URL}/blob/main/docs`;
 
 const deployments = [
   {

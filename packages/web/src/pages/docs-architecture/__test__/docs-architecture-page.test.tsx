@@ -28,6 +28,7 @@ describe('/docs/architecture', () => {
     const page = await openPage();
     const links = page
       .getAllByRole('link')
+      .filter((link) => link.closest('h2'))
       .map((link) => [link.textContent, link.getAttribute('href')]);
 
     const main = 'https://github.com/andrej-kolic/seance/tree/main';
@@ -42,5 +43,14 @@ describe('/docs/architecture', () => {
     for (const name of ['Wallet', 'Your next client', 'Solana RPC']) {
       expect(page.getByRole('heading', { name })).toBeInTheDocument();
     }
+  });
+
+  it('linksToThePublishedStorybook', async () => {
+    const page = await openPage();
+
+    expect(page.getByRole('link', { name: 'open Storybook' })).toHaveAttribute(
+      'href',
+      'https://andrej-kolic.github.io/seance/',
+    );
   });
 });

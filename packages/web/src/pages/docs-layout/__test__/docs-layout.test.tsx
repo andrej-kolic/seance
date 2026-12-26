@@ -14,7 +14,12 @@ describe('docs layout', () => {
       'Architecture',
       'Environments',
       'Template',
+      'Storybook',
     ]);
+    expect(links[3]).toHaveAttribute(
+      'href',
+      'https://andrej-kolic.github.io/seance/',
+    );
     expect(links[0]).toHaveAttribute('aria-current', 'page');
     expect(
       await screen.findByRole('region', { name: 'Architecture' }),

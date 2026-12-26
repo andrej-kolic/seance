@@ -2,7 +2,7 @@ import { ExternalLink } from 'lucide-react';
 import { useWallets } from '@solana/kit-plugin-wallet/react';
 import { Button, Popover, PopoverContent, PopoverTrigger } from '@repo/ui';
 import { useConnectWallet } from '../../../../lib/wallet/hooks/use-connect-wallet';
-import { DEMO_SITE_URL } from '../../../../config/demo-site';
+import { DEMO_SITE_URL } from '../../../../config/links';
 import { useWalletClient } from '../../../../lib/wallet/hooks/use-wallet-client';
 import { useSelectedConnection } from '../../../../lib/wallet/network';
 import { walletKey } from '../../wallet-key';

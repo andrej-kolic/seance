@@ -1,4 +1,5 @@
 import { getEnvironmentVariables } from '../../config/environment';
+import { REPO_URL } from '../../config/links';
 
 /**
  * The bar at the bottom of every page: which build is running and which
@@ -16,7 +17,7 @@ export function Footer() {
           v{APP_REACT_VERSION} · {BUILD_ENVIRONMENT} · {BUNDLER}
         </span>
         <a
-          href="https://github.com/andrej-kolic/seance"
+          href={REPO_URL}
           className="text-muted-foreground no-underline hover:text-foreground"
         >
           GitHub

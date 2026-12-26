@@ -6,10 +6,11 @@
  * `DiagramArrow` come from the template unchanged and draw any content.
  */
 
+import { REPO_URL, STORYBOOK_URL } from '../../config/links';
 import { DiagramArrow } from './DiagramArrow';
 import { DiagramBox } from './DiagramBox';
 
-const codeUrl = 'https://github.com/andrej-kolic/seance/tree/main';
+const codeUrl = `${REPO_URL}/tree/main`;
 
 // Each name is the grid area of one box or arrow below. An arrow's area touches
 // the two boxes it connects.
@@ -199,6 +200,13 @@ export function ArchitecturePage() {
         </div>
         <p className="text-center text-sm text-foreground/75">
           Filled: the React app. Dashed: not part of the project.
+        </p>
+        <p className="text-center text-sm text-foreground/75">
+          See the components in every state, with fake data:{' '}
+          <a href={STORYBOOK_URL} target="_blank" rel="noopener noreferrer">
+            open Storybook
+          </a>
+          .
         </p>
       </div>
 
