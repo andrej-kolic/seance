@@ -28,6 +28,7 @@ import {
   type RecentTransaction,
   type SolanaConnection,
   type SolRecipient,
+  type TokenHolding,
   type TransactionCursor,
   type TransactionPage,
   type Transfer,
@@ -68,6 +69,8 @@ type RpcBehavior = 'answers' | 'never answers' | 'refuses';
 interface FakeData {
   /** Left out, the component asks the fake RPC for them. */
   readonly transactions?: readonly FakeTransaction[];
+  /** Left out, the component asks the fake RPC for them. */
+  readonly tokens?: readonly TokenHolding[];
   /**
    * Connects a wallet that behaves this way, such as `{ refuseSign: true }`;
    * `{}` approves everything. Left out, no wallet is connected.
@@ -134,7 +137,7 @@ function fakeConnection({
 }
 
 function createFakeClients(data: FakeData) {
-  const { transactions, unusedRecipient } = data;
+  const { transactions, tokens, unusedRecipient } = data;
   const connection = fakeConnection(data);
   const queryClient = new QueryClient({
     // Without it, a component reloads the data given here when it mounts.
@@ -158,6 +161,12 @@ function createFakeClients(data: FakeData) {
           transfer,
         );
     }
+  }
+  if (tokens) {
+    queryClient.setQueryData(
+      accountKeys.tokens(connection.network, FAKE_ACCOUNT),
+      tokens,
+    );
   }
   if (unusedRecipient) {
     const facts: SolRecipient = {
