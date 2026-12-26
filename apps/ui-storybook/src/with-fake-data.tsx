@@ -8,6 +8,12 @@ import type { Decorator } from '@storybook/react-vite';
 import {
   address,
   createSolanaRpcFromTransport,
+  createSolanaRpcSubscriptionsFromTransport,
+  lamports,
+  SOLANA_ERROR__RPC_SUBSCRIPTIONS__CHANNEL_FAILED_TO_CONNECT,
+  SolanaError,
+  type Address,
+  type RpcSubscriptionsTransport,
   type RpcTransport,
 } from '@solana/kit';
 import { ClientProvider } from '@solana/react';
@@ -18,8 +24,10 @@ import {
 } from '@tanstack/react-query';
 import {
   accountKeys,
+  transferQueries,
   type RecentTransaction,
   type SolanaConnection,
+  type SolRecipient,
   type TransactionCursor,
   type TransactionPage,
   type Transfer,
@@ -50,6 +58,13 @@ type FakeWalletOptions = Partial<
   Omit<Parameters<typeof installFakeWallet>[0], 'name'>
 >;
 
+/**
+ * How the fake RPC treats a request: it answers from core's fake ledger, where
+ * every account holds 1.5 SOL, it never answers, so the component keeps
+ * waiting, or it refuses.
+ */
+type RpcBehavior = 'answers' | 'never answers' | 'refuses';
+
 interface FakeData {
   /** Left out, the component asks the fake RPC for them. */
   readonly transactions?: readonly FakeTransaction[];
@@ -58,27 +73,69 @@ interface FakeData {
    * `{}` approves everything. Left out, no wallet is connected.
    */
   readonly wallet?: FakeWalletOptions;
+  /** An address that never held SOL and has no transactions. */
+  readonly unusedRecipient?: Address;
   /**
-   * How the RPC treats a request for anything not given here: it never
-   * answers, so the component keeps loading, or it refuses.
+   * What happens to a request for anything not given here. `never answers`
+   * when left out.
    */
-  readonly rpc?: 'never answers' | 'refuses';
+  readonly rpc?: RpcBehavior;
+  /**
+   * What happens to the wait for a send's confirmation, which comes after the
+   * network took the send. `answers` when left out.
+   */
+  readonly confirmation?: RpcBehavior;
 }
 
-function fakeConnection(rpc: FakeData['rpc']): SolanaConnection {
-  const transport: RpcTransport = () =>
+function fakeTransport(rpc: Exclude<RpcBehavior, 'answers'>): RpcTransport {
+  return () =>
     rpc === 'refuses'
       ? Promise.reject(new Error('The fake RPC refuses every request.'))
       : new Promise(() => {});
-  return {
-    ...mockConnection('devnet'),
-    transport,
-    rpc: createSolanaRpcFromTransport(transport),
-  };
 }
 
-function createFakeClients({ transactions, rpc }: FakeData) {
-  const connection = fakeConnection(rpc);
+function fakeSubscriptionsTransport(
+  confirmation: Exclude<RpcBehavior, 'answers'>,
+): RpcSubscriptionsTransport {
+  return () =>
+    confirmation === 'refuses'
+      ? // Kit's own error: core tells by it that the send may still land.
+        Promise.reject(
+          new SolanaError(
+            SOLANA_ERROR__RPC_SUBSCRIPTIONS__CHANNEL_FAILED_TO_CONNECT,
+            { errorEvent: new Event('error') },
+          ),
+        )
+      : new Promise(() => {});
+}
+
+function fakeConnection({
+  rpc = 'never answers',
+  confirmation = 'answers',
+}: FakeData): SolanaConnection {
+  let connection = mockConnection('devnet');
+  if (rpc !== 'answers') {
+    const transport = fakeTransport(rpc);
+    connection = {
+      ...connection,
+      transport,
+      rpc: createSolanaRpcFromTransport(transport),
+    };
+  }
+  if (confirmation !== 'answers') {
+    connection = {
+      ...connection,
+      rpcSubscriptions: createSolanaRpcSubscriptionsFromTransport(
+        fakeSubscriptionsTransport(confirmation),
+      ),
+    };
+  }
+  return connection;
+}
+
+function createFakeClients(data: FakeData) {
+  const { transactions, unusedRecipient } = data;
+  const connection = fakeConnection(data);
   const queryClient = new QueryClient({
     // Without it, a component reloads the data given here when it mounts.
     defaultOptions: { queries: { staleTime: Infinity } },
@@ -101,6 +158,17 @@ function createFakeClients({ transactions, rpc }: FakeData) {
           transfer,
         );
     }
+  }
+  if (unusedRecipient) {
+    const facts: SolRecipient = {
+      balance: lamports(0n),
+      isWallet: true,
+      isUnused: true,
+    };
+    queryClient.setQueryData(
+      transferQueries.solRecipient(connection, unusedRecipient).queryKey,
+      facts,
+    );
   }
   return { queryClient, walletClient: createWalletClient(connection) };
 }
