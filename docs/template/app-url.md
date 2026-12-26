@@ -51,4 +51,4 @@ A set `TARGET_URL` wins over `--preview` in every subcommand.
 
 ## Storybook canvas
 
-`pnpm browser …` does not reach inside Storybook's manager iframe. Use the canvas URL `${loadAppEndpoints('ui-storybook').devUrl}/iframe.html?id=<story-id>` from `app-port.ts`, not `?path=/story/…`. Story IDs: `Example/DynamicList` + `Default` → `example-dynamiclist--default`.
+`pnpm browser …` does not reach inside Storybook's manager iframe. Use the canvas URL `${loadAppEndpoints('ui-storybook').devUrl}/iframe.html?id=<story-id>` from `app-port.ts`, not `?path=/story/…`.
