@@ -225,6 +225,7 @@ function FakeDataProvider({
 /**
  * Lets a story render a `@repo/web` component that loads its own data: the
  * component finds `data` already loaded, and no request reaches a network.
+ * Why: docs/decisions/0020-storybook-shows-web-components-with-fake-data.md
  * @example
  * decorators: [withFakeData({ transactions: [] })] // "No transactions yet."
  */

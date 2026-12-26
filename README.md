@@ -82,7 +82,7 @@ pnpm dev:ui     # Storybook for @repo/ui and components of @repo/web
 Apps (`apps/`):
 
 - `web-vite`, `web-rspack`, `web-esbuild`: the same app on three bundlers
-- `ui-storybook`: Storybook for `@repo/ui` and components of `@repo/web`, which get fake data
+- `ui-storybook`: Storybook for `@repo/ui` and components of `@repo/web`, which get fake data. [0020-storybook-shows-web-components-with-fake-data](docs/decisions/0020-storybook-shows-web-components-with-fake-data.md)
 
 Packages (`packages/`) export source with no build step of their own, except `commons`:
 
