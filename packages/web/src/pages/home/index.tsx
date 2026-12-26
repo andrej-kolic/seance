@@ -13,13 +13,11 @@ import {
   useConnectedWallet,
   useWalletStatus,
 } from '@solana/kit-plugin-wallet/react';
-import { DEMO_SITE_URL } from '../../config/demo-site';
+import { DEMO_SITE_URL, REPO_URL } from '../../config/links';
 import { useWalletClient } from '../../lib/wallet/hooks/use-wallet-client';
 import { useSelectedConnection } from '../../lib/wallet/network';
 import { ConnectedAccount } from './ConnectedAccount';
 import { DisconnectedAccount } from './DisconnectedAccount';
-
-const REPO_URL = 'https://github.com/andrej-kolic/seance';
 
 export function HomePage() {
   const walletClient = useWalletClient();

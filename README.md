@@ -42,7 +42,7 @@ Séance is built on [`turborepo-react-starter`](https://github.com/andrej-kolic/
 - **Shared business logic**\
   API calls, models and stores in `@repo/core`, reusable by mobile, CLI or MCP clients. [Guide](docs/template/core.md)
 - **Web UI library**\
-  shadcn/ui components and the dark and light theme in `@repo/ui`, developed in Storybook and published to GitHub Pages. [Guide](docs/template/styling.md) · [Storybook](apps/ui-storybook)
+  shadcn/ui components and the dark and light theme in `@repo/ui`, developed in Storybook and published to GitHub Pages. [Guide](docs/template/styling.md) · [Storybook](https://andrej-kolic.github.io/seance/)
 - **Integrated toolchain**\
   pnpm and Turborepo with caching, TypeScript 7, oxlint and oxfmt, Vitest, Playwright, dev and preview servers for every bundler, commit hooks with commitlint, Knip and Dependabot.
 - **Type-safe validation**\
