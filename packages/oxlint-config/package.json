@@ -15,9 +15,9 @@
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "@stylistic/eslint-plugin": "6.1.0",
+    "@stylistic/eslint-plugin": "6.1.1",
     "@types/node": "catalog:",
-    "eslint-plugin-turbo": "2.11.14",
+    "eslint-plugin-turbo": "2.11.17",
     "oxlint": "catalog:",
     "vitest": "catalog:"
   }
