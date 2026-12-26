@@ -33,7 +33,7 @@ The app is styled with [Tailwind CSS v4](https://tailwindcss.com/docs) classes a
 
 5. Run `pnpm lint` and `pnpm check:size`. When a lint rule rejects the way shadcn writes its files, turn it off for `src/shadcn/` in [`packages/ui/oxlint.config.ts`](../../packages/ui/oxlint.config.ts) instead of rewriting the file. Over a size limit: [bundle-size.md](bundle-size.md#raise-a-limit).
 
-A component of your own goes in `packages/ui/src/<Component>/index.tsx` and can be built from shadcn's, as [`Card`](../../packages/ui/src/Card/index.tsx) is.
+A component of your own goes in `packages/ui/src/<Component>/index.tsx` and can be built from shadcn's.
 
 ## Style a component
 
@@ -48,7 +48,7 @@ Write Tailwind classes in `className`, with the theme's color names, never fixed
 | `bg-destructive/10`, `text-destructive` | Deleting, errors                  |
 | `border-border`, `border-input`         | Lines, and borders of form fields |
 
-- **Join classes from a prop with `cn`**, so the caller's class wins: `cn('w-52', 'w-80')` gives `w-80`. Import it from the `cn` package, as `Card` does.
+- **Join classes from a prop with `cn`**, so the caller's class wins: `cn('w-52', 'w-80')` gives `w-80`. Import it from the `cn` package.
 - **Write each class name in full.** Tailwind finds classes by reading the source as text, so `` `bg-${color}` `` gets no CSS.
 - **Tailwind resets headings, links and lists to plain text.** [`packages/web/src/styles.css`](../../packages/web/src/styles.css) styles `h1` and `a` again for the whole app; give other elements their own classes.
 - **A new package with Tailwind classes** needs `@source '.';` in a CSS file of its own that `packages/web/src/styles.css` imports. Tailwind skips `node_modules`, where workspace packages are linked.

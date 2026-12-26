@@ -36,5 +36,3 @@ export {
 } from './shadcn/table';
 export { Textarea } from './shadcn/textarea';
 export { ToggleGroup, ToggleGroupItem } from './shadcn/toggle-group';
-export { Card } from './Card';
-export { DynamicList } from './DynamicList';

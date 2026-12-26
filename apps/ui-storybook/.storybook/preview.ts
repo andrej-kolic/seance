@@ -6,7 +6,7 @@ import { themes } from 'storybook/theming';
 import '@repo/web/styles.css';
 
 // The same localStorage entry as the web app, so one way of setting levels
-// works in both: localStorage.logLevels = 'ui:dynamic-list=info', then reload.
+// works in both: localStorage.logLevels = 'core:account=info', then reload.
 function storedLevels(): string {
   try {
     return localStorage.getItem('logLevels') ?? '';
