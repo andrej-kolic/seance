@@ -340,8 +340,8 @@ importers:
         specifier: 7.1.2000
         version: 7.1.2000
       rulesync:
-        specifier: 53.1.0
-        version: 53.1.0(typescript@7.1.2)
+        specifier: 54.0.0
+        version: 54.0.0(typescript@7.1.2)
       syncpack:
         specifier: 15.6.0
         version: 15.6.0
@@ -6249,8 +6249,8 @@ packages:
     resolution: {integrity: sha512-nLTrUKm2UyiL7rlhapu/Zl45FwNgkZGaCpZbIHajDYgwlJCOzLSk+cIPAnsEqV955GjILJnKbdQC1nVPz+gAYQ==}
     engines: {node: '>= 18'}
 
-  rulesync@53.1.0:
-    resolution: {integrity: sha512-YDGUl/Ur5iyNJ1y8EX6Mzz9DQbA5bWoWu3v4lxEuB1HT6aaBvsagaHb+QKdGTyFt2kI612ZdY4+6n0Y5DgQwFA==}
+  rulesync@54.0.0:
+    resolution: {integrity: sha512-o6vpCZiUKwbM5C8aKrUIQrB1UVXPl8+B0KNanbogj7HllgDJ70Injtd5B0Q15JclYnK5BijOKzq0n4/Ou+DsjQ==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0, pnpm: '>=10'}
     hasBin: true
 
@@ -11828,7 +11828,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  rulesync@53.1.0(typescript@7.1.2):
+  rulesync@54.0.0(typescript@7.1.2):
     dependencies:
       chokidar: 6.0.1
       commander: 15.1.0
